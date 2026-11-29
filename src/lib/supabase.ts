@@ -49,6 +49,7 @@ export function createRecoveryAuth() {
 export type ReportCategory = 'pollution' | 'animal' | 'recycle';
 
 export type OceanReport = {
+  share_map_pin?: boolean;
   id: string;
   owner_id: string;
   category: ReportCategory;
@@ -202,7 +203,7 @@ export async function loadReports() {
   return supabase
     .from('reports')
     .select(
-      'id, owner_id, category, title, location, status, details, created_at, report_evidence(storage_path, created_at), report_status_history(status, created_at, note), report_followups(note, evidence_path, created_at)',
+      'id, owner_id, category, title, location, status, details, share_map_pin, created_at, report_evidence(storage_path, created_at), report_status_history(status, created_at, note), report_followups(note, evidence_path, created_at)',
     )
     .order('created_at', { ascending: false })
     .order('created_at', { referencedTable: 'report_evidence', ascending: true })

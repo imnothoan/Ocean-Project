@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Circle } from 'react-native-maps';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'react-native';
+import { pinArtwork } from './pinArtwork';
+import { clusterPlaces } from './mapClusters';
 import type { MapViewProps } from './mapViewTypes';
 
-export default function OceanMap({ places, onSelect, focus, interactiveControls = true }: MapViewProps) {
+export default function OceanMap({
+  places,
+  onSelect,
+  focus,
+  onCluster,
+  density = false,
+  interactiveControls = true,
+}: MapViewProps) {
   const ref = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
   const region = useRef({
@@ -12,6 +22,12 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
     latitudeDelta: 0.13,
     longitudeDelta: 0.11,
   });
+  const [span, setSpan] = useState(0.11);
+  const groups =
+    onCluster || density
+      ? clusterPlaces(places, span)
+      : places.map((p) => ({ key: p.id, members: [p], coordinate: p.coordinate }));
+  const maxWeight = Math.max(1, ...groups.map((g) => g.members.reduce((n, p) => n + (p.weight ?? 1), 0)));
   const latest = useRef(places);
   latest.current = places;
   const signature = places.map((p) => p.coordinate.latitude + ',' + p.coordinate.longitude).join('|');
@@ -49,21 +65,66 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
         initialRegion={region.current}
         onRegionChangeComplete={(r) => {
           region.current = r;
+          setSpan(r.longitudeDelta);
         }}
         zoomControlEnabled={false}
         toolbarEnabled={false}
         style={StyleSheet.absoluteFill}
       >
-        {places.map((p) => (
-          <Marker
-            key={p.id}
-            coordinate={p.coordinate}
-            title={p.title}
-            pinColor={p.color}
-            onPress={() => onSelect(p.id)}
-            onCalloutPress={() => onSelect(p.id)}
-          />
-        ))}
+        {density &&
+          groups.map((g) => {
+            const intensity = g.members.reduce((n, p) => n + (p.weight ?? 1), 0) / maxWeight;
+            const size = Math.max(85, Math.min(26000, span * 5000));
+            return [1, 0.62, 0.32].map((fraction, i) => (
+              <Circle
+                key={g.key + '-heat-' + i}
+                center={g.coordinate}
+                radius={size * fraction}
+                strokeWidth={0}
+                fillColor={
+                  [
+                    'rgba(244,188,74,0.24)',
+                    'rgba(240,131,51,0.35)',
+                    intensity > 0.6 ? 'rgba(205,64,48,0.70)' : 'rgba(235,142,51,0.65)',
+                  ][i]
+                }
+              />
+            ));
+          })}
+        {groups.map((g) => {
+          const first = g.members[0],
+            isCluster = g.members.length > 1;
+          const press = () =>
+            isCluster && onCluster ? onCluster(g.members.map((m) => m.id)) : onSelect(first.id);
+          return (
+            <Marker
+              key={isCluster ? 'cluster-' + g.key : first.id}
+              coordinate={g.coordinate}
+              title={isCluster ? g.members.length + ' activities' : first.title}
+              pinColor={first.color}
+              onPress={press}
+            >
+              {(isCluster || first.kind) && (
+                <View
+                  collapsable={false}
+                  style={[s.pin, { borderColor: isCluster ? '#0a7188' : (first.color ?? '#248695') }]}
+                >
+                  {isCluster ? (
+                    <Text style={s.count}>{g.members.length}</Text>
+                  ) : (
+                    first.kind && (
+                      <Image
+                        source={pinArtwork[first.kind]}
+                        resizeMode="contain"
+                        style={{ width: 22, height: 22 }}
+                      />
+                    )
+                  )}
+                </View>
+              )}
+            </Marker>
+          );
+        })}
         {focus && <Marker coordinate={focus.point} title="Your position" pinColor="#167cca" />}
       </MapView>
       {interactiveControls && (
@@ -88,6 +149,17 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
   );
 }
 const s = StyleSheet.create({
+  pin: {
+    width: 32,
+    height: 32,
+    borderWidth: 3,
+    borderRadius: 16,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  count: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, color: '#075c70' },
+
   zoom: {
     position: 'absolute',
     right: 9,

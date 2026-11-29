@@ -28,14 +28,17 @@ export function Q20Screen() {
   const { c, data, loading } = useLiveData();
   const v = c.values;
   const [layers, setLayers] = useState(false);
+  const [cluster, setCluster] = useState<string[]>([]);
   const [focus, setFocus] = useState<CameraFocus>();
-  const results = mapItems(data.reports, data.events, v);
+  const results = mapItems(data.reports, data.events, v, Date.now(), data.sharedPins);
   const selected =
     results.find((r) => r.kind === v.mapKind && r.id === (r.kind === 'event' ? v.eventId : v.reportId)) ??
     results.find((r) => r.coordinate) ??
     results[0];
   const pins = results.flatMap((r) =>
-    r.coordinate ? [{ id: r.id, title: r.title, coordinate: r.coordinate, color: pinColor(r) }] : [],
+    r.coordinate
+      ? [{ id: r.id, title: r.title, coordinate: r.coordinate, color: pinColor(r), kind: r.pinType }]
+      : [],
   );
   const unread = data.notifications.filter((n) => !n.read_at).length;
   function choose(row: MapItem) {
@@ -104,6 +107,7 @@ export function Q20Screen() {
       <View style={s.map}>
         <OceanMap
           places={pins}
+          onCluster={setCluster}
           focus={focus}
           onSelect={(id) => {
             const row = results.find((r) => r.id === id);
@@ -183,6 +187,39 @@ export function Q20Screen() {
       <Text style={s.caption}>
         {pins.length} mapped {pins.length === 1 ? 'activity' : 'activities'}
       </Text>
+      {cluster.length > 0 && (
+        <SlidingSheet
+          id="map-cluster"
+          edge="bottom"
+          title="Activities here"
+          onClose={() => setCluster([])}
+        >
+          {(dismiss) => (
+            <View style={{ gap: 8 }}>
+              {results
+                .filter((r) => cluster.includes(r.id))
+                .map((r) => (
+                  <Pressable
+                    key={r.id}
+                    accessibilityRole="button"
+                    style={s.layer}
+                    onPress={() =>
+                      dismiss(() => {
+                        choose(r);
+                        c.go(r.kind === 'event' ? '258:735' : '562:828');
+                      })
+                    }
+                  >
+                    <Text style={s.name}>{r.title}</Text>
+                    <Text style={s.body}>
+                      {r.category} · {r.status}
+                    </Text>
+                  </Pressable>
+                ))}
+            </View>
+          )}
+        </SlidingSheet>
+      )}
       {layers && (
         <SlidingSheet id="map-layers" title="Map layers" edge="bottom" onClose={() => setLayers(false)}>
           {(dismiss) => (
@@ -202,6 +239,13 @@ export function Q20Screen() {
                   <Text style={s.name}>{label}</Text>
                 </Pressable>
               ))}
+              <Pressable
+                accessibilityRole="button"
+                style={s.layer}
+                onPress={() => dismiss(() => c.go('311:1093'))}
+              >
+                <Text style={s.name}>Pollution heatmap</Text>
+              </Pressable>
             </View>
           )}
         </SlidingSheet>

@@ -5,6 +5,7 @@ import { FlowSection, SmallButton, useLiveData } from '../live';
 import { currentMapLocation } from '../FilterPanels';
 import OceanMap from '../OceanMap';
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from '../reportLocation';
+import { sharedTitle } from '../mapResults';
 import { shareText } from '../share';
 
 export function Q22Screen() {
@@ -12,8 +13,22 @@ export function Q22Screen() {
   const event =
     c.values.mapKind === 'event' ? data.events.find((e) => e.id === c.values.eventId) : undefined;
   const report = event ? undefined : data.reports.find((r) => r.id === c.values.reportId);
-  const row = event ?? report;
-  const coordinate = event ? eventCoordinates(event) : parseReportCoordinates(report?.location || '');
+  const shared = !event && !report ? data.sharedPins.find((r) => r.id === c.values.reportId) : undefined;
+  const row =
+    event ??
+    report ??
+    (shared
+      ? {
+          id: shared.id,
+          title: sharedTitle(shared),
+          location: 'Approximate area · ' + formatCoordinates(shared),
+        }
+      : undefined);
+  const coordinate = event
+    ? eventCoordinates(event)
+    : shared
+      ? { latitude: shared.latitude, longitude: shared.longitude }
+      : parseReportCoordinates(report?.location || '');
   const place = coordinate ? formatCoordinates(coordinate) : row?.location || '';
   const [reversed, setReversed] = useState(false);
   const mode = c.values.travelMode || 'driving';

@@ -17,6 +17,7 @@ import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Profile
 import type { VolunteerApplication } from './volunteer';
 import type { Registration } from './events';
 import type { BadgeMetrics } from './badges';
+import type { SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
 
@@ -31,6 +32,7 @@ export type Campaign = {
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
 export type ProjectData = {
+  sharedPins: SharedPin[];
   badgeMetrics: BadgeMetrics | null;
   campaigns: Campaign[];
   avatarUrl: string;
@@ -54,6 +56,7 @@ export type ProjectData = {
   claims: { id: string; cost: number; claimed_at: string }[];
 };
 const empty: ProjectData = {
+  sharedPins: [],
   badgeMetrics: null,
   campaigns: [],
   avatarUrl: '',
@@ -91,6 +94,7 @@ async function readProject(session: Session | null, eventId: string, chat: boole
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const queries = {
+    sharedPins: supabase.from('published_map_reports').select('id,category,status,latitude,longitude,observed_on,severity,waste').order('observed_on',{ascending:false}).then(result),
     campaigns: supabase
       .from('fundraising_campaigns')
       .select('id,name,category,goal_usd,description,organizer,cover_url')

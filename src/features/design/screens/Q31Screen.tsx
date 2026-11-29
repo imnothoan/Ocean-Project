@@ -1,35 +1,133 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import { supabase } from '../../../lib/supabase';
+import { Frame } from '../components';
+import { FlowSection, SmallButton, styles, useLiveData } from '../live';
+import { formatCoordinates, parseReportCoordinates } from '../reportLocation';
+import { sharedTitle } from '../mapResults';
+import { ReportEvidence } from '../ReportEvidence';
+import { result } from '../workflow';
 
-// Figma 562:828 · Q - 31
 export function Q31Screen() {
+  const { c, data, loading } = useLiveData();
+  const v = c.values;
+  const report = data.reports.find((r) => r.id === v.reportId);
+  const shared = data.sharedPins.find((r) => r.id === v.reportId);
+  const title = report?.title || (shared ? sharedTitle(shared) : 'Report details');
+  const location = report?.location || (shared ? formatCoordinates(shared) : '');
+  const photos = [
+    ...(report?.report_evidence ?? []).map((p) => p.storage_path),
+    ...(report?.report_followups ?? []).flatMap((p) => (p.evidence_path ? [p.evidence_path] : [])),
+  ];
+  const i = Math.max(0, Math.min(photos.length - 1, Number(v.evidenceIndex) || 0));
   return (
-    <Frame id="562:828" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="562:831" box={[178, 762, 195, 43]} fill={"#43c4d6"} radius={10} />
-      <Copy node="562:832" box={[207, 770, 138, 23]} text={"Create Event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="562:834" box={[23, 762, 139, 43]} fill={"#ffffff"} radius={10} stroke={[1,"#0186a8"]} />
-      <Copy node="562:835" box={[55, 770, 76, 23]} text={"Directions"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#0186a8","textAlign":"left"}} />
-      <Surface node="562:837" box={[23, 597, 350, 148]} fill={"#ffffff"} radius={16} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
-      <Copy node="562:838" box={[42, 612, 184, 23]} text={"DETAILED DESCRIPTION"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="562:839" box={[40, 639, 302, 92]} text={"A large amount of plastic waste (bottles, plastic bags) and abandoned fishing gear was washed ashore at Son Tra rocky beach. Causing severe landscape pollution and impacting the local "} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Surface node="562:841" box={[23, 429, 350, 151]} fill={"#ffffff"} radius={16} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
-      <Copy node="562:842" box={[41, 442, 290, 23]} text={"Plastic Waste Pollution – Son Tra Beach"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Surface node="562:844" box={[40, 474, 134, 29]} fill={"#ffe0e0"} radius={12} stroke={[1,"rgba(173,42,42,0.7)"]} />
-      <Copy node="562:845" box={[52, 477, 108, 23]} text={"SEVERITY:  URGENT"} typeStyle={{"fontFamily":"AfacadFlux_500Medium","fontSize":14,"lineHeight":22.8,"color":"#490909","textAlign":"left"}} />
-      <Surface node="562:847" box={[40, 512, 204, 29]} fill={"#fffbce"} radius={12} stroke={[1,"rgba(235,192,115,0.8)"]} />
-      <Copy node="562:848" box={[52, 515, 180, 23]} text={"STATUS: CALLING FOR CLEANUP"} typeStyle={{"fontFamily":"AfacadFlux_500Medium","fontSize":14,"lineHeight":22.8,"color":"#a06b00","textAlign":"left"}} />
-      <Copy node="562:849" box={[244, 553, 111, 17]} text={"Updated: 10 mins ago"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12.5,"lineHeight":15.0,"color":"#2b2b2b","textAlign":"center"}} />
-      <Artwork node="562:852" box={[22, 357, 30, 30]} source={require('../../../../assets/figma/mobile/5c687.svg')} />
-      <Artwork node="562:855" box={[340, 358, 30, 30]} source={require('../../../../assets/figma/mobile/1536c.svg')} />
-      <Artwork node="562:859" box={[68, 345, 54, 56]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/4db2c.jpg')} />
-      <Artwork node="562:860" box={[136, 345, 54, 56]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/d0fe7.jpg')} />
-      <Artwork node="562:861" box={[204, 345, 54, 56]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/6e400.jpg')} />
-      <Artwork node="562:862" box={[272, 345, 54, 56]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/7120a.jpg')} />
-      <Artwork node="562:863" box={[22, 134, 347.71, 196.43]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/4db2c.jpg')} />
-      <Surface node="562:865" box={[120, 69, 153.31, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="562:866" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/9e88c.svg')} />
-      <Copy node="562:869" box={[144, 76, 106.61, 27]} text={"Report Detail"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="562:833" box={[23, 762, 139, 43]} to="403:3026" label={"Q - 22"} />
-      <Link node="562:866" box={[23, 69, 43, 43]} to="back" label={"Back"} />
+    <Frame id="562:828" width={393} height={852} background="#fff">
+      <FlowSection top={69}>
+        <View style={s.row}>
+          <SmallButton label="Back" onPress={c.back} />
+          <Text style={s.tag}>Report detail</Text>
+        </View>
+        {report || shared ? (
+          <>
+            {photos[i] && (
+              <View style={s.photo}>
+                <ReportEvidence path={photos[i]} />
+              </View>
+            )}
+            {photos.length > 1 && (
+              <View style={s.row}>
+                {photos.map((_, j) => (
+                  <SmallButton
+                    key={j}
+                    selected={j === i}
+                    label={'Photo ' + (j + 1)}
+                    onPress={() => c.setValue('evidenceIndex', String(j))}
+                  />
+                ))}
+              </View>
+            )}
+            <Text style={styles.heading}>{title}</Text>
+            <View style={s.row}>
+              {[report?.status || shared?.status, report?.details?.severity || shared?.severity]
+                .filter(Boolean)
+                .map((t) => (
+                  <Text key={t} style={s.tag}>
+                    {t}
+                  </Text>
+                ))}
+            </View>
+            <Text style={styles.body}>{report ? location : 'Approximate area · ' + location}</Text>
+            <Text style={styles.body}>
+              {report ? new Date(report.created_at).toLocaleDateString() : shared?.observed_on}
+            </Text>
+            {!!report?.details?.observation && (
+              <Text style={styles.body}>{report.details.observation}</Text>
+            )}
+            {report && report.owner_id === c.user?.id && !!parseReportCoordinates(location) && (
+              <View style={s.sharing}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.title}>Share an approximate pin</Text>
+                  <Text style={styles.body}>
+                    Visible on the community map after review. You can withdraw it here.
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Share report pin"
+                  value={!!report.share_map_pin}
+                  onValueChange={(visible) =>
+                    c.run(async () => {
+                      result(await supabase.rpc('set_my_map_pin', { target: report.id, visible }));
+                      c.refresh();
+                    }, true)
+                  }
+                />
+              </View>
+            )}
+            <View style={s.row}>
+              <SmallButton
+                label="Directions"
+                onPress={() => {
+                  c.setValue('mapKind', 'report');
+                  c.go('403:3026');
+                }}
+              />
+              <SmallButton
+                label="Create event"
+                selected
+                onPress={() => {
+                  c.setValue('eventPlace', location);
+                  c.setValue('eventPoint', parseReportCoordinates(location) ? location : '');
+                  c.go('258:1226');
+                }}
+              />
+            </View>
+          </>
+        ) : (
+          <Text style={styles.body}>
+            {loading ? 'Loading report…' : 'Select a report from your history or the map.'}
+          </Text>
+        )}
+      </FlowSection>
     </Frame>
   );
 }
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' },
+  tag: {
+    borderRadius: 13,
+    backgroundColor: '#dbf3fa',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    fontFamily: 'AfacadFlux_600SemiBold',
+    fontSize: 16,
+    color: '#254654',
+  },
+  photo: { height: 210, borderRadius: 16, overflow: 'hidden', backgroundColor: '#edf7f9' },
+  sharing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: '#eaf8fb',
+  },
+});

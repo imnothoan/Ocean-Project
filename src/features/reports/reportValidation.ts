@@ -2,6 +2,7 @@ export type ReportPhoto = { uri: string; mime?: string };
 export const maxReportPhotos = 3;
 
 export type ReportDraft = {
+  shareMapPin?: boolean;
   category: 'pollution' | 'animal' | 'recycle';
   title: string;
   location: string;

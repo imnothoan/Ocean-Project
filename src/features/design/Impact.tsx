@@ -7,7 +7,7 @@ import { action, field, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
 import { levelFor } from './activity';
 import { matchesQuery } from './communityView';
-import { parseReportCoordinates } from './reportLocation';
+import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
 import OceanMap from './OceanMap';
 
 function totals(data: ProjectData) {
@@ -38,12 +38,15 @@ export function coastlines(data: ProjectData) {
     if (e) ensure(e.location).kg += Number(recap.total_kg || 0);
   }
   for (const r of data.reports) ensure(r.location).reports++;
+  const privateIds = new Set(data.reports.map(r=>r.id));
+  for (const pin of data.sharedPins) if (!privateIds.has(pin.id)) ensure(formatCoordinates(pin)).reports++;
   return [...byArea.entries()].map(([location, counts]) => ({ location, ...counts }));
 }
 function AreaMap({ reportsOnly = false }: { reportsOnly?: boolean }) {
   const { c, data } = useLiveData();
   const places = coastlines(data).flatMap((a) => {
-    const coordinate = parseReportCoordinates(a.location);
+    const event = data.events.find(e=>e.location===a.location && eventCoordinates(e));
+    const coordinate = event ? eventCoordinates(event) : parseReportCoordinates(a.location);
     if (!coordinate || (reportsOnly && !a.reports)) return [];
     return [{ id: a.location, title: a.location + ' · ' + a.reports + ' reports', coordinate }];
   });

@@ -1,10 +1,7 @@
-import { createElement } from 'react';
-import * as Location from 'expo-location';
 import { submitReportWithEvidence } from '../../lib/supabase';
 import { maxReportPhotos } from '../reports/reportValidation';
 import { pickPhoto, type Photo } from './media';
-import ReportLocationMap from './ReportLocationMap';
-import { formatCoordinates, type Coordinates } from './reportLocation';
+import { parseReportCoordinates } from './reportLocation';
 import { action, choices, field, required, result, type Controller } from './workflow';
 
 const severityRows = [
@@ -41,6 +38,7 @@ export function reportDraft(c: Controller) {
         'reportPhotos',
         'previewPhoto',
         'reportLocation',
+        'shareMapPin',
         'observation',
         'reportAmount',
         'severity',
@@ -95,30 +93,6 @@ export function reportDraft(c: Controller) {
   }
   if (id === '230:1237' || id === '230:2121') {
     const animal = id === '230:2121';
-    const pick = (p: Coordinates) => c.setValue('reportLocation', formatCoordinates(p));
-    const locate = () =>
-      c.run(async () => {
-        const { granted } = await Location.requestForegroundPermissionsAsync();
-        if (!granted) throw new Error('Em có thể nhập địa điểm khi chưa cấp quyền định vị.');
-        const position = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        pick(position.coords);
-      });
-    field(c, animal ? '255:833' : '242:4714', 'reportLocation', 'Enter address or coordinates');
-    const mapNode = animal ? '255:880' : '242:4741';
-    b.replacements[mapNode] = createElement(ReportLocationMap, {
-      location,
-      onPick: pick,
-      onLocate: locate,
-    });
-    const gps = animal ? '255:828' : '242:4753';
-    b.labels[gps] = 'Use current location';
-    action(c, [gps], locate);
-    if (animal) {
-      field(c, '255:863', 'observation', 'Behavior or notes', { multiline: true });
-      field(c, '255:860', 'observedAt', 'Sighting date and time');
-    } else b.labels['242:4750'] = 'DEVICE LOCATION';
     action(c, [animal ? '255:871' : '242:4769'], () =>
       c.run(async () => {
         if (required(location, 'Nhập địa điểm hoặc dùng định vị.').length < 2)
@@ -217,6 +191,7 @@ export function reportDraft(c: Controller) {
             location,
             category: animal ? 'animal' : 'pollution',
             photos,
+            shareMapPin: v.shareMapPin === 'yes' && !!parseReportCoordinates(location),
             details,
           }),
         );

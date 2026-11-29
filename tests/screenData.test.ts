@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { eventStart, calendarMonth } from '../src/features/design/eventDates';
 import { upcomingEvents } from '../src/features/design/eventFilters';
+import { clusterPlaces } from '../src/features/design/mapClusters';
 import { badges, badgeProgress } from '../src/features/design/badges';
 import { dayStreak, levelFor } from '../src/features/design/activity';
 import { mapItems } from '../src/features/design/mapResults';
@@ -28,6 +29,15 @@ describe('screen data', () => {
     expect(mapItems([], [unknown,event], {mapOrigin:'16, 108', mapRadius:'2'},+now)).toMatchObject([
       {id:'coast',location:'Harbor entrance',coordinate:{latitude:16,longitude:108},distance:0},
     ]);
+  });
+  it('deduplicates shared pins and groups nearby coordinates when zoomed out', () => {
+    const shared = {id:'one',category:'animal' as const,status:'reviewing' as const,latitude:16.1,longitude:108.2,observed_on:'2026-11-29',severity:null,waste:[]};
+    const privateRow:OceanReport = {id:'one',category:'animal',status:'reviewing',owner_id:'owner',title:'My observation',location:'16.109, 108.209',created_at:'2026-11-29'};
+    expect(mapItems([privateRow],[],{},Date.now(),[shared])).toMatchObject([{title:'My observation'}]);
+    expect(mapItems([],[],{},Date.now(),[shared])).toMatchObject([{title:'Marine wildlife observation',approximate:true}]);
+    const places=[0,0.001,2].map((delta,i)=>({id:String(i),title:String(i),coordinate:{latitude:0,longitude:delta}}));
+    expect(clusterPlaces(places,0.16).map(c=>c.members.length)).toEqual([2,1]);
+    expect(clusterPlaces(places,0.001).length).toBe(3);
   });
   it('groups calendar events by the selected local day and month', () => {
     const event = (id: string, date: string): OceanEvent => ({

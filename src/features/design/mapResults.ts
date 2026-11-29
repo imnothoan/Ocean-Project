@@ -15,12 +15,31 @@ export type MapItem = {
   photo?: string;
   distance?: number;
   coordinate?: Coordinates;
+  approximate?: boolean;
+  pinType?: 'pollution' | 'animal' | 'recycle' | 'event';
 };
+export type SharedPin = {
+  id: string;
+  category: OceanReport['category'];
+  status: OceanReport['status'];
+  latitude: number;
+  longitude: number;
+  observed_on: string;
+  severity: string | null;
+  waste: string[] | null;
+};
+export const sharedTitle = (r: SharedPin) =>
+  r.category === 'animal'
+    ? 'Marine wildlife observation'
+    : r.category === 'recycle'
+      ? 'Recycling report'
+      : 'Coastal pollution report';
 export function mapItems(
   reports: OceanReport[],
   events: OceanEvent[],
   v: Values,
   now = Date.now(),
+  published: SharedPin[] = [],
 ): MapItem[] {
   const here = parseReportCoordinates(v.mapOrigin || '');
   const categories = (v.mapCategories || '').split('|').filter(Boolean);
@@ -28,6 +47,7 @@ export function mapItems(
   const reportRows: MapItem[] = reports.map((r) => ({
     id: r.id,
     kind: 'report',
+    pinType: r.category,
     title: r.title,
     location: r.location,
     date: r.created_at,
@@ -46,6 +66,7 @@ export function mapItems(
     .map((e) => ({
       id: e.id,
       kind: 'event',
+      pinType: 'event',
       title: e.title,
       location: e.location,
       coordinate: eventCoordinates(e),
@@ -55,7 +76,26 @@ export function mapItems(
       severity: '',
       photo: e.cover_path || undefined,
     }));
-  return [...reportRows, ...eventRows]
+  const privateIds = new Set(reports.map((r) => r.id));
+  const publicRows: MapItem[] = published
+    .filter((r) => !privateIds.has(r.id))
+    .map((r) => ({
+      id: r.id,
+      kind: 'report',
+      pinType: r.category,
+      approximate: true,
+      title: sharedTitle(r),
+      location: 'Approximate area',
+      coordinate: { latitude: r.latitude, longitude: r.longitude },
+      date: r.observed_on,
+      category:
+        r.category === 'animal'
+          ? 'Marine wildlife'
+          : r.waste?.join(', ') || (r.category === 'recycle' ? 'Recycling' : 'Pollution'),
+      status: r.status,
+      severity: r.severity || '',
+    }));
+  return [...reportRows, ...publicRows, ...eventRows]
     .map((row) => {
       const point = row.coordinate;
       return { ...row, distance: here && point ? distanceKm(here, point) : undefined };

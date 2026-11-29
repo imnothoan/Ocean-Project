@@ -8,7 +8,7 @@ import { supabase } from '../../lib/supabase';
 export function MapList() {
   const { c, data, loading } = useLiveData(),
     v = c.values;
-  const all = mapItems(data.reports, data.events, v);
+  const all = mapItems(data.reports, data.events, v, Date.now(), data.sharedPins);
   const rows = all.filter((r) => !v.listStatus || r.status === v.listStatus);
   function open(row: MapItem, directions = false) {
     c.setValue(row.kind === 'event' ? 'eventId' : 'reportId', row.id);

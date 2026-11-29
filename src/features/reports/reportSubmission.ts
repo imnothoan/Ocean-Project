@@ -45,6 +45,7 @@ export async function submitReport(draft: ReportDraft, deps: ReportSubmissionDep
     title: draft.title.trim(),
     location: draft.location.trim(),
     status: 'submitted',
+    ...(draft.shareMapPin ? {share_map_pin:true} : {}),
     ...(draft.details ? { details: draft.details } : {}),
     created_at: new Date().toISOString(),
   };

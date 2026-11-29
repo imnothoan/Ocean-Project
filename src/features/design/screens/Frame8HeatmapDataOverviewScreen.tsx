@@ -1,15 +1,76 @@
-import { AreaList } from '../Impact';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Frame } from '../components';
+import { FlowSection, ListRow, SmallButton, styles, useLiveData } from '../live';
+import OceanMap from '../OceanMap';
+import { mapItems } from '../mapResults';
+import { clusterPlaces } from '../mapClusters';
 
-// Figma 311:1093 · Frame 8 - Heatmap Data Overview
 export function Frame8HeatmapDataOverviewScreen() {
+  const { c, data, loading } = useLiveData();
+  const [days, setDays] = useState('30'),
+    [urgent, setUrgent] = useState(false);
+  const rows = mapItems(
+    data.reports,
+    [],
+    { mapDays: days, mapSeverity: urgent ? 'Urgent' : '' },
+    Date.now(),
+    data.sharedPins,
+  ).filter((r) => r.pinType !== 'animal' && !!r.coordinate);
+  const places = rows.map((r) => ({ id: r.id, title: r.title, coordinate: r.coordinate!, weight: 1 }));
+  const sectors = clusterPlaces(places, 0.16).sort((a, b) => b.members.length - a.members.length);
+  const open = (id: string) => {
+    c.setValue('mapKind', 'report');
+    c.setValue('reportId', id);
+    c.setValue('evidenceIndex', '0');
+    c.go('562:828');
+  };
   return (
-    <Frame id="311:1093" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="311:1134" box={[102, 69, 190, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="311:1135" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/9e88c.svg')} />
-      <Copy node="311:1138" box={[124, 77, 146, 26]} text={"Pollution Heatmap"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":20,"lineHeight":25.4,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="311:1135" box={[23, 69, 43, 43]} to="back" label={"Back"} />
-      <AreaList overview/>
+    <Frame id="311:1093" width={393} height={852} background="#fff">
+      <FlowSection top={69}>
+        <View style={styles.actions}>
+          <SmallButton label="Back" onPress={c.back} />
+          <Text style={styles.heading}>Pollution heatmap</Text>
+        </View>
+        <View style={styles.actions}>
+          {[
+            ['7', '7 days'],
+            ['30', '30 days'],
+            ['', 'All time'],
+          ].map(([key, title]) => (
+            <SmallButton key={title} label={title} selected={days === key} onPress={() => setDays(key)} />
+          ))}
+        </View>
+        <View style={styles.actions}>
+          <SmallButton label="All levels" selected={!urgent} onPress={() => setUrgent(false)} />
+          <SmallButton label="Urgent" selected={urgent} onPress={() => setUrgent(true)} />
+        </View>
+        <View style={{ height: 300, borderRadius: 14, overflow: 'hidden', backgroundColor: '#e5f4f8' }}>
+          <OceanMap places={places} density onSelect={open} />
+        </View>
+        <Text style={styles.body}>
+          {places.length} mapped reports · Darker areas contain more reports.
+        </Text>
+        <Text style={styles.heading}>Areas with the most reports</Text>
+        {sectors.map((g) => (
+          <ListRow
+            key={g.key}
+            title={g.coordinate.latitude.toFixed(2) + '°, ' + g.coordinate.longitude.toFixed(2) + '°'}
+            description={g.members.length + ' reports'}
+          >
+            <View style={styles.actions}>
+              {g.members.map((m) => (
+                <SmallButton key={m.id} label={m.title} onPress={() => open(m.id)} />
+              ))}
+            </View>
+          </ListRow>
+        ))}
+        {sectors.length === 0 && (
+          <Text style={styles.body}>
+            {loading ? 'Loading reports…' : 'No mapped pollution reports for these filters.'}
+          </Text>
+        )}
+      </FlowSection>
     </Frame>
   );
 }

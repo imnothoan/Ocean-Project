@@ -117,7 +117,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
   const needsOrigin = !!(events ? draft.eventRadius || draft.eventSort === 'distance' : draft.mapRadius);
   const count = events
     ? upcomingEvents(data.events, draft).length
-    : mapItems(data.reports, data.events, draft).length;
+    : mapItems(data.reports, data.events, draft, Date.now(), data.sharedPins).length;
   async function apply(dismiss: (after?: () => void) => void) {
     if (busy) return;
     setBusy(true);

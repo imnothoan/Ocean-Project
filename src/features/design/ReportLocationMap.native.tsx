@@ -19,7 +19,14 @@ export default function ReportLocationMap({ location, onPick }: ReportLocationPr
       initialRegion={{ latitude: 16.06, longitude: 108.24, latitudeDelta: 0.13, longitudeDelta: 0.11 }}
       onPress={onPick ? (e) => onPick(e.nativeEvent.coordinate) : undefined}
     >
-      {coordinate && <Marker coordinate={coordinate} />}
+      {coordinate && (
+        <Marker
+          coordinate={coordinate}
+          draggable={!!onPick}
+          title="Selected location"
+          onDragEnd={onPick ? (e) => onPick(e.nativeEvent.coordinate) : undefined}
+        />
+      )}
     </MapView>
   );
 }
