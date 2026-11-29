@@ -128,8 +128,5 @@ export function additionalBindings(
           'Ocean Project · No recorded impact yet.',
       ),
     );
-  if (id === '1581:1764')
-    action(c, ['1581:1776'], () =>
-      share('My Ocean Project pledge: $' + (v.amount || '0') + ' (awaiting payment).'),
-    );
+
 }

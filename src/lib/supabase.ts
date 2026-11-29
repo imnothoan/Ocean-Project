@@ -509,7 +509,7 @@ export async function createDonation(
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) {
-    return { data: null, error: userError ?? new Error('You must be signed in to record a donation.') };
+    return { data: null, error: userError ?? new Error('You must be signed in to save a pledge.') };
   }
 
   const saved = await supabase
@@ -521,15 +521,15 @@ export async function createDonation(
       amount,
       campaign,
       note,
-      status: 'pending',
+      status: 'pledged',
       donor_id: userData.user.id,
     })
-    .select()
+    .select('id,amount,campaign,donor_name,note,status,created_at')
     .single();
   if (saved.error?.code === '23505' && requestId) {
     return supabase
       .from('donations')
-      .select()
+      .select('id,amount,campaign,donor_name,note,status,created_at')
       .eq('id', requestId)
       .eq('donor_id', userData.user.id)
       .single();

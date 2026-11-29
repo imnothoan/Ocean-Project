@@ -31,12 +31,11 @@ import { CommunityProvider } from './CommunityContext';
 import { review } from './review';
 import { reports } from './reports';
 import { events } from './events';
-import { donations } from './donations';
+import { donations, selectedPledge } from './donations';
 import { useProjectData } from './useProjectData';
 import { action, type Controller, type Values } from './workflow';
 import { catalogBindings } from './GuideCatalog';
 import { impactBindings } from './Impact';
-import { fundraising } from './Fundraising';
 import { learning } from './Learning';
 import { volunteer, lessons } from './volunteer';
 import { additionalBindings } from './interactions';
@@ -298,9 +297,9 @@ function Navigation() {
     }
     if (
       to === '1581:1986' &&
-      !data.pledges.some((p) => p.id === v.pledgeId && p.status === 'confirmed')
+      !['pledged', 'pending', 'confirmed'].includes(selectedPledge(v, data.pledges)?.status ?? '')
     ) {
-      setNotice('Chứng nhận được cấp sau khi thanh toán được xác nhận.');
+      setNotice('Chọn một cam kết đã lưu trong lịch sử.');
       return;
     }
     if (
@@ -382,14 +381,13 @@ function Navigation() {
   community(c, data.items, data.profile);
   reports(c, data.reports, data.notifications);
   events(c, data.events, data.registrations, data.messages, data.checkins, data.recaps);
-  donations(c, data.pledges);
+  donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth, setNotice);
   review(c, data.reports);
   volunteer(c, data);
   learning(c, data);
   catalogBindings(c);
   impactBindings(c, data);
-  fundraising(c, data);
   account(c, data, () => setAuth(true));
   if (id === '666:3592') action(c, ['721:360'], () => (session ? setSaved(true) : setAuth(true)));
   if (fontError)

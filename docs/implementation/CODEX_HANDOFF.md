@@ -2,7 +2,7 @@
 
 ## Trạng thái ngày 27 tháng 11 năm 2026
 
-Nhánh `main` dùng Expo SDK 58, đã xuất iOS, Android và web. Đã nối tài khoản, cộng đồng, báo cáo, sự kiện, tập huấn, phân tích và hồ sơ với Supabase, và đối chiếu 21 migration với project của lớp. Luồng ghi cam kết quyên góp vẫn chờ nhà cung cấp thanh toán. Có bằng chứng giao diện web cho 116 màn hình và 5 trạng thái logo. Kiểm thử nghiệm thu Expo Go trên thiết bị thật đang chờ.
+Nhánh `main` dùng Expo SDK 58, đã xuất iOS, Android và web. Đã nối tài khoản, cộng đồng, báo cáo, sự kiện, tập huấn, phân tích và hồ sơ với Supabase, và đối chiếu 21 migration với project của lớp. Donate dùng cam kết ủng hộ theo phạm vi bài nộp. Có bằng chứng giao diện web cho 116 màn hình và 5 trạng thái logo. Kiểm thử nghiệm thu Expo Go trên thiết bị thật đang chờ.
 
 [Kết quả và cách thử](VERIFICATION.md) · [Ảnh chụp ứng dụng](VISUAL_REVIEW.pdf) · [Tìm bằng node ID](SCREEN_CHECKS.csv)
 
@@ -70,7 +70,7 @@ Client dùng publishable key. Tài liệu người dùng gửi trước đó có
 - Kết quả native export và Expo Doctor mới nhất được ghi ở phần kiểm tra cuối tài liệu này.
 - Phiên trước chưa có thiết bị thật hoặc simulator để xác minh ứng dụng trong Expo Go. Quyền camera, ảnh, vị trí, bàn phím, safe area, Android back và khôi phục phiên cần chạy thử trên thiết bị.
 - Chưa kiểm thử vòng đời tài khoản thật bằng email xác nhận và khôi phục mật khẩu.
-- Luồng quyên góp hiện tạo bản ghi pending. Tích hợp nhà cung cấp thanh toán, webhook xác nhận và cấp chứng nhận thanh toán còn đang chờ.
+- Donate lưu trạng thái pledged theo tài khoản. Số tiền là USD. Lịch sử cũ giữ trạng thái gốc. Giấy ghi nhận lấy số tiền, ngày và mã từ bản ghi đã lưu.
 
 ## Ưu tiên cho phiên Codex tiếp theo
 

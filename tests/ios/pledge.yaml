@@ -1,0 +1,36 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- scrollUntilVisible:
+    element: "Coastal cleanup pledge board"
+    direction: DOWN
+- tapOn: "Coastal cleanup pledge board"
+- assertVisible: "About this campaign"
+- takeScreenshot: flow-1581-1458
+- tapOn:
+    id: "1581:1459"
+- tapOn: "^\\$5$"
+- tapOn:
+    id: "1581:1626"
+- assertVisible: "Pledge details"
+- takeScreenshot: flow-1581-1655
+- tapOn:
+    id: "1581:1682"
+- assertVisible: "Pledged amount"
+- takeScreenshot: flow-1581-1711
+- tapOn:
+    id: "1581:1733"
+- extendedWaitUntil:
+    visible: "Thank you for your pledge"
+    timeout: 30000
+- takeScreenshot: flow-1581-1764
+- tapOn:
+    id: "1581:1773"
+- assertVisible: "Pledge acknowledgment"
+- takeScreenshot: flow-1581-1986
+- scrollUntilVisible:
+    element: "My pledge history"
+    direction: DOWN
+- tapOn: "My pledge history"
+- assertVisible: "1 pledge"
+- takeScreenshot: flow-1581-1920

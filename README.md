@@ -4,7 +4,7 @@ Dev by: ChatGPT, Gemini, Copilot,....
 
 Ứng dụng React Native cho bài tập UX/UI, chuyển từ thiết kế BlueCitizen của tác giả trong Figma. Nhánh hiện tại dùng Expo SDK 58 và có 116 bố cục màn hình riêng cùng 5 trạng thái logo.
 
-Đã có ảnh đối chiếu Figma và kịch bản chạy trên web cho 116 màn hình và 5 trạng thái logo. Việc nghiệm thu bằng Expo Go trên điện thoại thật còn đang chờ. Quyên góp hiện ghi nhận cam kết chờ thanh toán.
+Đã có ảnh đối chiếu Figma và kịch bản chạy trên web cho 116 màn hình và 5 trạng thái logo. Việc nghiệm thu bằng Expo Go trên điện thoại thật còn đang chờ. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
 [Xem ảnh giao diện và mở từng frame Figma](docs/implementation/VISUAL_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
 

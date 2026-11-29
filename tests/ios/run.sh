@@ -73,6 +73,7 @@ native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" ||
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    native_flow pledge --test-output-dir "$artifacts" "$repo/tests/ios/pledge.yaml" || status=1
     python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
     native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1
   else

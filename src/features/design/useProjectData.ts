@@ -25,7 +25,8 @@ export type Campaign = {
   id: string;
   name: string;
   category: string;
-  goal_usd: number;
+  goal_usd: number | null;
+  image_key: string | null;
   description: string;
   organizer: string;
   cover_url: string | null;
@@ -122,7 +123,7 @@ async function readProject(session: Session | null, eventId: string, chat: boole
         ...mapQueries,
         campaigns: supabase
           .from('fundraising_campaigns')
-          .select('id,name,category,goal_usd,description,organizer,cover_url')
+          .select('id,name,category,goal_usd,description,organizer,cover_url,image_key')
           .order('published_at', { ascending: false })
           .then(result),
         badgeMetrics: uid
@@ -167,7 +168,7 @@ async function readProject(session: Session | null, eventId: string, chat: boole
         pledges: uid
           ? supabase
               .from('donations')
-              .select('id,amount,campaign,status,created_at')
+              .select('id,amount,campaign,donor_name,note,status,created_at')
               .eq('donor_id', uid)
               .order('created_at', { ascending: false })
               .then(result)

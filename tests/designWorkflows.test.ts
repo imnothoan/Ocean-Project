@@ -1,5 +1,5 @@
 import { beforeEach,describe,expect,it,vi } from 'vitest';
-import { donations } from '../src/features/design/donations';
+import { donations, pledgeAmount, selectedPledge } from '../src/features/design/donations';
 import { reports } from '../src/features/design/reports';
 import { events } from '../src/features/design/events';
 import type { Controller } from '../src/features/design/workflow';
@@ -31,18 +31,23 @@ describe('Native form actions',()=>{
   services.submitReportWithEvidence.mockResolvedValue({data:{id:'saved-id'},error:null});const {c,click}=harness('230:1425',{observation:'Plastic',reportLocation:'Beach',waste:'Plastic'});
   reports(c,[],[]);await click('1253:3038');expect(c.values.reportId).toBe('saved-id');expect(c.go).toHaveBeenCalledWith('230:1402');
  });
- it('rejects an invalid pledge amount before selecting a provider',async()=>{
-  const {c,click}=harness('1581:1601',{amount:'-1'});donations(c,[]);
+ it('rejects an invalid pledge amount before continuing to supporter details',async()=>{
+  const {c,click}=harness('1581:1601',{amount:'-1'});donations(c);
   await expect(click('1581:1626')).rejects.toThrow();expect(c.go).not.toHaveBeenCalled();
  });
- it('shows a pending pledge after the database confirms it',async()=>{
-  services.createDonation.mockResolvedValue({data:{id:'pledge-1'},error:null});const {c,click}=harness('1581:1711',{campaignId:'task-campaign',campaign:'Class fundraiser',amount:'5',payment:'MoMo'});
-  donations(c,[]);await click('1581:1733');expect(c.values.pledgeId).toBe('pledge-1');expect(c.go).toHaveBeenCalledWith('1581:1764');
-  const receipt=harness('1581:1764');donations(receipt.c,[]);expect(receipt.c.binding.labels['1581:1779']).toContain('No payment');
+ it('opens an acknowledgment only for the saved pledge',async()=>{
+  services.createDonation.mockResolvedValue({data:{id:'pledge-1'},error:null});const {c,click}=harness('1581:1711',{campaignId:'task-campaign',campaign:'Class fundraiser',amount:'5'});
+  donations(c);await click('1581:1733');expect(c.values.pledgeId).toBe('pledge-1');expect(c.go).toHaveBeenCalledWith('1581:1764');
+  expect(selectedPledge(c.values,[])?.id).toBe('pledge-1');
+  await click('1581:1733');expect(services.createDonation).toHaveBeenCalledTimes(1);
+ });
+ it('accepts cents and rejects invalid precision or values outside the database range',()=>{
+  expect(pledgeAmount('2,50')).toBe(2.5);expect(pledgeAmount('.01')).toBe(.01);
+  for(const a of ['1.005','NaN','1e4','0','10000000000','-5'])expect(()=>pledgeAmount(a)).toThrow();
  });
  it('does not confirm a pledge when the network request fails',async()=>{
   services.createDonation.mockResolvedValue({data:null,error:new Error('Unavailable')});const {c,click}=harness('1581:1711',{campaignId:'task-campaign',campaign:'Class fundraiser',amount:'5'});
-  donations(c,[]);await expect(click('1581:1733')).rejects.toThrow('Unavailable');expect(c.go).not.toHaveBeenCalled();
+  donations(c);await expect(click('1581:1733')).rejects.toThrow('Unavailable');expect(c.go).not.toHaveBeenCalled();
  });
  it('does not open a check-in certificate after a rejected code',async()=>{
   services.recordEventCheckIn.mockResolvedValue({data:null,error:new Error('Incorrect code')});const {c,click}=harness('258:1135',{eventId:'e1',checkinCode:'wrong'});

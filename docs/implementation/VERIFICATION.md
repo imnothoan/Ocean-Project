@@ -4,6 +4,12 @@
 
 [Mã nguồn ứng dụng đã kiểm tra · 48206f6](https://github.com/imnothoan/Ocean-Project/commit/48206f6b093d1d40da76afe42c86396d00f7a5a8) · [Xem 50 trang ảnh giao diện](VISUAL_REVIEW.pdf) · [Tra cứu bằng Figma node ID hoặc tên component](SCREEN_CHECKS.csv) · [Mở trang High-Fidelity](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=101-2721)
 
+## Luồng cam kết của bài nộp
+
+Trên giao diện ở chiều rộng 414 và 320 điểm, một tài khoản mới đăng ký bằng mật khẩu, lưu một cam kết có tên và lời nhắn, lọc lịch sử theo ngày, đăng xuất rồi đăng nhập lại. Cả hai lần thử đều mở đúng mã cam kết sau khi đăng nhập lại. Các lần ghi dùng GoTrue, PostgREST và PostgreSQL thật của môi trường kiểm thử riêng. Kiểm tra quyền trên project của lớp xác nhận thành viên khác không đọc được cam kết riêng, và thành viên không thể tự đánh dấu đã thanh toán. Các tác vụ thử quyền được hoàn tác.
+
+[Kiểm thử giao diện cam kết](../../tests/web/pledges.py) · [Kiểm thử quyền trong database](../../tests/sql/campaign_pledges.sql)
+
 ## Cách xem và chạy
 
 - Tải PDF rồi bấm vào ảnh để mở đúng frame Figma. Phụ lục có ảnh khi gửi báo cáo kèm hai ảnh, bình luận, điểm danh, ghi tổng kết và dùng app ở bốn chiều rộng.
@@ -67,7 +73,6 @@ python tests/web/smoke.py http://localhost:8081
 
 - Chạy trên Expo Go bằng iPhone và Android để đối chiếu font, màn hình khuyết, bàn phím, thư viện ảnh, hộp xin quyền GPS, camera quét QR và chia sẻ tệp. GPS và quyền từ chối đã được thử trên trình duyệt. Kiểm thử điểm danh bằng mã đã thành công.
 - Đối chiếu trên thiết bị các màn có chênh lệch lớn ở danh sách sự kiện cá nhân, tổng kết sự kiện, bản đồ và phân tích. Những màn này thay hình và số mẫu bằng dữ liệu của tài khoản.
-- Thiết lập nhà cung cấp thanh toán và xác thực thông báo phía máy chủ trước khi thu tiền thật. Bước xét duyệt tự động đã từ chối thay đổi cho phép khách xem tổng tiền và số người quyên góp. Thay đổi này chưa được triển khai. Mỗi tài khoản xem được lịch sử riêng.
 - 29 ảnh mẫu từng được giữ lại ở bước xét duyệt công khai. Những vị trí đã có nguồn dữ liệu dùng ảnh tải lên theo quyền. Các vị trí chưa có ảnh hiển thị trạng thái trống hoặc chữ cái đại diện. Một số trường thông tin thiết bị và bằng chứng chưa có nguồn đo. Danh sách node gốc được giữ trong hồ sơ bàn giao.
 
 [Danh sách trường và ảnh đã xử lý](PUBLICATION_GAPS.json)

@@ -156,7 +156,7 @@ export function EventsHomeScreen() {
         <View style={s.wrap}>{events.slice(1, v.eventShowAll ? undefined : 3).map((e) => card(e))}</View>
       )}
       <View style={s.row}>
-        <Text style={s.title}>Donation campaigns</Text>
+        <Text style={s.title}>Pledge campaigns</Text>
         {link('View all', () => c.go('1581:1359'))}
       </View>
       {data.campaigns.slice(0, 2).map((campaign) => (
