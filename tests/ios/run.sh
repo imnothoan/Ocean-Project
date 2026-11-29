@@ -43,6 +43,17 @@ mkdir -p "$app"
 tar xzf "$scratch/expo.tgz" -C "$app"
 test -f "$app/Info.plist"
 xcrun simctl install "$device" "$app"
+# A fresh Expo Go install shows its own developer-menu tutorial above the first app screen.
+# These are Expo SDK 58 DevMenuPreferences, scoped to the disposable simulator's app container.
+preferences="$(xcrun simctl get_app_container "$device" host.exp.Exponent data)/Library/Preferences"
+mkdir -p "$preferences"
+prefs="$preferences/host.exp.Exponent.plist"
+[[ -f "$prefs" ]] || plutil -create binary1 "$prefs"
+for setting in EXDevMenuIsOnboardingFinished:true EXDevMenuShowsAtLaunch:false EXDevMenuShowFloatingActionButton:false; do
+  key=${setting%:*}
+  value=${setting#*:}
+  /usr/libexec/PlistBuddy -c "Set :$key $value" "$prefs" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$key bool $value" "$prefs"
+done
 cd "$artifacts"
 maestro --device "$device" test --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml"
 

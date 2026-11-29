@@ -1,6 +1,6 @@
 appId: host.exp.Exponent
 ---
-- openLink: "exp://127.0.0.1:8081/--/frame/240-442"
+- openLink: "exp://127.0.0.1:8081/--/frame/240-442?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1"
 - tapOn:
     text: "^Open$"
     retryTapIfNoChange: true
@@ -17,6 +17,31 @@ appId: host.exp.Exponent
 - assertVisible: "Achievements"
 - tapOn: "Cleanup"
 - takeScreenshot: badges-cleanup
+- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
+- extendedWaitUntil:
+    visible:
+      id: "403:2819"
+    timeout: 40000
+- takeScreenshot: map-home
+- tapOn:
+    id: "403:2819"
+- assertVisible: "Map filters"
+- tapOn: "Cleaned up"
+- tapOn: "Cancel"
+- tapOn:
+    id: "403:2802"
+- assertVisible: "Map legend"
+- takeScreenshot: map-legend
+- tapOn: "Close"
+- tapOn: "Events"
+- tapOn:
+    id: "258:484"
+- assertVisible: "Event filters"
+- tapOn: "Moderate"
+- takeScreenshot: event-filters
+- tapOn: "Apply.*"
+- assertVisible: "No matching events"
+- tapOn: "Clear filters"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Chào mừng trở lại"
 - tapOn: "Chưa có tài khoản.*Đăng ký"
