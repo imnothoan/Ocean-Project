@@ -20,7 +20,6 @@ import { AfacadFlux_600SemiBold } from '@expo-google-fonts/afacad-flux/600SemiBo
 import { AfacadFlux_700Bold } from '@expo-google-fonts/afacad-flux/700Bold';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { Jomhuria_400Regular } from '@expo-google-fonts/jomhuria/400Regular';
 import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand/400Regular';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
@@ -107,7 +106,6 @@ const fonts = {
   AfacadFlux_700Bold,
   Inter_400Regular,
   Inter_700Bold,
-  Jomhuria_400Regular,
   PatrickHand_400Regular,
 };
 
@@ -253,14 +251,14 @@ function Navigation() {
   }, []);
   const introIndex = intro.indexOf(id);
   useEffect(() => {
-    if (introIndex < 0 || !loaded || auth) return;
+    if (introIndex < 0 || !loaded || !restored || auth) return;
     const t = setTimeout(
       () =>
         setStack((old) => (old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old)),
       introIndex === 4 ? 450 : 180,
     );
     return () => clearTimeout(t);
-  }, [introIndex, loaded, auth, id]);
+  }, [introIndex, loaded, restored, auth, id]);
 
   function go(to: string) {
     if (currentUser.current !== uid) return;
@@ -385,7 +383,7 @@ function Navigation() {
         <Text>{fontError.message}</Text>
       </View>
     );
-  if (!loaded || !restored)
+  if (introIndex !== 0 && (!loaded || !restored))
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#3DAEBC" />

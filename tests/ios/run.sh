@@ -17,9 +17,10 @@ cleanup() {
   rm -rf "$scratch"
 }
 trap cleanup EXIT
-CI=1 RAYON_NUM_THREADS=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 npx --no-install expo start --go --localhost --port 8081 --no-dev --max-workers 2 > "$artifacts/metro.log" 2>&1 &
+CI=1 RAYON_NUM_THREADS=1 EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 npx --no-install expo start --go --localhost --port 8081 --no-dev --minify --max-workers 2 > "$artifacts/metro.log" 2>&1 &
 metro=$!
-for ((i=0;i<90;i++)); do
+for ((i=0;i<180;i++)); do
+  kill -0 "$metro" 2>/dev/null || break
   if curl -fsS http://127.0.0.1:8081/status 2>/dev/null | grep -q 'packager-status:running'; then break; fi
   sleep 1
 done
