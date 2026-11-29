@@ -81,7 +81,7 @@ export function Q20Screen() {
           testID="1378:689"
           accessibilityRole="button"
           accessibilityLabel="Notifications"
-          onPress={() => c.go('1358:343')}
+          onPress={() => c.go('230:2075')}
           style={s.circle}
         >
           <Image source={icons.bell} style={s.smallIcon} />
@@ -246,7 +246,7 @@ export function Q20Screen() {
                 style={s.layer}
                 onPress={() => dismiss(() => c.go('311:1093'))}
               >
-                <Text style={s.name}>Pollution heatmap</Text>
+                <Text style={s.name}>Report density</Text>
               </Pressable>
             </View>
           )}

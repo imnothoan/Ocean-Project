@@ -5,7 +5,7 @@ import { Artwork, Copy, Frame, Link, Surface } from '../components';
 export function Q21Screen() {
   return (
     <Frame id="403:2866" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="403:2982" box={[22, 114, 123, 24]} text={"Nearby Reports"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0f172a","textAlign":"left"}} />
+      <Copy node="403:2982" box={[22, 114, 123, 24]} text={"Map locations"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0f172a","textAlign":"left"}} />
       <Surface node="403:2984" box={[253, 114, 116, 28]} fill={"#ffffff"} radius={18} stroke={[1,"rgba(0,0,0,0.2)"]} />
       <Copy node="403:2985" box={[288, 116, 66, 23]} text={"Map View"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"right"}} />
       <Artwork node="403:2986" box={[271, 120, 18, 16]} source={require('../../../../assets/figma/mobile/cc36a.svg')} />

@@ -13,9 +13,28 @@ import type { Values } from './workflow';
 export async function currentMapLocation() {
   const access = await Location.requestForegroundPermissionsAsync();
   if (!access.granted)
-    throw new Error('Allow location to use distance, or choose Any distance and Soonest.');
-  const fix = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-  return formatCoordinates(fix.coords);
+    throw new Error('Location access is off. You can choose a point on the map or browse without distance.');
+  const cached = await Location.getLastKnownPositionAsync({ maxAge: 60000, requiredAccuracy: 50 }).catch(() => null);
+  if (cached) return formatCoordinates(cached.coords);
+  const timeoutMessage = 'A location fix is taking too long. Try again outdoors or choose a point on the map.';
+  return new Promise<string>((resolve, reject) => {
+    let finished = false;
+    let subscription: Location.LocationSubscription | undefined;
+    function stop() {
+      finished = true;
+      clearTimeout(timer);
+      subscription?.remove();
+    }
+    const timer = setTimeout(() => { stop(); reject(new Error(timeoutMessage)); }, 15000);
+    Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced }, fix => {
+      if (!finished) { stop(); resolve(formatCoordinates(fix.coords)); }
+    }, reason => {
+      if (!finished) { stop(); reject(new Error(reason)); }
+    }).then(value => {
+      subscription = value;
+      if (finished) value.remove();
+    }).catch(error => { if (!finished) { stop(); reject(error); } });
+  });
 }
 type Option = string | [string, string];
 function Options({

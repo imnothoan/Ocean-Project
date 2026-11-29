@@ -12,8 +12,8 @@ export function Q22Screen() {
   const { c, data } = useLiveData();
   const event =
     c.values.mapKind === 'event' ? data.events.find((e) => e.id === c.values.eventId) : undefined;
-  const report = event ? undefined : data.reports.find((r) => r.id === c.values.reportId);
-  const shared = !event && !report ? data.sharedPins.find((r) => r.id === c.values.reportId) : undefined;
+  const report = c.values.mapKind === 'report' ? data.reports.find(r => r.id === c.values.reportId) : undefined;
+  const shared = c.values.mapKind === 'report' && !report ? data.sharedPins.find((r) => r.id === c.values.reportId) : undefined;
   const observation = data.observations.find(
     (o) => o.id === c.values.reportId && c.values.mapKind === 'observation',
   );
@@ -95,6 +95,7 @@ export function Q22Screen() {
             )}
             <Text style={s.title}>{row.title}</Text>
             <Text style={s.text}>{row.location}</Text>
+            {(shared || observation?.kind === 'wildlife') && <Text style={s.text}>This pin marks an approximate area.</Text>}
             <Text style={s.text}>Maps will calculate the route and travel time.</Text>
             <View style={s.row}>
               <SmallButton
@@ -114,7 +115,7 @@ export function Q22Screen() {
           </>
         ) : (
           <>
-            <Text style={s.text}>Choose a report or event for directions.</Text>
+            <Text style={s.text}>Choose a mapped location to get directions.</Text>
             <SmallButton label="View activities" onPress={() => c.go('403:2866')} />
           </>
         )}

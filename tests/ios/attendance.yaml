@@ -1,0 +1,42 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/258-906"
+- extendedWaitUntil:
+    visible: "Coast survey practice"
+    timeout: 30000
+- tapOn: "^Check-in$"
+- tapOn:
+    id: "258:1146"
+- inputText: ${QA_EVENT_CODE}
+- hideKeyboard
+- tapOn:
+    id: "258:1139"
+- extendedWaitUntil:
+    visible:
+      id: "frame-258:1177"
+    timeout: 30000
+- takeScreenshot: flow-258-1177
+- scrollUntilVisible:
+    element:
+      id: "258:1193"
+    direction: DOWN
+- tapOn:
+    id: "258:1193"
+- assertVisible:
+    id: "frame-258:1450"
+- takeScreenshot: flow-258-1450
+- openLink: "exp://127.0.0.1:8081/--/frame/230-1379"
+- tapOn: ".*Reviewed shoreline observation.*"
+- scrollUntilVisible:
+    element: "View impact"
+    direction: DOWN
+- tapOn: "View impact"
+- assertVisible:
+    id: "frame-1253:517"
+- takeScreenshot: flow-1253-517
+- openLink: "exp://127.0.0.1:8081/--/frame/240-442"
+- tapOn:
+    id: "levelProgressLink"
+- assertVisible:
+    id: "frame-670:5193"
+- takeScreenshot: flow-670-5193

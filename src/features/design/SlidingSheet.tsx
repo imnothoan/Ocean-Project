@@ -84,8 +84,9 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
     [animate, onClose],
   );
   const sign = top ? -1 : 1;
-  const responder = (handle: boolean) =>
+  const responder = (handle: boolean, grab = false) =>
     PanResponder.create({
+      onStartShouldSetPanResponder: () => grab,
       onMoveShouldSetPanResponderCapture: (_, g) => {
         if (closing.current || sign * g.dy < 10 || Math.abs(g.dy) < Math.abs(g.dx) * 1.5) return false;
         if (handle) return true;
@@ -109,6 +110,11 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
     });
   const drag = responder(false);
   const handle = responder(true);
+  const grip = (
+    <View testID="sheet-grip" accessible={false} style={s.gripArea} {...responder(true, true).panHandlers}>
+      <View style={s.grip} />
+    </View>
+  );
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [sign * extent, 0] });
   return (
     <Modal
@@ -147,13 +153,13 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
             top ? s.top : s.bottom,
             {
               maxHeight: height - (top ? insets.bottom + 42 : insets.top + 36),
-              paddingTop: top ? insets.top + 8 : 8,
-              paddingBottom: top ? 12 : Math.max(insets.bottom, 12),
+              paddingTop: top ? insets.top + 8 : 0,
+              paddingBottom: top ? 0 : Math.max(insets.bottom, 12),
               transform: [{ translateY }],
             },
           ]}
         >
-          {!top && <View accessible={false} style={s.grip} />}
+          {!top && grip}
           <View testID="sheet-header" style={s.header} {...handle.panHandlers}>
             <Text accessibilityRole="header" style={s.title}>
               {title}
@@ -187,15 +193,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
             {children(dismiss)}
           </ScrollView>
           {footer && <View style={s.footer}>{footer(dismiss)}</View>}
-          {top && (
-            <View
-              testID="sheet-grip"
-              style={{ paddingTop: 10, paddingBottom: 6 }}
-              {...handle.panHandlers}
-            >
-              <View style={s.grip} />
-            </View>
-          )}
+          {top && grip}
         </Animated.View>
       </View>
     </Modal>
@@ -212,6 +210,7 @@ const s = StyleSheet.create({
   },
   top: { borderBottomLeftRadius: 22, borderBottomRightRadius: 22 },
   bottom: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+  gripArea: { minHeight: 42, justifyContent: 'center', flexShrink: 0 },
   grip: { alignSelf: 'center', height: 5, width: 52, borderRadius: 4, backgroundColor: '#096477' },
   header: {
     flexDirection: 'row',

@@ -4,6 +4,7 @@ import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { periodLabel, visibleMapItems, type MapItem } from './mapResults';
 import { ReportEvidence } from './ReportEvidence';
 import { supabase } from '../../lib/supabase';
+import { currentMapLocation } from './FilterPanels';
 
 export function MapList() {
   const { c, data, loading } = useLiveData(),
@@ -18,6 +19,15 @@ export function MapList() {
   }
   return (
     <FlowSection top={155}>
+      <View style={styles.actions}>
+        <SmallButton label="By date" selected={v.mapSort !== 'distance'} onPress={() => c.setValue('mapSort', '')} />
+        <SmallButton label="Nearest to me" selected={v.mapSort === 'distance'} onPress={() =>
+          c.run(async () => {
+            const location = await currentMapLocation();
+            c.setValue('mapOrigin', location);
+            c.setValue('mapSort', 'distance');
+          })} />
+      </View>
       <View style={styles.actions}>
         {[
           ['', 'All'],
@@ -42,7 +52,7 @@ export function MapList() {
             r.category,
             r.location,
             periodLabel(r.date),
-            r.distance == null ? '' : r.distance.toFixed(1) + ' km',
+            r.distance == null ? '' : (r.approximate ? '≈ ' : '') + r.distance.toFixed(1) + ' km',
             r.status,
           ]
             .filter(Boolean)
@@ -70,7 +80,7 @@ export function MapList() {
         </ListRow>
       ))}
       {!rows.length && (
-        <Text style={styles.body}>{loading ? 'Loading…' : 'No matching reports or events.'}</Text>
+        <Text style={styles.body}>{loading ? 'Loading…' : 'No locations match these filters.'}</Text>
       )}
     </FlowSection>
   );

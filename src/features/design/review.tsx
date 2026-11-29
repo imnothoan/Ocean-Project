@@ -68,7 +68,7 @@ export function review(c: Controller, rows: OceanReport[]) {
       });
       b.replacements['692:833'] = <ReportLocationMap location={report?.location || ''} />;
       for (const n of ['692:835', '692:836', '692:867', '692:862']) b.hidden.add(n);
-      action(c, ['692:841'], () => c.go('403:3026'));
+      action(c, ['692:841'], () => { c.setValue('mapKind', 'report'); c.go('403:3026'); });
     } else {
       Object.assign(b.labels, {
         '562:839':

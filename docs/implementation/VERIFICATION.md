@@ -4,6 +4,12 @@
 
 [Mã nguồn ứng dụng đã kiểm tra · 48206f6](https://github.com/imnothoan/Ocean-Project/commit/48206f6b093d1d40da76afe42c86396d00f7a5a8) · [Xem 50 trang ảnh giao diện](VISUAL_REVIEW.pdf) · [Tra cứu bằng Figma node ID hoặc tên component](SCREEN_CHECKS.csv) · [Mở trang High-Fidelity](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=101-2721)
 
+## Bản đồ và bảng lọc
+
+Ở 320 và 414 điểm, bài thử dùng thao tác chạm và vuốt lên tay nắm của bảng Sự kiện, vuốt xuống trên bảng Bản đồ và xác nhận lựa chọn nháp được bỏ. Áp dụng và xóa bộ lọc thay đổi danh sách. Sau khi cấp quyền vị trí, danh sách xếp đủ 13 quan trắc nghiên cứu ở Đà Nẵng theo khoảng cách và mở được màn chỉ đường. Phép thử này chạy trên Chromium di động với dịch vụ Supabase riêng.
+
+[Kiểm thử thao tác và khoảng cách](../../tests/web/map_events.py)
+
 ## Luồng cam kết của bài nộp
 
 Trên giao diện ở chiều rộng 414 và 320 điểm, một tài khoản mới đăng ký bằng mật khẩu, lưu một cam kết có tên và lời nhắn, lọc lịch sử theo ngày, đăng xuất rồi đăng nhập lại. Cả hai lần thử đều mở đúng mã cam kết sau khi đăng nhập lại. Các lần ghi dùng GoTrue, PostgREST và PostgreSQL thật của môi trường kiểm thử riêng. Kiểm tra quyền trên project của lớp xác nhận thành viên khác không đọc được cam kết riêng, và thành viên không thể tự đánh dấu đã thanh toán. Các tác vụ thử quyền được hoàn tác.

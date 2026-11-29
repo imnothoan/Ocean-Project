@@ -14,7 +14,7 @@ import { action, choices, field, required, result, type Controller } from './wor
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { eventStart, localDateKey, localTime } from './eventDates';
 import { pickPhoto, type Photo } from './media';
-import { eventPhotoUrl, withEventPhoto } from './eventPhotos';
+import { withEventPhoto } from './eventPhotos';
 import type { Attendance } from './useProjectData';
 
 export type Registration = {
@@ -73,30 +73,7 @@ export function events(
   if (id === '564:290') action(c, ['organizerBack'], c.back);
   if (id === '258:735') {
     const closed = !!selected && (!!selected.ended_at || Date.parse(selected.event_date) <= Date.now());
-    Object.assign(b.labels, {
-      '258:737': selected?.title || 'Select an event',
-      '258:738': selected?.category || '',
-      '258:740': eventDate(selected),
-      '258:741': selected?.location || '',
-      '258:743': selected?.description || '',
-      '258:746': owner ? 'You' : 'Community organizer',
-      '258:747': '',
-      '258:748': selected?.capacity ? selected.capacity + ' places' : 'Open capacity',
-      '712:755': '',
-      '712:759': '',
-      '258:752': owner
-        ? 'Manage event'
-        : checked
-          ? 'View certificate'
-          : mine
-            ? 'My registration'
-            : closed
-              ? 'View recap'
-              : 'Register for event',
-    });
-    for (const n of ['712:756', '712:757', '258:749', '258:750']) b.hidden.add(n);
-    const image = eventPhotoUrl(selected?.cover_path);
-    if (image) b.images['258:763'] = image;
+    b.labels['258:752'] = owner ? 'Manage event' : checked ? 'View certificate' : mine ? 'My registration' : closed ? 'View recap' : 'Register for event';
     action(c, ['258:751', '258:752'], () =>
       open(
         selected,

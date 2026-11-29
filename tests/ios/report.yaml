@@ -1,0 +1,41 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/230-1093"
+- tapOn:
+    id: "230:2160"
+- takeScreenshot: flow-230-1213
+- tapOn:
+    id: "242:4668"
+- tapOn: "Address or coordinates"
+- inputText: "16.0600, 108.2400"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Confirm location"
+    direction: DOWN
+- tapOn: "Confirm location"
+- tapOn:
+    id: "242:4827"
+- tapOn:
+    id: "242:4855"
+- tapOn:
+    id: "242:4882"
+- tapOn:
+    id: "242:4927"
+- tapOn:
+    id: "242:4968"
+- inputText: "Shoreline field observation"
+- hideKeyboard
+- tapOn:
+    id: "242:4988"
+- takeScreenshot: flow-230-1425
+- tapOn:
+    id: "1253:3038"
+- extendedWaitUntil:
+    visible:
+      id: "frame-230:1402"
+    timeout: 30000
+- takeScreenshot: flow-230-1402
+- tapOn:
+    id: "250:437"
+- assertVisible:
+    id: "frame-1249:216"

@@ -1,0 +1,77 @@
+"""Exercise touch sheets, map search and GPS against the real local Expo entry point."""
+import argparse
+import re
+import time
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def swipe_grip(page, direction):
+    grip = page.get_by_test_id('sheet-grip')
+    box = grip.bounding_box()
+    x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    target = max(2, y - 155) if direction == 'up' else min(page.viewport_size['height'] - 2, y + 155)
+    client = page.context.new_cdp_session(page)
+    try:
+        client.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        for i in range(1, 9):
+            client.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x':x,'y':y+(target-y)*i/8}]})
+            time.sleep(.012)
+        client.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    finally:
+        client.detach()
+
+
+def check(browser, url, width):
+    ctx=browser.new_context(viewport={'width':width,'height':896 if width==414 else 690},
+        has_touch=True, permissions=['geolocation'], geolocation={'latitude':16.06,'longitude':108.24})
+    page=ctx.new_page()
+    page.set_default_timeout(16000)
+    button=lambda label: page.get_by_role('button',name=label,exact=True)
+    page.goto(url,wait_until='domcontentloaded')
+    page.get_by_test_id('403:2798').click()
+    page.get_by_role('radio',name='Published observations').click()
+    expect(page.get_by_text('13 mapped locations',exact=True)).to_be_visible()
+    page.get_by_test_id('403:2819').click()
+    button('Cleaned up').click()
+    swipe_grip(page,'down')
+    expect(page.get_by_test_id('frame-292:3312')).to_have_count(0)
+    page.get_by_test_id('403:2819').click()
+    assert button('Cleaned up').get_attribute('aria-selected')!='true'
+    button('Cancel').click()
+    button('List view').click()
+    button('Nearest to me').click()
+    nearby=page.get_by_text(re.compile(r'km · published observation'))
+    expect(nearby).to_have_count(13)
+    distances=nearby.all_text_contents()
+    values=[float(re.search(r'([\d.]+) km',s)[1]) for s in distances]
+    assert len(values)==13 and values==sorted(values), values
+    page.get_by_role('button',name='Get directions').first.click()
+    expect(button('Start navigation')).to_be_visible()
+    page.goto(url+'/?frame=258-426',wait_until='domcontentloaded')
+    page.get_by_test_id('258:484').click()
+    button('Moderate').click()
+    swipe_grip(page,'up')
+    expect(page.get_by_test_id('frame-258:516')).to_have_count(0)
+    page.get_by_test_id('258:484').click()
+    assert button('Moderate').get_attribute('aria-selected')!='true'
+    button('Moderate').click()
+    page.get_by_role('button',name=re.compile('^Apply')).click()
+    expect(button('Clear filters')).to_be_visible()
+    button('Clear filters').click()
+    page.get_by_test_id('258:484').click()
+    assert button('Moderate').get_attribute('aria-selected')!='true'
+    button('Cancel').click()
+    ctx.close()
+    print(f'{width}pt · two touch dismissals, draft/cancel/apply/reset, 13 real map locations ordered by distance and directions passed.',flush=True)
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('url')
+    parser.add_argument('--chromium')
+    args=parser.parse_args()
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=args.chromium,args=['--disable-dev-shm-usage'])
+        for width in [414,320]:check(browser,args.url.rstrip('/'),width)
+        browser.close()

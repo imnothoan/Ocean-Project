@@ -44,9 +44,10 @@ appId: host.exp.Exponent
     id: "258:484"
 - assertVisible: "Event filters"
 - swipe:
-    start: 50%, 10%
-    end: 50%, 1%
-    duration: 150
+    from:
+      id: "sheet-grip"
+    direction: UP
+    duration: 250
 - assertNotVisible: "Event filters"
 - tapOn:
     id: "258:484"
