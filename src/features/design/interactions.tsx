@@ -1,6 +1,5 @@
 import { shareText } from './share';
 import { Linking } from 'react-native';
-import { mapBindings } from './mapBindings';
 import { supabase } from '../../lib/supabase';
 import type { useProjectData } from './useProjectData';
 import { action, choices, field, result, type Controller } from './workflow';
@@ -16,7 +15,6 @@ export function additionalBindings(
     c.run(async () => {
       await shareText(message);
     });
-  mapBindings(c);
   if (id === '666:3592') {
     b.labels['666:3898'] = data.profile.display_name || 'Guest';
     b.labels['666:3959'] = data.profile.display_name || 'Guest';

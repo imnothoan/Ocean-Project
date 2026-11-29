@@ -5,7 +5,7 @@ import type { Values } from './workflow';
 
 export type MapItem = {
   id: string;
-  kind: 'report' | 'event';
+  kind: 'report' | 'event' | 'observation';
   title: string;
   location: string;
   date: string;
@@ -28,6 +28,36 @@ export type SharedPin = {
   severity: string | null;
   waste: string[] | null;
 };
+export type CoastalObservation = {
+  id: string;
+  kind: 'sediment' | 'wildlife';
+  title: string;
+  subtitle: string;
+  observed_period: string;
+  latitude: number;
+  longitude: number;
+  citation: string;
+  source_url: string;
+};
+export function periodLabel(value: string) {
+  if (value.length !== 7)
+    return new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString();
+  return new Date(value + '-15T12:00:00').toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+  });
+}
+export function visibleMapItems(
+  data: {
+    reports: OceanReport[];
+    events: OceanEvent[];
+    sharedPins: SharedPin[];
+    observations: CoastalObservation[];
+  },
+  filters: Values,
+) {
+  return mapItems(data.reports, data.events, filters, Date.now(), data.sharedPins, data.observations);
+}
 export const sharedTitle = (r: SharedPin) =>
   r.category === 'animal'
     ? 'Marine wildlife observation'
@@ -40,6 +70,7 @@ export function mapItems(
   v: Values,
   now = Date.now(),
   published: SharedPin[] = [],
+  observations: CoastalObservation[] = [],
 ): MapItem[] {
   const here = parseReportCoordinates(v.mapOrigin || '');
   const categories = (v.mapCategories || '').split('|').filter(Boolean);
@@ -95,7 +126,20 @@ export function mapItems(
       status: r.status,
       severity: r.severity || '',
     }));
-  return [...reportRows, ...publicRows, ...eventRows]
+  const sources: MapItem[] = observations.map((o) => ({
+    id: o.id,
+    kind: 'observation',
+    pinType: o.kind === 'wildlife' ? 'animal' : 'pollution',
+    title: o.title,
+    category: o.kind === 'wildlife' ? 'Marine wildlife' : 'Plastic · sediment study',
+    date: o.observed_period,
+    location: o.kind === 'wildlife' ? 'Đà Nẵng coast · approximate area' : 'Đà Nẵng coast',
+    coordinate: { latitude: o.latitude, longitude: o.longitude },
+    status: 'published observation',
+    severity: '',
+    approximate: o.kind === 'wildlife',
+  }));
+  return [...reportRows, ...publicRows, ...eventRows, ...sources]
     .map((row) => {
       const point = row.coordinate;
       return { ...row, distance: here && point ? distanceKm(here, point) : undefined };

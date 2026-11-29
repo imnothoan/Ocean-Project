@@ -14,9 +14,15 @@ export function Q22Screen() {
     c.values.mapKind === 'event' ? data.events.find((e) => e.id === c.values.eventId) : undefined;
   const report = event ? undefined : data.reports.find((r) => r.id === c.values.reportId);
   const shared = !event && !report ? data.sharedPins.find((r) => r.id === c.values.reportId) : undefined;
+  const observation = data.observations.find(
+    (o) => o.id === c.values.reportId && c.values.mapKind === 'observation',
+  );
   const row =
     event ??
     report ??
+    (observation
+      ? { id: observation.id, title: observation.title, location: observation.subtitle }
+      : undefined) ??
     (shared
       ? {
           id: shared.id,
@@ -24,11 +30,13 @@ export function Q22Screen() {
           location: 'Approximate area · ' + formatCoordinates(shared),
         }
       : undefined);
-  const coordinate = event
-    ? eventCoordinates(event)
-    : shared
-      ? { latitude: shared.latitude, longitude: shared.longitude }
-      : parseReportCoordinates(report?.location || '');
+  const coordinate = observation
+    ? { latitude: observation.latitude, longitude: observation.longitude }
+    : event
+      ? eventCoordinates(event)
+      : shared
+        ? { latitude: shared.latitude, longitude: shared.longitude }
+        : parseReportCoordinates(report?.location || '');
   const place = coordinate ? formatCoordinates(coordinate) : row?.location || '';
   const [reversed, setReversed] = useState(false);
   const mode = c.values.travelMode || 'driving';

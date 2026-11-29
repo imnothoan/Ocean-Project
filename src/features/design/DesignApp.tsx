@@ -138,6 +138,8 @@ function Navigation() {
     session,
     values.eventId || '',
     id === '258:1078',
+    restored,
+    !intro.includes(id) && !['403:2759','292:3681','403:2866','562:828','403:3026','311:1093'].includes(id),
   );
   useEffect(() => {
     if (

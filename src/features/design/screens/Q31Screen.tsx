@@ -1,9 +1,9 @@
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import { supabase } from '../../../lib/supabase';
 import { Frame } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { formatCoordinates, parseReportCoordinates } from '../reportLocation';
-import { sharedTitle } from '../mapResults';
+import { periodLabel, sharedTitle } from '../mapResults';
 import { ReportEvidence } from '../ReportEvidence';
 import { result } from '../workflow';
 
@@ -19,6 +19,55 @@ export function Q31Screen() {
     ...(report?.report_followups ?? []).flatMap((p) => (p.evidence_path ? [p.evidence_path] : [])),
   ];
   const i = Math.max(0, Math.min(photos.length - 1, Number(v.evidenceIndex) || 0));
+  const observation = data.observations.find((o) => o.id === v.reportId);
+  if (observation)
+    return (
+      <Frame id="562:828" width={393} height={852} background="#fff">
+        <FlowSection top={69}>
+          <View style={s.row}>
+            <SmallButton label="Back" onPress={c.back} />
+            <Text style={s.tag}>Published observation</Text>
+          </View>
+          <Text style={styles.heading}>{observation.title}</Text>
+          <Text style={styles.title}>{observation.subtitle}</Text>
+          <Text style={styles.body}>Observed · {periodLabel(observation.observed_period)}</Text>
+          <Text style={styles.body}>
+            {observation.kind === 'wildlife' ? 'Approximate area · ' : 'Sampling site · '}
+            {formatCoordinates(observation)}
+          </Text>
+          <Text style={styles.body}>
+            {observation.kind === 'wildlife'
+              ? 'A published bird observation near the Đà Nẵng coast.'
+              : 'Researchers sampled beach sediment here in November 2019 as part of a study of shoreline microplastics.'}
+          </Text>
+          <Text style={styles.body}>{observation.citation}</Text>
+          <View style={s.row}>
+            <SmallButton
+              label="Open source"
+              selected
+              onPress={() => c.run(() => Linking.openURL(observation.source_url))}
+            />
+            {observation.kind === 'sediment' && (
+              <SmallButton
+                label="Directions"
+                onPress={() => {
+                  c.setValue('mapKind', 'observation');
+                  c.go('403:3026');
+                }}
+              />
+            )}
+            {observation.kind === 'wildlife' && (
+              <SmallButton
+                label="Data license"
+                onPress={() =>
+                  c.run(() => Linking.openURL('https://creativecommons.org/licenses/by/4.0/'))
+                }
+              />
+            )}
+          </View>
+        </FlowSection>
+      </Frame>
+    );
   return (
     <Frame id="562:828" width={393} height={852} background="#fff">
       <FlowSection top={69}>

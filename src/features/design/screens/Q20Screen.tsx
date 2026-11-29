@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import OceanMap from '../OceanMap';
-import { mapItems, type MapItem } from '../mapResults';
+import { visibleMapItems, type MapItem } from '../mapResults';
 import { currentMapLocation } from '../FilterPanels';
 import { SlidingSheet } from '../SlidingSheet';
 import { parseReportCoordinates } from '../reportLocation';
@@ -14,6 +14,7 @@ import type { CameraFocus } from '../mapViewTypes';
 
 function pinColor(item: MapItem) {
   if (item.status === 'resolved') return '#15876e';
+  if (item.kind === 'observation') return '#356c98';
   if (item.kind === 'event') return '#e29a28';
   return ['High', 'Critical', 'Urgent'].includes(item.severity) ? '#c6463b' : '#e16b57';
 }
@@ -30,7 +31,7 @@ export function Q20Screen() {
   const [layers, setLayers] = useState(false);
   const [cluster, setCluster] = useState<string[]>([]);
   const [focus, setFocus] = useState<CameraFocus>();
-  const results = mapItems(data.reports, data.events, v, Date.now(), data.sharedPins);
+  const results = visibleMapItems(data, v);
   const selected =
     results.find((r) => r.kind === v.mapKind && r.id === (r.kind === 'event' ? v.eventId : v.reportId)) ??
     results.find((r) => r.coordinate) ??
@@ -185,7 +186,7 @@ export function Q20Screen() {
         </View>
       </View>
       <Text style={s.caption}>
-        {pins.length} mapped {pins.length === 1 ? 'activity' : 'activities'}
+        {pins.length} mapped {pins.length === 1 ? 'location' : 'locations'}
       </Text>
       {cluster.length > 0 && (
         <SlidingSheet
@@ -228,6 +229,7 @@ export function Q20Screen() {
                 ['', 'Reports and events'],
                 ['report', 'Reports only'],
                 ['event', 'Events only'],
+                ['observation', 'Published observations'],
               ].map(([key, label]) => (
                 <Pressable
                   key={label}

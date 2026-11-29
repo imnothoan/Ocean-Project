@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
   supabase,
@@ -17,7 +17,7 @@ import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Profile
 import type { VolunteerApplication } from './volunteer';
 import type { Registration } from './events';
 import type { BadgeMetrics } from './badges';
-import type { SharedPin } from './mapResults';
+import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
 
@@ -33,6 +33,7 @@ export type Campaign = {
 export type Attendance = { id: string; event_id: string; created_at: string };
 export type ProjectData = {
   sharedPins: SharedPin[];
+  observations: CoastalObservation[];
   badgeMetrics: BadgeMetrics | null;
   campaigns: Campaign[];
   avatarUrl: string;
@@ -57,6 +58,7 @@ export type ProjectData = {
 };
 const empty: ProjectData = {
   sharedPins: [],
+  observations: [],
   badgeMetrics: null,
   campaigns: [],
   avatarUrl: '',
@@ -80,7 +82,7 @@ const empty: ProjectData = {
   claims: [],
 };
 
-async function readProject(session: Session | null, eventId: string, chat: boolean) {
+async function readProject(session: Session | null, eventId: string, chat: boolean, full: boolean) {
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -93,36 +95,17 @@ async function readProject(session: Session | null, eventId: string, chat: boole
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const queries = {
-    sharedPins: supabase.from('published_map_reports').select('id,category,status,latitude,longitude,observed_on,severity,waste').order('observed_on',{ascending:false}).then(result),
-    campaigns: supabase
-      .from('fundraising_campaigns')
-      .select('id,name,category,goal_usd,description,organizer,cover_url')
-      .order('published_at', { ascending: false })
+  const mapQueries = {
+    observations: supabase
+      .from('coastal_observations')
+      .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url')
+      .order('observed_period', { ascending: false })
       .then(result),
-    badgeMetrics: uid
-      ? supabase
-          .rpc('ocean_badge_metrics', {
-            zone_name: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-          })
-          .then(result)
-      : null,
-    postCount: uid
-      ? supabase
-          .from('community_posts')
-          .select('id', { count: 'exact', head: true })
-          .eq('author_id', uid)
-          .then((response) => {
-            result(response);
-            return response.count ?? 0;
-          })
-      : 0,
-    supportedToday: uid
-      ? supabase.rpc('supported_posts_since', { day_start: today.toISOString() }).then(result)
-      : 0,
-    avatarUrl: ownAvatar(),
-    items: fetchFeed(session),
-    profile: fetchProfile(session),
+    sharedPins: supabase
+      .from('published_map_reports')
+      .select('id,category,status,latitude,longitude,observed_on,severity,waste')
+      .order('observed_on', { ascending: false })
+      .then(result),
     events: supabase
       .from('events')
       .select(
@@ -131,67 +114,104 @@ async function readProject(session: Session | null, eventId: string, chat: boole
       .order('event_date')
       .limit(100)
       .then(result),
-    metrics: loadImpactMetrics().then(result),
     reports: uid ? loadReports().then(result) : [],
     notifications: uid ? loadNotifications().then(result) : [],
-    registrations: uid
-      ? supabase
-          .from('event_registrations')
-          .select('id,event_id,owner_id,status,participant_name,volunteer_role')
-          .order('created_at', { ascending: false })
-          .limit(200)
-          .then(result)
-      : [],
-    checkins: uid
-      ? supabase.from('event_checkins').select('id,event_id,created_at').eq('user_id', uid).then(result)
-      : [],
-    pledges: uid
-      ? supabase
-          .from('donations')
-          .select('id,amount,campaign,status,created_at')
-          .eq('donor_id', uid)
-          .order('created_at', { ascending: false })
-          .then(result)
-      : [],
-    messages: uid && chat && eventId ? loadEventMessages(eventId).then(result) : [],
-    points: uid
-      ? supabase
-          .rpc('ocean_points')
-          .then(result)
-          .then((p) => Number(p) || 0)
-      : 0,
-    saved: uid
-      ? supabase
-          .from('saved_guides')
-          .select('frame_id')
-          .eq('user_id', uid)
-          .then(result)
-          .then((rows) => (rows ?? []).map((g) => String(g.frame_id)))
-      : [],
-    applications: uid
-      ? supabase
-          .from('volunteer_applications')
-          .select('*')
-          .order('submitted_at', { ascending: false })
-          .then(result)
-      : [],
-    recaps: supabase
-      .from('event_recaps')
-      .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,photo_path')
-      .order('created_at', { ascending: false })
-      .limit(100)
-      .then(result),
-    learning: uid
-      ? supabase
-          .from('learning_progress')
-          .select('activity,completed_at')
-          .eq('user_id', uid)
-          .then(result)
-      : [],
-    claims: uid
-      ? supabase.from('reward_claims').select('id,cost,claimed_at').eq('user_id', uid).then(result)
-      : [],
   };
+  const queries = full
+    ? {
+        ...mapQueries,
+        campaigns: supabase
+          .from('fundraising_campaigns')
+          .select('id,name,category,goal_usd,description,organizer,cover_url')
+          .order('published_at', { ascending: false })
+          .then(result),
+        badgeMetrics: uid
+          ? supabase
+              .rpc('ocean_badge_metrics', {
+                zone_name: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+              })
+              .then(result)
+          : null,
+        postCount: uid
+          ? supabase
+              .from('community_posts')
+              .select('id', { count: 'exact', head: true })
+              .eq('author_id', uid)
+              .then((response) => {
+                result(response);
+                return response.count ?? 0;
+              })
+          : 0,
+        supportedToday: uid
+          ? supabase.rpc('supported_posts_since', { day_start: today.toISOString() }).then(result)
+          : 0,
+        avatarUrl: ownAvatar(),
+        items: fetchFeed(session),
+        profile: fetchProfile(session),
+        metrics: loadImpactMetrics().then(result),
+        registrations: uid
+          ? supabase
+              .from('event_registrations')
+              .select('id,event_id,owner_id,status,participant_name,volunteer_role')
+              .order('created_at', { ascending: false })
+              .limit(200)
+              .then(result)
+          : [],
+        checkins: uid
+          ? supabase
+              .from('event_checkins')
+              .select('id,event_id,created_at')
+              .eq('user_id', uid)
+              .then(result)
+          : [],
+        pledges: uid
+          ? supabase
+              .from('donations')
+              .select('id,amount,campaign,status,created_at')
+              .eq('donor_id', uid)
+              .order('created_at', { ascending: false })
+              .then(result)
+          : [],
+        messages: uid && chat && eventId ? loadEventMessages(eventId).then(result) : [],
+        points: uid
+          ? supabase
+              .rpc('ocean_points')
+              .then(result)
+              .then((p) => Number(p) || 0)
+          : 0,
+        saved: uid
+          ? supabase
+              .from('saved_guides')
+              .select('frame_id')
+              .eq('user_id', uid)
+              .then(result)
+              .then((rows) => (rows ?? []).map((g) => String(g.frame_id)))
+          : [],
+        applications: uid
+          ? supabase
+              .from('volunteer_applications')
+              .select('*')
+              .order('submitted_at', { ascending: false })
+              .then(result)
+          : [],
+        recaps: supabase
+          .from('event_recaps')
+          .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,photo_path')
+          .order('created_at', { ascending: false })
+          .limit(100)
+          .then(result),
+        learning: uid
+          ? supabase
+              .from('learning_progress')
+              .select('activity,completed_at')
+              .eq('user_id', uid)
+              .then(result)
+          : [],
+        claims: uid
+          ? supabase.from('reward_claims').select('id,cost,claimed_at').eq('user_id', uid).then(result)
+          : [],
+      }
+    : mapQueries;
   const entries = Object.entries(queries);
   const results = await Promise.allSettled(entries.map(([, query]) => query));
   const values: Partial<ProjectData> = {};
@@ -207,8 +227,17 @@ async function readProject(session: Session | null, eventId: string, chat: boole
   return { values, error: errors[0] || '' };
 }
 
-export function useProjectData(session: Session | null, eventId: string, chat: boolean) {
+export function useProjectData(
+  session: Session | null,
+  eventId: string,
+  chat: boolean,
+  ready: boolean,
+  needsAll: boolean,
+) {
   const uid = session?.user.id;
+  const identity = uid ?? 'guest';
+  const loadedFullFor = useRef('');
+  const full = needsAll || loadedFullFor.current === identity;
   const chatId = chat ? eventId : '';
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
@@ -220,9 +249,11 @@ export function useProjectData(session: Session | null, eventId: string, chat: b
   const [loading, setLoading] = useState(true);
   const refresh = useCallback(() => setReload((r) => r + 1), []);
   useEffect(() => {
+    if (!ready) return;
     let active = true;
+    loadedFullFor.current = full ? identity : '';
     setLoading(true);
-    readProject(session, chatId, !!chatId)
+    readProject(session, chatId, !!chatId, full)
       .then(({ values, error }) => {
         if (!active) return;
         setSnapshot((old) => {
@@ -250,7 +281,7 @@ export function useProjectData(session: Session | null, eventId: string, chat: b
     return () => {
       active = false;
     };
-  }, [uid, reload, chatId]);
+  }, [uid, reload, chatId, full, ready]);
   const own = snapshot.uid === uid;
   const data = !own
     ? empty

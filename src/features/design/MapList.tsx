@@ -1,14 +1,14 @@
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
-import { mapItems, type MapItem } from './mapResults';
+import { periodLabel, visibleMapItems, type MapItem } from './mapResults';
 import { ReportEvidence } from './ReportEvidence';
 import { supabase } from '../../lib/supabase';
 
 export function MapList() {
   const { c, data, loading } = useLiveData(),
     v = c.values;
-  const all = mapItems(data.reports, data.events, v, Date.now(), data.sharedPins);
+  const all = visibleMapItems(data, v);
   const rows = all.filter((r) => !v.listStatus || r.status === v.listStatus);
   function open(row: MapItem, directions = false) {
     c.setValue(row.kind === 'event' ? 'eventId' : 'reportId', row.id);
@@ -23,6 +23,7 @@ export function MapList() {
           ['', 'All'],
           ['submitted', 'Reported'],
           ['planned', 'Events'],
+          ['published observation', 'Research'],
           ['resolved', 'Cleaned up'],
         ].map(([key, title]) => (
           <SmallButton
@@ -40,7 +41,7 @@ export function MapList() {
           description={[
             r.category,
             r.location,
-            new Date(r.date).toLocaleDateString(),
+            periodLabel(r.date),
             r.distance == null ? '' : r.distance.toFixed(1) + ' km',
             r.status,
           ]

@@ -5,7 +5,7 @@ import * as Location from 'expo-location';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SlidingSheet } from './SlidingSheet';
 import { eventFilterKeys, mapFilterKeys, upcomingEvents } from './eventFilters';
-import { mapItems } from './mapResults';
+import { visibleMapItems } from './mapResults';
 import { formatCoordinates } from './reportLocation';
 import { useLiveData } from './live';
 import type { Values } from './workflow';
@@ -115,9 +115,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
     setDraft((prev) => ({ ...prev, [key]: next }));
   };
   const needsOrigin = !!(events ? draft.eventRadius || draft.eventSort === 'distance' : draft.mapRadius);
-  const count = events
-    ? upcomingEvents(data.events, draft).length
-    : mapItems(data.reports, data.events, draft, Date.now(), data.sharedPins).length;
+  const count = events ? upcomingEvents(data.events, draft).length : visibleMapItems(data, draft).length;
   async function apply(dismiss: (after?: () => void) => void) {
     if (busy) return;
     setBusy(true);
