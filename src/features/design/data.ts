@@ -18,7 +18,7 @@ export const emptyProfile: Profile = {
 };
 export type Post = {
   id: string;
-  author_id: string;
+  author_id: string | null;
   body: string;
   topic: string;
   created_at: string;
@@ -26,10 +26,12 @@ export type Post = {
   mention: string;
   photo_paths?: string[];
 };
-export type Comment = { id: string; body: string; author_id: string; created_at: string };
+export type Comment = { id: string; body: string; author_id: string | null; created_at: string };
 export type CommunityItem = {
   post: Post;
   profile: Profile | null;
+  publisher?: { id: string; name: string; image_key: string | null };
+  article?: { source_name: string; source_url: string; image_key: string };
   likes: number;
   liked: boolean;
   comments: Comment[];
@@ -44,7 +46,7 @@ export async function fetchProfile(session: Session | null) {
   if (error) throw error;
   return (data as Profile | null) ?? emptyProfile;
 }
-export async function fetchFeed(session: Session | null) {
+async function fetchMemberPosts(session: Session | null) {
   const posts = await supabase
     .from('community_posts')
     .select('*')
@@ -58,7 +60,7 @@ export async function fetchFeed(session: Session | null) {
     supabase
       .from('ocean_profiles')
       .select('id,display_name,handle,bio,location,interests')
-      .in('id', [...new Set(rows.map((p) => p.author_id))]),
+      .in('id', [...new Set(rows.flatMap((p) => p.author_id ? [p.author_id] : []))]),
     supabase.from('post_likes').select('user_id,post_id').in('post_id', ids),
     supabase
       .from('post_comments')
@@ -77,4 +79,41 @@ export async function fetchFeed(session: Session | null) {
         comments: comments.data?.filter((x) => x.post_id === post.id) ?? [],
       }) as CommunityItem,
   );
+}
+
+type NoteRow = {
+  id: string;
+  title: string;
+  body: string;
+  created_at: string;
+  source_name: string;
+  source_url: string;
+  image_key: string;
+  publisher: NonNullable<CommunityItem['publisher']>;
+  replies: Comment[];
+  reactions: { user_id: string }[];
+};
+
+async function fetchGroupNotes(userId?: string): Promise<CommunityItem[]> {
+  const { data, error } = await supabase.from('community_field_notes')
+    .select('id,title,body,created_at,source_name,source_url,image_key,publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,author_id,created_at),reactions:field_note_likes(user_id)')
+    .order('created_at', { ascending: false })
+    .order('created_at', { referencedTable: 'replies', ascending: false })
+    .limit(30);
+  if (error) throw error;
+  return ((data ?? []) as unknown as NoteRow[]).map(note => ({
+    post: { id: note.id, author_id: null, body: note.body, topic: note.title, created_at: note.created_at, location: '', mention: '' },
+    publisher: note.publisher,
+    article: { source_name: note.source_name, source_url: note.source_url, image_key: note.image_key },
+    profile: null,
+    likes: note.reactions.length,
+    liked: note.reactions.some(reaction => reaction.user_id === userId),
+    comments: note.replies,
+  }));
+}
+
+export async function fetchFeed(session: Session | null): Promise<CommunityItem[]> {
+  const [members, groups] = await Promise.all([fetchMemberPosts(session), fetchGroupNotes(session?.user.id)]);
+  return [...members, ...groups].sort((a, b) =>
+    b.post.created_at.localeCompare(a.post.created_at) || a.post.id.localeCompare(b.post.id));
 }

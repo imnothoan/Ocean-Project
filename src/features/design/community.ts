@@ -89,7 +89,7 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
       '666:3194': 'Likes',
       '666:3195': String(item?.comments.length || 0),
       '666:3196': 'Comments',
-      '666:3197': String(item?.post.photo_paths?.length || 0),
+      '666:3197': String(item?.article ? 1 : item?.post.photo_paths?.length || 0),
       '666:3198': 'Photos',
       '666:3202': caption.length + ' / 200',
       '666:3221': 'Include author',
@@ -104,7 +104,7 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     const message = [
       caption,
       body,
-      showAuthor && item ? item.profile?.display_name : '',
+      showAuthor && item ? (item.publisher?.name || item.profile?.display_name) : '',
       showLocation ? location : '',
     ]
       .filter(Boolean)

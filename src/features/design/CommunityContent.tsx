@@ -1,6 +1,6 @@
 import { shareText } from './share';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
 import { supabase } from '../../lib/supabase';
@@ -8,6 +8,7 @@ import { result } from './workflow';
 import { useCommunity } from './CommunityContext';
 import type { CommunityItem } from './data';
 import type { Photo } from './media';
+import { communityPhoto } from './communityPhotos';
 import { commentBody, initials, matchesQuery, postTags } from './communityView';
 
 const assets = {
@@ -116,18 +117,21 @@ function PostCard({
 }) {
   const { controller: c } = useCommunity();
   const routes = useRoutes();
-  const name = item.profile?.display_name || 'Community member';
+  const name = item.publisher?.name || item.profile?.display_name || 'Community member';
+  const article = item.article;
+  const picture = communityPhoto(article?.image_key);
+  const likeTable = item.publisher ? 'field_note_likes' : 'post_likes';
   const post = item.post;
   const photos = post.photo_paths ?? [];
   const toggleLike = () =>
     c.run(async () => {
       if (item.liked)
         result(
-          await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', c.user!.id),
+          await supabase.from(likeTable).delete().eq('post_id', post.id).eq('user_id', c.user!.id),
         );
       else {
         const response = await supabase
-          .from('post_likes')
+          .from(likeTable)
           .insert({ post_id: post.id, user_id: c.user!.id });
         if (response.error?.code !== '23505') result(response);
       }
@@ -138,10 +142,10 @@ function PostCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={'View profile of ' + name}
-        onPress={() => routes.profile(post.author_id)}
+        onPress={() => item.publisher ? routes.group(item.publisher.id) : post.author_id && routes.profile(post.author_id)}
         style={s.author}
       >
-        <Avatar name={name} />
+        {item.publisher && picture ? <Image source={picture.source} contentFit="cover" style={s.publisherAvatar} /> : <Avatar name={name} />}
         <View style={s.flex}>
           <Text style={s.title}>{name}</Text>
           <Text style={s.meta}>
@@ -159,6 +163,8 @@ function PostCard({
           {post.body}
         </Text>
         {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
+        {picture && <Image source={picture.source} accessibilityLabel={post.topic} contentFit="cover"
+          style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]} />}
         {(detail ? photos : photos.slice(0, 1)).map((path) => (
           <Image
             key={path}
@@ -169,6 +175,14 @@ function PostCard({
           />
         ))}
       </Pressable>
+      {detail && article && <View style={s.sources}>
+        <Pressable accessibilityRole="link" onPress={() => c.run(() => Linking.openURL(article.source_url))}>
+          <Text style={s.pillText}>{article.source_name} ↗</Text>
+        </Pressable>
+        {picture?.original && <Pressable accessibilityRole="link" onPress={() => c.run(() => Linking.openURL(picture.original!))}>
+          <Text style={s.meta}>Photo · {picture.credit} ↗</Text>
+        </Pressable>}
+      </View>}
       <View style={s.actions}>
         <Pressable
           accessibilityRole="button"
@@ -204,9 +218,11 @@ function PostCard({
   );
 }
 export function CommunityFeed() {
-  const { controller: c, items, followed } = useCommunity();
+  const { controller: c, items, followed, members } = useCommunity();
   const following = c.values.feedFilter === 'following';
-  const posts = following ? items.filter((item) => followed.includes(item.post.author_id)) : items;
+  const joined = new Set(members.filter(member => member.user_id === c.user?.id).map(member => member.group_id));
+  const posts = following ? items.filter(item => item.publisher ? joined.has(item.publisher.id)
+    : item.post.author_id && followed.includes(item.post.author_id)) : items;
   return (
     <>
       {posts.length ? (
@@ -249,7 +265,7 @@ export function PostDetail() {
   const send = () =>
     c.run(async () => {
       const body = commentBody(c.values[draft] || '');
-      result(await supabase.from('post_comments').insert({ post_id: item.post.id, body }));
+      result(await supabase.from(item.publisher ? 'field_note_comments' : 'post_comments').insert({ post_id: item.post.id, body }));
       c.setValue(draft, '');
       c.refresh();
     }, true);
@@ -261,13 +277,13 @@ export function PostDetail() {
       </Text>
       {item.comments.map((comment) => {
         const name =
-          profiles.find((p) => p.id === comment.author_id)?.display_name || 'Community member';
+          (comment.author_id ? profiles.find((p) => p.id === comment.author_id)?.display_name : item.publisher?.name) || 'Community member';
         return (
           <View key={comment.id} style={s.comment}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={'View profile of ' + name}
-              onPress={() => routes.profile(comment.author_id)}
+              onPress={() => comment.author_id ? routes.profile(comment.author_id) : item.publisher && routes.group(item.publisher.id)}
             >
               <Avatar name={name} size={30} />
             </Pressable>
@@ -338,7 +354,7 @@ export function SearchDirectory() {
   const query = c.values.search || '';
   const tab = c.values.searchTab || 'All';
   const posts = items.filter((i) =>
-    matchesQuery(query, i.post.body, i.post.topic, i.post.location, i.profile?.display_name),
+    matchesQuery(query, i.post.body, i.post.topic, i.post.location, i.publisher?.name || i.profile?.display_name),
   );
   const tags = [...new Set(items.flatMap(postTags))].filter((tag) => matchesQuery(query, tag));
   const sections = [
@@ -348,7 +364,7 @@ export function SearchDirectory() {
         <Row
           key={i.post.id}
           title={i.post.body}
-          detail={i.profile?.display_name}
+          detail={i.publisher?.name || i.profile?.display_name}
           onPress={() => routes.post(i.post.id)}
         />
       )),
@@ -431,10 +447,11 @@ export function GroupDirectory() {
       {visible.map((g) => {
         const people = members.filter((m) => m.group_id === g.id);
         const joined = people.some((m) => m.user_id === c.user?.id);
+        const picture = communityPhoto(g.image_key);
         return (
           <View key={g.id} style={s.groupCard}>
             <Pressable accessibilityRole="button" style={s.author} onPress={() => routes.group(g.id)}>
-              <Avatar name={g.name} size={48} />
+              {picture ? <Image source={picture.source} accessible={false} contentFit={g.image_key === 'ocean-waves' ? 'contain' : 'cover'} style={s.groupPhoto} /> : <Avatar name={g.name} size={48} />}
               <View style={s.flex}>
                 <Text style={s.title}>{g.name}</Text>
                 <Text style={s.body}>{g.description}</Text>
@@ -455,7 +472,7 @@ export function GroupDirectory() {
 }
 
 export function GroupDetail() {
-  const { controller: c, groups, members, profiles, join } = useCommunity();
+  const { controller: c, groups, members, profiles, items, join } = useCommunity();
   const group = groups.find((g) => g.id === c.values.groupId);
   const routes = useRoutes();
   if (!group)
@@ -487,6 +504,8 @@ export function GroupDetail() {
       </View>
       <Text style={s.heading}>About</Text>
       <Text style={s.body}>{group.description}</Text>
+      {items.filter(item => item.publisher?.id === group.id).map(item =>
+        <PostCard key={item.post.id} item={item} />)}
       <Text style={s.heading}>Recent members</Text>
       {people.slice(0, 4).map((m) => (
         <Row
@@ -575,7 +594,10 @@ export function PublicProfile() {
 }
 
 const s = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
+  groupPhoto: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#e8f6f8' },
+  publisherAvatar: { width: 36, height: 36, borderRadius: 18 },
+  sources: { gap: 6, alignItems: 'flex-start', paddingVertical: 6 },
   profile: { alignItems: 'center', gap: 7 },
   initials: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
   pill: {

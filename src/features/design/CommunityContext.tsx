@@ -1,11 +1,14 @@
 import { shareText } from './share';
+import { Image } from 'expo-image';
+import { StyleSheet } from 'react-native';
+import { communityPhoto } from './communityPhotos';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Interaction } from './components';
 import { result, type Controller } from './workflow';
 import type { CommunityItem, Profile } from './data';
 
-type Group = { id: string; name: string; category: string; description: string };
+type Group = { id: string; name: string; category: string; description: string; image_key: string | null };
 type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
@@ -62,7 +65,7 @@ export function CommunityProvider({
       const [groups, members, profiles, follows] = await Promise.all([
         supabase
           .from('community_groups')
-          .select('id,name,category,description')
+          .select('id,name,category,description,image_key')
           .order('id')
           .then(result),
         supabase
@@ -146,6 +149,10 @@ export function CommunityProvider({
   const group = directory.groups.find((g) => g.id === controller.values.groupId);
   const groupSize = directory.members.filter((m) => m.group_id === group?.id).length;
   const bindings = controller.binding;
+  const cover = communityPhoto(group?.image_key);
+  const replacements = cover && group?.image_key !== 'ocean-waves'
+    ? { ...bindings.replacements, '119:3050': <Image source={cover.source} contentFit="cover" style={StyleSheet.absoluteFill} /> }
+    : bindings.replacements;
   const labels = {
     ...bindings.labels,
     '119:3054': group?.name || 'Community',
@@ -172,7 +179,7 @@ export function CommunityProvider({
         join,
       }}
     >
-      <Interaction.Provider value={{ ...bindings, labels, actions }}>{children}</Interaction.Provider>
+      <Interaction.Provider value={{ ...bindings, labels, actions, replacements }}>{children}</Interaction.Provider>
     </Context.Provider>
   );
 }

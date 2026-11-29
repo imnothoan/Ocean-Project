@@ -12,10 +12,10 @@ export function Frame06UiOrganizationDetailScreen() {
       <Artwork node="119:3051" box={[0, 117, 393, 169]} source={require('../../../../assets/figma/mobile/6050a.svg')} />
       <Artwork node="119:3052" box={[20, 135, 90, 22]} source={require('../../../../assets/figma/mobile/630c9.svg')} />
       <Copy node="119:3053" box={[33.5, 140.06, 63, 16]} text={"COMMUNITY"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="119:3054" box={[20, 214, 158, 28]} text={"Ocean Guardians"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":28,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="119:3055" box={[20, 251, 353, 19]} text={"Protect marine life & habitats"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":19,"color":"#ffffff","textAlign":"left"}} />
+      <Copy node="119:3054" box={[20, 205, 353, 34]} text={"Ocean Guardians"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":28,"color":"#ffffff","textAlign":"left"}} />
+      <Copy node="119:3055" box={[20, 242, 353, 40]} text={"Protect marine life & habitats"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":19,"color":"#ffffff","textAlign":"left"}} />
       <Link node="119:3040" box={[23, 69, 43, 43]} to="115:2686" label={"05_UI_Groups_Organizations"} />
-      <CommunitySection top={277} padding={20}><GroupDetail /></CommunitySection>
+      <CommunitySection top={289} padding={20}><GroupDetail /></CommunitySection>
     </Frame>
   );
 }
