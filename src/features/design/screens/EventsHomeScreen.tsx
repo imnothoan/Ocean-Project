@@ -1,67 +1,225 @@
-import { Artwork, Copy, Footer, Frame, Link, Surface } from '../components';
+import { Image } from 'expo-image';
+import { useRef, type ComponentRef } from 'react';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { PhoneTabPage } from '../components';
+import { eventPhotoUrl } from '../eventPhotos';
+import { eventFilterKeys, upcomingEvents } from '../eventFilters';
+import { useLiveData } from '../live';
+import type { OceanEvent } from '../../../lib/supabase';
 
-// Figma 258:426 · Events Home
 export function EventsHomeScreen() {
+  const { c, data, loading } = useLiveData();
+  const v = c.values;
+  const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  const events = upcomingEvents(data.events, v);
+  const active = eventFilterKeys.some((k) => v[k] && v[k] !== 'All');
+  function link(label: string, onPress: () => void) {
+    return (
+      <Pressable accessibilityRole="button" onPress={onPress} style={s.linkButton}>
+        <Text style={s.link}>{label}</Text>
+      </Pressable>
+    );
+  }
+  function card(event: OceanEvent, featured = false) {
+    const cover = eventPhotoUrl(event.cover_path);
+    return (
+      <Pressable
+        key={event.id}
+        accessibilityRole="button"
+        onPress={() => {
+          c.setValue('eventId', event.id);
+          c.go('258:735');
+        }}
+        style={[s.card, !featured && s.half]}
+      >
+        {featured && (
+          <View style={s.row}>
+            <Text style={s.eyebrow}>FEATURED EVENT</Text>
+            {!!event.difficulty && <Text style={s.detail}>{event.difficulty}</Text>}
+          </View>
+        )}
+        {!!cover && (
+          <Image
+            source={{ uri: cover }}
+            contentFit="cover"
+            style={[s.photo, { height: featured ? 110 : 72 }]}
+          />
+        )}
+        <Text style={featured ? s.title : s.name}>{event.title}</Text>
+        <Text style={s.detail}>
+          {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
+          {new Date(event.event_date).toLocaleTimeString(undefined, {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </Text>
+        <Text style={s.detail}>{event.location}</Text>
+      </Pressable>
+    );
+  }
   return (
-    <Frame id="258:426" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="258:428" box={[20, 152, 352, 195]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="258:429" box={[36, 164, 68, 13]} text={"FEATURED EVENT"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":10,"lineHeight":12.0,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="258:430" box={[40, 292, 163, 24]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:431" box={[40, 320, 156, 16]} text={"Sun, Oct 20 · 6:30 AM · Da Nang"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="258:432" box={[20, 361, 111, 24]} text={"Discover events"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:433" box={[333, 368, 40, 17]} text={"View all "} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":13,"lineHeight":15.6,"color":"#3f596b","textAlign":"right"}} />
-      <Copy node="258:434" box={[332, 580, 40, 17]} text={"View all "} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":13,"lineHeight":15.6,"color":"#3f596b","textAlign":"right"}} />
-      <Artwork node="258:435" box={[20, 392, 64, 30]} source={require('../../../../assets/figma/mobile/0681f.svg')} />
-      <Copy node="258:436" box={[43, 397, 15, 20]} text={"All"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":18.0,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="258:437" box={[91, 392, 82, 30]} source={require('../../../../assets/figma/mobile/066fd.svg')} />
-      <Copy node="258:438" box={[106.5, 396, 50, 20]} text={"Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="258:439" box={[180, 392, 78, 30]} source={require('../../../../assets/figma/mobile/34d43.svg')} />
-      <Copy node="258:440" box={[189.5, 396, 58, 20]} text={"Education"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="258:441" box={[265, 392, 88, 30]} source={require('../../../../assets/figma/mobile/b0040.svg')} />
-      <Copy node="258:442" box={[286, 396, 47, 20]} text={"Rescues"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="258:443" box={[19.5, 435.5, 170, 122]} source={require('../../../../assets/figma/mobile/29106.svg')} />
-      <Copy node="258:444" box={[32, 511, 84, 17]} text={"Son Tra Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":13,"lineHeight":15.6,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:445" box={[32, 533, 69, 13]} text={"Oct 19 · 7:00 AM"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="258:446" box={[114, 528, 65, 18]} source={require('../../../../assets/figma/mobile/cacea.svg')} />
-      <Copy node="258:447" box={[125, 530, 44, 15]} text={"12 people"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":11,"lineHeight":13.2,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="258:448" box={[203.5, 435.5, 170, 122]} source={require('../../../../assets/figma/mobile/29106.svg')} />
-      <Copy node="258:449" box={[216, 511, 59, 17]} text={"Ocean Day"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":13,"lineHeight":15.6,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:450" box={[216, 533, 69, 13]} text={"Oct 26 · 6:00 AM"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="258:451" box={[298, 528, 65, 18]} source={require('../../../../assets/figma/mobile/cacea.svg')} />
-      <Copy node="258:452" box={[305, 529, 51, 15]} text={"Community"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":11,"lineHeight":13.2,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="258:453" box={[20, 574, 151, 24]} text={"Donation Campaigns"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="258:454" box={[19.5, 607.5, 354, 74]} source={require('../../../../assets/figma/mobile/0ec1a.svg')} />
-      <Artwork node="258:455" box={[31, 619, 49, 50]} source={require('../../../../assets/figma/mobile/4794c.svg')} />
-      <Copy node="258:456" box={[46, 627, 18, 23]} text={"12"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"center"}} />
-      <Copy node="258:457" box={[38.5, 647, 32, 12]} text={"Days left"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":9,"lineHeight":10.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="258:458" box={[94, 621, 180, 21]} text={"Protect Phu Quoc Coral Reef"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:459" box={[94, 644, 137, 17]} text={"$14,400 of $20,000 (72%)"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":15.6,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="258:460" box={[19.5, 691.5, 354, 74]} source={require('../../../../assets/figma/mobile/c53cf.svg')} />
-      <Artwork node="258:461" box={[31, 703, 49, 50]} source={require('../../../../assets/figma/mobile/4794c.svg')} />
-      <Copy node="258:462" box={[46, 710, 18, 23]} text={"24"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"center"}} />
-      <Copy node="258:463" box={[38.5, 730, 32, 12]} text={"Days left"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":9,"lineHeight":10.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="258:464" box={[94, 705, 184, 21]} text={"Nha Trang Coastline Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#091727","textAlign":"left"}} />
-      <Copy node="258:465" box={[94, 728, 130, 17]} text={"$4,500 of $10,000 (45%)"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":15.6,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="258:466" box={[292, 164, 64, 16]} fill={"#76d0c1"} radius={7} />
-      <Copy node="258:467" box={[297, 164, 54, 15]} text={"12 spots left"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":11,"lineHeight":13.2,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="258:469" box={[35, 187, 321, 97]} radius={10} imageBox={[0.03079, -81.66999, 321, 200.55398]} source={require('../../../../assets/figma/mobile/7e54a.jpg')} />
-      <Artwork node="258:473" box={[30, 446, 149, 59]} radius={10} imageBox={[-0.40915, -40.12142, 149, 99.42413]} source={require('../../../../assets/figma/mobile/fe3b6.jpg')} />
-      <Artwork node="258:477" box={[214, 446, 149, 59]} radius={10} fit="cover" source={require('../../../../assets/figma/mobile/5047d.jpg')} />
-      <Surface node="258:480" box={[20, 85, 294, 40]} fill={"#ffffff"} radius={20} stroke={[1,"#c9d5de"]} />
-      <Copy node="258:481" box={[36, 96, 136, 19]} text={"Event name or location..."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="258:482" box={[283, 95, 19.88, 19.95]} source={require('../../../../assets/figma/mobile/ffcea.svg')} />
-      <Artwork node="258:483" box={[333, 85, 40, 40]} source={require('../../../../assets/figma/mobile/7e25f.svg')} />
-      <Artwork node="258:484" box={[343, 97, 20, 20]} source={require('../../../../assets/figma/mobile/0bc17.svg')} />
-      <Link node="258:428" box={[20, 152, 352, 195]} to="258:735" label={"Event Detail"} />
-      <Link node="258:433" box={[333, 368, 40, 17]} to="258:906" label={"My Event"} />
-      <Link node="258:434" box={[332, 580, 40, 17]} to="1581:1359" label={"Frame 1 - Fundraising Campaigns"} />
-      <Link node="258:454" box={[20, 608, 353, 73]} to="1581:1458" label={"Frame 2 - Campaign Detail"} />
-      <Link node="258:484" box={[343, 97, 20, 20]} to="258:516" label={"Events Search Filter"} />
-      <Link node="258:510" box={[164, 760, 65, 65]} to="230:1093" label={"1. Report type"} />
-      <Copy node="eventsCalendar" box={[20,122,100,24]} text={"Calendar"} typeStyle={{fontFamily:"AfacadFlux_600SemiBold",fontSize:15,color:"#0186a8"}}/>
-      <Copy node="eventsOrganizer" box={[170,122,98,24]} text={"Organizer"} typeStyle={{fontFamily:"AfacadFlux_600SemiBold",fontSize:15,color:"#0186a8",textAlign:"center"}}/>
-      <Copy node="eventsMine" box={[270,122,100,24]} text={"My events"} typeStyle={{fontFamily:"AfacadFlux_600SemiBold",fontSize:15,color:"#0186a8",textAlign:"right"}}/>
-      <Footer top={754} />
-    </Frame>
+    <PhoneTabPage id="258:426">
+      <View style={s.row}>
+        <View style={s.search}>
+          <TextInput
+            ref={ref}
+            testID="event-search"
+            accessibilityLabel="Search events"
+            placeholder="Event name or location…"
+            placeholderTextColor="#556b78"
+            value={v.eventSearch || ''}
+            onChangeText={(t) => c.setValue('eventSearch', t)}
+            onSubmitEditing={Keyboard.dismiss}
+            returnKeyType="search"
+            style={[s.detail, { flex: 1 }]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={v.eventSearch ? 'Clear search' : 'Search events'}
+            onPress={() => (v.eventSearch ? c.setValue('eventSearch', '') : ref.current?.focus())}
+            style={s.icon}
+          >
+            {v.eventSearch ? (
+              <Text style={s.title}>×</Text>
+            ) : (
+              <Image source={require('../../../../assets/figma/mobile/ffcea.svg')} style={s.iconArt} />
+            )}
+          </Pressable>
+        </View>
+        <Pressable
+          testID="258:484"
+          accessibilityRole="button"
+          accessibilityLabel="Event filters"
+          accessibilityState={{ selected: active }}
+          onPress={() => {
+            Keyboard.dismiss();
+            c.go('258:516');
+          }}
+          style={[s.icon, s.outline, active && s.selected]}
+        >
+          <Image source={require('../../../../assets/figma/mobile/0bc17.svg')} style={s.iconArt} />
+        </Pressable>
+      </View>
+      <View style={s.row}>
+        {link('Calendar', () => c.go('258:614'))}
+        {link('My events', () => c.go('258:906'))}
+        {link('Organizer', () => c.go('564:290'))}
+      </View>
+      {events[0] ? (
+        card(events[0], true)
+      ) : (
+        <View style={s.empty}>
+          <Image
+            accessibilityLabel="Coastal illustration"
+            source={require('../../../../assets/figma/mobile/7e54a.jpg')}
+            contentFit="cover"
+            style={[s.photo, { height: 100 }]}
+          />
+          <Text style={s.title}>
+            {loading
+              ? 'Loading events…'
+              : active || v.eventSearch
+                ? 'No matching events'
+                : 'No upcoming events'}
+          </Text>
+          {active || v.eventSearch
+            ? link('Clear filters', () => {
+                for (const key of [...eventFilterKeys, 'eventSearch']) c.setValue(key, '');
+              })
+            : link('Organize an event', () => c.go('258:1226'))}
+        </View>
+      )}
+      <View style={s.row}>
+        <Text style={s.title}>Discover events</Text>
+        {events.length > 3 &&
+          link(v.eventShowAll ? 'Show less' : 'View all', () =>
+            c.setValue('eventShowAll', v.eventShowAll ? '' : 'yes'),
+          )}
+      </View>
+      <View style={s.wrap}>
+        {['All', 'Cleanup', 'Education', 'Rescues', 'Conservation'].map((category) => {
+          const selected = (v.eventCategory || 'All') === category;
+          return (
+            <Pressable
+              key={category}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => c.setValue('eventCategory', category === 'All' ? '' : category)}
+              style={[s.chip, selected && s.selected]}
+            >
+              <Text style={s.name}>{category}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {events.length > 1 && (
+        <View style={s.wrap}>{events.slice(1, v.eventShowAll ? undefined : 3).map((e) => card(e))}</View>
+      )}
+      <View style={s.row}>
+        <Text style={s.title}>Donation campaigns</Text>
+        {link('View all', () => c.go('1581:1359'))}
+      </View>
+      {data.campaigns.slice(0, 2).map((campaign) => (
+        <Pressable
+          key={campaign.id}
+          accessibilityRole="button"
+          style={s.campaign}
+          onPress={() => {
+            c.setValue('campaignId', campaign.id);
+            c.setValue('campaign', campaign.name);
+            c.go('1581:1458');
+          }}
+        >
+          <Text style={s.name}>{campaign.name}</Text>
+          <Text style={s.detail}>{campaign.organizer}</Text>
+        </Pressable>
+      ))}
+      {!data.campaigns.length && (
+        <Text style={s.detail}>{loading ? 'Loading campaigns…' : 'No campaigns published yet.'}</Text>
+      )}
+    </PhoneTabPage>
   );
 }
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  search: {
+    flex: 1,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#c6d6df',
+    borderRadius: 23,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+  },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  iconArt: { width: 21, height: 21 },
+  outline: { borderWidth: 1, borderColor: '#c6d6df', borderRadius: 22 },
+  link: { color: '#066d84', fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold' },
+  linkButton: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
+  card: {
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#cadbe2',
+    backgroundColor: '#edfbff',
+    borderRadius: 12,
+    gap: 4,
+  },
+  half: { width: '48%', flexGrow: 1 },
+  photo: { width: '100%', borderRadius: 9 },
+  title: { fontSize: 20, lineHeight: 25, fontFamily: 'AfacadFlux_700Bold', color: '#102435' },
+  name: { fontSize: 16, lineHeight: 21, fontFamily: 'AfacadFlux_600SemiBold', color: '#193645' },
+  detail: { fontSize: 15, lineHeight: 20, fontFamily: 'AfacadFlux_400Regular', color: '#405a68' },
+  eyebrow: { fontSize: 12, fontFamily: 'AfacadFlux_700Bold', color: '#405b66' },
+  chip: {
+    borderRadius: 19,
+    backgroundColor: '#eef3f4',
+    paddingHorizontal: 12,
+    minHeight: 36,
+    justifyContent: 'center',
+  },
+  selected: { backgroundColor: '#a0e3e8' },
+  empty: { backgroundColor: '#edfaff', borderRadius: 12, padding: 12, gap: 6 },
+  campaign: { borderWidth: 1, borderColor: '#c4d6dd', borderRadius: 12, padding: 12, gap: 3 },
+});

@@ -1,59 +1,294 @@
-import { Artwork, Copy, Footer, Frame, Link, Surface } from '../components';
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PhoneTabPage } from '../components';
+import OceanMap from '../OceanMap';
+import { mapItems, type MapItem } from '../mapResults';
+import { currentMapLocation } from '../FilterPanels';
+import { SlidingSheet } from '../SlidingSheet';
+import { parseReportCoordinates } from '../reportLocation';
+import { useLiveData } from '../live';
+import { ReportEvidence } from '../ReportEvidence';
+import { eventPhotoUrl } from '../eventPhotos';
+import type { CameraFocus } from '../mapViewTypes';
 
-// Figma 403:2759 · Q - 20
+function pinColor(item: MapItem) {
+  if (item.status === 'resolved') return '#15876e';
+  if (item.kind === 'event') return '#e29a28';
+  return ['High', 'Critical', 'Urgent'].includes(item.severity) ? '#c6463b' : '#e16b57';
+}
+const icons = {
+  search: require('../../../../assets/figma/mobile/02e4c.svg'),
+  filters: require('../../../../assets/figma/mobile/1ad76.svg'),
+  layers: require('../../../../assets/figma/mobile/6d937.svg'),
+  legend: require('../../../../assets/figma/mobile/cdd96.svg'),
+  bell: require('../../../../assets/figma/mobile/c0283.svg'),
+};
 export function Q20Screen() {
+  const { c, data, loading } = useLiveData();
+  const v = c.values;
+  const [layers, setLayers] = useState(false);
+  const [focus, setFocus] = useState<CameraFocus>();
+  const results = mapItems(data.reports, data.events, v);
+  const selected =
+    results.find((r) => r.kind === v.mapKind && r.id === (r.kind === 'event' ? v.eventId : v.reportId)) ??
+    results.find((r) => r.coordinate) ??
+    results[0];
+  const pins = results.flatMap((r) =>
+    r.coordinate ? [{ id: r.id, title: r.title, coordinate: r.coordinate, color: pinColor(r) }] : [],
+  );
+  const unread = data.notifications.filter((n) => !n.read_at).length;
+  function choose(row: MapItem) {
+    c.setValue('mapKind', row.kind);
+    c.setValue(row.kind === 'event' ? 'eventId' : 'reportId', row.id);
+    c.setValue('evidenceIndex', '0');
+  }
+  function locate() {
+    c.run(async () => {
+      const value = await currentMapLocation();
+      const point = parseReportCoordinates(value);
+      if (point) {
+        c.setValue('mapOrigin', value);
+        setFocus({ point });
+      }
+    });
+  }
+  function button(label: string, onPress: () => void, art?: number, id?: string, highlight = false) {
+    return (
+      <Pressable
+        testID={id}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={[s.tool, highlight && s.highlight]}
+      >
+        {art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
+        <Text style={s.toolText}>{label}</Text>
+      </Pressable>
+    );
+  }
   return (
-    <Frame id="403:2759" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="403:2761" box={[22, 625, 350, 86]} fill={"#ffffff"} radius={16} stroke={[0.5,"rgba(0,0,0,0.2)"]} />
-      <Artwork node="403:2763" box={[34, 637, 58, 60]} radius={5} fit="cover" source={require('../../../../assets/figma/mobile/e4d1c.jpg')} />
-      <Copy node="403:2765" box={[114, 634, 258, 23]} text={"Thu Bon River"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":19,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="403:2766" box={[114, 662, 258, 16]} text={"Type: Waste Pollution"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":15.6,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="403:2767" box={[115, 683, 99.15, 16]} text={"Updated: 10 mins ago"} typeStyle={{"fontFamily":"PatrickHand_400Regular","fontSize":13,"lineHeight":15.6,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="403:2769" box={[285.15, 683, 78, 16]} text={"View Details >"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":15.6,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="403:2770" box={[98, 718, 197, 17]} text={"Data updated: 10:45 AM, Oct 13, 2026"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12.5,"lineHeight":15.0,"color":"#2b2b2b","textAlign":"center"}} />
-      <Artwork node="403:2773" box={[22, 164, 350, 440]} radius={16} fit="cover" source={require('../../../../assets/figma/mobile/61020.png')} />
-      <Artwork node="403:2775" box={[125, 330, 20, 28]} source={require('../../../../assets/figma/mobile/03afd.svg')} />
-      <Artwork node="403:2776" box={[129, 333, 12, 14]} source={require('../../../../assets/figma/mobile/2a782.svg')} />
-      <Copy node="403:2777" box={[118, 359, 39, 13]} text={"Moderate"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#2b2b2b","textAlign":"left"}} />
-      <Artwork node="403:2778" box={[157, 178, 20, 28]} source={require('../../../../assets/figma/mobile/07dc6.svg')} />
-      <Artwork node="403:2779" box={[161, 181, 12, 14]} source={require('../../../../assets/figma/mobile/2a782.svg')} />
-      <Copy node="403:2780" box={[145, 207, 47, 13]} text={"Cleaned Up"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#2b2b2b","textAlign":"left"}} />
-      <Artwork node="403:2782" box={[221, 247, 20, 28]} source={require('../../../../assets/figma/mobile/b3746.svg')} />
-      <Artwork node="403:2783" box={[225, 250, 12, 14]} source={require('../../../../assets/figma/mobile/2a782.svg')} />
-      <Artwork node="1417:1018" box={[227.75, 252.75, 6.8, 7.5]} source={require('../../../../assets/figma/mobile/56d07.svg')} />
-      <Copy node="403:2784" box={[223, 275, 16, 13]} text={"Low"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#2b2b2b","textAlign":"left"}} />
-      <Surface node="403:2786" box={[330, 521, 28, 28]} fill={"#ffffff"} radius={13} stroke={[1,"rgba(74,74,74,0.2)"]} />
-      <Artwork node="403:2787" box={[335, 524, 18, 18]} source={require('../../../../assets/figma/mobile/084f2.svg')} />
-      <Surface node="403:2793" box={[273, 556.65, 85, 33.36]} fill={"#fec968"} radius={14} stroke={[1,"rgba(0,0,0,0.2)"]} />
-      <Artwork node="403:2794" box={[338.32, 565.31, 11.55, 14.44]} source={require('../../../../assets/figma/mobile/e2009.svg')} />
-      <Copy node="403:2796" box={[285, 563.19, 47, 19]} text={"List view"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Surface node="403:2798" box={[273, 176.83, 85, 33.36]} fill={"#ffffff"} radius={14} stroke={[1,"rgba(0,0,0,0.2)"]} />
-      <Copy node="403:2800" box={[284, 182.09, 36, 19]} text={"Layers"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Artwork node="403:2801" box={[330.81, 183.32, 20.39, 20.39]} source={require('../../../../assets/figma/mobile/6d937.svg')} />
-      <Surface node="403:2803" box={[273, 221.74, 85, 33.36]} fill={"#ffffff"} radius={14} stroke={[1,"rgba(0,0,0,0.2)"]} />
-      <Copy node="403:2805" box={[284, 228.28, 42, 19]} text={"Legend"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Artwork node="403:2806" box={[331.81, 228.23, 20.39, 20.39]} source={require('../../../../assets/figma/mobile/9c852.svg')} />
-      <Artwork node="403:2807" box={[332, 429.62, 26, 69.29]} source={require('../../../../assets/figma/mobile/c6097.svg')} />
-      <Surface node="403:2814" box={[36, 556.65, 121, 33.36]} fill={"#ffffff"} radius={14} stroke={[1,"rgba(0,0,0,0.2)"]} />
-      <Copy node="403:2816" box={[68, 563.19, 84, 19]} text={"3 alerts nearby"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Artwork node="403:2817" box={[49.2, 564.19, 13.59, 16.99]} source={require('../../../../assets/figma/mobile/f1332.svg')} />
-      <Artwork node="1417:1002" box={[131.75, 335.75, 6.8, 7.5]} source={require('../../../../assets/figma/mobile/56d07.svg')} />
-      <Surface node="403:2820" box={[301, 112, 71, 36]} fill={"#76d0c1"} radius={20} stroke={[1,"rgba(0,0,0,0.2)"]} />
-      <Artwork node="403:2821" box={[344, 122, 18, 18]} source={require('../../../../assets/figma/mobile/1ad76.svg')} />
-      <Copy node="403:2822" box={[314, 121, 28, 19]} text={"Filter"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Surface node="403:2824" box={[22, 112, 266, 36]} fill={"#ffffff"} radius={20} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
-      <Artwork node="403:2825" box={[39.14, 121.75, 18.49, 18.49]} source={require('../../../../assets/figma/mobile/02e4c.svg')} />
-      <Copy node="403:2826" box={[64.22, 120, 210.06, 19]} text={"Search locations, pollution, wildlife..."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#666666","textAlign":"left"}} />
-      <Copy node="403:2829" box={[22, 59, 146, 43]} text={"BlueCitizen"} runs={[[0,4,"#0186a8"],[4,11,"#144957"]]} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":32,"lineHeight":38.4,"color":"#0186a8","textAlign":"left","letterSpacing":0.5}} />
-      <Artwork node="1378:689" box={[340, 65, 32, 32]} source={require('../../../../assets/figma/mobile/f7dd5.svg')} />
-      <Link node="403:2760" box={[22, 625, 350, 86]} to="562:828" label={"Q - 31"} />
-      <Link node="403:2792" box={[273, 557, 85, 33]} to="403:2866" label={"Q - 21"} />
-      <Link node="403:2802" box={[273, 222, 85, 33]} to="292:3829" label={"Q - 7"} />
-      <Link node="403:2819" box={[301, 112, 71, 36]} to="292:3312" label={"Q - 2"} />
-      <Link node="403:2823" box={[22, 112, 266, 36]} to="292:3681" label={"Q - 3"} />
-      <Link node="1378:689" box={[340, 65, 32, 32]} to="1358:343" label={"Q - 45"} />
-      <Link node="403:2840" box={[164, 760, 65, 65]} to="230:1093" label={"1. Report type"} />
-      <Footer top={754} />
-    </Frame>
+    <PhoneTabPage id="403:2759" scroll={false}>
+      <View style={s.row}>
+        <Text accessibilityRole="header" style={s.brand}>
+          <Text style={{ color: '#0186a8' }}>Blue</Text>Citizen
+        </Text>
+        <Pressable
+          testID="1378:689"
+          accessibilityRole="button"
+          accessibilityLabel="Notifications"
+          onPress={() => c.go('1358:343')}
+          style={s.circle}
+        >
+          <Image source={icons.bell} style={s.smallIcon} />
+        </Pressable>
+      </View>
+      <View style={[s.row, { marginVertical: 8 }]}>
+        <Pressable
+          testID="403:2823"
+          accessibilityRole="button"
+          accessibilityLabel="Search map"
+          style={s.search}
+          onPress={() => {
+            c.setValue('mapQuery', v.mapSearch || '');
+            c.go('292:3681');
+          }}
+        >
+          <Image source={icons.search} style={s.smallIcon} />
+          <Text numberOfLines={1} style={[s.body, { flex: 1 }]}>
+            {v.mapSearch || 'Search locations, pollution, wildlife…'}
+          </Text>
+        </Pressable>
+        {button('Filter', () => c.go('292:3312'), icons.filters, '403:2819', true)}
+      </View>
+      <View style={s.map}>
+        <OceanMap
+          places={pins}
+          focus={focus}
+          onSelect={(id) => {
+            const row = results.find((r) => r.id === id);
+            if (row) choose(row);
+          }}
+        />
+        <View style={s.tools}>
+          {button('Layers', () => setLayers(true), icons.layers, '403:2798')}
+          {button('Legend', () => c.go('292:3829'), icons.legend, '403:2802')}
+        </View>
+        <View style={s.locate}>
+          <Pressable
+            testID="403:2786"
+            accessibilityRole="button"
+            accessibilityLabel="Center map on my location"
+            onPress={locate}
+            style={s.circle}
+          >
+            <Image
+              source={require('../../../../assets/figma/mobile/084f2.svg')}
+              contentFit="contain"
+              style={s.smallIcon}
+            />
+          </Pressable>
+        </View>
+        <View pointerEvents="box-none" style={s.mapBottom}>
+          {button(unread + ' alerts', () => c.go('230:2075'), icons.bell, '403:2814')}
+          {button(
+            'List view',
+            () => {
+              c.setValue('listStatus', '');
+              c.go('403:2866');
+            },
+            undefined,
+            '403:2792',
+            true,
+          )}
+        </View>
+      </View>
+      <View style={s.preview}>
+        {selected?.photo && (
+          <View style={s.thumb}>
+            {selected.kind === 'report' ? (
+              <ReportEvidence path={selected.photo} />
+            ) : (
+              <Image
+                source={{ uri: eventPhotoUrl(selected.photo) }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
+            )}
+          </View>
+        )}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={s.name} numberOfLines={2}>
+            {selected?.title || (loading ? 'Loading activities…' : 'Explore the coast')}
+          </Text>
+          <Text style={s.body} numberOfLines={2}>
+            {selected?.location ||
+              (results.length ? 'Select an activity' : 'No matching reports or events.')}
+          </Text>
+          {selected && (
+            <Pressable
+              testID="403:2760"
+              accessibilityRole="button"
+              onPress={() => {
+                choose(selected);
+                c.go(selected.kind === 'event' ? '258:735' : '562:828');
+              }}
+              style={s.detail}
+            >
+              <Text style={s.link}>View details ›</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+      <Text style={s.caption}>
+        {pins.length} mapped {pins.length === 1 ? 'activity' : 'activities'}
+      </Text>
+      {layers && (
+        <SlidingSheet id="map-layers" title="Map layers" edge="bottom" onClose={() => setLayers(false)}>
+          {(dismiss) => (
+            <View style={{ gap: 8 }}>
+              {[
+                ['', 'Reports and events'],
+                ['report', 'Reports only'],
+                ['event', 'Events only'],
+              ].map(([key, label]) => (
+                <Pressable
+                  key={label}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: (v.mapLayer || '') === key }}
+                  onPress={() => dismiss(() => c.setValue('mapLayer', key))}
+                  style={[s.layer, (v.mapLayer || '') === key && s.highlight]}
+                >
+                  <Text style={s.name}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </SlidingSheet>
+      )}
+    </PhoneTabPage>
   );
 }
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  brand: { fontSize: 31, fontFamily: 'AfacadFlux_700Bold', color: '#144957' },
+  circle: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#adcbd2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smallIcon: { width: 19, height: 19 },
+  search: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#c7d4d8',
+    minHeight: 42,
+    paddingHorizontal: 12,
+    borderRadius: 24,
+  },
+  tool: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    minHeight: 37,
+    borderRadius: 17,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#aec4c9',
+    paddingHorizontal: 10,
+  },
+  highlight: { backgroundColor: '#a8e5dc' },
+  toolText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, color: '#203d49' },
+  map: {
+    flex: 1,
+    minHeight: 120,
+    borderRadius: 17,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#bdd0d6',
+    backgroundColor: '#e8f7fb',
+  },
+  tools: { position: 'absolute', top: 10, right: 9, gap: 5 },
+  locate: { position: 'absolute', right: 9, bottom: 54 },
+  mapBottom: {
+    position: 'absolute',
+    bottom: 8,
+    left: 8,
+    right: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 10,
+    padding: 11,
+    minHeight: 70,
+    borderColor: '#d2dfe3',
+    borderWidth: 1,
+    borderRadius: 15,
+  },
+  thumb: { width: 58, height: 62, borderRadius: 9, overflow: 'hidden' },
+  name: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 18, lineHeight: 22, color: '#162c36' },
+  body: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19, color: '#48606c' },
+  caption: {
+    textAlign: 'center',
+    marginTop: 4,
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 14,
+    color: '#405965',
+  },
+  detail: { alignSelf: 'flex-start', paddingVertical: 3 },
+  link: { fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold', color: '#076980' },
+  layer: { padding: 11, borderRadius: 12, borderWidth: 1, borderColor: '#cedee2' },
+});

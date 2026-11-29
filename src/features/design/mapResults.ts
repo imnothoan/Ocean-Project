@@ -1,6 +1,6 @@
 import type { OceanEvent, OceanReport } from '../../lib/supabase';
 import { matchesQuery } from './communityView';
-import { parseReportCoordinates, type Coordinates } from './reportLocation';
+import { distanceKm, eventCoordinates, parseReportCoordinates, type Coordinates } from './reportLocation';
 import type { Values } from './workflow';
 
 export type MapItem = {
@@ -14,16 +14,8 @@ export type MapItem = {
   severity: string;
   photo?: string;
   distance?: number;
+  coordinate?: Coordinates;
 };
-function distanceKm(a: Coordinates, b: Coordinates) {
-  const rad = Math.PI / 180,
-    lat = (b.latitude - a.latitude) * rad,
-    lon = (b.longitude - a.longitude) * rad;
-  const h =
-    Math.sin(lat / 2) ** 2 +
-    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(lon / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
-}
 export function mapItems(
   reports: OceanReport[],
   events: OceanEvent[],
@@ -39,10 +31,12 @@ export function mapItems(
     title: r.title,
     location: r.location,
     date: r.created_at,
+    coordinate: parseReportCoordinates(r.location),
     category:
       r.category === 'animal'
         ? 'Marine wildlife'
-        : r.details?.waste?.split('|').join(', ') || 'Pollution',
+        : r.details?.waste?.split('|').join(', ') ||
+          (r.category === 'recycle' ? 'Recycling' : 'Pollution'),
     status: r.status,
     severity: r.details?.severity || '',
     photo: r.report_evidence?.[0]?.storage_path,
@@ -54,6 +48,7 @@ export function mapItems(
       kind: 'event',
       title: e.title,
       location: e.location,
+      coordinate: eventCoordinates(e),
       date: e.event_date,
       category: e.category || 'Cleanup',
       status: 'planned',
@@ -62,11 +57,12 @@ export function mapItems(
     }));
   return [...reportRows, ...eventRows]
     .map((row) => {
-      const point = parseReportCoordinates(row.location);
+      const point = row.coordinate;
       return { ...row, distance: here && point ? distanceKm(here, point) : undefined };
     })
     .filter(
       (row) =>
+        (!v.mapLayer || v.mapLayer === row.kind) &&
         matchesQuery(v.mapSearch || '', row.location, row.title, row.category, row.status, row.kind) &&
         (!v.mapDays || Math.abs(now - Date.parse(row.date)) <= Number(v.mapDays) * 86400000) &&
         (!v.mapRadius || (row.distance != null && row.distance <= Number(v.mapRadius))) &&

@@ -11,10 +11,10 @@ import {
   type EventRecap,
 } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
+import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { eventStart, localDateKey, localTime } from './eventDates';
 import { pickPhoto, type Photo } from './media';
 import { eventPhotoUrl, withEventPhoto } from './eventPhotos';
-import { matchesQuery } from './communityView';
 import type { Attendance } from './useProjectData';
 
 export type Registration = {
@@ -30,6 +30,8 @@ const draftKeys = [
   'eventName',
   'eventDescription',
   'eventPlace',
+  'eventPoint',
+  'eventDifficultyDraft',
   'eventDate',
   'eventTime',
   'activityType',
@@ -68,89 +70,6 @@ export function events(
       if (p) c.setValue(key, JSON.stringify(p));
     }, true);
   const getPhoto = (key: string): Photo | undefined => (v[key] ? JSON.parse(v[key]) : undefined);
-  if (id === '258:426' || id === '258:516') {
-    const now = new Date();
-    const list = events.filter((e) => {
-      const date = new Date(e.event_date);
-      if (e.ended_at || date < now || !matchesQuery(v.eventSearch || '', e.title, e.location, e.description))
-        return false;
-      if (
-        v.eventCategory &&
-        v.eventCategory !== 'All' &&
-        !matchesQuery(v.eventCategory, e.category, e.title, e.description)
-      )
-        return false;
-      if (v.eventPeriod === 'Today') return date.toDateString() === now.toDateString();
-      if (v.eventPeriod === 'Weekend') return [0, 6].includes(date.getDay());
-      return (
-        v.eventPeriod !== 'This month' ||
-        (date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear())
-      );
-    });
-    if (id === '258:426') {
-      for (const [i, title, sub, image] of [
-        [0, '258:430', '258:431', '258:469'],
-        [1, '258:444', '258:445', '258:473'],
-        [2, '258:449', '258:450', '258:477'],
-      ] as const) {
-        const e = list[i];
-        b.labels[title] = e?.title || (!i ? 'No upcoming events' : '');
-        b.labels[sub] = e ? [eventDate(e), e.location].join(' · ') : '';
-        const url = eventPhotoUrl(e?.cover_path);
-        if (url) b.images[image] = url;
-        if (!url) b.hidden.add(image);
-        action(c, [title, sub, image, ...(i === 0 ? ['258:428'] : [])], () => open(e, '258:735'));
-      }
-      Object.assign(b.labels, {
-        '258:467': list[0]?.capacity ? list[0].capacity + ' places' : '',
-        '258:447': '',
-        '258:452': '',
-        '258:459': 'View campaign',
-        '258:465': 'View campaign',
-        '258:456': '',
-        '258:462': '',
-        '258:457': '',
-        '258:463': '',
-      });
-      choices(c, 'eventCategory', {
-        '258:436': 'All',
-        '258:438': 'Cleanup',
-        '258:440': 'Education',
-        '258:442': 'Rescues',
-      });
-      action(c, ['eventsCalendar'], () => c.go('258:614'));
-      action(c, ['eventsOrganizer'], () => c.go('564:290'));
-      action(c, ['eventsMine'], () => c.go('258:906'));
-    } else {
-      field(c, '258:571', 'eventSearch', 'Event name or location');
-      choices(c, 'eventCategory', {
-        '258:1559': 'Cleanup',
-        '258:1561': 'Education',
-        '258:1563': 'Rescues',
-      });
-      choices(c, 'eventPeriod', {
-        '258:1566': 'Today',
-        '258:1568': 'Weekend',
-        '258:1570': 'This month',
-      });
-      b.labels['258:594'] = 'Apply (' + list.length + ')';
-      for (const n of [
-        '258:1571',
-        '258:1573',
-        '258:1575',
-        '258:1577',
-        '258:1578',
-        '258:1579',
-        '258:1583',
-        '258:1584',
-      ])
-        b.hidden.add(n);
-      action(c, ['258:592'], () => {
-        for (const k of ['eventCategory', 'eventSearch', 'eventPeriod']) c.setValue(k, '');
-        c.go('258:426');
-      });
-    }
-  }
   if (id === '564:290') action(c, ['organizerBack'], c.back);
   if (id === '258:735') {
     const closed = !!selected && (!!selected.ended_at || Date.parse(selected.event_date) <= Date.now());
@@ -300,10 +219,12 @@ export function events(
           throw new Error('Số chỗ cần là số nguyên từ 0 trở lên.');
         const start = eventStart(v.eventDate || '', v.eventTime || '');
         if (start.getTime() <= Date.now()) throw new Error('Chọn thời điểm trong tương lai.');
+        const point = parseReportCoordinates(v.eventPoint || v.eventPlace || '');
         const created = await withEventPhoto(c.user!.id, getPhoto('eventPhoto'), async (path) =>
           result(
             await createEvent({
               title: required(v.eventName, 'Nhập tên sự kiện.'),
+              latitude: point?.latitude ?? null, longitude: point?.longitude ?? null, difficulty: v.eventDifficultyDraft || null,
               location: required(v.eventPlace, 'Nhập địa điểm.'),
               description: v.eventDescription || '',
               category: v.activityType || 'Cleanup',
@@ -367,6 +288,8 @@ export function events(
         editDate: localDateKey(date),
         editTime: localTime(date),
         editPlace: selected.location,
+        editPoint: eventCoordinates(selected) ? formatCoordinates(eventCoordinates(selected)!) : '',
+        editDifficulty: selected.difficulty || '',
         editCapacity: String(selected.capacity),
       }))
         c.setValue(key, value);
@@ -375,22 +298,15 @@ export function events(
   }
   if (id === '564:441' && selected) {
     const date = new Date(selected.event_date);
-    const edit = (node: string, key: string, placeholder: string, fallback: string) =>
-      field(c, node, key, placeholder, { value: v[key] ?? fallback });
-    edit('564:464', 'editName', 'Event name', selected.title);
-    edit('564:468', 'editDate', 'YYYY-MM-DD', localDateKey(date));
-    edit('564:476', 'editTime', 'HH:mm', localTime(date));
-    edit('564:484', 'editPlace', 'Location', selected.location);
-    edit('564:488', 'editCapacity', 'Capacity', String(selected.capacity));
-    b.labels['564:480'] = owner ? 'You' : 'Organizer';
-    b.labels['564:472'] = selected.duration_minutes ? selected.duration_minutes + ' minutes' : '—';
-    b.labels['564:470'] = 'Duration';
     action(c, ['564:454', '564:456'], () =>
       c.run(async () => {
         const capacity = Number(v.editCapacity ?? selected.capacity);
         if (!Number.isInteger(capacity) || capacity < 0) throw new Error('Số chỗ không hợp lệ.');
+        const coordinate = v.editPoint === undefined ? eventCoordinates(selected) : parseReportCoordinates(v.editPoint);
         result(
           await updateEvent(eid(), {
+            latitude: coordinate?.latitude ?? null, longitude: coordinate?.longitude ?? null,
+            difficulty: (v.editDifficulty ?? selected.difficulty) || null,
             title: required(v.editName ?? selected.title, 'Nhập tên sự kiện.'),
             event_date: eventStart(
               v.editDate ?? localDateKey(date),

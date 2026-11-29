@@ -3,15 +3,9 @@ import L from 'leaflet';
 import './ocean-map.css';
 import { Image } from 'expo-image';
 import { Pressable, Text } from 'react-native';
-export type Place = { id: string; title: string; coordinate: { latitude: number; longitude: number } };
+import type { MapViewProps } from './mapViewTypes';
 
-export default function OceanMap({
-  places,
-  onSelect,
-}: {
-  places: Place[];
-  onSelect: (id: string) => void;
-}) {
+export default function OceanMap({ places, onSelect, focus, interactiveControls = true }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const latest = useRef({ places, onSelect });
   latest.current = { places, onSelect };
@@ -36,7 +30,7 @@ export default function OceanMap({
         radius: 8,
         color: '#fff',
         weight: 2,
-        fillColor: '#0186a8',
+        fillColor: p.color ?? '#0186a8',
         fillOpacity: 1,
       })
         .addTo(map)
@@ -44,7 +38,8 @@ export default function OceanMap({
         .on('click', () => latest.current.onSelect(p.id));
       return point;
     });
-    if (markers.length) map.fitBounds(L.latLngBounds(markers), { padding: [24, 24], maxZoom: 15 });
+    if (focus) map.setView([focus.point.latitude, focus.point.longitude], 15);
+    else if (markers.length) map.fitBounds(L.latLngBounds(markers), { padding: [24, 24], maxZoom: 15 });
     else map.setView([16.06, 108.24], 12);
     let loaded = false,
       active = true;
@@ -60,7 +55,7 @@ export default function OceanMap({
       if (active && !loaded) setFailed(true);
     });
     tiles.addTo(map);
-    L.control.zoom({ position: 'topleft' }).addTo(map);
+    if (interactiveControls) L.control.zoom({ position: 'topleft' }).addTo(map);
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(container.current);
     return () => {
@@ -68,7 +63,7 @@ export default function OceanMap({
       observer.disconnect();
       map.remove();
     };
-  }, [signature, attempt]);
+  }, [signature, attempt, focus, interactiveControls]);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#e6f6f7', overflow: 'hidden' }}>
       <div

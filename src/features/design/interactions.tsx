@@ -16,7 +16,7 @@ export function additionalBindings(
     c.run(async () => {
       await shareText(message);
     });
-  mapBindings(c, data);
+  mapBindings(c);
   if (id === '666:3592') {
     b.labels['666:3898'] = data.profile.display_name || 'Guest';
     b.labels['666:3959'] = data.profile.display_name || 'Guest';

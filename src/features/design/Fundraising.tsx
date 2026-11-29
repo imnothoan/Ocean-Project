@@ -180,26 +180,6 @@ export function ContributionList() {
 export function fundraising(c: Controller, data: ProjectData) {
   const { id, values: v, binding: b } = c;
   const campaign = data.campaigns.find((row) => row.id === v.campaignId);
-  if (id === '258:426') {
-    for (const [index, nodes] of [
-      ['258:454', '258:455', '258:458', '258:459'],
-      ['258:460', '258:461', '258:464', '258:465'],
-    ].entries()) {
-      const row = data.campaigns[index];
-      const [tile, icon, title, sub] = nodes;
-      b.labels[title] = row?.name || (!index ? 'No campaigns published' : '');
-      b.labels[sub] = row ? row.organizer : '';
-      b.hidden.add(icon);
-      if (!row && index) b.hidden.add(tile);
-      action(c, [tile, title, sub], () => {
-        if (row) {
-          c.setValue('campaignId', row.id);
-          c.setValue('campaign', row.name);
-          c.go('1581:1458');
-        } else c.go('1581:1359');
-      });
-    }
-  }
   if (id === '1581:1359') {
     choices(c, 'fundCategory', {
       '1581:1404': 'All',

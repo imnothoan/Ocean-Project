@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eventStart, calendarMonth } from '../src/features/design/eventDates';
+import { upcomingEvents } from '../src/features/design/eventFilters';
 import { badges, badgeProgress } from '../src/features/design/badges';
 import { dayStreak, levelFor } from '../src/features/design/activity';
 import { mapItems } from '../src/features/design/mapResults';
@@ -12,6 +13,21 @@ describe('screen data', () => {
     expect(() => eventStart('2025-02-29', '08:00')).toThrow();
     expect(() => eventStart('2028-02-29', '24:00')).toThrow();
     expect(eventStart('2028-02-29', '08:00').getDate()).toBe(29);
+  });
+  it('uses the chosen map pin for distance while preserving a named venue and dates', () => {
+    const now = new Date(2028, 2, 3, 10);
+    const event: OceanEvent = {
+      id: 'coast', title: 'Coast cleanup', category: 'Cleanup', difficulty: 'Moderate', description: '',
+      location: 'Harbor entrance', latitude: 16, longitude: 108, capacity: 0, event_date: new Date(2028,2,4,9).toISOString(),
+    };
+    const later = { ...event, id: 'later', event_date: new Date(2028,2,11,9).toISOString() };
+    const unknown = { ...event, id:'unknown', latitude:null, longitude:null };
+    const filters = {eventCategory:'Cleanup', eventDifficulty:'Moderate', eventRadius:'2', mapOrigin:'16, 108', eventPeriod:'Weekend'};
+    expect(upcomingEvents([unknown,later,event],filters,now).map(e=>e.id)).toEqual(['coast']);
+    expect(upcomingEvents([event],{...filters,eventDifficulty:'Advanced'},now)).toEqual([]);
+    expect(mapItems([], [unknown,event], {mapOrigin:'16, 108', mapRadius:'2'},+now)).toMatchObject([
+      {id:'coast',location:'Harbor entrance',coordinate:{latitude:16,longitude:108},distance:0},
+    ]);
   });
   it('groups calendar events by the selected local day and month', () => {
     const event = (id: string, date: string): OceanEvent => ({

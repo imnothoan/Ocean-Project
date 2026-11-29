@@ -63,6 +63,9 @@ export type OceanReport = {
 };
 
 export type OceanEvent = {
+  latitude?: number | null;
+  longitude?: number | null;
+  difficulty?: string | null;
   owner_id?: string | null;
   category?: string;
   duration_minutes?: number | null;

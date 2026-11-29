@@ -222,8 +222,7 @@ export function Copy({
       />
     );
   const lineCount =
-    lines ??
-    Math.max(1, Math.round(box[3] / (typeStyle.lineHeight || (typeStyle.fontSize || 14) * 1.2)));
+    lines ?? Math.max(1, Math.round(box[3] / (typeStyle.lineHeight || (typeStyle.fontSize || 14) * 1.2)));
   const content = (
     <Text
       allowFontScaling={false}
@@ -283,6 +282,63 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
 export function Footer(_props: { top: number }) {
   return null;
 }
+function useKeyboardOpen() {
+  const [keyboardOpen, setKeyboardOpen] = React.useState(Keyboard.isVisible());
+  React.useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return keyboardOpen;
+}
+
+export function PhoneTabPage({
+  id,
+  scroll = true,
+  children,
+}: {
+  id: string;
+  scroll?: boolean;
+  children: React.ReactNode;
+}) {
+  const { navigate } = useContext(Interaction);
+  const insets = useSafeAreaInsets();
+  const width = Math.min(useWindowDimensions().width, 600);
+  const scale = width / 393;
+  const keyboard = useKeyboardOpen();
+  return (
+    <KeyboardAvoidingView
+      testID={'frame-' + id}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={{
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        paddingTop: insets.top,
+        paddingBottom: keyboard ? 0 : insets.bottom + 23 * scale,
+      }}
+    >
+      {scroll ? (
+        <ScrollView
+          style={{ width, flex: 1 }}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 10, gap: 14 }}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={{ width, flex: 1, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 5 }}>
+          {children}
+        </View>
+      )}
+      {!keyboard && <OceanTabBar screen={id} scale={scale} navigate={navigate} />}
+    </KeyboardAvoidingView>
+  );
+}
+
 export function Frame({
   id,
   width,
@@ -298,21 +354,14 @@ export function Frame({
 }) {
   const binding = useContext(Interaction);
   const { navigate } = binding;
-  const [keyboardOpen, setKeyboardOpen] = React.useState(Keyboard.isVisible());
-  React.useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  const keyboardOpen = useKeyboardOpen();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scale = Math.min(window.width, 600) / width;
   const all = React.Children.toArray(children);
   const footer = all.find((child) => isValidElement<{ top: number }>(child) && child.type === Footer) as
-    React.ReactElement<{ top: number }> | undefined;
+    | React.ReactElement<{ top: number }>
+    | undefined;
   const content = all.filter((child) => child !== footer);
   const layers: ControlLayer[] = [];
   for (const child of content) {

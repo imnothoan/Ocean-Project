@@ -109,10 +109,18 @@ const fonts = {
   PatrickHand_400Regular,
 };
 
+function sheetBase(id: FrameId): FrameId | undefined {
+  if (id === '258:516') return '258:426';
+  if (id === '292:3312' || id === '292:3829') return '403:2759';
+}
+
 function Navigation() {
   const [loaded, fontError] = useFonts(fonts);
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
-  const id = stack[stack.length - 1];
+  const route = stack[stack.length - 1];
+  const base = sheetBase(route);
+  const id = base ?? route;
+  const Overlay = base ? frames[route] : null;
   const insets = useSafeAreaInsets();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
@@ -167,6 +175,11 @@ function Navigation() {
       setValues(drafts.current);
     }
     setStack((old) => {
+      const base = sheetBase(to);
+      if (base && old[old.length - 1] !== to) {
+        const start = old.lastIndexOf(base);
+        return start >= 0 ? [...old.slice(0, start + 1), to] : [base, to];
+      }
       if (tabs.has(to)) return [to];
       if (old[old.length - 1] === to) return old;
       const index = old.lastIndexOf(to);
@@ -432,6 +445,7 @@ function Navigation() {
             ) : (
               <Screen />
             )}
+            {Overlay && <Overlay key={route} />}
           </CommunityProvider>
         </LiveData.Provider>
       </Interaction.Provider>
