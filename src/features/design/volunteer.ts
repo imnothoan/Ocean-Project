@@ -25,21 +25,6 @@ export function volunteer(c: Controller, data: ProjectData) {
   const statusPage = mine?.status === 'approved' ? '1335:4216' : '1335:4104';
   if (id === '1358:343')
     choices(c, 'noticeFilter', { '1358:471': 'All', '1358:474': 'Unread', '1358:477': 'Important' });
-  if (id === '1335:4001') {
-    b.labels['1335:4065'] = 'Verified reports: ' + Math.min(3, verified) + ' of 3';
-    b.labels['1335:4066'] =
-      verified >= 3 ? 'Report requirement met' : 'Submit reports and check their review status.';
-    b.labels['1335:4057'] = 'Confirmed from the date on your application';
-    b.labels['1335:4052'] = mine ? mine.status.toUpperCase() : verified >= 3 ? 'READY' : 'IN PROGRESS';
-    b.labels['1335:4072'] = mine
-      ? 'View application'
-      : verified >= 3
-        ? 'Apply to volunteer'
-        : 'View my reports';
-    action(c, ['1335:4069', '1335:4072'], () =>
-      c.go(mine ? statusPage : verified >= 3 ? '1335:4347' : '230:1379'),
-    );
-  }
   if (id === '1335:4347') {
     const draft = (node: string, key: string, placeholder: string, initial = '', multiline = false) =>
       field(c, node, 'application:' + key, placeholder, {
@@ -57,10 +42,6 @@ export function volunteer(c: Controller, data: ProjectData) {
       '1335:4394': '8+ hours',
       '1335:4397': '4-8 hours',
     });
-    b.labels['1335:4388'] = (v['application:reason'] || '').length + '/300';
-    b.labels['1335:4402'] =
-      (v['application:consent'] === 'yes' ? '☑ ' : '☐ ') +
-      'I confirm the information is accurate and agree to the volunteer terms.';
     action(c, ['1335:4399', '1335:4402'], () =>
       c.setValue('application:consent', v['application:consent'] === 'yes' ? '' : 'yes'),
     );

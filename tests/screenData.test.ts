@@ -81,6 +81,7 @@ describe('screen data', () => {
     expect(levelFor(100).fraction).toBe(0);
     expect(levelFor(7000).fraction).toBe(1);
     expect(new Set(badges.map(b => b.title)).size).toBe(24);
+    expect(new Set(badges.map(b => b.art)).size).toBe(badges.length);
     expect(badges.every(b => badgeProgress(b, {}) === 0)).toBe(true);
     const team = badges.find(b => b.title === 'Team Player')!;
     expect(badgeProgress(team, { events: 2 })).toBe(2);

@@ -10,6 +10,24 @@ const artwork = [
   require('../../../assets/figma/mobile/badge-218-2627.png'),
   require('../../../assets/figma/mobile/badge-218-2630.png'),
   require('../../../assets/figma/mobile/c9778.svg'),
+  require('../../../assets/badges/first-cleanup.png'),
+  require('../../../assets/badges/field-observer.png'),
+  require('../../../assets/badges/wildlife-friend.png'),
+  require('../../../assets/badges/zero-waste.png'),
+  require('../../../assets/badges/coast-watch.png'),
+  require('../../../assets/badges/first-lesson.png'),
+  require('../../../assets/badges/bookmarker.png'),
+  require('../../../assets/badges/field-library.png'),
+  require('../../../assets/badges/first-voice.png'),
+  require('../../../assets/badges/conversation-starter.png'),
+  require('../../../assets/badges/eco-mentor.png'),
+  require('../../../assets/badges/community-reporter.png'),
+  require('../../../assets/badges/steady-steps.png'),
+  require('../../../assets/badges/ocean-regular.png'),
+  require('../../../assets/badges/cleanup-veteran.png'),
+  require('../../../assets/badges/ocean-advocate.png'),
+  require('../../../assets/badges/first-reward.png'),
+  require('../../../assets/badges/ocean-champion.png'),
 ];
 const ink = '#091727',
   muted = '#7b92a1',
@@ -17,7 +35,7 @@ const ink = '#091727',
   bold = 'AfacadFlux_700Bold',
   regular = 'AfacadFlux_400Regular';
 export function BadgeMedal({ badge }: { badge: Badge }) {
-  const glyph = badge.art === 1 || badge.art === 5;
+  const size = badge.art < 6 ? (badge.art === 1 || badge.art === 5 ? '52%' : '100%') : '82%';
   return (
     <View
       style={{
@@ -34,7 +52,7 @@ export function BadgeMedal({ badge }: { badge: Badge }) {
         accessible={false}
         source={artwork[badge.art]}
         contentFit="contain"
-        style={{ width: glyph ? '52%' : '100%', height: glyph ? '52%' : '100%' }}
+        style={{ width: size, height: size }}
       />
     </View>
   );

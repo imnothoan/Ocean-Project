@@ -1,0 +1,1 @@
+The 18 additional medals use the 3D PNG artwork from Microsoft Fluent Emoji, distributed under the MIT license. [Source revision](https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets) · [License](LICENSE)

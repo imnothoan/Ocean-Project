@@ -1,0 +1,72 @@
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlowSection, useLiveData } from './live';
+import { ProgressTrack } from './BadgeCollection';
+
+const benefits = [
+  { title: 'Handle reports', text: 'Accept and verify reports near you.', icon: require('../../../assets/figma/mobile/db55f.svg') },
+  { title: 'Create events', text: 'Bring people together for cleanups and rescues.', icon: require('../../../assets/figma/mobile/3be87.svg') },
+  { title: 'Earn recognition', text: 'Collect badges and certificates for your contribution.', icon: require('../../../assets/figma/mobile/a7b4d.svg') },
+];
+
+export function VolunteerRequirements() {
+  const { c, data, loading } = useLiveData();
+  const mine = data.applications.find(row => row.user_id === c.user?.id);
+  const verified = data.reports.filter(row => row.owner_id === c.user?.id && row.status === 'resolved').length;
+  const eligible = verified >= 3;
+  const pending = !!c.user && loading && !mine && !eligible;
+  const action = mine ? 'View application' : eligible ? 'Apply to volunteer' : 'View my reports';
+  return (
+    <FlowSection top={337} padding={17}>
+      <View style={s.benefits}>
+        <Image source={require('../../../assets/figma/mobile/69f4c.svg')} accessible={false} contentFit="fill" style={StyleSheet.absoluteFill} />
+        <Text style={s.heading}>What you get</Text>
+        {benefits.map(({title, text, icon}, index) => (
+          <View key={title} style={s.row}>
+            <Text style={s.index}>{'0' + (index + 1)}</Text>
+            <Image accessible={false} source={icon} style={s.benefitIcon} contentFit="contain" />
+            <View style={s.copy}><Text style={s.title}>{title}</Text><Text style={s.body}>{text}</Text></View>
+          </View>
+        ))}
+      </View>
+      <View style={s.requirements}>
+        <View style={s.header}>
+          <Text style={s.heading}>Requirements</Text>
+          <Text style={s.pill}>{mine ? mine.status.toUpperCase() : pending ? 'CHECKING' : eligible ? 'READY' : 'IN PROGRESS'}</Text>
+        </View>
+        <View style={s.row}>
+          <Image accessible={false} source={mine ? require('../../../assets/figma/mobile/e7ebf.svg') : require('../../../assets/figma/mobile/139ac.svg')} contentFit="contain" style={s.statusIcon} />
+          <View style={s.copy}><Text style={s.title}>Age 18 or older</Text><Text style={s.body}>{mine ? 'Verified on your application.' : 'Enter your date of birth when you apply.'}</Text></View>
+        </View>
+        <View style={s.row}>
+          <Image accessible={false} source={eligible ? require('../../../assets/figma/mobile/e7ebf.svg') : require('../../../assets/figma/mobile/139ac.svg')} contentFit="contain" style={s.statusIcon} />
+          <View style={s.copy}>
+            <Text style={s.title}>{pending ? 'Checking verified reports…' : 'Verified reports: ' + Math.min(3, verified) + ' of 3'}</Text>
+            <Text style={s.body}>{eligible ? 'Report requirement met.' : 'Your resolved reports count towards eligibility.'}</Text>
+            {!pending && <View style={s.track}><ProgressTrack fraction={verified / 3} fill="#178b72" track="#d8efe9" /></View>}
+          </View>
+        </View>
+      </View>
+      <Pressable accessibilityRole="button" disabled={pending} testID="1335:4069" onPress={() => c.go(mine ? (mine.status === 'approved' ? '1335:4216' : '1335:4104') : eligible ? '1335:4347' : '230:1379')} style={s.cta}>
+        <Text style={s.buttonText}>{pending ? 'Checking requirements…' : action}</Text>
+      </Pressable>
+    </FlowSection>
+  );
+}
+const s = StyleSheet.create({
+  benefits: { paddingTop: 68, paddingBottom: 22, paddingHorizontal: 24, gap: 14 },
+  requirements: { marginHorizontal: 4, marginTop: 8, padding: 20, gap: 18, backgroundColor: '#fff', borderColor: '#e3e6e8', borderWidth: 1, borderRadius: 16, boxShadow: '0 3px 4px #00000014' },
+  heading: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 20, lineHeight: 25 },
+  title: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 17, lineHeight: 22 },
+  body: { color: '#59656e', fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  index: { color: '#07879b', fontFamily: 'AfacadFlux_700Bold', fontSize: 17, minWidth: 21 },
+  benefitIcon: { width: 46, height: 44 },
+  statusIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#fff1c9' },
+  copy: { flex: 1, minWidth: 0, gap: 2 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  pill: { borderRadius: 11, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3, backgroundColor: '#fdefc0', color: '#87500c', fontFamily: 'AfacadFlux_700Bold', fontSize: 13 },
+  track: { height: 5, marginTop: 6 },
+  cta: { minHeight: 60, alignItems: 'center', justifyContent: 'center', backgroundColor: '#43c4d6', margin: 4, padding: 12, borderRadius: 24 },
+  buttonText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 20, color: '#093944', textAlign: 'center' },
+});

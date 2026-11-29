@@ -1,0 +1,101 @@
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { FlowSection, useLiveData } from './live';
+
+const fields = [
+  ['1335:4366', 'Full name', 'default', 'name'],
+  ['1335:4370', 'Date of birth', 'default', 'off'],
+  ['1335:4375', 'Email', 'email-address', 'email'],
+  ['1335:4379', 'Phone number', 'phone-pad', 'tel'],
+  ['1335:4383', 'Preferred location', 'default', 'off'],
+] as const;
+const hours = [
+  ['1335:4393', '2-4 hours'], ['1335:4397', '4-8 hours'], ['1335:4394', '8+ hours'],
+] as const;
+
+export function VolunteerForm() {
+  const { c } = useLiveData();
+  const [focused, setFocused] = useState('');
+  const checked = c.values['application:consent'] === 'yes';
+  const motivation = c.binding.fields['1335:4387'];
+  return (
+    <FlowSection top={120} padding={11}>
+      <View style={s.form}>
+        {fields.map(([id, label, keyboardType, autoComplete]) => {
+          const field = c.binding.fields[id];
+          return <View key={id} style={s.field}>
+            <Text style={s.label}>{label}</Text>
+            <View style={[s.inputBox, focused === id && s.focused]}>
+              <TextInput testID={id} accessibilityLabel={label} value={field.value}
+                onChangeText={field.update} placeholder={field.placeholder} placeholderTextColor="#73787d"
+                onFocus={() => setFocused(id)} onBlur={() => setFocused('')}
+                keyboardType={keyboardType as KeyboardTypeOptions} autoComplete={autoComplete}
+                autoCapitalize={keyboardType === 'email-address' ? 'none' : 'words'}
+                autoCorrect={false} style={s.input} />
+              {id === '1335:4370' && <Image accessible={false} source={require('../../../assets/figma/mobile/b3cc9.svg')} style={s.calendar} />}
+            </View>
+          </View>;
+        })}
+        <View style={s.field}>
+          <Text style={s.label}>Weekly time commitment</Text>
+          <View style={s.segments}>
+            {hours.map(([id, value]) => {
+              const selected = c.values['application:hours'] === value;
+              return <Pressable key={id} testID={id} accessibilityRole="radio" accessibilityState={{ checked: selected }}
+                onPress={c.binding.actions[id]} style={[s.segment, selected && s.selectedSegment]}>
+                <Text style={[s.segmentText, selected && s.selectedText]}>{value}</Text>
+              </Pressable>;
+            })}
+          </View>
+        </View>
+        <View style={s.field}>
+          <Text style={s.label}>Why do you want to volunteer?</Text>
+          <View style={[s.inputBox, s.notes, focused === 'reason' && s.focused]}>
+            <TextInput testID="1335:4387" accessibilityLabel="Why do you want to volunteer?"
+              placeholder="Share your motivation…" placeholderTextColor="#73787d"
+              value={motivation.value} onChangeText={motivation.update} multiline maxLength={300}
+              onFocus={() => setFocused('reason')} onBlur={() => setFocused('')} style={[s.input, s.multiline]} />
+            <Text style={s.counter}>{motivation.value.length}/300</Text>
+          </View>
+        </View>
+        <Pressable testID="1335:4402" accessibilityRole="checkbox" accessibilityState={{ checked }}
+          onPress={c.binding.actions['1335:4402']} style={s.consent}>
+          {checked
+            ? <Image accessible={false} source={require('../../../assets/figma/mobile/b76f3.svg')} style={s.check} />
+            : <View style={[s.check, s.unchecked]} />}
+          <Text style={s.terms}>I confirm the information provided is accurate and agree to the volunteer terms.</Text>
+        </Pressable>
+        <Pressable testID="1335:4403" accessibilityRole="button" style={s.submit} onPress={c.binding.actions['1335:4403']}>
+          <Text style={s.buttonText}>Submit Application</Text>
+        </Pressable>
+      </View>
+    </FlowSection>
+  );
+}
+
+const s = StyleSheet.create({
+  form: { paddingHorizontal: '8%', paddingTop: 16, paddingBottom: 28, backgroundColor: '#f8fafc', gap: 16 },
+  field: { gap: 6 },
+  label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 23, color: '#353535' },
+  inputBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 10,
+    minHeight: 50, borderWidth: 1, borderColor: '#d7dce0' },
+  focused: { borderColor: '#43c4d6', boxShadow: '0 0 0 3px #ddf3f6' },
+  input: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10,
+    fontFamily: 'AfacadFlux_400Regular', fontSize: 18, color: '#2b2b2b' },
+  calendar: { width: 19, height: 19, marginRight: 14 },
+  segments: { flexDirection: 'row', padding: 3, borderRadius: 12, backgroundColor: '#edf2f6' },
+  segment: { flex: 1, minHeight: 44, padding: 4, alignItems: 'center', justifyContent: 'center' },
+  selectedSegment: { backgroundColor: '#fff', borderRadius: 10 },
+  segmentText: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, textAlign: 'center', color: '#49535c' },
+  selectedText: { color: '#017a92', fontFamily: 'AfacadFlux_600SemiBold' },
+  notes: { flexDirection: 'column', alignItems: 'stretch', paddingBottom: 6 },
+  multiline: { flex: 0, minHeight: 88, textAlignVertical: 'top' },
+  counter: { textAlign: 'right', paddingHorizontal: 14, color: '#576973', fontSize: 14, fontFamily: 'AfacadFlux_400Regular' },
+  consent: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10 },
+  terms: { flex: 1, fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 20, color: '#363b40' },
+  check: { width: 30, height: 30, borderRadius: 15 },
+  unchecked: { backgroundColor: '#fff', borderColor: '#889ba5', borderWidth: 1 },
+  submit: { backgroundColor: '#43c4d6', borderRadius: 24, minHeight: 60, justifyContent: 'center', padding: 12 },
+  buttonText: { textAlign: 'center', color: '#093944', fontSize: 20, fontFamily: 'AfacadFlux_700Bold' },
+});
