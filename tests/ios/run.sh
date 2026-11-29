@@ -55,10 +55,26 @@ for setting in EXDevMenuIsOnboardingFinished:true EXDevMenuShowsAtLaunch:false E
   /usr/libexec/PlistBuddy -c "Set :$key $value" "$prefs" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$key bool $value" "$prefs"
 done
 cd "$artifacts"
-maestro --device "$device" test --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml"
+# macOS hosted runners can take several minutes to install the XCTest driver on a fresh simulator.
+export MAESTRO_DRIVER_STARTUP_TIMEOUT=360000
+native_flow() {
+  local transcript="$scratch/driver.log"
+  if maestro --device "$device" test "$@" 2>&1 | tee "$transcript"; then return 0; fi
+  if grep -q 'iOS driver not ready in time' "$transcript"; then
+    maestro --device "$device" test "$@"
+  else
+    return 1
+  fi
+}
+status=0
+native_flow --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
-  maestro --device "$device" test -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"
-  python3 "$repo/tests/ios/sweep.py" "$scratch/sweep.yaml"
-  maestro --device "$device" test --test-output-dir "$artifacts" "$scratch/sweep.yaml"
+  if native_flow -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    python3 "$repo/tests/ios/sweep.py" "$scratch/sweep.yaml"
+    native_flow --test-output-dir "$artifacts" "$scratch/sweep.yaml" || status=1
+  else
+    status=1
+  fi
 fi
+exit "$status"
