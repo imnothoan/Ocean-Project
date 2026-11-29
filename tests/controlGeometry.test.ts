@@ -1,9 +1,16 @@
 import {describe,expect,it} from 'vitest';
-import {controlGeometry,type ControlLayer} from '../src/features/design/controlGeometry';
+import {controlGeometry,textSlots,type ControlLayer} from '../src/features/design/controlGeometry';
 
 describe('native controls in ungrouped Figma frames',()=>{
   const plate:ControlLayer={node:'plate',role:'shape',box:[20,80,350,46]};
   const field:ControlLayer={node:'text',role:'copy',box:[34,94,90,19]};
+  it('fits a longer live label inside its card without covering an adjacent icon',()=>{
+    const icon:ControlLayer={node:'arrow',role:'shape',box:[286,92,20,22]};
+    expect(textSlots([plate,field,icon],393,{text:'A full venue name'}).text).toEqual([34,94,250,19]);
+    const center={...field,align:'center',box:[160,94,45,19] as [number,number,number,number]};
+    const box=textSlots([plate,center],393,{text:'New title'}).text;
+    expect(box[0]+box[2]/2).toBe(182.5);
+  });
   it('uses the full input plate and never captures an adjacent field',()=>{
     expect(controlGeometry([plate,field],{},new Set(['text'])).inputs.text).toEqual(plate.box);
     const second:ControlLayer={...field,node:'second',box:[176,94,70,19]};

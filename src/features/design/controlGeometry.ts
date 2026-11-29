@@ -5,12 +5,45 @@ export type ControlLayer = {
   role: 'shape' | 'copy' | 'link';
   target?: string;
   text?: string;
+  align?: string;
 };
 const contains = (outer: Box, inner: Box) =>
   inner[0] >= outer[0] - 0.6 &&
   inner[1] >= outer[1] - 0.6 &&
   inner[0] + inner[2] <= outer[0] + outer[2] + 0.6 &&
   inner[1] + inner[3] <= outer[1] + outer[3] + 0.6;
+
+// A Figma text node often bounds the original word, while the adjacent card has room for a longer value.
+export function textSlots(layers: ControlLayer[], width: number, labels: Record<string, string>) {
+  const slots: Record<string, Box> = {};
+  const shapes = layers.filter((l) => l.role === 'shape');
+  for (const label of layers) {
+    if (label.role !== 'copy') continue;
+    const [x, y, w, h] = label.box;
+    const plate = shapes
+      .filter((s) => s.box[2] >= w + 3 && s.box[3] >= h && contains(s.box, label.box))
+      .sort((a, b) => a.box[2] * a.box[3] - b.box[2] * b.box[3])[0]?.box;
+    const room = labels[label.node] !== undefined && labels[label.node] !== label.text ? width : 3;
+    const inset = plate ? Math.min(7, Math.max(1, (plate[2] - w) / 6)) : 4;
+    let left = Math.max(plate ? plate[0] + inset : 0, x - room);
+    let right = Math.min(plate ? plate[0] + plate[2] - inset : width, x + w + room);
+    for (const peer of layers) {
+      if (peer.node === label.node || peer.role === 'link' || contains(peer.box, label.box)) continue;
+      const [px, py, pw, ph] = peer.box;
+      if (Math.min(y + h, py + ph) - Math.max(y, py) < Math.min(h, ph) * 0.4) continue;
+      if (px + pw <= x + 0.6) left = Math.max(left, px + pw + 2);
+      if (px >= x + w - 0.6) right = Math.min(right, px - 2);
+    }
+    left = Math.min(x, left);
+    right = Math.max(x + w, right);
+    if (label.align === 'center') {
+      const extra = Math.min(x - left, right - x - w);
+      slots[label.node] = [x - extra, y, w + 2 * extra, h];
+    } else if (label.align === 'right') slots[label.node] = [left, y, x + w - left, h];
+    else slots[label.node] = [x, y, right - x, h];
+  }
+  return slots;
+}
 
 export function controlGeometry(
   layers: ControlLayer[],

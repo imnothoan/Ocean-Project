@@ -151,7 +151,7 @@ export function VolunteerQuiz() {
   if (c.values.showTrainingQuiz !== 'yes') return null;
   const index = answers.length;
   return (
-    <FlowSection top={930}>
+    <View style={{ gap: 10, paddingVertical: 12 }}>
       <Text style={styles.heading}>Knowledge test</Text>
       {index < questions.length ? (
         <>
@@ -178,7 +178,7 @@ export function VolunteerQuiz() {
           }
         />
       )}
-    </FlowSection>
+    </View>
   );
 }
 export function NoticeFeed() {

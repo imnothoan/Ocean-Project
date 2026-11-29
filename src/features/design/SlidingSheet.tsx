@@ -84,27 +84,31 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
     [animate, onClose],
   );
   const sign = top ? -1 : 1;
-  const drag = PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, g) => {
-      if (closing.current || sign * g.dy < 10 || Math.abs(g.dy) < Math.abs(g.dx) * 1.5) return false;
-      return top
-        ? scrolled.current + viewport.current >= contentHeight.current - 2
-        : scrolled.current <= 1;
-    },
-    onPanResponderGrant: () =>
-      progress.stopAnimation((value) => {
-        dragStart.current = value;
-      }),
-    onPanResponderMove: (_, g) =>
-      progress.setValue(
-        Math.max(0, Math.min(1, dragStart.current - (sign * g.dy) / panelHeight.current)),
-      ),
-    onPanResponderRelease: (_, g) => {
-      if (sign * g.dy > Math.min(88, panelHeight.current * 0.18) || sign * g.vy > 0.65) dismiss();
-      else animate(1);
-    },
-    onPanResponderTerminate: () => animate(1),
-  });
+  const responder = (handle: boolean) =>
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => {
+        if (closing.current || sign * g.dy < 10 || Math.abs(g.dy) < Math.abs(g.dx) * 1.5) return false;
+        if (handle) return true;
+        return top
+          ? scrolled.current + viewport.current >= contentHeight.current - 2
+          : scrolled.current <= 1;
+      },
+      onPanResponderGrant: () =>
+        progress.stopAnimation((value) => {
+          dragStart.current = value;
+        }),
+      onPanResponderMove: (_, g) =>
+        progress.setValue(
+          Math.max(0, Math.min(1, dragStart.current - (sign * g.dy) / panelHeight.current)),
+        ),
+      onPanResponderRelease: (_, g) => {
+        if (sign * g.dy > Math.min(88, panelHeight.current * 0.18) || sign * g.vy > 0.65) dismiss();
+        else animate(1);
+      },
+      onPanResponderTerminate: () => animate(1),
+    });
+  const drag = responder(false);
+  const handle = responder(true);
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [sign * extent, 0] });
   return (
     <Modal
@@ -150,7 +154,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
           ]}
         >
           {!top && <View accessible={false} style={s.grip} />}
-          <View style={s.header}>
+          <View testID="sheet-header" style={s.header} {...handle.panHandlers}>
             <Text accessibilityRole="header" style={s.title}>
               {title}
             </Text>
@@ -183,7 +187,15 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
             {children(dismiss)}
           </ScrollView>
           {footer && <View style={s.footer}>{footer(dismiss)}</View>}
-          {top && <View accessible={false} style={[s.grip, { marginTop: 8 }]} />}
+          {top && (
+            <View
+              testID="sheet-grip"
+              style={{ paddingTop: 10, paddingBottom: 6 }}
+              {...handle.panHandlers}
+            >
+              <View style={s.grip} />
+            </View>
+          )}
         </Animated.View>
       </View>
     </Modal>

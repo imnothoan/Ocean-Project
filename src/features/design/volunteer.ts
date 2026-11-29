@@ -70,18 +70,16 @@ export function volunteer(c: Controller, data: ProjectData) {
           throw new Error('Lý do tham gia cần từ 3 đến 300 ký tự.');
         if (v['application:consent'] !== 'yes') throw new Error('Xác nhận điều khoản trước khi gửi.');
         result(
-          await supabase
-            .from('volunteer_applications')
-            .insert({
-              full_name: required(v['application:name'] ?? data.profile.display_name, 'Nhập tên.'),
-              birth_date: birth,
-              email,
-              phone: v['application:phone'] || '',
-              location: required(v['application:place'] ?? data.profile.location, 'Nhập địa điểm.'),
-              motivation,
-              hours: required(v['application:hours'], 'Chọn thời gian có thể tham gia.'),
-              terms_accepted: true,
-            }),
+          await supabase.from('volunteer_applications').insert({
+            full_name: required(v['application:name'] ?? data.profile.display_name, 'Nhập tên.'),
+            birth_date: birth,
+            email,
+            phone: v['application:phone'] || '',
+            location: required(v['application:place'] ?? data.profile.location, 'Nhập địa điểm.'),
+            motivation,
+            hours: required(v['application:hours'], 'Chọn thời gian có thể tham gia.'),
+            terms_accepted: true,
+          }),
         );
         for (const key of Object.keys(v).filter((key) => key.startsWith('application:')))
           c.setValue(key, '');
@@ -89,26 +87,6 @@ export function volunteer(c: Controller, data: ProjectData) {
         c.go('1335:4104');
       }, true),
     );
-  }
-  if (id === '1335:4104') {
-    Object.assign(b.labels, {
-      '1335:4123': mine ? 'Application ' + mine.status : 'No application yet',
-      '1335:4124':
-        mine?.status === 'pending'
-          ? 'Your application is waiting for a reviewer.'
-          : mine
-            ? 'Your decision is available.'
-            : 'Check volunteer eligibility to apply.',
-      '1335:4150': mine ? new Date(mine.submitted_at).toLocaleString() : '—',
-      '1335:4156': mine ? 'Completed' : '—',
-      '1335:4160': 'Eligibility checked',
-      '1335:4161': mine ? 'Age and report requirements met' : '—',
-      '1335:4167': mine ? 'Completed' : '—',
-      '1335:4172': mine?.reviewed_at ? new Date(mine.reviewed_at).toLocaleString() : '—',
-      '1335:4179': mine?.status === 'pending' ? 'In progress' : mine ? 'Completed' : '—',
-      '1335:4190': mine?.status || '—',
-      '1335:4184': mine?.reviewed_at ? 'Review completed' : 'Awaiting decision',
-    });
   }
   if (id === '605:523') {
     field(c, '606:651', 'applicationSearch', 'Search applications');
@@ -123,18 +101,6 @@ export function volunteer(c: Controller, data: ProjectData) {
   if (id === '1335:4216') {
     const done = mine?.lessons || 0,
       passed = (mine?.quiz_score ?? 0) >= 8;
-    Object.assign(b.labels, {
-      '1335:4230': data.profile.display_name || 'Volunteer',
-      '1335:4234': done + '/3 lessons',
-      '1335:4254': done + '/3 modules completed',
-      '1335:4260': done === 3 ? 'Completed' : 'Learning',
-      '1335:4240': passed
-        ? 'Knowledge test passed. Explore events to continue.'
-        : 'Complete all three lessons and score 8/10 on the knowledge test.',
-      '1335:4324': mine?.quiz_score != null ? mine.quiz_score + '/10' : 'Pending',
-      '1335:4306': passed ? 'Available' : 'Locked',
-      '1335:4328': done < 3 ? 'Learn' : passed ? 'Events' : 'Quiz',
-    });
     action(c, ['1335:4326', '1335:4328'], () => {
       if (done < 3) c.go(lessons[done]);
       else if (passed) c.go('258:426');
@@ -143,15 +109,10 @@ export function volunteer(c: Controller, data: ProjectData) {
   }
   const index = lessons.indexOf(id);
   if (index >= 0) {
-    b.labels[['1335:4450', '1335:4601', '1335:4786'][index]] =
-      Math.round(((mine?.lessons || 0) / 3) * 100) + '%';
     const checks = ['1335:5011', '1335:5022', '1335:5029', '1335:5037', '1335:5045', '1335:5054'];
     const chosen = (v.safetyChecklist || '').split('|').filter(Boolean);
     if (index === 2) {
-      b.labels['1335:5004'] = chosen.length + '/6';
-      b.labels['1335:5054'] = 'Know whom to contact in an emergency';
       for (const n of checks) {
-        b.tint[n] = chosen.includes(n) ? '#0186a8' : '#222222';
         action(c, [n], () =>
           c.setValue(
             'safetyChecklist',

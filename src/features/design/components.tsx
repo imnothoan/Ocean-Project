@@ -1,5 +1,5 @@
 import React, { createContext, isValidElement, useContext } from 'react';
-import { controlGeometry, type Box, type ControlLayer } from './controlGeometry';
+import { textSlots, controlGeometry, type Box, type ControlLayer } from './controlGeometry';
 import { OceanTabBar } from './OceanTabBar';
 import { Image } from 'expo-image';
 import {
@@ -41,7 +41,13 @@ export const Interaction = createContext<Binding>({
     throw new Error('Missing frame navigator');
   },
 });
-const Geometry = createContext({ scale: 1, offset: 0, inputs: {} as Record<string, Box> });
+const Geometry = createContext({
+  scale: 1,
+  offset: 0,
+  inputs: {} as Record<string, Box>,
+  texts: {} as Record<string, Box>,
+  logo: false,
+});
 function usePlacement([x, y, w, h]: Box) {
   const { scale, offset } = useContext(Geometry);
   return {
@@ -179,16 +185,23 @@ export function Copy({
   lines?: number;
 }) {
   const binding = useContext(Interaction);
-  const { scale, inputs } = useContext(Geometry);
-  const position = usePlacement(box);
+  const { scale, inputs, texts, logo } = useContext(Geometry);
+  const font = typeStyle.fontSize || 14;
+  const originalLine = typeStyle.lineHeight || font * 1.2;
+  const lineCount = lines ?? Math.max(1, Math.round(box[3] / originalLine));
+  const slot = texts[node] ?? box;
+  const size = logo || slot[3] < 12 ? font : Math.max(font, Math.min(12, slot[3] / 1.15));
+  const line = Math.max(originalLine, size * 1.15);
+  const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], line * lineCount)]);
+
   const plate = inputs[node];
   const editPosition = usePlacement(plate || box);
   if (binding.hidden?.has(node)) return null;
   const label = binding.labels?.[node] ?? text;
   const style: TextStyle = {
     ...typeStyle,
-    fontSize: (typeStyle.fontSize || 14) * scale,
-    lineHeight: typeStyle.lineHeight ? typeStyle.lineHeight * scale : undefined,
+    fontSize: size * scale,
+    lineHeight: Math.ceil(line * scale),
     letterSpacing: (typeStyle.letterSpacing || 0) * scale,
     includeFontPadding: false,
     color: binding.tint?.[node] || typeStyle.color,
@@ -221,14 +234,12 @@ export function Copy({
         ]}
       />
     );
-  const lineCount =
-    lines ?? Math.max(1, Math.round(box[3] / (typeStyle.lineHeight || (typeStyle.fontSize || 14) * 1.2)));
   const content = (
     <Text
       allowFontScaling={false}
       numberOfLines={lineCount}
       adjustsFontSizeToFit={lineCount === 1}
-      minimumFontScale={0.85}
+      minimumFontScale={0.94}
       ellipsizeMode="tail"
       style={style}
     >
@@ -365,7 +376,12 @@ export function Frame({
   const content = all.filter((child) => child !== footer);
   const layers: ControlLayer[] = [];
   for (const child of content) {
-    if (!isValidElement<Layer & { to?: string; label?: string; text?: string }>(child)) continue;
+    if (
+      !isValidElement<Layer & { to?: string; label?: string; text?: string; typeStyle?: TextStyle }>(
+        child,
+      )
+    )
+      continue;
     const { node, box, to, label, text } = child.props;
     if (!box || binding.hidden?.has(node)) continue;
     const role =
@@ -376,7 +392,15 @@ export function Frame({
           : child.type === Surface || child.type === Artwork
             ? 'shape'
             : null;
-    if (role) layers.push({ node, box, role, target: to, text: label || text });
+    if (role)
+      layers.push({
+        node,
+        box,
+        role,
+        target: to,
+        text: label || text,
+        align: child.props.typeStyle?.textAlign,
+      });
   }
   const geometry = controlGeometry(
     layers,
@@ -390,6 +414,7 @@ export function Frame({
     labels[node] = labels[control.node] || control.text || 'Open';
   }
   const logo = id.startsWith('949:');
+  const texts = logo ? {} : textSlots(layers, width, binding.labels ?? {});
   const offset = logo ? 0 : 59;
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
@@ -413,7 +438,7 @@ export function Frame({
         contentContainerStyle={{ minHeight: Math.max(0, (bodyEnd - offset) * scale) }}
       >
         <Interaction.Provider value={{ ...binding, actions, labels }}>
-          <Geometry.Provider value={{ scale, offset, inputs: geometry.inputs }}>
+          <Geometry.Provider value={{ scale, offset, inputs: geometry.inputs, texts, logo }}>
             {content}
           </Geometry.Provider>
         </Interaction.Provider>

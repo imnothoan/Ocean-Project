@@ -226,7 +226,7 @@ export function Q20Screen() {
           {(dismiss) => (
             <View style={{ gap: 8 }}>
               {[
-                ['', 'Reports and events'],
+                ['', 'All map locations'],
                 ['report', 'Reports only'],
                 ['event', 'Events only'],
                 ['observation', 'Published observations'],
