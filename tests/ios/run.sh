@@ -58,21 +58,23 @@ cd "$artifacts"
 # macOS hosted runners can take several minutes to install the XCTest driver on a fresh simulator.
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=360000
 native_flow() {
-  local transcript="$scratch/driver.log"
+  local label=$1
+  shift
+  local transcript="$scratch/$label.log"
   if maestro --device "$device" test "$@" 2>&1 | tee "$transcript"; then return 0; fi
   if grep -q 'iOS driver not ready in time' "$transcript"; then
-    maestro --device "$device" test "$@"
-  else
-    return 1
+    if maestro --device "$device" test "$@"; then return 0; fi
   fi
+  xcrun simctl io "$device" screenshot "$artifacts/failure-$label.png" >/dev/null 2>&1 || true
+  return 1
 }
 status=0
-native_flow --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
+native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
-  if native_flow -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
-    python3 "$repo/tests/ios/sweep.py" "$scratch/sweep.yaml"
-    native_flow --test-output-dir "$artifacts" "$scratch/sweep.yaml" || status=1
+  if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
+    native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1
   else
     status=1
   fi

@@ -46,6 +46,7 @@ create role supabase_auth_admin login password '{password}'; create schema auth 
 alter role supabase_auth_admin set search_path=auth,public;
 create role supabase_storage_admin login bypassrls password '{password}'; create schema storage authorization supabase_storage_admin;
 alter role supabase_storage_admin set search_path=storage,public;
+grant anon,authenticated,service_role to supabase_storage_admin;
 grant usage on schema auth,storage,public to anon,authenticated,service_role;
 alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
 alter default privileges in schema public grant all on sequences to anon,authenticated,service_role;
@@ -77,6 +78,16 @@ testpass=secrets.token_urlsafe(22)
 address='ocean-'+secrets.token_hex(4)+'@example.invalid'
 user = Request('http://127.0.0.1:55324/admin/users',data=json.dumps({'email':address,'password':testpass,'email_confirm':True,'app_metadata':{'role':'admin'}}).encode(),headers={'Authorization':'Bearer '+service,'Content-Type':'application/json'})
 with urlopen(user) as r: assert r.status in (200,201)
+def member_request(path, bearer, payload=None):
+    request = Request('http://127.0.0.1:55321/'+path,
+                      data=json.dumps(payload).encode() if payload is not None else None,
+                      headers={'apikey':anon,'Authorization':'Bearer '+bearer,'Content-Type':'application/json'})
+    with urlopen(request, timeout=15) as response:
+        return json.load(response)
+session = member_request('auth/v1/token?grant_type=password', anon, {'email':address,'password':testpass})
+member_request('rest/v1/community_groups?select=id&limit=1', session['access_token'])
+member_request('storage/v1/object/list/profile-photos', session['access_token'],
+               {'prefix':session['user']['id']+'/', 'limit':1})
 print('::add-mask::'+testpass, flush=True)
 print('::add-mask::'+anon, flush=True)
 with Path(os.environ['GITHUB_ENV']).open('a') as env:

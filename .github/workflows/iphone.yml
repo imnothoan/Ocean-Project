@@ -40,5 +40,6 @@ jobs:
           name: iphone-11-expo-go
           include-hidden-files: true
           path: |
-            .expo/iphone-11/*.png
+            .expo/iphone-11/**/*.png
+            .expo/iphone-11/screens.xml
             .expo/iphone-11/metro.log

@@ -288,6 +288,7 @@ export function AuthScreen({
               accessibilityRole="button"
               disabled={busy}
               style={styles.button}
+              testID="auth-submit"
               onPress={() => void submit()}
             >
               {busy ? (

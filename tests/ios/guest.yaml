@@ -1,6 +1,6 @@
 appId: host.exp.Exponent
 ---
-- openLink: "exp://127.0.0.1:8081/--/frame/240-442?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1"
+- openLink: "exp://127.0.0.1:8081/?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1"
 - tapOn:
     text: "^Open$"
     retryTapIfNoChange: true
@@ -9,8 +9,14 @@ appId: host.exp.Exponent
     text: "Continue"
     optional: true
 - extendedWaitUntil:
-    visible: "Levels & rewards"
+    visible:
+      id: "403:2819"
     timeout: 120000
+- openLink: "exp://127.0.0.1:8081/--/frame/240-442"
+- extendedWaitUntil:
+    visible:
+      id: "frame-240:442"
+    timeout: 30000
 - assertVisible: "100 XP to Sprout"
 - takeScreenshot: levels
 - openLink: "exp://127.0.0.1:8081/--/frame/218-2549"
@@ -37,6 +43,13 @@ appId: host.exp.Exponent
 - tapOn:
     id: "258:484"
 - assertVisible: "Event filters"
+- swipe:
+    start: 50%, 10%
+    end: 50%, 1%
+    duration: 150
+- assertNotVisible: "Event filters"
+- tapOn:
+    id: "258:484"
 - tapOn: "Moderate"
 - takeScreenshot: event-filters
 - tapOn: "Apply.*"
@@ -51,5 +64,5 @@ appId: host.exp.Exponent
     text: "Email"
 - inputText: "invalid"
 - tapOn:
-    text: "Đăng ký"
+    id: "auth-submit"
 - assertVisible: "Hãy nhập địa chỉ email hợp lệ."
