@@ -77,6 +77,8 @@ testpass=secrets.token_urlsafe(22)
 address='ocean-'+secrets.token_hex(4)+'@example.invalid'
 user = Request('http://127.0.0.1:55324/admin/users',data=json.dumps({'email':address,'password':testpass,'email_confirm':True,'app_metadata':{'role':'admin'}}).encode(),headers={'Authorization':'Bearer '+service,'Content-Type':'application/json'})
 with urlopen(user) as r: assert r.status in (200,201)
+print('::add-mask::'+testpass, flush=True)
+print('::add-mask::'+anon, flush=True)
 with Path(os.environ['GITHUB_ENV']).open('a') as env:
     env.write('EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321\nEXPO_PUBLIC_SUPABASE_ANON_KEY='+anon+'\nQA_EMAIL='+address+'\nQA_PASSWORD='+testpass+'\n')
 print('Isolated Supabase Auth, PostgREST, PostgreSQL, Storage and Mailpit are ready.')

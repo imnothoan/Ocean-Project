@@ -4,7 +4,7 @@ import { badges, badgeProgress } from '../src/features/design/badges';
 import { dayStreak, levelFor } from '../src/features/design/activity';
 import { mapItems } from '../src/features/design/mapResults';
 import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
-import { emailProof, passwordlessProof, recoveryProof } from '../src/features/auth/recovery';
+import { recoveryProof } from '../src/features/auth/recovery';
 import type { OceanReport, OceanEvent } from '../src/lib/supabase';
 
 describe('screen data', () => {
@@ -97,30 +97,11 @@ describe('screen data', () => {
       recoveryProof('https://other.example/auth/v1/verify?type=recovery&token=fixture_7', '', host),
     ).toThrow();
   });
-  it('confirms a signed-up account in the app using its own email link or code', () => {
+  it('rejects unrelated email links during password recovery', () => {
     const host = 'https://ocean.example';
-    const original = host + '/auth/v1/verify?token=abc_123&type=signup';
-    expect(emailProof('signup', original, '', host)).toEqual({
-      type: 'signup',
-      token_hash: 'abc_123',
-    });
-    expect(emailProof('signup', '12345678', ' Ocean@Example.Org ', host)).toEqual({
-      type: 'signup',
-      email: 'ocean@example.org',
-      token: '12345678',
-    });
-    expect(() => emailProof('recovery', original, '', host)).toThrow();
-    expect(() =>
-      emailProof('signup', original.replace('ocean.example', 'other.example'), '', host),
-    ).toThrow();
-  });
-  it('accepts passwordless links for new and existing members and keeps recovery separate', () => {
-    const host = 'https://ocean.example';
-    for (const purpose of ['signup','magiclink']) {
-      expect(passwordlessProof(host + '/auth/v1/verify?type=' + purpose + '&token=abc', '', host)).toEqual({type:purpose,token_hash:'abc'});
+    for (const type of ['signup', 'magiclink', 'email']) {
+      expect(() => recoveryProof(host + '/auth/v1/verify?type=' + type + '&token=abc', '', host)).toThrow();
     }
-    expect(passwordlessProof('123456', 'A@B.C',host)).toEqual({type:'email', email:'a@b.c',token:'123456'});
-    expect(() => passwordlessProof(host + '/auth/v1/verify?type=recovery&token=abc', '', host)).toThrow();
   });
   it('escapes markup, spreadsheet formulas and CSV quotes in exported report text', () => {
     expect(reportHtml('Ocean <class>', [['', '<text>&', '']])).toContain('&lt;text&gt;&amp;');

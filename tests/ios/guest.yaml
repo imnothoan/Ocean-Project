@@ -2,7 +2,8 @@ appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/240-442"
 - tapOn:
-    text: "Open"
+    text: "^Open$"
+    retryTapIfNoChange: true
     optional: true
 - tapOn:
     text: "Continue"
@@ -20,6 +21,7 @@ appId: host.exp.Exponent
 - assertVisible: "Chào mừng trở lại"
 - tapOn: "Chưa có tài khoản.*Đăng ký"
 - assertVisible: "Tạo tài khoản"
+- assertNotVisible: "Liên kết hoặc mã xác nhận"
 - tapOn:
     text: "Email"
 - inputText: "invalid"

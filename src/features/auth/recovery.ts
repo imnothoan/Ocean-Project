@@ -1,18 +1,14 @@
-type MailAction = 'recovery' | 'signup' | 'email' | 'magiclink';
-type Proof<T extends MailAction> =
-  { type: T; token_hash: string } | { type: T; email: string; token: string };
-
 export function normalizeEmail(value: string) {
   return value.trim().normalize('NFC').toLowerCase();
 }
 
 // Consume the original link in Expo Go before the mail app follows its browser redirect.
-export function emailProof<T extends MailAction>(
-  type: T,
+export function recoveryProof(
   input: string,
   email: string,
   projectUrl: string,
-): Proof<T> {
+) {
+  const type = 'recovery' as const;
   const value = input.trim();
   if (/^\d{6,10}$/.test(value)) return { type, email: normalizeEmail(email), token: value };
   try {
@@ -33,22 +29,7 @@ export function emailProof<T extends MailAction>(
   } catch {
     // A malformed or unrelated link has the same recovery instructions.
   }
-  const action = type === 'recovery' ? 'đặt lại mật khẩu' : 'xác nhận tài khoản';
   throw new Error(
-    'Hãy sao chép liên kết ' + action + ' từ email của Ocean Project hoặc nhập mã trong email.',
+    'Hãy sao chép liên kết đặt lại mật khẩu từ email của Ocean Project hoặc nhập mã trong email.',
   );
-}
-
-export const recoveryProof = (input: string, email: string, projectUrl: string) =>
-  emailProof('recovery', input, email, projectUrl);
-
-export function passwordlessProof(input: string, address: string, projectUrl: string) {
-  let purpose: 'signup' | 'email' | 'magiclink' = 'email';
-  try {
-    const type = new URL(input.trim()).searchParams.get('type');
-    if (type === 'signup' || type === 'magiclink') purpose = type;
-  } catch {
-    // Numeric email codes are verified with the email OTP type.
-  }
-  return emailProof(purpose, input, address, projectUrl);
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Run against the real Expo entry point. Only guest screens are captured.
+# Run phone flows against the Expo entry point and the isolated test services.
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$repo"
 artifacts=${NATIVE_ARTIFACTS:-"$repo/.expo/iphone-11"}
@@ -42,7 +42,6 @@ mkdir -p "$app"
 tar xzf "$scratch/expo.tgz" -C "$app"
 test -f "$app/Info.plist"
 xcrun simctl install "$device" "$app"
-xcrun simctl openurl "$device" exp://127.0.0.1:8081
 cd "$artifacts"
 maestro --device "$device" test --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml"
 
