@@ -1,0 +1,48 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
+- extendedWaitUntil:
+    visible:
+      id: "403:2843"
+    timeout: 30000
+- tapOn:
+    id: "403:2843"
+- tapOn:
+    id: "755:459"
+- extendedWaitUntil:
+    visible:
+      id: "115:2700"
+    timeout: 20000
+- tapOn:
+    id: "115:2700"
+- inputText: "Shoreline"
+- hideKeyboard
+- tapOn: ".*Shoreline Notebook.*"
+- assertVisible:
+    id: "frame-119:3037"
+- takeScreenshot: flow-119-3037
+- tapOn: ".*members.*Public group.*"
+- assertVisible:
+    id: "frame-666:3366"
+- takeScreenshot: flow-666-3366
+- tapOn:
+    id: "666:3369"
+- scrollUntilVisible:
+    element: ".*What counts as marine debris.*"
+    direction: DOWN
+- tapOn: ".*What counts as marine debris.*"
+- assertVisible:
+    id: "frame-105:2895"
+- takeScreenshot: flow-105-2895
+- scrollUntilVisible:
+    element: "Share post"
+    direction: DOWN
+- tapOn: "Share post"
+- assertVisible:
+    id: "frame-666:3173"
+- takeScreenshot: flow-666-3173
+- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 30000

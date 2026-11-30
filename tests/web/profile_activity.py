@@ -1,0 +1,133 @@
+"""Check community entries, profile awards and impact dashboards by entering from the tab bar."""
+
+import argparse
+import re
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser, url, width):
+    ctx = browser.new_context(
+        viewport={'width': width, 'height': 896 if width == 414 else 690},
+        has_touch=True,
+    )
+    page = ctx.new_page()
+    page.set_default_timeout(10000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+
+    def btn(name):
+        return page.get_by_role('button', name=name, exact=isinstance(name, str))
+
+    def screen(frame):
+        expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
+
+    def tap(node, frame):
+        page.get_by_test_id(node).last.click()
+        screen(frame)
+
+    def tab(name, frame):
+        page.get_by_role('tab', name=name, exact=True).click()
+        screen(frame)
+
+    try:
+        page.goto(url, wait_until='domcontentloaded')
+        screen('403:2759')
+        tab('Community', '101:2769')
+        btn(re.compile('^What counts as marine debris')).click()
+        screen('105:2895')
+        expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()
+        btn('Share post').click()
+        screen('666:3173')
+        tap('666:3176', '105:2895')
+        tap('105:2898', '101:2769')
+        tap('755:459', '115:2686')
+        btn(re.compile('^Shoreline Notebook')).first.click()
+        screen('119:3037')
+        btn(re.compile('members · Public group')).click()
+        screen('666:3366')
+        tap('666:3369', '119:3037')
+        tap('119:3040', '115:2686')
+        tap('115:2689', '101:2769')
+        tap('701:495', '666:2965')
+        page.get_by_test_id('666:2990').fill('Shoreline Notebook')
+        btn(re.compile('^Shoreline Notebook')).first.click()
+        screen('119:3037')
+        tap('119:3040', '666:2965')
+        tap('666:2968', '101:2769')
+        tap('101:2793', '115:422')
+        tap('115:425', '101:2769')
+        tab('Profile', '666:3592')
+        expect(page.get_by_text('100 XP to next level', exact=True)).to_be_visible()
+        tap('721:342', '218:2549')
+        badges = page.get_by_test_id(re.compile('^badge-\\d+$'))
+        expect(badges).to_have_count(24)
+        badge = page.get_by_test_id('badge-23')
+        name = badge.get_attribute('aria-label')
+        badge.click()
+        screen('670:4529')
+        expect(page.get_by_text(name, exact=True)).to_be_visible()
+        tap('670:4532', '218:2549')
+        tap('218:2552', '666:3592')
+        tap('721:354', '240:442')
+        progress = page.get_by_role('progressbar').first
+        expect(progress).to_have_attribute('aria-valuenow', '0')
+        expect(progress.locator(':scope > *')).to_have_count(0)
+        expect(
+            page.get_by_text(re.compile('100 XP to Sprout', re.IGNORECASE)).first
+        ).to_be_visible()
+        tap('levelProgressLink', '670:5193')
+        tap('670:5248', '240:442')
+        tap('759:542', '670:4692')
+        tap('670:4695', '240:442')
+        tap('240:445', '666:3592')
+        for opening, dest, closing in [
+            ('759:521', '238:299', '238:302'),
+            ('721:348', '263:2756', '263:2759'),
+            ('759:548', '670:5000', '670:5003'),
+            ('721:275', '311:1412', '311:1482'),
+            ('721:239', '311:1280', '311:1388'),
+            ('721:900', '311:1506', '311:1574'),
+        ]:
+            tap(opening, dest)
+            tap(closing, '666:3592')
+        tap('721:240', '311:488')
+        tap('networkMapLink', '311:1093')
+        btn('All time').click()
+        btn('Urgent').click()
+        btn('Back').click()
+        screen('311:488')
+        tap('311:556', '311:579')
+        btn(re.compile('visible reports')).first.click()
+        screen('311:942')
+        for label, dest, closing in [
+            ('Compare areas', '311:869', '311:918'),
+            ('Waste composition', '311:771', '311:845'),
+            ('Time trends', '311:716', '311:747'),
+            ('Event impact', '311:1159', '311:1256'),
+        ]:
+            btn(label).click()
+            screen(dest)
+            tap(closing, '311:942')
+        tap('311:1069', '311:579')
+        tap('311:692', '311:488')
+        tap('1593:2084', '666:3592')
+        assert not errors, errors
+        print(
+            f'{width}pt · field note, groups, 24 badges, zero XP, levels and 11 impact screens passed.',
+            flush=True,
+        )
+    finally:
+        ctx.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('url')
+    parser.add_argument('--chromium')
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=args.chromium)
+        for width in (414, 320):
+            check(browser, args.url.rstrip('/'), width)
+        browser.close()

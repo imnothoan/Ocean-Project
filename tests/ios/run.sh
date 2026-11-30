@@ -111,6 +111,7 @@ native_flow() {
 status=0
 native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
 stop_video
+native_flow community --test-output-dir "$artifacts" "$repo/tests/ios/community.yaml" || status=1
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then

@@ -71,7 +71,9 @@ export function ProgressTrack({
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
       style={{ flex: 1, borderRadius: 20, overflow: 'hidden', backgroundColor: track }}
     >
       {fraction > 0 && (
