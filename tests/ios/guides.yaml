@@ -1,0 +1,42 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/263-2582"
+- extendedWaitUntil:
+    visible:
+      id: "guide-paper"
+    timeout: 20000
+- takeScreenshot: large-type-waste-categories
+- tapOn:
+    id: "guide-paper"
+- scrollUntilVisible:
+    element:
+      id: "guide-pet"
+    direction: DOWN
+- tapOn:
+    id: "guide-pet"
+- scrollUntilVisible:
+    element:
+      id: "recycling-step-1"
+    direction: DOWN
+- tapOn:
+    id: "recycling-step-1"
+- scrollUntilVisible:
+    element: "1 of 4 steps checked"
+    direction: UP
+- takeScreenshot: large-type-sorting-checklist
+- openLink: "exp://127.0.0.1:8081/--/frame/272-204"
+- tapOn: "Forest"
+- tapOn:
+    id: "guide-douc"
+- scrollUntilVisible:
+    element: "Source · GBIF"
+    direction: DOWN
+- takeScreenshot: large-type-forest-guide
+- openLink: "exp://127.0.0.1:8081/--/frame/682-5379"
+- tapOn: "Travel"
+- tapOn:
+    id: "guide-travel"
+- scrollUntilVisible:
+    element: "Source · US EPA"
+    direction: DOWN
+- takeScreenshot: large-type-travel-guide

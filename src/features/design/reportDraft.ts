@@ -15,33 +15,33 @@ const speciesRows = [
   ['Dugong', '255:771', '255:772', '255:774'],
   ['Not sure', '255:785', '255:789', '255:791'],
 ];
+export function startFieldReport(c: Controller, kind: 'pollution' | 'animal', species = '') {
+  for (const key of [
+    'reportPhotos',
+    'previewPhoto',
+    'reportLocation',
+    'shareMapPin',
+    'observation',
+    'reportAmount',
+    'severity',
+    'waste',
+    'reportId',
+    'submittedReport',
+  ])
+    c.setValue(key, '');
+  c.setValue('species', species);
+  c.setValue('observedAt', new Date().toLocaleString());
+  c.go(kind === 'animal' ? '230:1356' : '230:1213');
+}
+
 export function reportDraft(c: Controller) {
   const { id, values: v, binding: b } = c;
   const photos: Photo[] = v.reportPhotos ? JSON.parse(v.reportPhotos) : [];
   const location = v.reportLocation || '';
   const observation = v.observation?.trim() || '';
   if (id === '230:1093') {
-    const begin = (animal: boolean) => {
-      for (const key of [
-        'reportPhotos',
-        'previewPhoto',
-        'reportLocation',
-        'shareMapPin',
-        'observation',
-        'reportAmount',
-        'severity',
-        'waste',
-        'species',
-        'reportId',
-        'submittedReport',
-        'observedAt',
-      ])
-        c.setValue(key, '');
-      c.setValue('observedAt', new Date().toLocaleString());
-      c.go(animal ? '230:1356' : '230:1213');
-    };
-    action(c, ['230:2205'], () => begin(true));
-    action(c, ['230:2160'], () => begin(false));
+    action(c, ['230:2205'], () => startFieldReport(c, 'animal'));
+    action(c, ['230:2160'], () => startFieldReport(c, 'pollution'));
   }
   if (id === '230:1237' || id === '230:2121') {
     const animal = id === '230:2121';

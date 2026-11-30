@@ -33,10 +33,7 @@ export function additionalBindings(
     action(c, ['670:5081'], () => c.go('258:426'));
     action(c, ['670:5058', '670:5059'], () => c.go('263:2582'));
   }
-  if (id === '244:550') {
-    action(c, ['244:604'], () => c.go('274:297'));
-    action(c, ['244:615'], () => c.go('682:5569'));
-  }
+
   if (id === '682:5716') {
     const options = {
       '682:5739': 'recycling',

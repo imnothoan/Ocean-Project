@@ -126,4 +126,7 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     status=1
   fi
 fi
+# Verify wrapping and hit targets with the system accessibility text size enabled.
+xcrun simctl ui "$device" content_size accessibility-medium
+native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
 exit "$status"

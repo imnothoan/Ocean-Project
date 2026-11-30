@@ -34,7 +34,6 @@ import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { useProjectData } from './useProjectData';
 import { action, type Controller, type Values } from './workflow';
-import { catalogBindings } from './GuideCatalog';
 import { impactBindings } from './Impact';
 import { learning } from './Learning';
 import { volunteer, lessons } from './volunteer';
@@ -387,10 +386,14 @@ function Navigation() {
   review(c, data.reports);
   volunteer(c, data);
   learning(c, data);
-  catalogBindings(c);
   impactBindings(c, data);
   account(c, data, () => setAuth(true));
-  if (id === '666:3592') action(c, ['721:360'], () => (session ? setSaved(true) : setAuth(true)));
+  if (id === '666:3592') {
+    const label = session ? 'My saved guides' : 'Browse guides';
+    c.binding.labels['721:360'] = label;
+    c.binding.labels['721:362'] = label;
+    action(c, ['721:360'], () => (session ? setSaved(true) : go('244:550')));
+  }
   if (fontError)
     return (
       <View style={styles.center}>

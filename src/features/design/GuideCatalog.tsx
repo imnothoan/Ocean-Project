@@ -1,110 +1,340 @@
-import { useEffect, useState } from 'react';
-import { Linking, Text } from 'react-native';
-import { supabase } from '../../lib/supabase';
-import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
+import { Fragment } from 'react';
+import {
+  Keyboard,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { Image } from 'expo-image';
+import Svg, { Path } from 'react-native-svg';
+import { useGuides, type Entry, type Kind } from './useGuides';
+import { DetailPage } from './DetailPage';
+import { SmallButton, styles, useLiveData } from './live';
 import { matchesQuery } from './communityView';
-import { action, choices, field, type Controller } from './workflow';
 
-type Entry = {
-  slug: string;
-  title: string;
-  categories: string[];
-  summary: string;
-  detail: string;
-  frame_id: string | null;
-  source_name: string;
-  source_url: string;
+type Art = {
+  icon?: number;
+  path?: string;
+  photo?: number;
+  color?: string;
+  credit?: string;
+  original?: string;
 };
-type Kind = 'waste' | 'species' | 'tips';
-function useGuides(kind: Kind) {
-  const [rows, setRows] = useState<Entry[]>([]);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError('');
-    setRows([]);
-    supabase
-      .from('field_guides')
-      .select('slug,title,categories,summary,detail,frame_id,source_name,source_url')
-      .eq('kind', kind)
-      .order('sort_order')
-      .then((response) => {
-        if (active) {
-          setRows(response.data ?? []);
-          setError(response.error?.message ?? '');
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [kind, attempt]);
-  return { rows, error, loading, retry: () => setAttempt((n) => n + 1) };
-}
-export function GuideSource({ kind, frame, top }: { kind: Kind; frame: string; top: number }) {
-  const { c } = useLiveData();
-  const { rows, error, retry } = useGuides(kind);
-  const item = rows.find((row) => row.frame_id === frame);
-  if (!item && !error) return null;
+const art: Record<string, Art> = {
+  paper: {
+    icon: require('../../../assets/figma/mobile/e7df7.svg'),
+    color: '#1899dd',
+  },
+  pet: {
+    icon: require('../../../assets/figma/mobile/b5201.svg'),
+    color: '#fec32d',
+  },
+  glass: {
+    icon: require('../../../assets/figma/mobile/35035.svg'),
+    color: '#3ab347',
+  },
+  metal: {
+    icon: require('../../../assets/figma/mobile/d7927.svg'),
+    color: '#e12e33',
+  },
+  organic: {
+    icon: require('../../../assets/figma/mobile/dec51.svg'),
+    color: '#5b3a1a',
+  },
+  batteries: {
+    icon: require('../../../assets/figma/mobile/20c3e.svg'),
+    color: '#70787f',
+  },
+  'green-turtle': { photo: require('../../../assets/figma/mobile/88448.jpg') },
+  jellyfish: { photo: require('../../../assets/community/jellyfish.jpg') },
+  'blue-whale': {
+    photo: require('../../../assets/community/blue-whale.jpg'),
+    credit: 'NOAA Fisheries · Public domain',
+    original: 'https://commons.wikimedia.org/wiki/File:Blue_Whale_001_noaa_body_color.jpg',
+  },
+  'crested-tern': {
+    photo: require('../../../assets/community/crested-tern.jpg'),
+    credit: 'Noodle snacks · CC BY-SA 3.0',
+    original: 'https://commons.wikimedia.org/wiki/File:Crested_Tern_Tasmania.jpg',
+  },
+  douc: {
+    photo: require('../../../assets/community/douc.jpg'),
+    credit: 'Charles J. Sharp · CC BY-SA 4.0',
+    original:
+      'https://commons.wikimedia.org/wiki/File:Red-shanked_douc_langur_(Pygathrix_nemaeus)_female_Son_Tra.jpg',
+  },
+  'water-bottle': {
+    icon: require('../../../assets/figma/mobile/8c399.svg'),
+    color: '#fec32d',
+  },
+  compost: {
+    icon: require('../../../assets/figma/mobile/f15be.svg'),
+    color: '#76d0c1',
+  },
+  water: {
+    path: 'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13z M9 15a3 3 0 0 0 3 3',
+    color: '#2399b0',
+  },
+  bags: {
+    path: 'M5 8h14l1 13H4L5 8z M8 9V7a4 4 0 0 1 8 0v2',
+    color: '#a66b48',
+  },
+  travel: {
+    path: 'M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z M9 6V3h6v3 M7 7v12 M17 7v12',
+    color: '#658ca8',
+  },
+};
+const titles: Record<Kind, string> = {
+  waste: 'Waste sorting',
+  species: 'Species library',
+  tips: 'Green living tips',
+};
+const defaultFilters: Record<Kind, string[]> = {
+  waste: [],
+  species: ['Marine', 'Birds', 'Mammals', 'Forest'],
+  tips: ['Home', 'Food', 'Travel', 'Shopping'],
+};
+export function GuideThumbnail({ slug, compact }: { slug: string; compact: boolean }) {
+  const item = art[slug];
+  if (item?.photo)
+    return <Image source={item.photo} contentFit="cover" style={s.photo} accessible={false} />;
   return (
-    <FlowSection top={top}>
-      {item ? (
-        <SmallButton
-          label={'Source · ' + item.source_name}
-          onPress={() => c.run(() => Linking.openURL(item.source_url))}
-        />
+    <View style={[compact ? s.circle : s.iconTile, { backgroundColor: item?.color ?? '#e3f5f8' }]}>
+      {item?.path ? (
+        <Svg width={28} height={28} viewBox="0 0 24 24" accessible={false}>
+          <Path
+            d={item.path}
+            fill="none"
+            stroke="#fff"
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </Svg>
       ) : (
-        <SmallButton label="Retry source" onPress={retry} />
+        <Image
+          source={item?.icon ?? require('../../../assets/figma/mobile/6262d.svg')}
+          contentFit="contain"
+          style={s.glyph}
+          accessible={false}
+        />
       )}
-    </FlowSection>
+    </View>
   );
 }
-export function GuideCatalog({ kind }: { kind: 'waste' | 'species' | 'tips' }) {
-  const { c } = useLiveData();
-  const [expanded, setExpanded] = useState('');
-  const { rows: catalog, error, loading, retry } = useGuides(kind);
-  const category = c.values[kind + ':category'] || 'All';
-  const entries = catalog.filter(
-    (e) =>
-      (category === 'All' || e.categories.includes(category)) &&
-      matchesQuery(
-        c.values[kind + ':search'] || '',
-        e.title,
-        e.categories.join(' '),
-        e.summary,
-        e.detail,
-      ),
-  );
+function EntryCard({
+  entry,
+  grid,
+  expanded,
+  onPress,
+}: {
+  entry: Entry;
+  grid: boolean;
+  expanded: boolean;
+  onPress: () => void;
+}) {
   return (
-    <FlowSection top={kind === 'waste' ? 230 : kind === 'species' ? 397 : 355}>
-      {kind !== 'waste' && (
-        <Text style={styles.heading}>{kind === 'species' ? 'Explore wildlife' : 'Quick tips'}</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={entry.title}
+      accessibilityState={entry.frame_id ? undefined : { expanded }}
+      aria-expanded={entry.frame_id ? undefined : expanded}
+      testID={'guide-' + entry.slug}
+      onPress={onPress}
+      style={({ pressed }) => [
+        s.card,
+        grid ? s.gridCard : s.listCard,
+        expanded && s.activeBorder,
+        pressed && s.pressed,
+      ]}
+    >
+      <GuideThumbnail slug={entry.slug} compact={grid} />
+      <View style={s.cardText}>
+        {!grid && <Text style={s.meta}>{entry.categories.join(' · ')}</Text>}
+        <Text style={styles.title}>{entry.title}</Text>
+        <Text style={styles.body}>{entry.summary}</Text>
+      </View>
+      {!grid && (
+        <Image
+          source={require('../../../assets/figma/mobile/6262d.svg')}
+          style={[s.arrow, expanded && s.openArrow]}
+          accessible={false}
+        />
       )}
-      {entries.map((e) => (
-        <ListRow
-          key={e.slug}
-          title={e.title}
-          description={e.summary}
-          onPress={() =>
-            e.frame_id ? c.go(e.frame_id) : setExpanded(e.title === expanded ? '' : e.title)
-          }
-        >
-          {expanded === e.title && (
-            <>
-              <Text style={styles.body}>{e.detail}</Text>
-              <SmallButton
-                label={'Source · ' + e.source_name}
-                onPress={() => c.run(() => Linking.openURL(e.source_url))}
-              />
-            </>
+    </Pressable>
+  );
+}
+function EntryDetails({ entry }: { entry: Entry }) {
+  const { c } = useLiveData();
+  const image = art[entry.slug];
+  return (
+    <View style={s.detail} testID={'details-' + entry.slug}>
+      <Text style={styles.title}>{entry.title}</Text>
+      <Text style={styles.body}>{entry.detail}</Text>
+      <SmallButton
+        label={'Source · ' + entry.source_name}
+        onPress={() => c.run(() => Linking.openURL(entry.source_url))}
+      />
+      {image?.original && (
+        <SmallButton
+          label={'Photo · ' + image.credit}
+          onPress={() => c.run(() => Linking.openURL(image.original!))}
+        />
+      )}
+    </View>
+  );
+}
+export function GuideCatalog({ kind }: { kind: Kind }) {
+  const { c } = useLiveData();
+  const { width, fontScale } = useWindowDimensions();
+  const { rows, error, loading, retry } = useGuides(kind);
+  const expanded = c.values[kind + ':expanded'] || '';
+  const setExpanded = (slug: string) => c.setValue(kind + ':expanded', slug);
+  const query = c.values[kind + ':search'] || '';
+  const category = c.values[kind + ':category'] || 'All';
+  const entries = rows.filter(
+    (entry) =>
+      (category === 'All' || entry.categories.includes(category)) &&
+      matchesQuery(query, entry.title, entry.categories.join(' '), entry.summary, entry.detail),
+  );
+  const filters = [
+    ...new Set([...defaultFilters[kind], ...rows.flatMap((entry) => entry.categories)]),
+  ];
+  const featured =
+    kind === 'waste' || query.trim() || category !== 'All'
+      ? undefined
+      : rows.find((entry) => entry.slug === (kind === 'species' ? 'green-turtle' : 'water-bottle'));
+  const columns = kind === 'waste' && width / fontScale >= 310 ? 2 : 1;
+  const rowsOfCards: Entry[][] = [];
+  for (let i = 0; i < entries.length; i += columns) rowsOfCards.push(entries.slice(i, i + columns));
+  function open(entry: Entry) {
+    Keyboard.dismiss();
+    if (entry.frame_id) c.go(entry.frame_id);
+    else setExpanded(expanded === entry.slug ? '' : entry.slug);
+  }
+  function selectCategory(name: string) {
+    setExpanded('');
+    c.setValue(kind + ':category', name);
+  }
+  const searchLabel =
+    kind === 'waste'
+      ? 'Search an item'
+      : kind === 'species'
+        ? 'Search species or habitat'
+        : 'Search tips';
+  return (
+    <DetailPage title={titles[kind]}>
+      {(kind !== 'tips' || !!query) && (
+        <View style={s.search}>
+          <Image
+            source={require('../../../assets/figma/mobile/7e0fa.svg')}
+            style={s.searchIcon}
+            accessible={false}
+          />
+          <TextInput
+            accessibilityLabel={searchLabel}
+            placeholder={searchLabel}
+            value={query}
+            returnKeyType="search"
+            placeholderTextColor="#576d7a"
+            style={s.input}
+            onChangeText={(value) => {
+              setExpanded('');
+              c.setValue(kind + ':search', value);
+            }}
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+          {!!query && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              style={s.clear}
+              onPress={() => {
+                setExpanded('');
+                c.setValue(kind + ':search', '');
+              }}
+            >
+              <Text style={s.link}>Clear</Text>
+            </Pressable>
           )}
-        </ListRow>
-      ))}
+        </View>
+      )}
+      {kind !== 'waste' && (
+        <View style={s.chips}>
+          {['All', ...filters].map((name) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={name}
+              key={name}
+              accessibilityState={{ selected: category === name }}
+              aria-selected={category === name}
+              onPress={() => selectCategory(name)}
+              style={[s.chip, category === name && s.selectedChip]}
+            >
+              <Text style={[s.link, category === name && s.selectedLabel]}>{name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {featured && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={'Featured · ' + featured.title}
+          onPress={() => open(featured)}
+          style={s.feature}
+        >
+          <Image
+            source={
+              kind === 'species'
+                ? art['green-turtle'].photo
+                : require('../../../assets/figma/mobile/b459d.jpg')
+            }
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            accessible={false}
+          />
+          <View style={s.featureCaption}>
+            <Text style={s.featureTitle}>{featured.title}</Text>
+            <Text style={s.featureBody}>{featured.summary}</Text>
+          </View>
+        </Pressable>
+      )}
+      <Text accessibilityRole="header" style={styles.heading}>
+        {kind === 'waste'
+          ? 'Choose a category'
+          : kind === 'species'
+            ? 'Explore wildlife'
+            : 'Quick tips'}
+      </Text>
+      {rowsOfCards.map((group) => {
+        const selected = group.find((entry) => entry.slug === expanded);
+        return (
+          <Fragment key={group[0].slug}>
+            <View style={s.cardRow}>
+              {group.map((entry) => (
+                <EntryCard
+                  key={entry.slug}
+                  entry={entry}
+                  grid={kind === 'waste'}
+                  expanded={expanded === entry.slug}
+                  onPress={() => open(entry)}
+                />
+              ))}
+              {group.length < columns && <View style={s.filler} />}
+            </View>
+            {selected && <EntryDetails entry={selected} />}
+          </Fragment>
+        );
+      })}
       {error ? (
-        <SmallButton label="Retry guides" onPress={retry} />
+        <View style={s.detail}>
+          <Text style={styles.body}>The guides could not be loaded.</Text>
+          <SmallButton label="Retry guides" onPress={retry} />
+        </View>
       ) : (
         !entries.length && (
           <Text style={styles.body}>
@@ -112,33 +342,126 @@ export function GuideCatalog({ kind }: { kind: 'waste' | 'species' | 'tips' }) {
           </Text>
         )
       )}
-      {kind === 'waste' && <SmallButton label="Sorting quiz" onPress={() => c.go('682:5716')} />}
+      {kind === 'waste' && (
+        <>
+          <View style={s.notice}>
+            <Text style={styles.title}>Local rules can vary</Text>
+            <Text style={styles.body}>
+              Check your local collection program before disposing of hazardous or special items.
+            </Text>
+          </View>
+          <SmallButton label="Sorting quiz" onPress={() => c.go('682:5716')} />
+        </>
+      )}
       {kind === 'tips' && <SmallButton label="Daily missions" onPress={() => c.go('670:5000')} />}
-    </FlowSection>
+    </DetailPage>
   );
 }
-export function catalogBindings(c: Controller) {
-  if (c.id === '263:2582') field(c, '263:2596', 'waste:search', 'Search an item');
-  if (c.id === '272:204') {
-    field(c, '272:217', 'species:search', 'Search species or habitat');
-    choices(c, 'species:category', {
-      '272:219': 'All',
-      '272:221': 'Marine',
-      '272:223': 'Birds',
-      '272:225': 'Mammals',
-      '272:227': 'Forest',
-    });
-    action(c, ['272:240'], () => {
-      c.setValue('species:category', 'All');
-      c.setValue('species:search', '');
-    });
-  }
-  if (c.id === '682:5379')
-    choices(c, 'tips:category', {
-      '682:5390': 'All',
-      '682:5392': 'Home',
-      '682:5394': 'Food',
-      '682:5396': 'Travel',
-      '682:5398': 'Shopping',
-    });
-}
+
+const s = StyleSheet.create({
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: 15,
+    backgroundColor: '#f3f7f9',
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 46,
+    color: '#233d4c',
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 17,
+    paddingVertical: 8,
+  },
+  searchIcon: { width: 17, height: 17 },
+  clear: { minHeight: 44, justifyContent: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    minHeight: 42,
+    borderRadius: 22,
+    paddingHorizontal: 13,
+    backgroundColor: '#eff7fa',
+    justifyContent: 'center',
+  },
+  link: {
+    color: '#07667a',
+    fontSize: 15,
+    fontFamily: 'AfacadFlux_600SemiBold',
+  },
+  selectedChip: { backgroundColor: '#087b94' },
+  selectedLabel: { color: '#fff' },
+  feature: {
+    borderRadius: 18,
+    overflow: 'hidden',
+    minHeight: 156,
+    backgroundColor: '#2e5868',
+    justifyContent: 'flex-end',
+    paddingTop: 64,
+  },
+  featureCaption: {
+    backgroundColor: 'rgba(4,31,46,0.76)',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+  },
+  featureTitle: {
+    fontFamily: 'AfacadFlux_700Bold',
+    fontSize: 23,
+    color: '#fff',
+  },
+  featureBody: {
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 15,
+    color: '#fff',
+  },
+  cardRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  filler: { flex: 1 },
+  card: {
+    flex: 1,
+    minWidth: 0,
+    borderWidth: 1,
+    borderColor: '#d6e2e8',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    gap: 9,
+  },
+  gridCard: { padding: 13 },
+  listCard: { padding: 10, flexDirection: 'row', alignItems: 'center' },
+  activeBorder: { borderColor: '#0186a8', backgroundColor: '#f3fbfd' },
+  pressed: { backgroundColor: '#e5f6fb' },
+  cardText: { flex: 1, minWidth: 0, gap: 2 },
+  meta: {
+    color: '#396578',
+    fontSize: 13,
+    fontFamily: 'AfacadFlux_600SemiBold',
+  },
+  glyph: { width: 28, height: 28 },
+  circle: {
+    height: 44,
+    width: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconTile: {
+    width: 60,
+    height: 62,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photo: { width: 68, height: 72, borderRadius: 10 },
+  arrow: { width: 10, height: 14 },
+  openArrow: { transform: [{ rotate: '90deg' }] },
+  detail: { borderRadius: 12, backgroundColor: '#eef8fa', padding: 14, gap: 8 },
+  notice: {
+    borderRadius: 13,
+    backgroundColor: '#fff5d8',
+    padding: 14,
+    gap: 4,
+    marginTop: 8,
+  },
+});

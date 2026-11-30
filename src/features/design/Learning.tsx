@@ -1,70 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Image } from 'expo-image';
+import { Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
-import { action, choices, field, result, type Controller } from './workflow';
+import { action, choices, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { dayStreak, levelFor, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
 import { BadgeMedal, ProgressTrack } from './BadgeCollection';
 import { guideNames } from './account';
-import { matchesQuery } from './communityView';
 import type { ProjectData } from './useProjectData';
 
-const topics = [
-  {
-    title: 'Waste sorting',
-    detail: 'Know what goes where',
-    id: '263:2582',
-    icon: require('../../../assets/figma/mobile/0fd9f.svg'),
-  },
-  {
-    title: 'Species library',
-    detail: 'Discover local wildlife',
-    id: '272:204',
-    icon: require('../../../assets/figma/mobile/ff29f.svg'),
-  },
-  {
-    title: 'Green living tips',
-    detail: 'Reuse, refill and reduce',
-    id: '682:5379',
-    icon: require('../../../assets/figma/mobile/0fd9f.svg'),
-  },
-];
-export function KnowledgeTopics() {
-  const { c } = useLiveData();
-  const list = topics.filter((t) => matchesQuery(c.values.knowledgeQuery || '', t.title, t.detail));
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
-    >
-      {list.map((t) => (
-        <Pressable
-          accessibilityRole="button"
-          key={t.id}
-          onPress={() => c.go(t.id)}
-          style={{
-            width: 172,
-            borderRadius: 10,
-            backgroundColor: '#e5f6f8',
-            justifyContent: 'center',
-            padding: 12,
-            gap: 8,
-          }}
-        >
-          <View style={styles.actions}>
-            <Image source={t.icon} style={{ width: 22, height: 22 }} />
-            <Text style={styles.title}>{t.title}</Text>
-          </View>
-          <Text style={styles.body}>{t.detail}</Text>
-        </Pressable>
-      ))}
-      {!list.length && <Text style={styles.body}>No matching topics.</Text>}
-    </ScrollView>
-  );
-}
 export function ActivityHistory({ top = 315 }: { top?: number }) {
   const { c, data, loading } = useLiveData();
   const items = memberActivity(data, c.user?.id);
@@ -220,14 +164,6 @@ export function learning(c: Controller, data: ProjectData) {
       }, true),
     );
   }
-  if (id === '244:550') {
-    field(c, '244:564', 'knowledgeQuery', 'Search topics');
-    action(c, ['1230:541', '244:594', '244:604'], () => c.go('274:297'));
-    action(c, ['244:615'], () => c.go('682:5569'));
-    action(c, ['244:578'], () => c.setValue('knowledgeQuery', ''));
-  }
-  if (id === '274:297') action(c, ['274:352'], () => c.go('230:1356'));
-  if (id === '269:124') action(c, ['269:179'], () => c.go('403:2759'));
   if (id === '238:299')
     choices(c, 'rankingPeriod', { '238:310': 'week', '238:312': 'month', '238:314': 'all' });
   if (!['666:3592', '263:2756', '240:442', '218:2549', '670:4529', '670:5193', '670:5000'].includes(id))
