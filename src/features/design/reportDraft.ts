@@ -1,7 +1,7 @@
 import { submitReportWithEvidence } from '../../lib/supabase';
 import type { Photo } from './media';
 import { parseReportCoordinates } from './reportLocation';
-import { action, choices, field, required, result, type Controller } from './workflow';
+import { action, required, result, type Controller } from './workflow';
 
 const severityRows = [
   ['Low', '242:4800', '242:4805', '242:4807'],
@@ -15,16 +15,6 @@ const speciesRows = [
   ['Dugong', '255:771', '255:772', '255:774'],
   ['Not sure', '255:785', '255:789', '255:791'],
 ];
-const wasteRows = [
-  ['Plastic', '242:4882', '242:4883'],
-  ['Fishing gear', '242:4891', '242:4892'],
-  ['Oil / chemical', '242:4894', '242:4895'],
-  ['Glass', '242:4897', '242:4898'],
-  ['Metal', '242:4900', '242:4901'],
-  ['Mixed', '242:4903', '242:4904'],
-  ['Other', '242:4906', '242:4907'],
-];
-
 export function reportDraft(c: Controller) {
   const { id, values: v, binding: b } = c;
   const photos: Photo[] = v.reportPhotos ? JSON.parse(v.reportPhotos) : [];
@@ -82,14 +72,6 @@ export function reportDraft(c: Controller) {
     );
   }
   if (id === '230:1285') {
-    const selected = (v.waste || '').split('|').filter(Boolean);
-    for (const [name, card, label] of wasteRows) {
-      choices(c, 'waste', { [label]: name }, true);
-      action(c, [card], b.actions[label]);
-      b.tint[card] = selected.includes(name) ? '#43c4d6' : '#ffffff';
-    }
-    b.labels['242:4925'] = selected.join(', ') || 'Select waste types';
-    b.labels['242:4926'] = 'Continue to describe what you observed.';
     action(c, ['242:4909', '242:4927'], () =>
       c.run(async () => {
         required(v.waste, 'Chọn ít nhất một loại rác.');
@@ -98,9 +80,6 @@ export function reportDraft(c: Controller) {
     );
   }
   if (id === '230:1333') {
-    field(c, '242:4968', 'observation', 'What did you observe?', { multiline: true });
-    field(c, '242:4973', 'reportAmount', 'Estimated amount (optional)');
-    field(c, '242:4978', 'observedAt', 'Date / time');
     action(c, ['242:4988'], () =>
       c.run(async () => {
         if (observation.length < 3 || observation.length > 300)
@@ -111,26 +90,6 @@ export function reportDraft(c: Controller) {
   }
   if (id === '230:1425' || id === '230:2098') {
     const animal = id === '230:2098';
-    const slots = animal ? ['255:949'] : ['242:5212', '242:5214'];
-    slots.forEach((node, index) => {
-      if (photos[index]) b.images[node] = photos[index].uri;
-      else b.hidden.add(node);
-    });
-    const waste = (v.waste || '').split('|').filter(Boolean).join(', ') || '—';
-    const count = photos.length + (photos.length === 1 ? ' photo attached' : ' photos attached');
-    Object.assign(b.labels, {
-      '242:5220': waste,
-      '242:5233': waste,
-      '242:5223': v.severity || '—',
-      '242:5236': v.severity || '—',
-      '242:5226': location,
-      '242:5239': location,
-      '242:5210': count,
-      '255:922': count,
-      '255:927': v.species || '—',
-      '255:930': location,
-      '255:933': v.observedAt || '—',
-    });
     action(c, [animal ? '255:944' : '1253:3038'], () =>
       c.run(async () => {
         if (v.submittedReport) {

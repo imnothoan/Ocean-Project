@@ -40,7 +40,10 @@ appId: host.exp.Exponent
       id: "sheet-grip"
     direction: UP
     duration: 250
-- assertNotVisible: "Event filters"
+- extendedWaitUntil:
+    notVisible:
+      id: "frame-258:516"
+    timeout: 12000
 - tapOn:
     id: "258:484"
 - tapOn: "Moderate"

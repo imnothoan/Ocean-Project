@@ -1,0 +1,10 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 210000
+- extendedWaitUntil:
+    visible: "^Filter$"
+    timeout: 30000
+- takeScreenshot: startup-map

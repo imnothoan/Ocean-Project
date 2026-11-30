@@ -42,7 +42,7 @@ def check_viewport(browser, url, width, height):
 
 def check_retry(browser, url):
     page = browser.new_page()
-    pattern = "**/rest/v1/impact_metrics?*"
+    pattern = "**/rest/v1/coastal_observations?*"
 
     def unavailable(route: Route):
         route.fulfill(
@@ -57,7 +57,7 @@ def check_retry(browser, url):
         retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Thử lại"))
         expect(retry).to_be_visible(timeout=60000)
         page.unroute(pattern, unavailable)
-        with page.expect_response(lambda r: "/rest/v1/impact_metrics?" in r.url and r.ok):
+        with page.expect_response(lambda r: "/rest/v1/coastal_observations?" in r.url and r.ok):
             retry.click()
         expect(retry).to_have_count(0, timeout=20000)
     finally:

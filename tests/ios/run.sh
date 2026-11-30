@@ -8,8 +8,17 @@ mkdir -p "$artifacts"
 scratch=$(mktemp -d)
 device=''
 metro=''
+video=''
+stop_video() {
+  if [[ -n "$video" ]]; then
+    kill -INT "$video" 2>/dev/null || true
+    wait "$video" 2>/dev/null || true
+    video=''
+  fi
+}
 cleanup() {
   status=$?
+  stop_video
   if [[ $status -ne 0 && -f "$artifacts/metro.log" ]]; then tail -35 "$artifacts/metro.log"; fi
   if [[ $status -ne 0 && -n "$device" ]]; then xcrun simctl io "$device" screenshot "$artifacts/failure.png" >/dev/null 2>&1 || true; fi
   if [[ -n "$metro" ]]; then kill "$metro" 2>/dev/null || true; fi
@@ -61,6 +70,8 @@ for ((attempt=1;attempt<=3;attempt++)); do
   if xcrun simctl launch "$device" host.exp.Exponent; then break; fi
   sleep 4
 done
+xcrun simctl io "$device" recordVideo --codec=h264 "$artifacts/startup.mp4" > "$scratch/recording.log" 2>&1 &
+video=$!
 node - "$device" <<'NODE'
 const path = require('node:path')
 const expoDir = path.dirname(require.resolve('expo/package.json'))
@@ -98,6 +109,8 @@ native_flow() {
   return 1
 }
 status=0
+native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
+stop_video
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then

@@ -64,6 +64,8 @@ def fieldwork(browser, url, width, capture=None):
         tap('242:4927')
         title = 'Shoreline observation ' + secrets.token_hex(4)
         page.get_by_test_id('242:4968').fill(title)
+        button('Done editing observation').click()
+        expect(page.get_by_test_id('242:4968')).not_to_be_focused()
         tap('242:4988')
         expect(page.get_by_text('1 photo attached', exact=True)).to_be_visible()
         snap('report-review')

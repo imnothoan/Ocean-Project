@@ -162,6 +162,7 @@ export function EventsHomeScreen() {
       {data.campaigns.slice(0, 2).map((campaign) => (
         <Pressable
           key={campaign.id}
+          accessibilityLabel={campaign.name}
           accessibilityRole="button"
           style={s.campaign}
           onPress={() => {
