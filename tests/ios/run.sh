@@ -28,8 +28,8 @@ curl -fsS -H 'accept: application/expo+json' -H 'Expo-Platform: ios' http://127.
 bundle=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["launchAsset"]["url"])' "$scratch/manifest.json")
 curl --max-time 600 -fsS "$bundle" -o /dev/null
 runtimes=$(xcrun simctl list runtimes -j | python3 -c 'import json, sys
-rs=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and ".iOS-" in r["identifier"]]
-for r in sorted(rs,key=lambda r:tuple(map(int,r["version"].split("."))), reverse=True): print(r["identifier"])')
+rs=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and ".iOS-" in r["identifier"] and int(r["version"].split(".")[0]) >= 18]
+for r in sorted(rs,key=lambda r:tuple(map(int,r["version"].split(".")))): print(r["identifier"])')
 for runtime in $runtimes; do
   if device=$(xcrun simctl create 'Ocean iPhone 11' com.apple.CoreSimulator.SimDeviceType.iPhone-11 "$runtime"); then break; fi
 done
@@ -56,15 +56,32 @@ for setting in EXDevMenuIsOnboardingFinished:true EXDevMenuShowsAtLaunch:false E
 done
 # Open the project through the same link-approval path as Expo CLI's iOS launcher.
 # Opening exp:// from SpringBoard directly can leave a system prompt above Maestro.
+# SpringBoard can finish booting before the newly installed bundle is launchable.
+for ((attempt=1;attempt<=3;attempt++)); do
+  if xcrun simctl launch "$device" host.exp.Exponent; then break; fi
+  sleep 4
+done
 node - "$device" <<'NODE'
 const path = require('node:path')
 const expoDir = path.dirname(require.resolve('expo/package.json'))
 const cli = path.dirname(require.resolve('@expo/cli/package.json', { paths: [expoDir] }))
 const { openUrlAsync } = require(path.join(cli, 'build/src/start/platforms/ios/simctl.js'))
-openUrlAsync({ udid: process.argv[2] }, {
+const options = {
   appId: 'host.exp.Exponent',
   url: 'exp://127.0.0.1:8081/?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1',
-}).catch(error => { console.error(error.message); process.exitCode = 1 })
+}
+async function launch() {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await openUrlAsync({ udid: process.argv[2] }, options)
+      return
+    } catch (error) {
+      console.warn('Expo Go link attempt ' + attempt + ': ' + error.message)
+    }
+  }
+  // A timed-out bridge can still deliver the URL. The guest flow checks the actual app.
+}
+launch().catch(error => { console.error(error.message); process.exitCode = 1 })
 NODE
 cd "$artifacts"
 # macOS hosted runners can take several minutes to install the XCTest driver on a fresh simulator.
