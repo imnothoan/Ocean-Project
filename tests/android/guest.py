@@ -66,7 +66,7 @@ def find(value, timeout=45, tap=False, startup=False, reveal=False):
         if tree is None:
             time.sleep(.5)
             continue
-        if startup and dismiss_expo_menu(tree):
+        if dismiss_expo_menu(tree):
             time.sleep(.5)
             continue
         nodes = list(tree.iter('node'))
@@ -144,7 +144,8 @@ def run(apk, directory):
             find('Search map', tap=True)
             find('Search locations or activities', tap=True)
             adb('shell', 'input', 'text', 'My%sKhe')
-            find('Search', tap=True)
+            adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
+            find('frame-403:2866')
             find('View details', tap=True, reveal=True)
             find('Open source', reveal=True)
             capture(directory, 'sampling-site')
