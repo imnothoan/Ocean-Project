@@ -110,7 +110,7 @@ async function readProject(session: Session | null, eventId: string, chat: boole
     events: supabase
       .from('events')
       .select(
-        'id,title,description,event_date,location,latitude,longitude,difficulty,capacity,owner_id,category,duration_minutes,preparation,safety,cover_path,ended_at',
+        'id,title,description,event_date,location,latitude,longitude,difficulty,capacity,owner_id,category,duration_minutes,preparation,safety,cover_path,ended_at,pledge_campaign_id',
       )
       .order('event_date')
       .limit(100)

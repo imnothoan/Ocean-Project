@@ -12,6 +12,7 @@ export function EventDetailScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((e) => e.id === c.values.eventId);
   const owner = event?.owner_id;
+  const campaign = data.campaigns.find(row => row.id === event?.pledge_campaign_id);
   const [organizer, setOrganizer] = useState<{ id: string; name: string }>();
   useEffect(() => {
     if (!owner || owner === c.user?.id) return;
@@ -114,6 +115,17 @@ export function EventDetailScreen() {
                 <Text style={s.value}>About this event</Text>
                 <Text style={s.body}>{event.description}</Text>
               </>
+            )}
+            {campaign && (
+              <Pressable accessibilityRole="button" accessibilityLabel={'View pledge campaign ' + campaign.name}
+                style={styles.row} onPress={() => {
+                  c.setValue('campaignId', campaign.id);
+                  c.setValue('campaign', campaign.name);
+                  c.go('1581:1458');
+                }}>
+                <Text style={s.body}>Pledge campaign</Text>
+                <Text style={s.link}>{campaign.name} ›</Text>
+              </Pressable>
             )}
             {!!name && (
               <>

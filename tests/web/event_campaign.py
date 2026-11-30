@@ -1,0 +1,73 @@
+"""Publish an event linked to a real pledge campaign, then remove the optional link."""
+import argparse
+from datetime import date, timedelta
+import os
+import secrets
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def check(browser, url, width):
+    page = browser.new_page(viewport={'width':width, 'height':896 if width == 414 else 690}, has_touch=True)
+    page.set_default_timeout(15000)
+    screen = lambda frame: expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
+    button = lambda label: page.get_by_role('button', name=label, exact=True)
+    campaign = 'Coastal cleanup pledge board'
+    title = 'Shoreline field day ' + secrets.token_hex(4)
+    def open_event():
+        page.goto(url + '/?frame=258-426', wait_until='domcontentloaded')
+        page.get_by_text(title, exact=True).click()
+        screen('258:735')
+    try:
+        page.goto(url + '/?frame=258-1226', wait_until='domcontentloaded')
+        page.get_by_test_id('auth-email').fill(os.environ['QA_EMAIL'])
+        page.get_by_test_id('auth-password').fill(os.environ['QA_PASSWORD'])
+        page.get_by_test_id('auth-submit').click()
+        screen('258:1226')
+        page.get_by_test_id('258:1235').fill(title)
+        page.get_by_test_id('258:1245').click()
+        page.get_by_label('Location', exact=True).fill('16.06, 108.24')
+        page.get_by_label('Event date', exact=True).fill((date.today() + timedelta(days=7)).isoformat())
+        page.get_by_label('Start time', exact=True).fill('09:00')
+        button('Continue').click()
+        screen('708:684')
+        radio = page.get_by_role('radio', name=campaign)
+        radio.click()
+        expect(radio).to_be_checked()
+        button('Continue').click()
+        screen('700:264')
+        page.get_by_test_id('700:284').click()
+        screen('258:1389')
+        open_event()
+        button('View pledge campaign ' + campaign).click()
+        screen('1581:1458')
+        expect(button('Make a pledge')).to_be_visible()
+        open_event()
+        button('Manage event').click()
+        page.get_by_test_id('1356:2950').click()
+        screen('564:441')
+        expect(radio).to_be_checked()
+        page.get_by_role('radio', name='No campaign').click()
+        button('Save changes').click()
+        screen('258:1389')
+        open_event()
+        expect(button('Manage event')).to_be_visible()
+        expect(button('View pledge campaign ' + campaign)).to_have_count(0)
+        print(f'{width}pt · published event, opened its campaign and removed the link as organizer.', flush=True)
+    finally:
+        page.close()
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('url')
+    parser.add_argument('--chromium')
+    args=parser.parse_args()
+    if urlsplit(args.url).hostname not in ('localhost','127.0.0.1','::1'):
+        parser.error('Use the disposable local backend for this check.')
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=args.chromium,args=['--disable-dev-shm-usage'])
+        for width in (414,320):
+            check(browser,args.url.rstrip('/'),width)
+        browser.close()

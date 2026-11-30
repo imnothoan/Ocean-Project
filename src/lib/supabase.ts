@@ -64,6 +64,7 @@ export type OceanReport = {
 };
 
 export type OceanEvent = {
+  pledge_campaign_id?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   difficulty?: string | null;

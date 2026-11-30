@@ -39,6 +39,7 @@ const draftKeys = [
   'capacity',
   'safety',
   'eventPhoto',
+  'eventCampaign',
   'bring',
 ];
 const defaultItems = ['Reusable gloves', 'Reusable water bottle', 'Hat / sunscreen'];
@@ -164,15 +165,6 @@ export function events(
       }),
     );
   }
-  if (id === '708:684') {
-    Object.assign(b.labels, {
-      '708:686': 'Event fundraising',
-      '708:699': '',
-      '708:702': 'Payment collection is not connected. Continue to prepare your event.',
-      '708:707': 'You can publish the event without fundraising.',
-    });
-    for (const n of ['708:689', '708:691', '708:692', '708:694', '708:695', '708:697']) b.hidden.add(n);
-  }
   if (id === '700:264') {
     field(c, '700:273', 'capacity', 'Maximum participants', { keyboardType: 'numeric' });
     field(c, '700:301', 'safety', 'Safety notes', { multiline: true });
@@ -209,6 +201,7 @@ export function events(
               safety: v.safety || '',
               preparation: [...new Set([...bring, ...(v.extraItem?.trim() ? [v.extraItem.trim()] : [])])],
               cover_path: path,
+              pledge_campaign_id: v.eventCampaign || null,
               event_date: start.toISOString(),
               capacity,
             }),
@@ -267,6 +260,7 @@ export function events(
         editPlace: selected.location,
         editPoint: eventCoordinates(selected) ? formatCoordinates(eventCoordinates(selected)!) : '',
         editDifficulty: selected.difficulty || '',
+        editCampaign: selected.pledge_campaign_id || '',
         editCapacity: String(selected.capacity),
       }))
         c.setValue(key, value);
@@ -284,6 +278,7 @@ export function events(
           await updateEvent(eid(), {
             latitude: coordinate?.latitude ?? null, longitude: coordinate?.longitude ?? null,
             difficulty: (v.editDifficulty ?? selected.difficulty) || null,
+            pledge_campaign_id: (v.editCampaign ?? selected.pledge_campaign_id) || null,
             title: required(v.editName ?? selected.title, 'Nhập tên sự kiện.'),
             event_date: eventStart(
               v.editDate ?? localDateKey(date),

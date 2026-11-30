@@ -1,5 +1,7 @@
 ## Database
 
+The current schema has 30 migrations. Events can link to a published pledge campaign. The organizer can change or clear the link. The event detail page opens that campaign, and saving a pledge records a private commitment. The rollback test in [event_pledges.sql](../tests/sql/event_pledges.sql) exercises ownership, removing the link and rejecting unpublished campaigns.
+
 The versioned SQL in `migrations/` follows the hosted Ocean Project history. On 26 November 2026 the first fourteen version/name pairs and their statements were compared to `supabase_migrations.schema_migrations`. The group directory, report review and private photo migrations were subsequently tested in rollback transactions and applied individually.
 
 On a **fresh, empty Supabase database** run `bootstrap.sql` once before replaying the migrations in version order. It defines the five original tables that predate hosted migration tracking. Supabase supplies the Auth and Storage schemas. On an existing database, compare the remote history first. Historical drafts are in `legacy/`, and `schema.sql` is the earlier snapshot.

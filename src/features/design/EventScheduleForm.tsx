@@ -1,4 +1,5 @@
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { EventCampaignOptions } from './EventPledgeCampaign';
 import { Frame } from './components';
 import { FlowSection, SmallButton, useLiveData } from './live';
 import ReportLocationMap from './ReportLocationMap';
@@ -112,6 +113,13 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
                 );
               })}
             </View>
+            {edit && (
+              <>
+                <Text style={s.label}>Pledge campaign</Text>
+                <EventCampaignOptions value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
+                  onChange={id => c.setValue('editCampaign', id)} />
+              </>
+            )}
             <Pressable
               testID={save}
               accessibilityRole="button"
