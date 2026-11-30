@@ -54,6 +54,18 @@ for setting in EXDevMenuIsOnboardingFinished:true EXDevMenuShowsAtLaunch:false E
   value=${setting#*:}
   /usr/libexec/PlistBuddy -c "Set :$key $value" "$prefs" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :$key bool $value" "$prefs"
 done
+# Open the project through the same link-approval path as Expo CLI's iOS launcher.
+# Opening exp:// from SpringBoard directly can leave a system prompt above Maestro.
+node - "$device" <<'NODE'
+const path = require('node:path')
+const expoDir = path.dirname(require.resolve('expo/package.json'))
+const cli = path.dirname(require.resolve('@expo/cli/package.json', { paths: [expoDir] }))
+const { openUrlAsync } = require(path.join(cli, 'build/src/start/platforms/ios/simctl.js'))
+openUrlAsync({ udid: process.argv[2] }, {
+  appId: 'host.exp.Exponent',
+  url: 'exp://127.0.0.1:8081/?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1',
+}).catch(error => { console.error(error.message); process.exitCode = 1 })
+NODE
 cd "$artifacts"
 # macOS hosted runners can take several minutes to install the XCTest driver on a fresh simulator.
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=360000

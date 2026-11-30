@@ -1,14 +1,18 @@
 appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+- extendedWaitUntil:
+    visible:
+      id: "auth-email"
+    timeout: 40000
 - tapOn:
     text: "Đã có tài khoản.*Đăng nhập"
     optional: true
 - tapOn:
     id: "auth-email"
+- eraseText
 - inputText: ${QA_EMAIL}
-- tapOn:
-    id: "auth-password"
+- pressKey: Enter
 - inputText: ${QA_PASSWORD}
 - pressKey: Enter
 - tapOn:
@@ -17,4 +21,7 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible:
       id: "frame-666:4366"
-    timeout: 20000
+    timeout: 40000
+- tapOn:
+    text: "Not Now"
+    optional: true

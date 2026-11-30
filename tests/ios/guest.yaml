@@ -1,17 +1,9 @@
 appId: host.exp.Exponent
 ---
-- openLink: "exp://127.0.0.1:8081/?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1"
-- tapOn:
-    text: "^Open$"
-    retryTapIfNoChange: true
-    optional: true
-- tapOn:
-    text: "Continue"
-    optional: true
 - extendedWaitUntil:
     visible:
-      id: "403:2819"
-    timeout: 120000
+      id: "frame-403:2759"
+    timeout: 210000
 - openLink: "exp://127.0.0.1:8081/--/frame/240-442"
 - extendedWaitUntil:
     visible:
@@ -26,16 +18,16 @@ appId: host.exp.Exponent
 - openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
 - extendedWaitUntil:
     visible:
-      id: "403:2819"
+      text: "^Filter$"
     timeout: 40000
 - takeScreenshot: map-home
 - tapOn:
-    id: "403:2819"
+    text: "^Filter$"
 - assertVisible: "Map filters"
 - tapOn: "Cleaned up"
 - tapOn: "Cancel"
 - tapOn:
-    id: "403:2802"
+    text: "^Legend$"
 - assertVisible: "Map legend"
 - takeScreenshot: map-legend
 - tapOn: "Close"
@@ -62,8 +54,9 @@ appId: host.exp.Exponent
 - assertVisible: "Tạo tài khoản"
 - assertNotVisible: "Liên kết hoặc mã xác nhận"
 - tapOn:
-    text: "Email"
+    id: "auth-email"
 - inputText: "invalid"
 - tapOn:
     id: "auth-submit"
 - assertVisible: "Hãy nhập địa chỉ email hợp lệ."
+- tapOn: "Đã có tài khoản.*Đăng nhập"

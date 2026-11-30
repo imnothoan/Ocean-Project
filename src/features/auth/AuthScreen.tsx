@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -73,6 +73,7 @@ export function AuthScreen({
   onBack: () => void;
   onAuthenticated?: () => void;
 }) {
+  const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -235,6 +236,12 @@ export function AuthScreen({
                   autoCorrect={false}
                   autoComplete="email"
                   keyboardType="email-address"
+                  returnKeyType={showPassword ? 'next' : 'go'}
+                  submitBehavior={showPassword ? 'submit' : 'blurAndSubmit'}
+                  onSubmitEditing={() => {
+                    if (showPassword) passwordInput.current?.focus();
+                    else void submit();
+                  }}
                   editable={!busy}
                   value={email}
                   onChangeText={setEmail}
@@ -248,6 +255,7 @@ export function AuthScreen({
                 <Text style={styles.label}>{mode === 'password' ? 'MẬT KHẨU MỚI' : 'MẬT KHẨU'}</Text>
                 <TextInput
                   key={mode}
+                  ref={passwordInput}
                   testID="auth-password"
                   accessibilityLabel="Mật khẩu"
                   secureTextEntry
