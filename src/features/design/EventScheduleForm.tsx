@@ -1,4 +1,5 @@
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { PhoneDatePicker } from './PhoneDatePicker';
 import { EventCampaignOptions } from './EventPledgeCampaign';
 import { Frame } from './components';
 import { FlowSection, SmallButton, useLiveData } from './live';
@@ -18,21 +19,39 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
   const stored = event && eventCoordinates(event);
   const point = v[pointKey] ?? (stored ? formatCoordinates(stored) : '');
   const date = event ? new Date(event.event_date) : undefined;
-  function input(label: string, k: string, placeholder: string, defaultValue = '', numeric = false) {
+  function input(
+    label: string,
+    k: string,
+    placeholder: string,
+    defaultValue = '',
+    numeric = false,
+    pick?: 'date' | 'time',
+  ) {
     return (
       <View style={{ gap: 4 }}>
         <Text style={s.label}>{label}</Text>
-        <TextInput
-          accessibilityLabel={label}
-          style={s.field}
-          value={v[k] ?? defaultValue}
-          placeholder={placeholder}
-          placeholderTextColor="#627680"
-          keyboardType={numeric ? 'numeric' : 'default'}
-          returnKeyType="done"
-          onSubmitEditing={Keyboard.dismiss}
-          onChangeText={(t) => c.setValue(k, t)}
-        />
+        <View style={s.inputRow}>
+          <TextInput
+            accessibilityLabel={label}
+            style={[s.field, { flex: 1, minWidth: 0 }]}
+            value={v[k] ?? defaultValue}
+            placeholder={placeholder}
+            placeholderTextColor="#627680"
+            keyboardType={numeric ? 'numeric' : 'default'}
+            returnKeyType="done"
+            onSubmitEditing={Keyboard.dismiss}
+            onChangeText={(t) => c.setValue(k, t)}
+          />
+          {pick && (
+            <PhoneDatePicker
+              label={label}
+              mode={pick}
+              value={v[k] ?? defaultValue}
+              minimumDate={pick === 'date' && !edit ? new Date() : undefined}
+              onChange={(text) => c.setValue(k, text)}
+            />
+          )}
+        </View>
       </View>
     );
   }
@@ -88,8 +107,17 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
               key('eventDate', 'editDate'),
               'YYYY-MM-DD',
               date ? localDateKey(date) : '',
+              false,
+              'date',
             )}
-            {input('Start time', key('eventTime', 'editTime'), 'HH:mm', date ? localTime(date) : '')}
+            {input(
+              'Start time',
+              key('eventTime', 'editTime'),
+              'HH:mm',
+              date ? localTime(date) : '',
+              false,
+              'time',
+            )}
             {!edit
               ? input('Duration in minutes', 'duration', 'Optional', '', true)
               : input(
@@ -116,8 +144,10 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
             {edit && (
               <>
                 <Text style={s.label}>Pledge campaign</Text>
-                <EventCampaignOptions value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
-                  onChange={id => c.setValue('editCampaign', id)} />
+                <EventCampaignOptions
+                  value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
+                  onChange={(id) => c.setValue('editCampaign', id)}
+                />
               </>
             )}
             <Pressable
@@ -130,12 +160,15 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
             </Pressable>
           </>
         )}
-        {edit && !event && <Text style={s.body}>Choose an event you organize to edit its details.</Text>}
+        {edit && !event && (
+          <Text style={s.body}>Choose an event you organize to edit its details.</Text>
+        )}
       </FlowSection>
     </Frame>
   );
 }
 const s = StyleSheet.create({
+  inputRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   header: { flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 8 },
   title: { fontSize: 24, fontFamily: 'AfacadFlux_700Bold', color: '#152a34' },
   label: { fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold', color: '#314e5b' },

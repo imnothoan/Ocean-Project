@@ -1,0 +1,147 @@
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import SystemDatePicker from './SystemDatePicker';
+import { localDateKey, localTime, parseLocalDate } from './eventDates';
+
+export function PhoneDatePicker({
+  label,
+  mode = 'date',
+  value,
+  onChange,
+  minimumDate,
+  maximumDate,
+}: {
+  label: string;
+  mode?: 'date' | 'time';
+  value: string;
+  onChange: (value: string) => void;
+  minimumDate?: Date;
+  maximumDate?: Date;
+}) {
+  const [draft, setDraft] = useState<Date | null>(null);
+  const insets = useSafeAreaInsets();
+  function open() {
+    Keyboard.dismiss();
+    const today = new Date();
+    const current =
+      mode === 'date'
+        ? parseLocalDate(value)
+        : /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+          ? new Date(localDateKey(today) + 'T' + value)
+          : undefined;
+    let start = current ?? maximumDate ?? today;
+    if (minimumDate && start < minimumDate) start = minimumDate;
+    if (maximumDate && start > maximumDate) start = maximumDate;
+    setDraft(start);
+  }
+  function confirm(date: Date) {
+    onChange(mode === 'date' ? localDateKey(date) : localTime(date));
+    setDraft(null);
+  }
+  const picker = draft && (
+    <SystemDatePicker
+      label={label}
+      value={draft}
+      mode={mode}
+      minimumDate={minimumDate}
+      maximumDate={maximumDate}
+      onChange={Platform.OS === 'android' ? confirm : setDraft}
+      onDismiss={() => setDraft(null)}
+    />
+  );
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={'Choose ' + label.toLowerCase()}
+        onPress={open}
+        style={s.trigger}
+      >
+        {mode === 'date' ? (
+          <Image
+            source={require('../../../assets/figma/mobile/b3cc9.svg')}
+            style={s.icon}
+            contentFit="contain"
+            accessible={false}
+          />
+        ) : (
+          <Text style={s.action}>Time</Text>
+        )}
+      </Pressable>
+      {Platform.OS === 'android'
+        ? picker
+        : !!draft && (
+            <Modal visible transparent animationType="slide" onRequestClose={() => setDraft(null)}>
+              <View style={s.scrim}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Dismiss picker"
+                  onPress={() => setDraft(null)}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View
+                  style={[s.sheet, { paddingBottom: Math.max(16, insets.bottom) }]}
+                  accessibilityViewIsModal
+                >
+                  <Text style={s.title}>{label}</Text>
+                  {picker}
+                  <View style={s.row}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => setDraft(null)}
+                      style={s.secondary}
+                    >
+                      <Text style={s.action}>Cancel</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => confirm(draft)}
+                      style={s.primary}
+                    >
+                      <Text style={s.white}>Use {mode}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            </Modal>
+          )}
+    </>
+  );
+}
+const s = StyleSheet.create({
+  trigger: { minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 24, height: 24 },
+  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(9,30,43,0.4)' },
+  sheet: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    gap: 12,
+    backgroundColor: '#fff',
+  },
+  title: { fontFamily: 'AfacadFlux_700Bold', color: '#193a49', fontSize: 22 },
+  row: { flexDirection: 'row', gap: 10 },
+  secondary: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#e8f5f8',
+  },
+  primary: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#087b94',
+  },
+  action: { fontFamily: 'AfacadFlux_600SemiBold', color: '#09667c', fontSize: 16 },
+  white: { fontFamily: 'AfacadFlux_700Bold', color: '#fff', fontSize: 16 },
+});

@@ -1,0 +1,33 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/1335-4347"
+- extendedWaitUntil:
+    visible: "Choose date of birth"
+    timeout: 25000
+- tapOn: "Choose date of birth"
+- assertVisible: "Use date"
+- takeScreenshot: volunteer-system-date
+- tapOn: "Cancel"
+- tapOn: "Choose date of birth"
+- tapOn: "Use date"
+- scrollUntilVisible:
+    element:
+      id: "1335:4379"
+    direction: DOWN
+- tapOn:
+    id: "1335:4379"
+- tapOn:
+    id: "volunteer-next-field"
+- pressKey: Enter
+- inputText: "Record local coastal observations."
+- tapOn:
+    id: "volunteer-finish-motivation"
+- scrollUntilVisible:
+    element:
+      id: "1335:4402"
+    direction: DOWN
+- tapOn:
+    id: "1335:4397"
+- tapOn:
+    id: "1335:4402"
+- takeScreenshot: volunteer-form-input

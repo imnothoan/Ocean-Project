@@ -115,6 +115,7 @@ native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" ||
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    native_flow volunteer --test-output-dir "$artifacts" "$repo/tests/ios/volunteer.yaml" || status=1
     native_flow pledge --test-output-dir "$artifacts" "$repo/tests/ios/pledge.yaml" || status=1
     if [[ -n "${QA_EVENT_CODE:-}" ]]; then
       native_flow attendance -e QA_EVENT_CODE="$QA_EVENT_CODE" --test-output-dir "$artifacts" "$repo/tests/ios/attendance.yaml" || status=1

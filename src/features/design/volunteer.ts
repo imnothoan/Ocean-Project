@@ -1,3 +1,4 @@
+import { latestVolunteerBirthday, localDateKey, parseLocalDate } from './eventDates';
 import { supabase } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
@@ -53,15 +54,7 @@ export function volunteer(c: Controller, data: ProjectData) {
         }
         if (verified < 3) throw new Error('Cần 3 báo cáo đã được xác nhận.');
         const birth = required(v['application:birth'], 'Nhập ngày sinh theo YYYY-MM-DD.');
-        const birthday = new Date(birth + 'T00:00:00Z');
-        const threshold = new Date();
-        threshold.setFullYear(threshold.getFullYear() - 18);
-        if (
-          !/^\d{4}-\d\d-\d\d$/.test(birth) ||
-          !Number.isFinite(+birthday) ||
-          birthday.toISOString().slice(0, 10) !== birth ||
-          birthday > threshold
-        )
+        if (!parseLocalDate(birth) || birth > localDateKey(latestVolunteerBirthday()))
           throw new Error('Cần ngày sinh hợp lệ và đủ 18 tuổi.');
         const email = required(v['application:email'] ?? user?.email, 'Nhập email.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email chưa đúng định dạng.');

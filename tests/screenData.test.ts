@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventStart, calendarMonth } from '../src/features/design/eventDates';
+import { latestVolunteerBirthday, localDateKey, parseLocalDate, eventStart, calendarMonth } from '../src/features/design/eventDates';
 import { upcomingEvents } from '../src/features/design/eventFilters';
 import { clusterPlaces } from '../src/features/design/mapClusters';
 import { badges, badgeProgress } from '../src/features/design/badges';
@@ -10,6 +10,12 @@ import { recoveryProof } from '../src/features/auth/recovery';
 import type { OceanReport, OceanEvent } from '../src/lib/supabase';
 
 describe('screen data', () => {
+  it('accepts real civil dates and applies the adult cutoff on a leap day in UTC', () => {
+    expect(parseLocalDate('2025-02-29')).toBeUndefined();
+    expect(localDateKey(parseLocalDate('2008-02-29')!)).toBe('2008-02-29');
+    expect(localDateKey(latestVolunteerBirthday(new Date('2024-02-29T23:59:00Z')))).toBe('2006-02-28');
+    expect(localDateKey(latestVolunteerBirthday(new Date('2024-03-01T00:01:00Z')))).toBe('2006-03-01');
+  });
   it('rejects rolled dates and invalid times', () => {
     expect(() => eventStart('2025-02-29', '08:00')).toThrow();
     expect(() => eventStart('2028-02-29', '24:00')).toThrow();
