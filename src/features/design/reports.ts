@@ -1,9 +1,7 @@
 import {
   supabase,
   updateOwnReport,
-  markNotificationRead,
   type OceanReport,
-  type OceanNotification,
 } from '../../lib/supabase';
 import { recordReference } from './share';
 import { reportDraft } from './reportDraft';
@@ -11,11 +9,10 @@ import { action, choices, field, required, result, type Controller } from './wor
 import { randomUUID } from 'expo-crypto';
 import { fileBytes, pickPhoto } from './media';
 
-export function reports(c: Controller, rows: OceanReport[], notifications: OceanNotification[]) {
+export function reports(c: Controller, rows: OceanReport[]) {
   const { id, values: v, binding: b } = c;
   const report = rows.find((r) => r.id === v.reportId);
   reportDraft(c);
-  if (id === '230:1402') recordReference(c, '250:412', v.reportId, 'REPORT ID  ');
   if (id === '1249:216') {
     recordReference(c, '1249:233', report?.id || v.reportId);
     b.labels['1249:234'] = report ? new Date(report.created_at).toLocaleString() : '';
@@ -111,18 +108,6 @@ export function reports(c: Controller, rows: OceanReport[], notifications: Ocean
         c.go('1249:216');
       }, true),
     );
-  }
-  if (id === '230:2052') {
-    const notification = notifications.find((n) => n.id === v.notificationId);
-    Object.assign(b.labels, {
-      '264:1113': notification?.title || 'No notification selected',
-      '264:1114': notification?.body || '',
-      '264:1120': 'Report update',
-      '264:1121': notification?.body || '',
-      '264:1153': report?.location || '—',
-      '264:1156': report?.title || '—',
-      '264:1159': report?.status || '—',
-    });
   }
   if (id === '230:2075') {
     choices(c, 'inboxFilter', { '255:964': 'All', '255:966': 'Unread', '255:968': 'Alerts' });

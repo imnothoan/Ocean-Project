@@ -5,7 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { ListRow, SmallButton, styles, useLiveData } from "./live";
 import { matchesQuery } from "./communityView";
 import { communityPhoto } from "./communityPhotos";
-import { CampaignPage } from "./PledgeScreens";
+import { DetailPage as CampaignPage } from "./DetailPage";
 import { money } from "./donations";
 
 export function CampaignList() {

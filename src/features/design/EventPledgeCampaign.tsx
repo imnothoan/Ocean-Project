@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CampaignPage } from './PledgeScreens';
+import { DetailPage as CampaignPage } from './DetailPage';
 import { styles, useLiveData } from './live';
 
 export function EventCampaignOptions({

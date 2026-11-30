@@ -1,0 +1,262 @@
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { OceanReport } from '../../lib/supabase';
+import { DetailPage } from './DetailPage';
+import { ReportEvidence } from './ReportEvidence';
+import { styles, useLiveData } from './live';
+import { shareText } from './share';
+
+const statusLabel: Record<OceanReport['status'], string> = {
+  submitted: 'Pending review',
+  reviewing: 'Under review',
+  resolved: 'Resolved',
+  rejected: 'Rejected',
+};
+
+function Action({
+  label,
+  onPress,
+  id,
+  secondary = false,
+}: {
+  label: string;
+  onPress: () => void;
+  id?: string;
+  secondary?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      testID={id}
+      style={[s.button, secondary && s.secondary]}
+      onPress={onPress}
+    >
+      <Text style={s.buttonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Photo({ path, caption }: { path: string; caption?: string }) {
+  return (
+    <View style={s.photoCard}>
+      <View style={s.photo}>
+        <ReportEvidence path={path} />
+      </View>
+      {!!caption && <Text style={s.caption}>{caption}</Text>}
+    </View>
+  );
+}
+
+export function NotificationDetail() {
+  const { c, data, loading } = useLiveData();
+  const notice = data.notifications.find((row) => row.id === c.values.notificationId);
+  const report = data.reports.find((row) => row.id === notice?.report_id);
+  const evidence = report?.report_evidence?.[0]?.storage_path;
+  function open(destination: string) {
+    if (!report) return;
+    c.setValue('reportId', report.id);
+    c.setValue('mapKind', 'report');
+    c.go(destination);
+  }
+  return (
+    <DetailPage title="Notification">
+      {notice ? (
+        <>
+          <Text style={s.heading}>{notice.title}</Text>
+          <Text style={s.caption}>{new Date(notice.created_at).toLocaleString()}</Text>
+          <View style={s.notice}>
+            <Image source={require('../../../assets/figma/mobile/897c5.svg')} style={s.icon} />
+            <Text style={[styles.body, s.flex]}>{notice.body}</Text>
+          </View>
+          {evidence && <Photo path={evidence} />}
+          {report && (
+            <>
+              <View style={styles.row}>
+                <Text style={styles.title}>{report.title}</Text>
+                <Text style={styles.body}>{report.location}</Text>
+                <Text style={s.caption}>{statusLabel[report.status]}</Text>
+              </View>
+              <Action id="264:1167" label="Track this report" onPress={() => open('1249:216')} />
+              <Action label="View location" secondary onPress={() => open('403:3026')} />
+            </>
+          )}
+          {!!notice.report_id && !report && (
+            <Text style={styles.body}>
+              {loading ? 'Loading report…' : 'The linked report is unavailable.'}
+            </Text>
+          )}
+        </>
+      ) : (
+        <Text style={styles.body}>
+          {loading ? 'Loading notification…' : 'Choose a message from your inbox to see its details.'}
+        </Text>
+      )}
+      <Action secondary label="Open inbox" onPress={() => c.go('230:2075')} />
+    </DetailPage>
+  );
+}
+
+export function ReportReceipt() {
+  const { c, data } = useLiveData();
+  const id = c.values.submittedReport;
+  const report = data.reports.find((row) => row.id === id);
+  const photo = report?.report_evidence?.[0]?.storage_path;
+  return (
+    <DetailPage title="Report submitted">
+      {!id && <Action label="My reports" onPress={() => c.go('230:1379')} />}
+      {!!id && (
+        <>
+          {photo && <Photo path={photo} />}
+          <View style={s.received}>
+            <Image source={require('../../../assets/figma/mobile/eb9e2.svg')} style={s.icon} />
+            <Text style={[styles.title, s.flex]}>Thank you for taking action!</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={s.caption}>REPORT ID</Text>
+            <Text selectable style={s.reference}>
+              {id}
+            </Text>
+            <Action
+              secondary
+              id="250:412"
+              label="Share report reference"
+              onPress={() =>
+                c.run(async () => {
+                  await shareText(id);
+                })
+              }
+            />
+            {!!report && (
+              <>
+                <Text style={styles.title}>{report.title}</Text>
+                <Text style={styles.body}>{report.location}</Text>
+              </>
+            )}
+            <Text style={s.caption}>{statusLabel[report?.status ?? 'submitted']}</Text>
+          </View>
+          <Text style={styles.body}>
+            You can track the review, add evidence and read status updates in My reports.
+          </Text>
+          <Action
+            id="250:437"
+            label="Track this report"
+            onPress={() => {
+              c.setValue('reportId', id);
+              c.go('1249:216');
+            }}
+          />
+          <Action
+            secondary
+            id="250:434"
+            label="Create another report"
+            onPress={() => c.go('230:1093')}
+          />
+        </>
+      )}
+    </DetailPage>
+  );
+}
+
+export function ResolvedImpact() {
+  const { c, data } = useLiveData();
+  const report = data.reports.find((row) => row.id === c.values.reportId && row.status === 'resolved');
+  if (!report)
+    return (
+      <DetailPage title="Report impact">
+        <Text style={styles.body}>Choose a resolved report to see its outcome.</Text>
+        <Action label="My reports" onPress={() => c.go('230:1379')} />
+      </DetailPage>
+    );
+  const before = report.report_evidence?.[0]?.storage_path;
+  const latest = (report.report_followups ?? [])
+    .filter((f) => f.evidence_path)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  const resolution = (report.report_status_history ?? [])
+    .filter((h) => h.status === 'resolved')
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return (
+    <DetailPage title="Report impact">
+      <View style={s.received}>
+        <Text style={styles.title}>Report resolved</Text>
+      </View>
+      <Text style={s.heading}>{report.title}</Text>
+      <Text style={styles.body}>{report.location}</Text>
+      <View style={s.pair}>
+        {before && <Photo path={before} caption="Original report" />}
+        {latest?.evidence_path && <Photo path={latest.evidence_path} caption="Latest follow-up" />}
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.title}>Review outcome</Text>
+        {!!resolution && (
+          <Text style={s.caption}>{new Date(resolution.created_at).toLocaleString()}</Text>
+        )}
+        {!!resolution?.note && <Text style={styles.body}>{resolution.note}</Text>}
+        {!!latest?.note && <Text style={styles.body}>{latest.note}</Text>}
+        <Text selectable style={s.reference}>
+          {report.id}
+        </Text>
+      </View>
+      <Action
+        id="1253:555"
+        label="Share impact"
+        onPress={() =>
+          c.run(async () => {
+            await shareText(
+              report.title +
+                ' · Resolved' +
+                (resolution ? ' · ' + new Date(resolution.created_at).toLocaleDateString() : ''),
+            );
+          })
+        }
+      />
+      <Action secondary id="1253:557" label="Report another issue" onPress={() => c.go('230:1093')} />
+    </DetailPage>
+  );
+}
+const s = StyleSheet.create({
+  heading: { ...styles.heading, fontSize: 24 },
+  caption: { ...styles.body, fontFamily: 'AfacadFlux_600SemiBold' },
+  button: {
+    minHeight: 46,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#43c4d6',
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondary: { backgroundColor: '#e7f4f7' },
+  buttonText: { ...styles.title, color: '#123e4a', textAlign: 'center' },
+  notice: {
+    ...styles.row,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#fff2ec',
+    borderWidth: 0,
+  },
+  icon: { width: 24, height: 24 },
+  flex: { flex: 1 },
+  received: {
+    ...styles.row,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e8f8f2',
+    gap: 10,
+    borderWidth: 0,
+  },
+  reference: { ...styles.body, color: '#174954' },
+  photoCard: { flexGrow: 1, flexShrink: 1, flexBasis: 135, gap: 4 },
+  photo: {
+    minHeight: 110,
+    maxHeight: 220,
+    width: '100%',
+    aspectRatio: 1.7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#edf5f6',
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

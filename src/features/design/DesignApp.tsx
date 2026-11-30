@@ -110,6 +110,7 @@ const fonts = {
 
 function sheetBase(id: FrameId): FrameId | undefined {
   if (id === '258:516') return '258:426';
+  if (id === '689:327' || id === '689:426') return '692:816';
   if (id === '292:3312' || id === '292:3829') return '403:2759';
 }
 
@@ -379,7 +380,7 @@ function Navigation() {
     },
   };
   community(c, data.items, data.profile);
-  reports(c, data.reports, data.notifications);
+  reports(c, data.reports);
   events(c, data.events, data.registrations, data.messages, data.checkins, data.recaps);
   donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth, setNotice);

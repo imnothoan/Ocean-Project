@@ -7,6 +7,7 @@ import secrets
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from map_events import swipe_grip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -79,10 +80,53 @@ def fieldwork(browser, url, width, capture=None):
         assert evidence.evaluate('async img => { await img.decode(); return img.naturalWidth > 0; }')
         snap('saved-report')
 
-        goto('230:1379')
-        page.get_by_role('button', name=re.compile('Reviewed shoreline observation')).click()
+        button('Add follow-up evidence').click()
+        screen('1253:427')
+        attach(page.get_by_test_id('1253:456'), 'marine-debris.jpg')
+        page.get_by_test_id('1253:459').fill('Second shoreline photograph')
+        tap('1253:460')
+        screen('1249:216')
+        expect(page.get_by_text('Second shoreline photograph', exact=True)).to_be_visible()
+        goto('292:4022')
+        report_row = page.get_by_role('button', name=re.compile(re.escape(title)))
+        report_row.click()
+        screen('692:816')
+        tap('692:915')
+        screen('689:426')
+        page.get_by_role('radio', name='Unclear photo').click()
+        snap('decision-reject')
+        swipe_grip(page, 'down')
+        expect(page.get_by_test_id('frame-689:426')).to_have_count(0)
+        screen('692:816')
+        tap('692:915')
+        expect(page.get_by_role('radio', name='Unclear photo')).not_to_be_checked()
+        button('Cancel').click()
+        tap('692:912')
+        screen('689:327')
+        button('Confirm').click()
+        screen('292:4022')
+        report_row.click()
+        tap('692:912')
+        button('Resolve report').click()
+        screen('292:4022')
+        goto('230:2075')
+        message = page.get_by_role('button', name=re.compile(re.escape(title) + r'.*resolved', re.I))
+        message.first.click()
+        screen('230:2052')
+        expect(page.get_by_text(title, exact=True)).to_be_visible()
+        snap('report-alert')
+        button('Track this report').click()
+        screen('1249:216')
         button('View impact').click()
         screen('1253:517')
+        expect(page.get_by_text('Original report', exact=True)).to_be_visible()
+        expect(page.get_by_text('Latest follow-up', exact=True)).to_be_visible()
+        photos = page.get_by_role('img', name='Report evidence')
+        expect(photos).to_have_count(2)
+        for photo in photos.all():
+            assert photo.evaluate('async img => { await img.decode(); return img.naturalWidth > 0; }')
+        urls = [urlsplit(photo.get_attribute('src')).path for photo in photos.all()]
+        assert len(set(urls)) == 2
         snap('reviewed-impact')
 
         goto('258:906')
@@ -101,7 +145,7 @@ def fieldwork(browser, url, width, capture=None):
         screen('258:1450')
         snap('certificate')
         assert not errors, errors
-        print(f'{width}pt · photo selection/removal, private upload, saved report, impact and attendance certificate passed.', flush=True)
+        print(f'{width}pt · photo selection/removal, private upload, follow-up, swipe/cancel, moderation, alert, impact photos and attendance certificate passed.', flush=True)
     except Exception:
         if capture:
             snap('fieldwork-failure')

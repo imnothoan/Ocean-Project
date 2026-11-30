@@ -19,17 +19,17 @@ function harness(id:string,values:Record<string,string>={}){
 beforeEach(()=>vi.resetAllMocks());
 describe('Native form actions',()=>{
  it('requires a location before advancing the pollution report',async()=>{
-  const {c,click}=harness('230:1237');reports(c,[],[]);
+  const {c,click}=harness('230:1237');reports(c,[]);
   await expect(click('242:4769')).rejects.toThrow();expect(c.go).not.toHaveBeenCalled();
  });
  it('retains the report draft after a rejected submission',async()=>{
   const {c,click}=harness('230:1425',{observation:'Floating plastic',reportLocation:'Beach',severity:'High'});
-  services.submitReportWithEvidence.mockResolvedValue({data:null,error:new Error('Offline')});reports(c,[],[]);
+  services.submitReportWithEvidence.mockResolvedValue({data:null,error:new Error('Offline')});reports(c,[]);
   await expect(click('1253:3038')).rejects.toThrow('Offline');expect(c.go).not.toHaveBeenCalled();expect(c.values.observation).toBe('Floating plastic');
  });
  it('uses the persisted report ID when opening the receipt',async()=>{
   services.submitReportWithEvidence.mockResolvedValue({data:{id:'saved-id'},error:null});const {c,click}=harness('230:1425',{observation:'Plastic',reportLocation:'Beach',waste:'Plastic'});
-  reports(c,[],[]);await click('1253:3038');expect(c.values.reportId).toBe('saved-id');expect(c.go).toHaveBeenCalledWith('230:1402');
+  reports(c,[]);await click('1253:3038');expect(c.values.reportId).toBe('saved-id');expect(c.go).toHaveBeenCalledWith('230:1402');
  });
  it('rejects an invalid pledge amount before continuing to supporter details',async()=>{
   const {c,click}=harness('1581:1601',{amount:'-1'});donations(c);

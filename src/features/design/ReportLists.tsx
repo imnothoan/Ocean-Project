@@ -113,6 +113,7 @@ export function ReportTimeline() {
 export function ReportInbox() {
   const { c, data, loading } = useLiveData();
   const filter = c.values.inboxFilter;
+  const titles = new Map(data.reports.map(r => [r.id, r.title]));
   const rows = data.notifications.filter((n) =>
     filter === 'Unread' ? !n.read_at : filter === 'Alerts' ? !!n.report_id : true,
   );
@@ -121,7 +122,7 @@ export function ReportInbox() {
       {rows.map((n) => (
         <ListRow
           key={n.id}
-          title={n.title}
+          title={(n.report_id && titles.get(n.report_id)) || n.title}
           description={
             n.body + ' · ' + new Date(n.created_at).toLocaleDateString() + (n.read_at ? '' : ' · Unread')
           }

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Image } from "expo-image";
 import {
   Pressable,
@@ -8,8 +8,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Frame } from "./components";
-import { FlowSection, styles, useLiveData } from "./live";
+import { DetailPage as CampaignPage } from "./DetailPage";
+import { styles, useLiveData } from "./live";
 import { communityPhoto } from "./communityPhotos";
 import {
   money,
@@ -22,40 +22,6 @@ import {
 } from "./donations";
 import { exportReport } from "./reportFiles";
 import { shareText } from "./share";
-
-export function CampaignPage({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  const { c } = useLiveData();
-  return (
-    <Frame id={c.id} width={393} height={852} background="#fff">
-      <FlowSection top={68} padding={24}>
-        <View style={s.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            onPress={c.back}
-            style={s.back}
-          >
-            <Image
-              source={require("../../../assets/figma/mobile/9e88c.svg")}
-              style={s.backIcon}
-            />
-          </Pressable>
-          <Text accessibilityRole="header" style={s.headerTitle}>
-            {title}
-          </Text>
-          <View style={s.back} />
-        </View>
-        {children}
-      </FlowSection>
-    </Frame>
-  );
-}
 
 function Button({
   label,
@@ -528,27 +494,6 @@ export function PledgeAcknowledgment() {
 }
 
 const s = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    marginBottom: 14,
-  },
-  headerTitle: {
-    flexShrink: 1,
-    backgroundColor: "#a5e0f2",
-    borderRadius: 20,
-    overflow: "hidden",
-    textAlign: "center",
-    paddingVertical: 9,
-    paddingHorizontal: 17,
-    color: "#304f61",
-    fontFamily: "AfacadFlux_700Bold",
-    fontSize: 20,
-  },
-  back: { width: 44, minHeight: 44, justifyContent: "center" },
-  backIcon: { width: 43, height: 43 },
   title: {
     fontSize: 26,
     lineHeight: 32,
