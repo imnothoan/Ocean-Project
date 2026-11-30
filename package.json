@@ -5,7 +5,7 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start --lan",
-    "phone": "expo start --go --lan --no-dev --minify",
+    "phone": "node scripts/start-phone.cjs",
     "start:lan": "expo start --lan",
     "android": "expo start --lan --android",
     "android:lan": "expo start --lan --android",

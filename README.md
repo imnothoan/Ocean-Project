@@ -26,7 +26,7 @@ npm ci
 npm run phone
 ```
 
-Cài Expo Go tương thích SDK 58 trên điện thoại. Điện thoại và máy tính cần cùng mạng Wi-Fi. Quét QR mới từ terminal. Nếu Expo Go còn báo SDK 54, dừng Metro cũ và kiểm tra đang mở đúng thư mục đã cập nhật từ `main`.
+Cài Expo Go tương thích SDK 58 trên điện thoại. Điện thoại và máy tính cần cùng mạng Wi-Fi. Quét QR mới từ terminal. Trong lúc em mở camera, lệnh trên chuẩn bị sẵn gói iOS. Dòng `iOS bundle ready` cho biết máy tính đã chuẩn bị xong gói để gửi sang điện thoại. Nếu Expo Go còn báo SDK 54, dừng Metro cũ và kiểm tra đang mở đúng thư mục đã cập nhật từ `main`.
 
 ```bash
 npx expo config --type public
