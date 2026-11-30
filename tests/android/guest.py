@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -39,29 +38,73 @@ def hierarchy():
         return None
 
 
-def find(value, timeout=45, tap=False):
+def matches(node, value):
+    return value in (node.get('text'), node.get('content-desc'),
+                     node.get('resource-id', '').rsplit('/', 1)[-1])
+
+
+def dismiss_expo_menu(tree):
+    nodes = [n for n in tree.iter('node') if n.get('package') == APP]
+    if not (any(n.get('text', '').startswith('SDK version:') for n in nodes)
+            and any(matches(n, 'Open React Native dev menu') for n in nodes)):
+        return False
+    parents = {child: parent for parent in tree.iter() for child in parent}
+    close = next((n for n in nodes if matches(n, 'Close')), None)
+    while close is not None and close.get('clickable') != 'true':
+        close = parents.get(close)
+    if close is None:
+        return False
+    adb('shell', 'input', 'tap', *center(close))
+    return True
+
+
+def find(value, timeout=45, tap=False, startup=False, reveal=False):
     until = time.monotonic() + timeout
+    scrolls = 0
     while time.monotonic() < until:
         tree = hierarchy()
         if tree is None:
-            time.sleep(1)
+            time.sleep(.5)
             continue
-        candidates = []
-        for node in tree.iter('node'):
-            attrs = node.attrib
-            labels = [attrs.get('text', ''), attrs.get('content-desc', ''), attrs.get('resource-id', '').split('/').pop()]
-            if value in labels:
-                if tap:
-                    adb('shell', 'input', 'tap', *center(node))
-                return
-            # Expo Go itself or Android can ask once when a new client opens a project.
-            if any(label in ('Got it', 'Got It', 'GOT IT', 'Continue', 'Allow', 'While using the app') for label in labels):
-                if attrs.get('clickable') == 'true':
-                    candidates.append(node)
-        if candidates:
-            adb('shell', 'input', 'tap', *center(candidates[0]))
+        if startup and dismiss_expo_menu(tree):
+            time.sleep(.5)
+            continue
+        nodes = list(tree.iter('node'))
+        match = next((n for n in nodes if matches(n, value)), None)
+        if match is not None:
+            if tap:
+                adb('shell', 'input', 'tap', *center(match))
+            return match
+        if startup:
+            prompt = next((n for n in nodes if n.get('clickable') == 'true' and
+                          any(matches(n, label) for label in ('Got it', 'Got It', 'GOT IT', 'While using the app'))), None)
+            if prompt is not None:
+                adb('shell', 'input', 'tap', *center(prompt))
+        elif reveal and scrolls < 7:
+            area = next((n for n in nodes if n.get('scrollable') == 'true'
+                         and 'Horizontal' not in n.get('class', '')), None)
+            if area is not None:
+                x1, y1, x2, y2 = map(int, re.findall(r'\d+', area.get('bounds')))
+                x = str((x1 + x2) // 2)
+                adb('shell', 'input', 'swipe', x, str(y1 + (y2-y1)*3//4), x, str(y1 + (y2-y1)//3), '280')
+                scrolls += 1
         time.sleep(.4)
     raise RuntimeError('Android did not expose ' + repr(value))
+
+
+def swipe_filter_up():
+    tree = hierarchy()
+    grip = next((n for n in tree.iter('node') if matches(n, 'sheet-grip')), None) if tree is not None else None
+    if grip is not None:
+        x, y = map(int, center(grip))
+    else:
+        # The grab area is the last 42dp of the top sheet, immediately below its footer.
+        cancel = find('Cancel')
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', cancel.get('bounds')))
+        display = adb('shell', 'wm', 'density').decode()
+        density = int(re.findall(r'\d+', display)[-1]) / 160
+        x, y = (x1+x2)//2, y2 + round(22*density)
+    adb('shell', 'input', 'swipe', str(x), str(y), str(x), str(max(4, y//3)), '240')
 
 
 def capture(directory, name):
@@ -96,24 +139,42 @@ def run(apk, directory):
                 while response.read(256 * 1024):
                     pass
             open_project('?__expo_disable_onboarding=1')
-            find('Filter', timeout=145)
+            find('Filter', timeout=145, startup=True)
             capture(directory, 'map')
-            open_project('--/frame/258-426')
-            find('Event filters', tap=True)
+            find('Search map', tap=True)
+            find('Search locations or activities', tap=True)
+            adb('shell', 'input', 'text', 'My%sKhe')
+            find('Search', tap=True)
+            find('View details', tap=True, reveal=True)
+            find('Open source', reveal=True)
+            capture(directory, 'sampling-site')
+            find('Directions', tap=True)
+            find('Start navigation', reveal=True)
+            capture(directory, 'directions')
+            open_project('--/frame/403-2759')
+            find('Events', tap=True)
+            find('258:484', tap=True)
             find('Moderate', tap=True)
+            capture(directory, 'event-filters')
+            swipe_filter_up()
+            find('258:484', tap=True)
+            assert find('Moderate').get('selected') != 'true', 'Dismissed filter was retained'
             find('Cancel', tap=True)
-            find('Event filters')
+            find('258:484')
             capture(directory, 'events')
-            open_project('--/frame/272-204')
+            find('Profile', tap=True)
+            find('721:360', tap=True, reveal=True)
+            find('Species library', tap=True)
             find('Forest', tap=True)
             find('Red-shanked douc', tap=True)
-            find('Source · GBIF')
+            find('Source · GBIF', reveal=True)
             capture(directory, 'wildlife')
-            open_project('--/frame/263-2582')
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+            find('Waste sorting', tap=True)
             find('Plastic bottle', tap=True)
-            find('Plastic bottle')
+            find('Before recycling', reveal=True)
             capture(directory, 'recycling')
-            print('Android Expo Go opened the coastal map, cancelled the event filter and read two published guides.', flush=True)
+            print('Android Expo Go opened a published map pin, its route, event filters and two sourced guides.', flush=True)
         except Exception:
             capture(directory, 'failure')
             raise
