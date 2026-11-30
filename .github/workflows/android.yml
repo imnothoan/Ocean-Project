@@ -1,0 +1,45 @@
+name: Android Expo Go
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-phone-flows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Prepare the Android SDK 58 client
+        run: |
+          curl --retry 3 -fsSL https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.6/Expo-Go-58.0.6.apk -o "$RUNNER_TEMP/expo-go.apk"
+          echo "d15a4e02fc97ac4d86b8bfa4bde9dad377359fa26a42f40ff84a1f718bd70fb8  $RUNNER_TEMP/expo-go.apk" | sha256sum -c -
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-ocean-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise the public mobile flows
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 tests/android/guest.py "$RUNNER_TEMP/expo-go.apk" .expo/android-phone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-expo-go
+          include-hidden-files: true
+          path: |
+            .expo/android-phone/*.png
+            .expo/android-phone/*.xml
+            .expo/android-phone/metro.log
