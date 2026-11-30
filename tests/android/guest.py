@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import time
 import urllib.request
@@ -12,6 +13,7 @@ import xml.etree.ElementTree as ET
 APP = 'host.exp.exponent'
 BASE = 'http://127.0.0.1:8081'
 EXPO = 'exp://127.0.0.1:8081'
+START = '?__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1'
 
 
 def adb(*args, check=True):
@@ -19,7 +21,7 @@ def adb(*args, check=True):
 
 
 def open_project(path=''):
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', EXPO + '/' + path, APP)
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(EXPO + '/' + path), APP)
 
 
 def center(node):
@@ -66,10 +68,16 @@ def find(value, timeout=45, tap=False, startup=False, reveal=False):
         if tree is None:
             time.sleep(.5)
             continue
+        nodes = list(tree.iter('node'))
+        if startup and any(n.get('package') == 'android' and matches(n, "Pixel Launcher isn't responding") for n in nodes):
+            close = next((n for n in nodes if n.get('package') == 'android' and matches(n, 'Close app')), None)
+            if close is not None:
+                adb('shell', 'input', 'tap', *center(close))
+                open_project(START)
+                continue
         if dismiss_expo_menu(tree):
             time.sleep(.5)
             continue
-        nodes = list(tree.iter('node'))
         match = next((n for n in nodes if matches(n, value)), None)
         if match is not None:
             if tap:
@@ -138,7 +146,7 @@ def run(apk, directory):
             with urllib.request.urlopen(manifest['launchAsset']['url'], timeout=300) as response:
                 while response.read(256 * 1024):
                     pass
-            open_project('?__expo_disable_onboarding=1')
+            open_project(START)
             find('Filter', timeout=145, startup=True)
             capture(directory, 'map')
             find('Search map', tap=True)
