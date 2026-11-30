@@ -36,7 +36,7 @@ export type Binding = {
   hidden?: Set<string>;
   navigate: (id: string, source: string) => void;
 };
-export const Interaction = createContext<Binding>({
+export const Interaction = createContext<Binding & { linkActions?: Record<string, () => void> }>({
   navigate: () => {
     throw new Error('Missing frame navigator');
   },
@@ -273,7 +273,7 @@ export function Copy({
 export function Link({ node, box, to, label }: Layer & { to: string; label: string }) {
   const style = usePlacement(box);
   const binding = useContext(Interaction);
-  if (binding.hidden?.has(node)) return null;
+  if (binding.hidden?.has(node) || binding.fields?.[node]) return null;
   return (
     <Pressable
       testID={node}
@@ -286,7 +286,7 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
         bottom: Math.min(7, Math.max(0, (44 - style.height) / 2)),
       }}
       style={style}
-      onPress={binding.actions?.[node] || (() => binding.navigate(to, node))}
+      onPress={binding.linkActions?.[node] || binding.actions?.[node] || (() => binding.navigate(to, node))}
     />
   );
 }
@@ -413,6 +413,19 @@ export function Frame({
     actions[node] = actions[control.node] || (() => navigate(control.target!, control.node));
     labels[node] = labels[control.node] || control.text || 'Open';
   }
+  for (const { plate, copy } of geometry.sharedActions) {
+    labels[plate] ??= labels[copy.node] || copy.text || 'Select';
+    delete actions[copy.node];
+  }
+  // Figma can use the same node for a painted layer and its prototype hotspot.
+  // Keep the painting and expose the action just once, on the full hotspot.
+  const linkActions: Record<string, () => void> = {};
+  for (const layer of layers) {
+    if (layer.role === 'link' && actions[layer.node]) {
+      linkActions[layer.node] = actions[layer.node];
+      delete actions[layer.node];
+    }
+  }
   const logo = id.startsWith('949:');
   const texts = logo ? {} : textSlots(layers, width, binding.labels ?? {});
   const offset = logo ? 0 : 59;
@@ -437,7 +450,7 @@ export function Frame({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ minHeight: Math.max(0, (bodyEnd - offset) * scale) }}
       >
-        <Interaction.Provider value={{ ...binding, actions, labels }}>
+        <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
           <Geometry.Provider value={{ scale, offset, inputs: geometry.inputs, texts, logo }}>
             {content}
           </Geometry.Provider>

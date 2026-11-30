@@ -22,4 +22,11 @@ describe('native controls in ungrouped Figma frames',()=>{
     const link:ControlLayer={node:'link',role:'link',box:[176,94,70,19],target:'next'};
     expect(controlGeometry([plate,field,link],{text:act},new Set()).backgrounds).toEqual([]);
   });
+  it('leaves one focusable action when the Figma label and the plate select the same choice', () => {
+    const select = () => {};
+    expect(controlGeometry([plate, field], { plate: select, text: select }, new Set()).sharedActions)
+      .toEqual([{ plate: 'plate', copy: field }]);
+    expect(controlGeometry([plate, field], { plate: select, text: () => {} }, new Set()).sharedActions)
+      .toEqual([]);
+  });
 });

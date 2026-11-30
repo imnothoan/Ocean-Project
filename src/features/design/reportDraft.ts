@@ -1,6 +1,5 @@
 import { submitReportWithEvidence } from '../../lib/supabase';
-import { maxReportPhotos } from '../reports/reportValidation';
-import { pickPhoto, type Photo } from './media';
+import type { Photo } from './media';
 import { parseReportCoordinates } from './reportLocation';
 import { action, choices, field, required, result, type Controller } from './workflow';
 
@@ -29,7 +28,6 @@ const wasteRows = [
 export function reportDraft(c: Controller) {
   const { id, values: v, binding: b } = c;
   const photos: Photo[] = v.reportPhotos ? JSON.parse(v.reportPhotos) : [];
-  const active = Math.min(Number(v.previewPhoto) || 0, Math.max(photos.length - 1, 0));
   const location = v.reportLocation || '';
   const observation = v.observation?.trim() || '';
   if (id === '230:1093') {
@@ -54,42 +52,6 @@ export function reportDraft(c: Controller) {
     };
     action(c, ['230:2205'], () => begin(true));
     action(c, ['230:2160'], () => begin(false));
-  }
-  if (id === '230:1213' || id === '230:1356') {
-    const animal = id === '230:1356';
-    const main = animal ? '255:586' : '230:4618';
-    const thumbs = animal ? ['255:676', '255:673', '255:674'] : ['242:4655', '242:4658', '242:4656'];
-    if (photos[active]) b.images[main] = photos[active].uri;
-    else b.hidden.add(main);
-    thumbs.forEach((node, index) => {
-      if (!photos[index]) {
-        b.hidden.add(node);
-        return;
-      }
-      b.labels[node] = 'Preview photo ' + (index + 1);
-      b.images[node] = photos[index].uri;
-      action(c, [node], () => c.setValue('previewPhoto', String(index)));
-    });
-    const add = (camera: boolean) =>
-      c.run(async () => {
-        if (photos.length >= maxReportPhotos)
-          throw new Error('Đã đủ 3 ảnh. Chọn một ảnh và nhấn Remove để thay ảnh.');
-        const selected = await pickPhoto(camera);
-        if (!selected) return;
-        c.setValue('reportPhotos', JSON.stringify([...photos, selected]));
-        c.setValue('previewPhoto', String(photos.length));
-      });
-    action(c, animal ? ['255:593', '255:597'] : ['242:4619', '242:4623'], () => add(true));
-    action(c, animal ? ['255:599', '255:604', '255:669'] : ['242:4625', '242:4630', '242:4635'], () =>
-      add(false),
-    );
-    if (!photos.length) b.hidden.add('reportRemovePhoto');
-    action(c, ['reportRemovePhoto'], () => {
-      c.setValue('reportPhotos', JSON.stringify(photos.filter((_, i) => i !== active)));
-      c.setValue('previewPhoto', '0');
-    });
-    b.labels[animal ? '255:607' : '242:4633'] = 'PHOTOS ATTACHED (' + photos.length + ')';
-    b.hidden.add(animal ? '230:1358' : '230:1215');
   }
   if (id === '230:1237' || id === '230:2121') {
     const animal = id === '230:2121';

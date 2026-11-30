@@ -76,5 +76,13 @@ export function controlGeometry(
     if (inside.length === 1 && !fields.has(inside[0].node))
       backgrounds.push({ node: shape.node, content: inside[0] });
   }
-  return { inputs, backgrounds };
+  const sharedActions: { plate: string; copy: ControlLayer }[] = [];
+  for (const copy of targets) {
+    if (copy.role !== 'copy' || fields.has(copy.node) || !actions[copy.node]) continue;
+    const plate = shapes.find(shape =>
+      shape.node !== copy.node && actions[shape.node] === actions[copy.node] && contains(shape.box, copy.box),
+    );
+    if (plate) sharedActions.push({ plate: plate.node, copy });
+  }
+  return { inputs, backgrounds, sharedActions };
 }

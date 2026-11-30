@@ -7,7 +7,11 @@ import { supabase } from '../../lib/supabase';
 export type Photo = {uri:string;mime:string};
 export async function pickPhoto(camera:boolean):Promise<Photo|null>{
  if(camera && !(await Picker.requestCameraPermissionsAsync()).granted)throw new Error('Cho phép sử dụng camera hoặc chọn ảnh từ thư viện.');
- const options={mediaTypes:['images'] as Picker.MediaType[],quality:0.9};
+ const options: Picker.ImagePickerOptions = {
+   mediaTypes: ['images'],
+   quality: 0.9,
+   preferredAssetRepresentationMode: Picker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+ };
  const response=camera?await Picker.launchCameraAsync(options):await Picker.launchImageLibraryAsync(options);
  if(response.canceled)return null;
  const photo=response.assets[0];
