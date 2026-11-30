@@ -185,8 +185,9 @@ export function NoticeFeed() {
   const { c, data, loading } = useLiveData();
   const mine = data.applications.find((a) => a.user_id === c.user?.id);
   const filter = c.values.noticeFilter || 'All';
+  const approved = mine?.status === 'approved';
   const openApplication = () =>
-    c.go(!mine ? '1335:4001' : mine.status === 'approved' ? '1335:4216' : '1335:4104');
+    c.go(!mine ? '1335:4001' : approved ? '1335:4216' : '1335:4104');
   const rows = data.notifications.filter((n) =>
     filter === 'Unread'
       ? !n.read_at
@@ -196,11 +197,17 @@ export function NoticeFeed() {
   );
   return (
     <FlowSection top={172}>
-      <ListRow
-        title={mine ? 'My volunteer application' : 'OceanRescue is recruiting!'}
-        description={mine?.status || 'Check volunteer eligibility and apply to protect the coast.'}
-        onPress={openApplication}
-      />
+      {loading && c.user && !mine ? (
+        <Text style={styles.body}>Loading your application…</Text>
+      ) : (
+        <ListRow
+          title={approved ? 'Volunteer training' : mine ? 'My volunteer application' : 'Become a volunteer'}
+          description={approved
+            ? mine.lessons + ' of 3 lessons completed'
+            : mine?.status || 'Check eligibility and apply to protect the coast.'}
+          onPress={openApplication}
+        />
+      )}
       {rows.map((n) => (
         <ListRow
           key={n.id}

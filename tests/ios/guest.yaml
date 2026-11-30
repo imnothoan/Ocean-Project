@@ -51,6 +51,26 @@ appId: host.exp.Exponent
 - tapOn: "Apply.*"
 - assertVisible: "No matching events"
 - tapOn: "Clear filters"
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: ".*Volunteering.*"
+    direction: DOWN
+- tapOn: ".*Volunteering.*"
+- assertVisible:
+    id: "frame-1358:343"
+- tapOn: ".*Become a volunteer.*"
+- assertVisible:
+    id: "frame-1335:4001"
+- takeScreenshot: flow-1335-4001
+- tapOn:
+    id: "1335:4003"
+- assertVisible:
+    id: "frame-1358:343"
+- takeScreenshot: flow-1358-343
+- tapOn:
+    id: "1358:345"
+- assertVisible:
+    id: "frame-666:3592"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Chào mừng trở lại"
 - tapOn: "Chưa có tài khoản.*Đăng ký"

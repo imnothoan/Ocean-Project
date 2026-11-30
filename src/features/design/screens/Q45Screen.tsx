@@ -14,7 +14,7 @@ export function Q45Screen() {
       <Copy node="1358:474" box={[108, 138.13, 56, 23.74]} text={"Unread"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
       <Surface node="1358:476" box={[182, 134, 88, 32]} fill={"#ffffff"} radius={18} stroke={[1,"rgba(115,120,125,0.3)"]} />
       <Copy node="1358:477" box={[199, 138.13, 57, 23]} text={"Important"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
-      <Link node="1358:345" box={[22, 67, 43, 43]} to="403:2759" label={"Q - 20"} />
+      <Link node="1358:345" box={[22, 67, 43, 43]} to="back" label="Back" />
       <NoticeFeed/>
     </Frame>
   );
