@@ -627,7 +627,7 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   body: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 20 },
-  meta: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 13, lineHeight: 17 },
+  meta: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 17 },
   card: { borderTopWidth: 1, borderColor: colors.line, paddingVertical: 10, gap: 6 },
   groupCard: {
     borderWidth: 1,
@@ -648,7 +648,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 5,
   },
   spotlight: { padding: 12, gap: 3, borderTopWidth: 1, borderColor: colors.line },
-  eyebrow: { fontSize: 12, fontFamily: 'AfacadFlux_700Bold', color: blue },
+  eyebrow: { fontSize: 14, fontFamily: 'AfacadFlux_700Bold', color: blue },
   spotlightButton: {
     alignSelf: 'flex-start',
     backgroundColor: '#edfbff',

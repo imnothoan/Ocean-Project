@@ -53,7 +53,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       <Copy node="721:337" box={[98, 811, 90, 23]} text={"Beach Knight"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":17,"lineHeight":20.4,"color":"#3f596b","textAlign":"left"}} />
       <Copy node="721:338" box={[315, 811, 47, 23]} text={"Level 3"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":17,"lineHeight":20.4,"color":"#3f596b","textAlign":"right"}} />
       <Copy node="721:339" box={[98, 837, 179, 19]} text={"Collected 100kg of beach waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="721:340" box={[23, 761, 242, 31]} text={"Top Badges & Achivements"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":27.6,"color":"#091727","textAlign":"left"}} />
+      <Copy node="721:340" box={[23, 761, 242, 31]} text={"Top Badges & Achievements"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":27.6,"color":"#091727","textAlign":"left"}} />
       <Copy node="721:341" box={[22, 970, 113, 31]} text={"Your journey"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":27.6,"color":"#091727","textAlign":"left"}} />
       <Artwork node="721:343" box={[21.6, 996.6, 353.8, 45.8]} source={require('../../../../assets/figma/mobile/a54be.svg')} />
       <Copy node="721:344" box={[37, 1004, 131, 19]} text={"Achievements & badges"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />

@@ -87,6 +87,9 @@ def find(value, timeout=45, tap=False, startup=False, reveal=False):
         if reveal and match is not None and area is not None:
             # Android can expose the absolute bounds of an offscreen child over a fixed tab.
             _, top, _, bottom = bounds(area)
+            dock = next((n for n in nodes if matches(n, 'ocean-tab-bar')), None)
+            if dock is not None:
+                bottom = min(bottom, bounds(dock)[1])
             left, y1, right, y2 = bounds(match)
             if right <= left or y2 <= y1 or not top + 8 < (y1 + y2) // 2 < bottom - 8:
                 match = None

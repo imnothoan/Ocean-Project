@@ -240,6 +240,6 @@ const s = StyleSheet.create({
     borderRadius: 14,
   },
   copy: { flex: 1, minWidth: 0, gap: 2 },
-  tag: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 13, color: '#396578' },
+  tag: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 14, color: '#396578' },
   arrow: { width: 10, height: 14 },
 });

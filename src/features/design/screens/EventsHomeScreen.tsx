@@ -212,7 +212,7 @@ const s = StyleSheet.create({
   title: { fontSize: 20, lineHeight: 25, fontFamily: 'AfacadFlux_700Bold', color: '#102435' },
   name: { fontSize: 16, lineHeight: 21, fontFamily: 'AfacadFlux_600SemiBold', color: '#193645' },
   detail: { fontSize: 15, lineHeight: 20, fontFamily: 'AfacadFlux_400Regular', color: '#405a68' },
-  eyebrow: { fontSize: 12, fontFamily: 'AfacadFlux_700Bold', color: '#405b66' },
+  eyebrow: { fontSize: 14, fontFamily: 'AfacadFlux_700Bold', color: '#405b66' },
   chip: {
     borderRadius: 19,
     backgroundColor: '#eef3f4',

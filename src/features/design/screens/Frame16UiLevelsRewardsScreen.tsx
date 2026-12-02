@@ -1,41 +1,196 @@
-import { LevelJourney } from '../LevelJourney';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { levelFor, levels } from '../activity';
+import { ProgressTrack } from '../BadgeCollection';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { LevelJourney } from '../LevelJourney';
+import { FlowSection, useLiveData } from '../live';
 
-// Figma 240:442 · 16_UI_Levels_Rewards
+// Figma 240:442. The card and the journey grow with the member's font setting.
 export function Frame16UiLevelsRewardsScreen() {
+  const { c, data, loading } = useLiveData();
+  const { width, fontScale } = useWindowDimensions();
+  const xp = data.points + data.claims.reduce((sum, claim) => sum + claim.cost, 0);
+  const level = levelFor(xp);
+  const ready = !c.user || data.badgeMetrics !== null;
+  const reward = () => c.go('670:4692');
   return (
-    <Frame id="240:442" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="240:444" box={[112, 69, 167, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="240:451" box={[131, 77, 130, 27]} text={"Levels & rewards"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="240:445" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
-      <Artwork node="240:452" box={[20, 130, 353, 145]} source={require('../../../../assets/figma/mobile/de2f0.svg')} />
-      <Artwork node="240:453" box={[42, 168, 64, 64]} source={require('../../../../assets/figma/mobile/ff801.svg')} />
-      <Artwork node="240:454" box={[59.99, 185.13, 28.82, 30.47]} source={require('../../../../assets/figma/mobile/d40bb.svg')} />
-      <Copy node="240:456" box={[132, 148, 218, 16]} text={"YOUR CURRENT LEVEL"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a5e0f2","textAlign":"left"}} />
-      <Copy node="240:457" box={[132, 164, 218, 28]} text={"Level 4"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":21,"lineHeight":25.2,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="240:458" box={[132, 194, 218, 19]} text={"Eco Guardian"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="240:459" box={[132, 219, 218, 16]} text={"2,460 / 3,000 XP"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"left"}} />
-      <Artwork node="240:460" box={[132, 240, 218, 7]} source={require('../../../../assets/figma/mobile/18c9a.svg')} />
-      <Artwork node="240:461" box={[132, 240, 179, 7]} source={require('../../../../assets/figma/mobile/6a6fb.svg')} />
-      <Copy node="240:462" box={[132, 253.2, 218, 16]} text={"540 XP to Planet Protector"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="240:463" box={[20, 289, 118, 23]} text={"Your level journey"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Copy node="240:464" box={[345, 293.5, 28, 16]} text={"4 of 5"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"right"}} />
-      <Artwork node="240:465" box={[20,327,353,85]} content={<LevelJourney />} />
-      <Artwork node="240:499" box={[19.6, 413.6, 353.8, 0.8]} source={require('../../../../assets/figma/mobile/d1710.svg')} />
-      <Copy node="240:500" box={[20, 427, 119, 23]} text={"Available rewards"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Copy node="240:501" box={[336, 431.5, 37, 16]} text={"View all"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"right"}} />
-      <Artwork node="240:502" box={[19.5, 453.5, 172, 223]} source={require('../../../../assets/figma/mobile/8ec21.svg')} />
-      <Copy node="240:503" box={[32, 569.5, 86, 19]} text={"Reusable bottle"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="240:504" box={[32, 613, 82, 24]} source={require('../../../../assets/figma/mobile/691a5.svg')} />
-      <Copy node="240:505" box={[48, 617, 50, 16]} text={"150 points"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="240:506" box={[32, 644, 147, 25]} source={require('../../../../assets/figma/mobile/4b3c6.svg')} />
-      <Copy node="240:507" box={[86, 649, 39, 16]} text={"Redeem"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="240:516" box={[32, 466, 147, 93]} radius={15} fit="cover" source={require('../../../../assets/figma/mobile/64cf8.png')} />
-      <Artwork node="1278:243" box={[298, 100, 95, 100]} source={require('../../../../assets/figma/mobile/2d12f.svg')} />
-      <Artwork node="1278:261" box={[307, 130, 66, 66]} source={require('../../../../assets/figma/mobile/99c5d.svg')} />
-      <Link node="levelProgressLink" box={[21,137,348,136]} to="670:5193" label={"Your level progress"} />
-      <Link node="240:445" box={[23, 69, 43, 43]} to="back" label={"Back"} />
-      <Link node="759:542" box={[20, 454, 171, 222]} to="670:4692" label={"17_UI_Redeem_Reward"} />
+    <Frame id="240:442" width={393} height={852} background="#ffffff">
+      <Surface node="240:444" box={[112, 69, 167, 43]} fill="#a5e0f2" radius={20} />
+      <Copy
+        node="240:451"
+        box={[123, 77, 145, 28]}
+        text="Levels & rewards"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_700Bold',
+          fontSize: 20,
+          lineHeight: 24,
+          color: '#3f596b',
+          textAlign: 'center',
+        }}
+      />
+      <Artwork
+        node="240:445"
+        box={[23, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
+      />
+      <Link node="240:445" box={[23, 69, 43, 43]} to="back" label="Back" />
+      <FlowSection top={130}>
+        <View style={s.hero}>
+          <Image
+            accessible={false}
+            source={require('../../../../assets/figma/mobile/de2f0.svg')}
+            contentFit="fill"
+            style={StyleSheet.absoluteFill}
+          />
+          <Image
+            accessible={false}
+            source={require('../../../../assets/figma/mobile/99c5d.svg')}
+            style={s.sun}
+          />
+          <View style={s.medal}>
+            <Image
+              accessible={false}
+              source={require('../../../../assets/figma/mobile/ff801.svg')}
+              style={StyleSheet.absoluteFill}
+            />
+            <Image
+              accessible={false}
+              source={require('../../../../assets/figma/mobile/d40bb.svg')}
+              style={s.leaf}
+            />
+          </View>
+          <View style={s.summary}>
+            <Text style={s.eyebrow}>YOUR CURRENT LEVEL</Text>
+            <Text style={s.level}>
+              {ready ? 'Level ' + level.number : loading ? 'Loading level…' : 'Level unavailable'}
+            </Text>
+            {ready && (
+              <>
+                <Text style={s.name}>{level.name}</Text>
+                <Text style={s.xp}>
+                  {xp.toLocaleString()}
+                  {level.target ? ' / ' + level.target.toLocaleString() : ''} XP
+                </Text>
+                <View style={s.progress}>
+                  <ProgressTrack
+                    fraction={level.fraction}
+                    track="rgba(255,255,255,0.25)"
+                    fill="#fec968"
+                  />
+                </View>
+                <Text style={s.xp}>
+                  {level.next
+                    ? level.remaining.toLocaleString() + ' XP to ' + level.next
+                    : 'Highest level'}
+                </Text>
+              </>
+            )}
+          </View>
+          <Pressable
+            testID="levelProgressLink"
+            accessibilityRole="button"
+            accessibilityLabel="Your level progress"
+            onPress={() => c.go('670:5193')}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        <View style={s.row}>
+          <Text style={s.heading}>Your level journey</Text>
+          <Text style={s.secondary}>{ready ? level.number + ' of ' + levels.length : '—'}</Text>
+        </View>
+        {ready && <LevelJourney level={level.number} />}
+        <View style={s.divider} />
+        <View style={s.row}>
+          <Text style={s.heading}>Available rewards</Text>
+          <Pressable testID="240:501" accessibilityRole="button" onPress={reward} hitSlop={8}>
+            <Text style={s.link}>View all</Text>
+          </Pressable>
+        </View>
+        <Pressable
+          testID="759:542"
+          accessibilityRole="button"
+          accessibilityLabel="Class reward, 300 points. View reward"
+          onPress={reward}
+          style={[s.reward, width / fontScale < 340 && s.wide]}
+        >
+          <Image
+            accessible={false}
+            source={require('../../../../assets/figma/mobile/64cf8.png')}
+            contentFit="cover"
+            style={s.photo}
+          />
+          <Text style={s.rewardName}>Class reward</Text>
+          <Text style={s.cost}>300 points</Text>
+          <Text style={s.redeem}>Redeem</Text>
+        </Pressable>
+      </FlowSection>
     </Frame>
   );
 }
+const bold = 'AfacadFlux_700Bold',
+  regular = 'AfacadFlux_400Regular';
+const s = StyleSheet.create({
+  hero: {
+    minHeight: 145,
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: '#43c4d6',
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+    padding: 17,
+  },
+  medal: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
+  leaf: { width: 29, height: 31 },
+  sun: { position: 'absolute', width: 65, height: 65, top: 0, right: 0 },
+  summary: { flex: 1, minWidth: 0, gap: 3 },
+  eyebrow: { fontFamily: bold, fontSize: 14, color: '#154d60' },
+  level: { fontFamily: bold, fontSize: 23, color: '#fff' },
+  name: { fontFamily: bold, fontSize: 16, color: '#fff' },
+  xp: { fontFamily: regular, fontSize: 15, color: '#163d4c' },
+  progress: { height: 7, marginVertical: 2 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 6,
+  },
+  heading: { fontFamily: bold, fontSize: 18, color: '#091727', flexShrink: 1 },
+  secondary: { fontFamily: regular, fontSize: 14, color: '#516a7a' },
+  divider: { height: 1, backgroundColor: '#d8e5ec', marginVertical: 4 },
+  link: { fontFamily: bold, fontSize: 15, color: '#0186a8' },
+  reward: {
+    width: '49%',
+    minWidth: 132,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#c9d5de',
+    padding: 12,
+    gap: 12,
+  },
+  wide: { width: '100%' },
+  photo: { width: '100%', aspectRatio: 1.58, borderRadius: 12 },
+  rewardName: { fontFamily: bold, fontSize: 16, color: '#091727' },
+  cost: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#fff5df',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    fontFamily: bold,
+    fontSize: 14,
+    color: '#3f596b',
+  },
+  redeem: {
+    textAlign: 'center',
+    backgroundColor: '#43c4d6',
+    borderRadius: 16,
+    paddingVertical: 6,
+    fontFamily: bold,
+    fontSize: 15,
+    color: '#083544',
+  },
+});

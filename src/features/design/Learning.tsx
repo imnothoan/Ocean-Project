@@ -167,7 +167,7 @@ export function learning(c: Controller, data: ProjectData) {
   }
   if (id === '238:299')
     choices(c, 'rankingPeriod', { '238:310': 'week', '238:312': 'month', '238:314': 'all' });
-  if (!['666:3592', '263:2756', '240:442', '218:2549', '670:4529', '670:5193', '670:5000'].includes(id))
+  if (!['666:3592', '263:2756', '218:2549', '670:4529', '670:5193', '670:5000'].includes(id))
     return;
   const activity = memberActivity(data, user?.id);
   const xp = data.points + data.claims.reduce((s, x) => s + x.cost, 0),
@@ -214,26 +214,6 @@ export function learning(c: Controller, data: ProjectData) {
         .filter((r) => r.date.slice(0, 7) === new Date().toISOString().slice(0, 7))
         .reduce((n, x) => n + x.points, 0) +
       ' pts';
-  }
-  if (id === '240:442') {
-    b.replacements['240:460'] = (
-      <ProgressTrack fraction={level.fraction} track="rgba(255,255,255,0.25)" fill="#fec968" />
-    );
-    b.hidden.add('240:461');
-    Object.assign(b.labels, {
-      '240:457': 'Level ' + level.number,
-      '240:458': level.name,
-      '240:459': xp + ' XP',
-      '240:462': level.next ? level.remaining + ' XP to ' + level.next : 'Highest level',
-      '240:464': level.number + ' of 6',
-      '240:503': 'Class reward',
-      '240:505': '300 points',
-      '240:509': '',
-      '240:511': '',
-      '240:513': '',
-    });
-    action(c, ['240:457', '240:458', '240:459', '240:462', 'levelProgressLink'], () => c.go('670:5193'));
-    action(c, ['240:501', '240:502', '240:506', '240:507', '759:542'], () => c.go('670:4692'));
   }
   if (id === '218:2549') {
     const filter = v.badgeCategory || 'All';

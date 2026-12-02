@@ -91,7 +91,9 @@ export function ProgressTrack({
 }
 export function BadgeCollection() {
   const { c, data, loading } = useLiveData();
-  const s = Math.min(useWindowDimensions().width, 600) / 393;
+  const { width, fontScale } = useWindowDimensions();
+  const s = Math.min(width, 600) / 393;
+  const columns = width / Math.max(1, fontScale) < 345 ? 1 : 2;
   const filter = c.values.badgeCategory || 'All';
   const filtered = badges.filter((b) => filter === 'All' || b.category === filter);
   const available = !c.user || data.badgeMetrics !== null;
@@ -104,9 +106,9 @@ export function BadgeCollection() {
   return (
     <FlowSection top={325} padding={0}>
       <View style={{ marginLeft: 15 * s, marginRight: 25 * s, gap: 10 * s }}>
-        {Array.from({ length: Math.ceil(filtered.length / 2) }, (_, row) => (
+        {Array.from({ length: Math.ceil(filtered.length / columns) }, (_, row) => (
           <View key={row} style={{ gap: 9 * s }}>
-            {row === 3 && next && available && (
+            {row * columns === 6 && next && available && (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => open(next)}
@@ -118,22 +120,20 @@ export function BadgeCollection() {
                   gap: 7 * s,
                 }}
               >
-                <Text style={{ fontFamily: bold, color: ink, fontSize: 14 * s }}>
+                <Text style={{ fontFamily: bold, color: ink, fontSize: 15 }}>
                   Next up · {next.title}
                 </Text>
-                <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 12 * s }}>
-                  {next.goal}
-                </Text>
+                <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 14 }}>{next.goal}</Text>
                 <View style={{ height: 6 * s }}>
                   <ProgressTrack fraction={badgeProgress(next, metrics) / next.target} />
                 </View>
-                <Text style={{ fontFamily: bold, color: blue, fontSize: 12 * s }}>
+                <Text style={{ fontFamily: bold, color: blue, fontSize: 14 }}>
                   {badgeProgress(next, metrics)} / {next.target}
                 </Text>
               </Pressable>
             )}
             <View style={{ flexDirection: 'row', gap: 9 * s, alignItems: 'stretch' }}>
-              {filtered.slice(row * 2, row * 2 + 2).map((b) => {
+              {filtered.slice(row * columns, (row + 1) * columns).map((b) => {
                 const earned = badgeProgress(b, metrics) >= b.target;
                 return (
                   <Pressable
@@ -159,10 +159,8 @@ export function BadgeCollection() {
                         <BadgeMedal badge={b} />
                       </View>
                       <View style={{ flex: 1, gap: 3 * s }}>
-                        <Text style={{ fontFamily: bold, fontSize: 14 * s, color: ink }}>{b.title}</Text>
-                        <Text style={{ fontFamily: regular, fontSize: 12 * s, color: muted }}>
-                          {b.goal}
-                        </Text>
+                        <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{b.title}</Text>
+                        <Text style={{ fontFamily: regular, fontSize: 14, color: muted }}>{b.goal}</Text>
                       </View>
                     </View>
                     <View
@@ -175,7 +173,7 @@ export function BadgeCollection() {
                       }}
                     >
                       <Text
-                        style={{ fontFamily: bold, fontSize: 12 * s, color: earned ? '#178b72' : muted }}
+                        style={{ fontFamily: bold, fontSize: 14, color: earned ? '#178b72' : muted }}
                       >
                         {available ? (earned ? 'EARNED' : 'LOCKED') : loading ? '…' : 'Unavailable'}
                       </Text>
@@ -183,7 +181,7 @@ export function BadgeCollection() {
                   </Pressable>
                 );
               })}
-              {filtered.length === row * 2 + 1 && <View style={{ flex: 1 }} />}
+              {columns === 2 && filtered.length === row * 2 + 1 && <View style={{ flex: 1 }} />}
             </View>
           </View>
         ))}
@@ -201,7 +199,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
     .slice(0, 3);
   return (
     <FlowSection top={352}>
-      <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 14 * s }}>{badge.goal}.</Text>
+      <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 15 }}>{badge.goal}.</Text>
       <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s, marginTop: 14 * s }}>
         How to earn
       </Text>
@@ -216,11 +214,11 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
           gap: 8 * s,
         }}
       >
-        <Text style={{ fontFamily: bold, fontSize: 16 * s, color: ink }}>{badge.goal}</Text>
+        <Text style={{ fontFamily: bold, fontSize: 16, color: ink }}>{badge.goal}</Text>
         <View style={{ height: 7 * s }}>
           <ProgressTrack fraction={current / badge.target} />
         </View>
-        <Text style={{ fontFamily: bold, fontSize: 14 * s, color: blue }}>
+        <Text style={{ fontFamily: bold, fontSize: 15, color: blue }}>
           {has ? current + ' / ' + badge.target : 'Progress unavailable'} ›
         </Text>
       </Pressable>
@@ -230,7 +228,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
         style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 * s }}
       >
         <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>Related badges</Text>
-        <Text style={{ fontFamily: bold, color: blue, fontSize: 14 * s }}>View all</Text>
+        <Text style={{ fontFamily: bold, color: blue, fontSize: 15 }}>View all</Text>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 * s }}>
         {related.map((b) => (
@@ -249,7 +247,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
             <View style={{ width: 28 * s, height: 28 * s }}>
               <BadgeMedal badge={b} />
             </View>
-            <Text style={{ fontFamily: bold, fontSize: 14 * s, color: ink }}>{b.title}</Text>
+            <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{b.title}</Text>
           </Pressable>
         ))}
       </View>

@@ -435,7 +435,7 @@ const s = StyleSheet.create({
   cardText: { flex: 1, minWidth: 0, gap: 2 },
   meta: {
     color: '#396578',
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'AfacadFlux_600SemiBold',
   },
   glyph: { width: 28, height: 28 },

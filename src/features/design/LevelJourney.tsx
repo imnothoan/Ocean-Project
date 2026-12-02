@@ -1,20 +1,22 @@
 import { Image } from 'expo-image';
 import { Text, View, useWindowDimensions } from 'react-native';
-import { levelFor, levels } from './activity';
-import { useLiveData } from './live';
+import { levels } from './activity';
 
-export function LevelJourney() {
-  const { data } = useLiveData();
-  const s = Math.min(useWindowDimensions().width, 600) / 393;
-  const level = levelFor(data.points + data.claims.reduce((sum, claim) => sum + claim.cost, 0));
+export function LevelJourney({ level }: { level: number }) {
+  const { width, fontScale } = useWindowDimensions();
+  const s = Math.min(width, 600) / 393;
+  const columns = (353 * s) / Math.max(1, fontScale) >= 330 ? levels.length : 3;
   return (
-    <View style={{ flex: 1, flexDirection: 'row' }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
       {levels.map(([name], i) => {
-        const done = i + 1 < level.number,
-          current = i + 1 === level.number;
+        const done = i + 1 < level,
+          current = i + 1 === level;
         return (
-          <View key={name} style={{ flex: 1, alignItems: 'center', gap: 3 * s }}>
-            {i < levels.length - 1 && (
+          <View
+            key={name}
+            style={{ width: (100 / columns + '%') as `${number}%`, alignItems: 'center', gap: 3 * s }}
+          >
+            {(i + 1) % columns !== 0 && i < levels.length - 1 && (
               <View
                 style={{
                   position: 'absolute',
@@ -53,10 +55,10 @@ export function LevelJourney() {
               style={{
                 fontFamily: current ? 'AfacadFlux_700Bold' : 'AfacadFlux_400Regular',
                 color: '#3f596b',
-                fontSize: 12 * s,
+                fontSize: 14,
                 textAlign: 'center',
-                minHeight: 30 * s,
-                lineHeight: 15 * s,
+                minHeight: 34 * Math.max(1, fontScale),
+                lineHeight: 17,
               }}
             >
               {name}
@@ -64,7 +66,7 @@ export function LevelJourney() {
             <Text
               style={{
                 fontFamily: 'AfacadFlux_700Bold',
-                fontSize: 12 * s,
+                fontSize: 14,
                 color: current ? '#0186a8' : '#7b92a1',
               }}
             >
