@@ -1,146 +1,354 @@
-import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { Frame } from '../components';
-import { FlowSection, SmallButton, useLiveData } from '../live';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Image } from 'expo-image';
+import {
+  Animated,
+  Linking,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { SmallButton, useLiveData } from '../live';
 import { currentMapLocation } from '../FilterPanels';
 import OceanMap from '../OceanMap';
-import { eventCoordinates, formatCoordinates, parseReportCoordinates } from '../reportLocation';
+import {
+  distanceKm,
+  eventCoordinates,
+  formatCoordinates,
+  parseReportCoordinates,
+} from '../reportLocation';
 import { sharedTitle } from '../mapResults';
 import { shareText } from '../share';
 
+const modes = [
+  ['walking', 'Walking'],
+  ['two-wheeler', 'Motorbike'],
+  ['driving', 'Car'],
+  ['bicycling', 'Cycling'],
+] as const;
+
 export function Q22Screen() {
-  const { c, data } = useLiveData();
-  const event =
-    c.values.mapKind === 'event' ? data.events.find((e) => e.id === c.values.eventId) : undefined;
-  const report = c.values.mapKind === 'report' ? data.reports.find(r => r.id === c.values.reportId) : undefined;
-  const shared = c.values.mapKind === 'report' && !report ? data.sharedPins.find((r) => r.id === c.values.reportId) : undefined;
-  const observation = data.observations.find(
-    (o) => o.id === c.values.reportId && c.values.mapKind === 'observation',
-  );
-  const row =
-    event ??
-    report ??
-    (observation
-      ? { id: observation.id, title: observation.title, location: observation.subtitle }
-      : undefined) ??
-    (shared
-      ? {
-          id: shared.id,
-          title: sharedTitle(shared),
-          location: 'Approximate area · ' + formatCoordinates(shared),
-        }
-      : undefined);
-  const coordinate = observation
-    ? { latitude: observation.latitude, longitude: observation.longitude }
-    : event
-      ? eventCoordinates(event)
-      : shared
-        ? { latitude: shared.latitude, longitude: shared.longitude }
-        : parseReportCoordinates(report?.location || '');
-  const place = coordinate ? formatCoordinates(coordinate) : row?.location || '';
+  const { c, data, loading } = useLiveData();
+  const { mapKind, reportId, eventId, mapOrigin, travelMode = 'walking' } = c.values;
+  const event = mapKind === 'event' && data.events.find((e) => e.id === eventId);
+  const report = mapKind === 'report' && data.reports.find((r) => r.id === reportId);
+  const shared = mapKind === 'report' && !report && data.sharedPins.find((r) => r.id === reportId);
+  const observation = mapKind === 'observation' && data.observations.find((o) => o.id === reportId);
+  const target = event || report || shared || observation;
+  const title = shared ? sharedTitle(shared) : (event || report || observation || undefined)?.title;
+  const coordinate = event
+    ? eventCoordinates(event)
+    : report
+      ? parseReportCoordinates(report.location)
+      : shared || observation || undefined;
+  const place = coordinate ? formatCoordinates(coordinate) : (event || report || undefined)?.location;
+  const approximate = !!shared || (observation && observation.kind === 'wildlife');
+  const wildlifeArea =
+    (shared && shared.category === 'animal') || (observation && observation.kind === 'wildlife');
+  const originPoint = parseReportCoordinates(mapOrigin || '');
   const [reversed, setReversed] = useState(false);
-  const mode = c.values.travelMode || 'driving';
-  const location = c.values.mapOrigin;
-  const start = reversed ? place : location,
-    end = reversed ? location : place;
-  const url =
+  const [collapsed, setCollapsed] = useState(false);
+  const { height } = useWindowDimensions();
+  const mapRatio = useRef(new Animated.Value(0)).current;
+  const dragStart = useRef(0);
+  const compactHeight = Math.max(205, height * 0.35);
+  const travel = Math.max(100, height * 0.63 - compactHeight);
+  const [dragging, setDragging] = useState(false);
+  const settle = useCallback(
+    (next: boolean) => {
+      setDragging(false);
+      setCollapsed(next);
+      mapRatio.setValue(next ? 1 : 0);
+    },
+    [mapRatio],
+  );
+  const grip = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) =>
+          Math.abs(g.dy) > 8 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderGrant: () => {
+          dragStart.current = collapsed ? 1 : 0;
+          setDragging(true);
+        },
+        onPanResponderMove: (_, g) => {
+          mapRatio.setValue(Math.max(0, Math.min(1, dragStart.current + g.dy / travel)));
+        },
+        onPanResponderRelease: (_, g) => {
+          const next = Math.abs(g.vy) > 0.6 ? g.vy > 0 : dragStart.current + g.dy / travel >= 0.5;
+          settle(next);
+        },
+        onPanResponderTerminate: () => settle(collapsed),
+      }),
+    [collapsed, mapRatio, settle, travel],
+  );
+  const from = reversed ? place : mapOrigin;
+  const to = reversed ? mapOrigin : place;
+  const route =
     'https://www.google.com/maps/dir/?api=1&destination=' +
-    encodeURIComponent(end || '') +
-    (start ? '&origin=' + encodeURIComponent(start) : '') +
+    encodeURIComponent(to || '') +
+    (from ? '&origin=' + encodeURIComponent(from) : '') +
     '&travelmode=' +
-    encodeURIComponent(mode);
+    encodeURIComponent(travelMode);
+  const address = event ? event.location : report ? report.location : undefined;
+  const summary = observation
+    ? observation.subtitle
+    : address && !parseReportCoordinates(address)
+      ? address
+      : '';
+  const distance = coordinate && originPoint ? distanceKm(originPoint, coordinate) : undefined;
+  function swap() {
+    c.run(async () => {
+      if (!reversed && !originPoint) c.setValue('mapOrigin', await currentMapLocation());
+      setReversed((value) => !value);
+    });
+  }
+  const originLabel = 'Your current location';
+  const targetLabel = title || place || '';
+  const back = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+      onPress={c.back}
+      style={s.iconButton}
+    >
+      <Image source={require('../../../../assets/figma/mobile/0e395.svg')} style={s.icon} />
+    </Pressable>
+  );
   return (
-    <Frame id="403:3026" width={393} height={852} background="#fff">
-      <FlowSection top={69}>
-        <View style={s.row}>
-          <SmallButton label="Back" onPress={c.back} />
-          <Text style={s.title}>Directions</Text>
-        </View>
-        {row ? (
-          <>
-            <Text style={s.field}>{reversed ? row.location : 'Your current location'}</Text>
-            <Text style={s.field}>{reversed ? 'Your current location' : row.location}</Text>
-            <SmallButton
-              label="Swap origin and destination"
-              onPress={() =>
-                c.run(async () => {
-                  if (!reversed && !location) c.setValue('mapOrigin', await currentMapLocation());
-                  setReversed((v) => !v);
-                })
-              }
-            />
-            <View style={s.row}>
-              {[
-                ['walking', 'Walking'],
-                ['two-wheeler', 'Motorbike'],
-                ['driving', 'Car'],
-                ['bicycling', 'Cycling'],
-              ].map(([key, name]) => (
-                <SmallButton
-                  key={key}
-                  label={name}
-                  selected={key === mode}
-                  onPress={() => c.setValue('travelMode', key)}
-                />
-              ))}
+    <SafeAreaView testID="frame-403:3026" style={s.page}>
+      {target && place && !wildlifeArea ? (
+        <ScrollView
+          scrollEnabled={!dragging}
+          contentContainerStyle={s.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={s.header}>
+            {back}
+            <View style={s.endpoints}>
+              <Text
+                accessibilityLabel={'From: ' + (reversed ? targetLabel : originLabel)}
+                style={s.field}
+              >
+                {reversed ? targetLabel : originLabel}
+              </Text>
+              <Text accessibilityLabel={'To: ' + (reversed ? originLabel : targetLabel)} style={s.field}>
+                {reversed ? originLabel : targetLabel}
+              </Text>
             </View>
-            {coordinate && (
-              <View style={s.map}>
-                <OceanMap
-                  places={[{ id: row.id, title: row.title, coordinate }]}
-                  onSelect={() => {}}
-                  interactiveControls={false}
-                />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Swap origin and destination"
+              onPress={swap}
+              style={s.iconButton}
+            >
+              <Image source={require('../../../../assets/figma/mobile/4fb60.svg')} style={s.icon} />
+            </Pressable>
+          </View>
+          <View style={s.modes}>
+            {modes.map(([key, label]) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: key === travelMode }}
+                aria-selected={key === travelMode}
+                onPress={() => c.setValue('travelMode', key)}
+                style={s.modeTouch}
+              >
+                <View style={[s.mode, key === travelMode && s.selected]}>
+                  <Text style={s.modeText}>{label}</Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+          {coordinate && (
+            <Animated.View
+              style={[
+                s.map,
+                {
+                  height: mapRatio.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [compactHeight, compactHeight + travel],
+                  }),
+                },
+              ]}
+            >
+              <OceanMap
+                places={[
+                  { id: target.id, title: targetLabel, coordinate, color: '#0186a8' },
+                  ...(originPoint
+                    ? [{ id: 'origin', title: originLabel, coordinate: originPoint, color: '#206bd2' }]
+                    : []),
+                ]}
+                onSelect={() => {}}
+                interactiveControls={false}
+              />
+            </Animated.View>
+          )}
+          <View style={[s.panel, !coordinate && s.noOverlap]}>
+            <View testID="route-sheet-grip" {...grip.panHandlers}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={collapsed ? 'Expand route details' : 'Collapse route details'}
+                accessibilityState={{ expanded: !collapsed }}
+                onPress={() => settle(!collapsed)}
+                style={s.handleTouch}
+              >
+                <View style={s.handle} />
+              </Pressable>
+            </View>
+            <Text accessibilityRole="header" style={s.heading}>
+              Route to {reversed ? 'your location' : targetLabel}
+            </Text>
+            {!collapsed && (
+              <View style={s.card}>
+                <Text style={s.cardTitle}>
+                  {approximate
+                    ? 'Approximate area'
+                    : observation
+                      ? 'Coastal sampling site'
+                      : event
+                        ? 'Event location'
+                        : 'Report location'}
+                </Text>
+                {!!summary && <Text style={s.body}>{summary}</Text>}
+                {!!coordinate && (
+                  <Text selectable style={s.body}>
+                    {formatCoordinates(coordinate)}
+                  </Text>
+                )}
+                {distance !== undefined && (
+                  <Text style={s.body}>{distance.toFixed(1)} km in a straight line</Text>
+                )}
+                <Text style={s.hint}>Open Maps for directions and travel time.</Text>
               </View>
             )}
-            <Text style={s.title}>{row.title}</Text>
-            <Text style={s.text}>{row.location}</Text>
-            {(shared || observation?.kind === 'wildlife') && <Text style={s.text}>This pin marks an approximate area.</Text>}
-            <Text style={s.text}>Maps will calculate the route and travel time.</Text>
-            <View style={s.row}>
-              <SmallButton
-                label="Start navigation"
-                selected
-                onPress={() => c.run(() => Linking.openURL(url))}
-              />
-              <SmallButton
-                label="Share route"
-                onPress={() =>
-                  c.run(async () => {
-                    await shareText(url);
-                  })
-                }
-              />
+            <View style={s.actions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Start navigation"
+                onPress={() => c.run(() => Linking.openURL(route + '&dir_action=navigate'))}
+                style={s.action}
+              >
+                <Text style={s.actionText}>Start navigation</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Share route"
+                onPress={() => c.run(() => shareText(route).then(() => {}))}
+                style={[s.action, s.share]}
+              >
+                <Text style={[s.actionText, s.shareText]}>Share route</Text>
+              </Pressable>
             </View>
-          </>
-        ) : (
-          <>
-            <Text style={s.text}>Choose a mapped location to get directions.</Text>
-            <SmallButton label="View activities" onPress={() => c.go('403:2866')} />
-          </>
-        )}
-      </FlowSection>
-    </Frame>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => c.run(() => Linking.openURL(route))}
+              style={s.external}
+            >
+              <Text style={s.externalText}>Open external map app</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      ) : (
+        <View style={s.empty}>
+          {back}
+          <Text accessibilityRole="header" style={s.heading}>
+            Directions
+          </Text>
+          <Text style={s.body}>
+            {loading
+              ? 'Loading location…'
+              : wildlifeArea
+                ? 'This observation covers an approximate wildlife area.'
+                : 'Choose a mapped location to get directions.'}
+          </Text>
+          <SmallButton label="View activities" onPress={() => c.go('403:2866')} />
+        </View>
+      )}
+    </SafeAreaView>
   );
 }
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' },
-  title: { fontSize: 22, fontFamily: 'AfacadFlux_700Bold', color: '#15313d' },
-  text: { fontSize: 16, lineHeight: 22, fontFamily: 'AfacadFlux_400Regular', color: '#395664' },
+  page: { flex: 1, backgroundColor: '#fff' },
+  content: { flexGrow: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  header: { flexDirection: 'row', gap: 6, alignItems: 'center', paddingHorizontal: 16, paddingTop: 8 },
+  iconButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 34, height: 34 },
+  endpoints: { flex: 1, gap: 8 },
   field: {
-    borderColor: '#c8d7dc',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#979ea2',
+    borderRadius: 8,
+    color: '#212a30',
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 16,
+    lineHeight: 21,
+  },
+  modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingVertical: 7, paddingHorizontal: 16 },
+  modeTouch: { flexGrow: 1, minHeight: 44, justifyContent: 'center' },
+  mode: {
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#cdd2d6',
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  selected: { backgroundColor: '#9de1eb', borderColor: '#0186a8' },
+  modeText: { fontFamily: 'AfacadFlux_500Medium', fontSize: 16, color: '#16262c' },
+  map: { backgroundColor: '#eaf5f8' },
+  panel: {
+    flexGrow: 1,
+    marginTop: -22,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    backgroundColor: '#fff',
+    paddingHorizontal: 24,
+    gap: 9,
+  },
+  noOverlap: { marginTop: 0 },
+  handleTouch: { minHeight: 40, justifyContent: 'center', alignItems: 'center' },
+  handle: { width: 56, height: 8, borderRadius: 8, backgroundColor: '#0186a8' },
+  heading: { color: '#087490', fontFamily: 'AfacadFlux_700Bold', fontSize: 25, lineHeight: 30 },
+  card: {
+    padding: 14,
+    gap: 4,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 9,
+    borderColor: '#667681',
+  },
+  cardTitle: { color: '#172931', fontFamily: 'AfacadFlux_700Bold', fontSize: 18 },
+  body: { color: '#283d48', fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 21 },
+  hint: { color: '#506775', fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 20 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingTop: 5 },
+  action: {
+    flexGrow: 1,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 7,
     borderWidth: 1,
     borderRadius: 10,
-    padding: 12,
-    color: '#234451',
-    fontSize: 16,
+    borderColor: '#0186a8',
+  },
+  actionText: { color: '#07738f', fontFamily: 'AfacadFlux_700Bold', fontSize: 17 },
+  share: { backgroundColor: '#43c4d6', borderColor: '#43c4d6' },
+  shareText: { color: '#083744' },
+  external: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  externalText: {
+    color: '#42535c',
     fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 16,
+    textDecorationLine: 'underline',
   },
-  map: {
-    height: 245,
-    overflow: 'hidden',
-    borderRadius: 16,
-    backgroundColor: '#e6f5f8',
-    marginVertical: 8,
-  },
+  empty: { padding: 20, alignItems: 'flex-start', gap: 14 },
 });

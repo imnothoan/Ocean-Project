@@ -132,6 +132,7 @@ export function Q31Screen() {
               </View>
             )}
             <View style={s.row}>
+              {!!location.trim() && (report || shared?.category !== 'animal') && (
               <SmallButton
                 label="Directions"
                 onPress={() => {
@@ -139,6 +140,7 @@ export function Q31Screen() {
                   c.go('403:3026');
                 }}
               />
+              )}
               <SmallButton
                 label="Create event"
                 selected

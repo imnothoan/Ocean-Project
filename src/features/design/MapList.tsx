@@ -74,7 +74,9 @@ export function MapList() {
             </View>
           )}
           <View style={styles.actions}>
-            <SmallButton label="Get directions" onPress={() => open(r, true)} />
+            {!(r.approximate && r.pinType === 'animal') && !!(r.coordinate || r.location.trim()) && (
+              <SmallButton label="Get directions" onPress={() => open(r, true)} />
+            )}
             <SmallButton label="View details" selected onPress={() => open(r)} />
           </View>
         </ListRow>

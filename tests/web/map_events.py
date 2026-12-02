@@ -6,8 +6,8 @@ import time
 from playwright.sync_api import expect, sync_playwright
 
 
-def swipe_grip(page, direction):
-    grip = page.get_by_test_id('sheet-grip')
+def swipe_grip(page, direction, grip_id='sheet-grip'):
+    grip = page.get_by_test_id(grip_id)
     box = grip.bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     target = max(2, y - 155) if direction == 'up' else min(page.viewport_size['height'] - 2, y + 155)
@@ -48,6 +48,14 @@ def check(browser, url, width):
     assert len(values)==13 and values==sorted(values), values
     page.get_by_role('button',name='Get directions').first.click()
     expect(button('Start navigation')).to_be_visible()
+    button('Cycling').click()
+    expect(button('Cycling')).to_have_attribute('aria-selected','true')
+    button('Swap origin and destination').click()
+    expect(page.get_by_role('heading',name='Route to your location')).to_be_visible()
+    swipe_grip(page,'down','route-sheet-grip')
+    expect(button('Expand route details')).to_be_visible()
+    button('Expand route details').click()
+    expect(button('Collapse route details')).to_be_visible()
     page.goto(url+'/?frame=258-426',wait_until='domcontentloaded')
     page.get_by_test_id('258:484').click()
     button('Moderate').click()
