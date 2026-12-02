@@ -40,6 +40,12 @@ appId: host.exp.Exponent
 - tapOn: "Share post"
 - assertVisible:
     id: "frame-666:3173"
+- assertVisible: "Comments"
+- scrollUntilVisible:
+    element: "Include author"
+    direction: DOWN
+- tapOn:
+    id: "share-author-switch"
 - takeScreenshot: flow-666-3173
 - openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
 - extendedWaitUntil:

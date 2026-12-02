@@ -1,6 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -123,6 +124,7 @@ export function AuthScreen({
       setNotice(mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.');
       return;
     }
+    Keyboard.dismiss();
     lock.current = true;
     setBusy(true);
     setNotice('');

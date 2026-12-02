@@ -4,6 +4,29 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "Coast survey practice"
     timeout: 30000
+- tapOn: "^Checklist$"
+- tapOn:
+    id: "checklist-item-0"
+- scrollUntilVisible:
+    element: "1 of 5 items prepared"
+    direction: DOWN
+- takeScreenshot: flow-258-842
+- scrollUntilVisible:
+    element:
+      id: "258:872"
+    direction: DOWN
+- tapOn:
+    id: "258:872"
+- tapOn: "^Checklist$"
+- scrollUntilVisible:
+    element: "1 of 5 items prepared"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "258:872"
+    direction: DOWN
+- tapOn:
+    id: "258:872"
 - tapOn: "^Check-in$"
 - tapOn:
     id: "258:1146"
