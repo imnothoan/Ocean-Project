@@ -15,10 +15,10 @@ export function Frame10EcoImpactMetricsScreen() {
       <Copy node="311:1308" box={[44, 563, 205, 27]} text={"Wildlife Saved Breakdown"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#2b2b2b","textAlign":"left"}} />
       <Surface node="335:5792" box={[32, 462, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
       <Artwork node="335:5857" box={[37, 475, 32, 27]} source={require('../../../../assets/figma/mobile/12dc5.svg')} />
-      <Copy node="335:5793" box={[76, 503, 110, 19]} text={"Coastlines Restored"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
+      <Copy node="335:5793" box={[40, 505, 145, 24]} text={"Coastlines Restored"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
       <Copy node="335:5794" box={[76, 475, 47, 20]} text={"450 m2"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
       <Surface node="335:5797" box={[32, 380, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="335:5799" box={[76, 421, 102, 20]} text={"Marine Wildlife Saved"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":10,"color":"#3f596b","textAlign":"left"}} />
+      <Copy node="335:5799" box={[40, 427, 145, 21]} text={"Marine Wildlife Saved"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":10,"color":"#3f596b","textAlign":"left"}} />
       <Copy node="335:5800" box={[76, 393, 48, 20]} text={"24 Lives"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
       <Artwork node="335:5813" box={[39, 393, 30, 31.91]} source={require('../../../../assets/figma/mobile/8fb50.svg')} />
       <Surface node="335:5802" box={[202, 462, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />

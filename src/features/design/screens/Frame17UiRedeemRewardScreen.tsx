@@ -8,8 +8,8 @@ export function Frame17UiRedeemRewardScreen() {
       <Copy node="670:4701" box={[134, 77, 125, 27]} text={"Redeem reward"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
       <Artwork node="670:4695" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
       <Artwork node="670:4705" box={[20, 130, 353, 172]} radius={22} source={require('../../../../assets/figma/mobile/a12d9.jpg')} />
-      <Artwork node="670:4706" box={[34, 144, 108, 22]} source={require('../../../../assets/figma/mobile/ce4ea.svg')} />
-      <Copy node="670:4707" box={[40.5, 150.01, 94, 16]} text={"PARTNER VOUCHER"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
+      <Artwork node="670:4706" box={[34, 144, 128, 26]} source={require('../../../../assets/figma/mobile/ce4ea.svg')} />
+      <Copy node="670:4707" box={[37, 148, 122, 20]} text={"PARTNER VOUCHER"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
       <Copy node="670:4708" box={[22, 317, 126, 27]} text={"Partner voucher"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#091727","textAlign":"left"}} />
       <Copy node="670:4709" box={[22, 348, 353, 38]} text={"A gift voucher worth 50,000 VND to use at any partner store near you."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="670:4710" box={[20, 396, 353, 82]} source={require('../../../../assets/figma/mobile/ac865.svg')} />

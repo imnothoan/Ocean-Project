@@ -200,13 +200,14 @@ export function Copy({
   const { size, line } = logo
     ? { size: font * scale, line: Math.ceil(originalLine * scale) }
     : phoneTextMetrics(font, originalLine, scale, fontScale, !!field);
-  const lineCount = lines ?? Math.max(1, Math.floor((slot[3] * scale + 1) / line));
-  const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], line / scale)]);
+  const label = binding.labels?.[node] ?? text;
+  const authoredLines = Math.max(Math.round(box[3] / originalLine), label.split(/\r\n|\r|\n/).length);
+  const lineCount = lines ?? Math.max(1, authoredLines, Math.floor((slot[3] * scale + 1) / line));
+  const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], lineCount * line / scale)]);
 
   const plate = inputs[node];
   const editPosition = usePlacement(plate || box);
   if (binding.hidden?.has(node)) return null;
-  const label = binding.labels?.[node] ?? text;
   const style: TextStyle = {
     ...typeStyle,
     fontSize: size,

@@ -52,3 +52,5 @@ appId: host.exp.Exponent
     visible:
       id: "frame-403:2759"
     timeout: 30000
+- assertVisible: "Search map"
+- takeScreenshot: returned-map-from-share

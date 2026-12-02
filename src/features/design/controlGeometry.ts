@@ -25,12 +25,12 @@ export function textSlots(layers: ControlLayer[], width: number, labels: Record<
       .filter((s) => s.box[2] >= w + 3 && s.box[3] >= h && contains(s.box, label.box))
       .sort((a, b) => a.box[2] * a.box[3] - b.box[2] * b.box[3])[0]?.box;
     const longer = labels[label.node] !== undefined && labels[label.node] !== label.text;
-    const room = longer || (label.font ?? Infinity) <= 16 ? width : 3;
+    const room = longer || label.font !== undefined ? width : 3;
     const inset = plate ? Math.min(7, Math.max(1, (plate[2] - w) / 6)) : 4;
     let left = Math.max(plate ? plate[0] + inset : 0, x - room);
     let right = Math.min(plate ? plate[0] + plate[2] - inset : width, x + w + room);
     for (const peer of layers) {
-      if (peer.node === label.node || peer.role === 'link' || contains(peer.box, label.box)) continue;
+      if (peer.node === label.node || contains(peer.box, label.box)) continue;
       const [px, py, pw, ph] = peer.box;
       if (Math.min(y + h, py + ph) - Math.max(y, py) < Math.min(h, ph) * 0.4) continue;
       if (px + pw <= x + 0.6) left = Math.max(left, px + pw + 2);

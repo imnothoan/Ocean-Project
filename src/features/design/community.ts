@@ -39,16 +39,6 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     field(c, '115:451', 'postBody', 'What would you like to share?', { multiline: true });
     field(c, '115:486', 'postLocation', 'Add a location');
     field(c, '115:494', 'mention', 'Mention your cleanup team');
-    const topics = [
-      ['115:473', '115:474', 'Beach cleanup'],
-      ['115:475', '115:476', 'Wildlife'],
-      ['115:477', '115:478', 'Zero waste'],
-      ['115:479', '115:480', 'Education'],
-    ];
-    for (const [background, label, topic] of topics) {
-      action(c, [background, label], () => c.setValue('topic', topic));
-      b.tint[label] = (v.topic || 'Beach cleanup') === topic ? '#0186A8' : '#3F596B';
-    }
     const photo = (camera: boolean) =>
       c.run(async () => {
         if (photos.length >= 4) throw new Error('Tối đa 4 ảnh.');

@@ -18,14 +18,14 @@ export function PostingEventRecapScreen() {
       <Artwork node="1356:3009" box={[168, 270, 67, 59]} source={require('../../../../assets/figma/mobile/acc64.svg')} />
       <Copy node="1356:3010" box={[121, 333, 152, 24]} text={"Tap to upload images"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#43c4d6","textAlign":"left"}} />
       <Copy node="1356:3012" box={[137, 357, 120, 19]} text={"JPG, PNG up to 10MB"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="1356:3014" box={[45, 447, 249, 21]} text={"Write some memories from the event....."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#8f98a2","textAlign":"left"}} />
+      <Copy node="1356:3014" box={[45, 447, 249, 21]} text={"Write some memories from the event....."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#8f98a2","textAlign":"right"}} />
       <Copy node="1356:3027" box={[58, 653, 96, 19]} text={"Waste collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
       <Copy node="1356:3033" box={[58, 789, 96, 19]} text={"Participants"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
       <Copy node="1356:3043" box={[56, 807, 96, 40]} text={"24"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":30,"lineHeight":36.0,"color":"#43c4d6","textAlign":"center"}} />
       <Copy node="1356:3045" box={[238, 805, 96, 40]} text={"3"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":30,"lineHeight":36.0,"color":"#43c4d6","textAlign":"center"}} />
       <Copy node="1356:3035" box={[239, 789, 96, 19]} text={"Hour duration"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
       <Copy node="1356:3031" box={[239, 650, 96, 19]} text={"Recyclable waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
-      <Copy node="1356:3016" box={[311, 517, 42, 19]} text={"0/1000"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"left"}} />
+      <Copy node="1356:3016" box={[249, 517, 105, 21]} text={"0/1000"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"right"}} />
       <Artwork node="1356:3018" box={[272, 616, 30, 30]} source={require('../../../../assets/figma/mobile/3f90f.svg')} />
       <Artwork node="1356:3021" box={[86, 756, 35, 35]} source={require('../../../../assets/figma/mobile/eee46.svg')} />
       <Artwork node="1356:3022" box={[272, 756, 30, 30]} source={require('../../../../assets/figma/mobile/3f7ad.svg')} />

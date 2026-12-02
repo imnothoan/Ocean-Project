@@ -339,7 +339,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
       '292:4219': 'Recorded',
       '292:4223': String(pending),
       '292:4228': String(data.reports.filter((r) => r.status === 'resolved').length),
-      '292:4229': data.reports.length + ' visible reports',
+      '292:4229': data.reports.length + ' reports',
     });
     const amounts = [
       total.plastic,

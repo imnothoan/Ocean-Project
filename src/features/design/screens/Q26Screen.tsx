@@ -8,8 +8,8 @@ export function Q26Screen() {
       <Surface node="692:819" box={[20, 1312, 347, 208]} fill={"#ffffff"} radius={12} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
       <Copy node="692:821" box={[42.88, 1324, 105, 25]} text={"Internal Notes"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#222222e5","textAlign":"left"}} />
       <Copy node="692:822" box={[42.89, 1346, 166, 16]} text={"For admins & field operations team"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#222222e5","textAlign":"left"}} />
-      <Surface node="692:824" box={[43, 1370, 140, 28]} fill={"#fef2f2"} radius={8} stroke={[1,"#ffdbdb"]} />
-      <Copy node="692:825" box={[71, 1377, 98, 13]} text={"Hidden from public users"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#222222e5","textAlign":"left"}} />
+      <Surface node="692:824" box={[43, 1370, 304, 29]} fill={"#fef2f2"} radius={8} stroke={[1,"#ffdbdb"]} />
+      <Copy node="692:825" box={[71, 1375, 269, 22]} text={"Hidden from public users"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#222222e5","textAlign":"left"}} />
       <Artwork node="692:826" box={[53, 1378, 10, 12]} source={require('../../../../assets/figma/mobile/746fb.svg')} />
       <Surface node="692:828" box={[43, 1408, 304, 89]} fill={"#fafafa"} radius={8} stroke={[0.5,"#d9d9d9"]} />
       <Copy node="692:829" box={[53, 1416, 229, 16]} text={"Enter message for management for field team ..."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#222222b2","textAlign":"left"}} />

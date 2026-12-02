@@ -64,6 +64,7 @@ export function additionalBindings(
   if (id === '670:4692') {
     b.labels['670:4712'] = data.points + ' pts';
     b.labels['670:4716'] = Math.max(0, data.points - 300) + ' pts';
+    b.labels['670:4707'] = 'CLASS REWARD';
     b.labels['670:4708'] = 'Class reward';
     b.labels['670:4709'] = 'Redeem points for an Ocean Project classroom reward.';
     b.labels['670:4726'] = 'Keep your claim code for the class organizer.';

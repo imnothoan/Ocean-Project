@@ -4,13 +4,6 @@ import { fileBytes, pickPhoto } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
 
-const interests: [string, string][] = [
-  ['666:4400', 'Beach cleanup'],
-  ['666:4402', 'Wildlife'],
-  ['666:4404', 'Zero waste'],
-  ['666:4406', 'Education'],
-  ['666:4408', 'Recycling'],
-];
 export const guideNames: Record<string, string> = {
   '269:124': 'Plastic bottle',
   '274:297': 'Green sea turtle',
@@ -69,20 +62,6 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
     });
   b.labels['666:4397'] = (v['profile:bio'] ?? profile.bio).length + ' / 150';
   const selected = (v['profile:interests'] ?? profile.interests.join('|')).split('|').filter(Boolean);
-  for (const [node, interest] of interests) {
-    b.tint[node] = selected.includes(interest) ? '#0186a8' : '#3f596b';
-    action(c, [node], () =>
-      c.setValue(
-        'profile:interests',
-        (selected.includes(interest)
-          ? selected.filter((x) => x !== interest)
-          : [...selected, interest]
-        ).join('|'),
-      ),
-    );
-  }
-  b.hidden.add('666:4409');
-  b.hidden.add('666:4410');
   b.labels['666:4377'] = name[0];
   if (data.avatarUrl) {
     b.images['666:4376'] = data.avatarUrl;

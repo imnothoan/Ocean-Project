@@ -205,7 +205,7 @@ export function learning(c: Controller, data: ProjectData) {
     });
   }
   if (id === '263:2756') {
-    const month = new Date().toLocaleDateString(undefined, { month: 'long' });
+    const month = new Date().toLocaleDateString(undefined, { month: 'short' });
     b.labels['263:2767'] = String(data.points);
     b.labels['263:2770'] =
       month +

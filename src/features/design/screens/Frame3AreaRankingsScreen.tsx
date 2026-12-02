@@ -7,7 +7,7 @@ export function Frame3AreaRankingsScreen() {
     <Frame id="311:579" width={393.0} height={887.77} background={"#ffffff"}>
       <Surface node="311:4501" box={[24, 244.81, 349, 71.62]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
       <Artwork node="323:4518" box={[346.5, 206.5, 15, 15]} source={require('../../../../assets/figma/mobile/9d6eb.svg')} />
-      <Copy node="311:684" box={[315, 204, 28, 19]} text={"Filter"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
+      <Copy node="311:684" box={[301, 204, 42, 21]} text={"Filter"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
       <Surface node="311:686" box={[23, 195, 266, 36]} fill={"#ffffff"} radius={20} stroke={[1,"rgba(201,213,222,0.4)"]} />
       <Artwork node="311:4499" box={[41.76, 206.33, 15.32, 15.37]} source={require('../../../../assets/figma/mobile/cce71.svg')} />
       <Copy node="311:688" box={[65.22, 203, 210.06, 19]} text={"Search coastlines..."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />

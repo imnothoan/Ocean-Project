@@ -16,6 +16,7 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
   const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
   const [history, setHistory] = useState<History>(() => ({ tab, visited: tab ? [tab] : [] }));
+  const [rest] = useState(() => ({ x: new Animated.Value(0), opacity: new Animated.Value(1) }));
   const { transition } = history;
 
   // Allocate the incoming and outgoing layers in the same render, before either can flash.
@@ -52,52 +53,47 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
       {history.visited.map((key) => {
         const active = key === tab;
         const outgoing = key === transition?.from;
-        let motion;
+        // Keep both properties bound when a cached scene returns from a detail page.
+        // The iOS native driver otherwise retains the last off-screen translation.
+        let x: Animated.Value | Animated.AnimatedInterpolation<number> = rest.x;
+        let opacity = rest.opacity;
         if (transition && (active || outgoing)) {
           const delta = transition.direction * width;
-          motion = transition.dissolve
-            ? { opacity: active ? transition.value : 1 }
-            : {
-                transform: [
-                  {
-                    translateX: transition.value.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: active ? [delta, 0] : [0, -delta],
-                    }),
-                  },
-                ],
-              };
+          if (transition.dissolve) {
+            if (active) opacity = transition.value;
+          } else {
+            x = transition.value.interpolate({
+              inputRange: [0, 1],
+              outputRange: active ? [delta, 0] : [0, -delta],
+            });
+          }
         }
         return (
-          <Animated.View
+          <View
             key={key}
+            collapsable={false}
             pointerEvents={active ? 'auto' : 'none'}
             accessibilityElementsHidden={!active}
             importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
             style={[
               StyleSheet.absoluteFill,
-              active
-                ? styles.front
-                : outgoing
-                  ? styles.leaving
-                  : Platform.OS === 'web'
-                    ? styles.gone
-                    : styles.hidden,
-              motion,
+              active ? styles.front : outgoing ? styles.leaving : styles.gone,
             ]}
           >
-            <TabContent active={active} content={content} />
-          </Animated.View>
+            <Animated.View style={[styles.scene, { opacity, transform: [{ translateX: x }] }]}>
+              <TabContent active={active} content={content} />
+            </Animated.View>
+          </View>
         );
       })}
-      {!tab && content}
+      {!tab && <View style={StyleSheet.absoluteFill}>{content}</View>}
     </View>
   );
 }
 const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
+  scene: { flex: 1 },
   front: { zIndex: 2 },
   leaving: { zIndex: 1 },
-  hidden: { opacity: 0 },
   gone: { display: 'none' },
 });

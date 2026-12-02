@@ -1,3 +1,4 @@
+import { PostTopics } from '../FormChoices';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 115:422 · 03_UI_Create_Post
@@ -26,14 +27,7 @@ export function Frame03UiCreatePostScreen() {
       <Artwork node="115:467" box={[285.01, 310.97, 18.97, 17.06]} source={require('../../../../assets/figma/mobile/804ac.svg')} />
       <Copy node="115:471" box={[268.5, 341, 52, 16]} text={"Take photo"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
       <Copy node="115:472" box={[19, 403, 93, 22]} text={"Choose a topic"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":22,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="115:473" box={[19, 428, 97, 28]} source={require('../../../../assets/figma/mobile/9c8b1.svg')} />
-      <Copy node="115:474" box={[33, 434, 69, 16]} text={"Beach cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#0186a8","textAlign":"center"}} />
-      <Artwork node="115:475" box={[123, 428, 82, 28]} source={require('../../../../assets/figma/mobile/fa7be.svg')} />
-      <Copy node="115:476" box={[146, 434, 36, 16]} text={"Wildlife"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="115:477" box={[212, 428, 79, 28]} source={require('../../../../assets/figma/mobile/7c112.svg')} />
-      <Copy node="115:478" box={[226, 434, 52, 16]} text={"Zero waste"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="115:479" box={[298, 428, 74, 28]} source={require('../../../../assets/figma/mobile/f140f.svg')} />
-      <Copy node="115:480" box={[312, 434, 47, 16]} text={"Education"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
+      <Artwork node="postTopics" box={[19,422,355,50]} content={<PostTopics />} />
       <Artwork node="115:481" box={[18.6, 474.6, 353.8, 0.8]} source={require('../../../../assets/figma/mobile/d1710.svg')} />
       <Artwork node="115:482" box={[22.71, 491.96, 15.58, 18.2]} source={require('../../../../assets/figma/mobile/bb413.svg')} />
       <Copy node="115:485" box={[50, 483, 285, 22]} text={"Add location"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":22,"color":"#091727","textAlign":"left"}} />

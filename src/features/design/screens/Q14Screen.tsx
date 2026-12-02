@@ -14,13 +14,13 @@ export function Q14Screen() {
       <Surface node="292:4220" box={[257, 179, 111, 86]} fill={"#ffffff"} radius={8} stroke={[0.4000000059604645,"rgba(0,0,0,0.2)"]} />
       <Copy node="292:4222" box={[274, 186, 79, 14]} text={"Active Hotspots"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":14,"color":"#0f172a99","textAlign":"left"}} />
       <Copy node="292:4223" box={[302, 204, 25, 32]} text={"26"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#eb464d","textAlign":"left"}} />
-      <Copy node="292:4224" box={[280, 231, 69, 23]} text={"Needs Action"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
+      <Copy node="292:4224" box={[263, 231, 100, 23]} text={"Needs Action"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":22.8,"color":"#2b2b2b","textAlign":"left"}} />
       <Surface node="292:4225" box={[141, 179, 111, 86]} fill={"#ffffff"} radius={8} stroke={[0.4000000059604645,"rgba(0,0,0,0.2)"]} />
       <Copy node="292:4227" box={[159, 186, 75, 14]} text={"Cleaned Spots"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":14,"color":"#0f172a99","textAlign":"left"}} />
       <Copy node="292:4228" box={[175, 204, 44, 32]} text={"84%"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#222222","textAlign":"left"}} />
-      <Copy node="292:4229" box={[148, 231, 102, 23]} text={"142 / 168"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":22.8,"color":"#178b72","textAlign":"left"}} />
+      <Copy node="292:4229" box={[143, 231, 107, 23]} text={"142 / 168"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":22.8,"color":"#178b72","textAlign":"left"}} />
       <Surface node="292:4214" box={[23, 179, 111, 86]} fill={"#ffffff"} radius={8} stroke={[0.4000000059604645,"rgba(0,0,0,0.2)"]} />
-      <Copy node="292:4217" box={[33, 186, 84, 14]} text={"Waste Collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":14,"color":"#0f172a99","textAlign":"left"}} />
+      <Copy node="292:4217" box={[26, 185, 105, 20]} text={"Waste Collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":14,"color":"#0f172a99","textAlign":"left"}} />
       <Copy node="292:4218" box={[49, 204, 60, 32]} text={"18.4 T"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#222222","textAlign":"left"}} />
       <Copy node="292:4219" box={[44, 233, 63, 23]} text={"+12% vs Q2"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":13,"lineHeight":22.8,"color":"#178b72","textAlign":"left"}} />
       <Surface node="292:4207" box={[202, 128, 166, 37]} fill={"#ffffff"} radius={8} stroke={[0.4000000059604645,"rgba(0,0,0,0.2)"]} />

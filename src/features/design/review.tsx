@@ -64,7 +64,7 @@ export function review(c: Controller, rows: OceanReport[]) {
         '692:914': report?.status === 'reviewing' ? 'Resolve' : 'Accept',
         '692:821': 'Reporter updates',
         '692:822': 'Latest follow-up',
-        '692:825': 'Visible to the reporter and review team',
+        '692:825': 'Visible to reporter and reviewers',
         '692:829': report?.report_followups?.[0]?.note || 'No follow-up yet.',
       });
       b.replacements['692:833'] = <ReportLocationMap location={report?.location || ''} />;

@@ -100,7 +100,7 @@ export function Q20Screen() {
         >
           <Image source={icons.search} style={s.smallIcon} />
           <Text numberOfLines={1} style={[s.body, { flex: 1 }]}>
-            {v.mapSearch || 'Search locations, pollution, wildlife…'}
+            {v.mapSearch || 'Search the map'}
           </Text>
         </Pressable>
         {button('Filter', () => c.go('292:3312'), icons.filters, '403:2819', true)}
