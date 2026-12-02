@@ -24,8 +24,11 @@ def open_project(path=''):
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(EXPO + '/' + path), APP)
 
 
+def bounds(node):
+    return tuple(map(int, re.findall(r'-?\d+', node.attrib['bounds'])))
+
 def center(node):
-    x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.attrib['bounds']))
+    x1, y1, x2, y2 = bounds(node)
     return str((x1 + x2) // 2), str((y1 + y2) // 2)
 
 
@@ -78,7 +81,15 @@ def find(value, timeout=45, tap=False, startup=False, reveal=False):
         if dismiss_expo_menu(tree):
             time.sleep(.5)
             continue
+        area = next((n for n in nodes if n.get('scrollable') == 'true'
+                     and 'Horizontal' not in n.get('class', '')), None)
         match = next((n for n in nodes if matches(n, value)), None)
+        if reveal and match is not None and area is not None:
+            # Android can expose the absolute bounds of an offscreen child over a fixed tab.
+            _, top, _, bottom = bounds(area)
+            left, y1, right, y2 = bounds(match)
+            if right <= left or y2 <= y1 or not top + 8 < (y1 + y2) // 2 < bottom - 8:
+                match = None
         if match is not None:
             if tap:
                 adb('shell', 'input', 'tap', *center(match))
@@ -89,8 +100,6 @@ def find(value, timeout=45, tap=False, startup=False, reveal=False):
             if prompt is not None:
                 adb('shell', 'input', 'tap', *center(prompt))
         elif reveal and scrolls < 7:
-            area = next((n for n in nodes if n.get('scrollable') == 'true'
-                         and 'Horizontal' not in n.get('class', '')), None)
             if area is not None:
                 x1, y1, x2, y2 = map(int, re.findall(r'\d+', area.get('bounds')))
                 x = str((x1 + x2) // 2)
@@ -172,7 +181,9 @@ def run(apk, directory):
             find('258:484')
             capture(directory, 'events')
             find('Profile', tap=True)
-            find('721:360', tap=True, reveal=True)
+            find('frame-666:3592')
+            find('Browse guides', tap=True, reveal=True)
+            find('frame-244:550')
             find('Species library', tap=True)
             find('Forest', tap=True)
             find('Red-shanked douc', tap=True)
