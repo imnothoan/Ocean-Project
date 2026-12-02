@@ -1,11 +1,12 @@
+import { coastlineAreas } from '../src/features/design/coastlineAreas';
 import { describe, expect, it } from 'vitest';
 import {
   latestMeasuredRecaps,
   monthlyTrends,
   wasteBreakdown,
 } from '../src/features/design/impactMeasurements';
-import type { EventRecap, ImpactMetric, OceanEvent } from '../src/lib/supabase';
-import type { SharedPin } from '../src/features/design/mapResults';
+import type { EventRecap, ImpactMetric, OceanEvent, OceanReport } from '../src/lib/supabase';
+import type { CoastalObservation, SharedPin } from '../src/features/design/mapResults';
 
 const day = (metric_date: string, total_kg: number): ImpactMetric => ({
   metric_date,
@@ -52,5 +53,46 @@ describe('measured impact charts', () => {
     const rows = [recap('1', 'o', 2), recap('2', 'o', 3), recap('3', 'x', 5), recap('4', 'o', null)];
     expect(latestMeasuredRecaps(rows, [past], +now).map((r) => r.total_kg)).toEqual([3]);
     expect(latestMeasuredRecaps(rows, [{ ...past, event_date: '2027-10-01' }], +now)).toEqual([]);
+  });
+});
+
+it('shows named shoreline research without crediting it as a community cleanup or exposing another report', () => {
+  const site = {
+    id: 'd1',
+    kind: 'sediment',
+    title: 'Mỹ Khê',
+    latitude: 16,
+    longitude: 108,
+  } as CoastalObservation;
+  const shared = { id: 'report1', category: 'pollution', latitude: 16, longitude: 108 } as SharedPin;
+  const areas = coastlineAreas(
+    {
+      observations: [site],
+      reports: [{ id: 'report1', location: 'Mỹ Khê' } as OceanReport],
+      sharedPins: [shared],
+      events: [
+        { id: 'meeting', owner_id: 'o', location: 'Mỹ Khê', event_date: '2025-11-05' } as OceanEvent,
+      ],
+      recaps: [
+        {
+          id: 'r1',
+          event_id: 'meeting',
+          author_id: 'o',
+          total_kg: 0,
+          created_at: '2025-11-06',
+        } as EventRecap,
+      ],
+    },
+    new Date('2025-12-01'),
+  );
+  expect(areas).toHaveLength(1);
+  expect(areas[0]).toMatchObject({
+    location: 'Mỹ Khê',
+    events: 1,
+    reports: 1,
+    measured: 1,
+    kg: 0,
+    quarters: [0, 0, 0, 1],
+    references: [site],
   });
 });

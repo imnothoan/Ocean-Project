@@ -92,7 +92,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       <Link node="759:523" box={[51, 163, 48, 45]} to="263:2756" label={"15_UI_Points_History"} />
       <Link node="759:548" box={[174, 163, 42, 45]} to="670:5000" label={"18_UI_Daily_Mission"} />
       <Artwork node="monthChart" box={[33,548,324,185]} content={<MonthlyChart/>}/>
-      <Link node="721:275" box={[29, 546, 333, 196]} to="311:1412" label={"Frame 11 - Eco History Log"} />
+      <Link node="721:275" box={[29, 546, 333, 196]} to="263:2756" label={"Your points history"} />
       <Link node="721:342" box={[22, 997, 353, 45]} to="218:2549" label={"12_UI_Achievements_Badges"} />
       <Link node="721:348" box={[22, 1046, 353, 45]} to="263:2756" label={"15_UI_Points_History"} />
       <Link node="721:354" box={[22, 1095, 353, 45]} to="240:442" label={"16_UI_Levels_Rewards"} />

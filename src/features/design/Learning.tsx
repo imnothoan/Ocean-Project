@@ -102,27 +102,28 @@ export function Ranking() {
   );
 }
 export function MonthlyChart() {
-  const { data } = useLiveData();
+  const { c, data } = useLiveData();
   const year = new Date().getFullYear();
   const amounts = Array.from({ length: 12 }, () => 0);
-  for (const metric of data.metrics)
-    if (Number(metric.metric_date.slice(0, 4)) === year)
-      amounts[Number(metric.metric_date.slice(5, 7)) - 1] += Number(metric.total_kg);
+  for (const entry of memberActivity(data, c.user?.id)) {
+    const date = new Date(entry.date);
+    if (entry.points > 0 && date.getFullYear() === year) amounts[date.getMonth()] += entry.points;
+  }
   const max = Math.max(1, ...amounts);
   return (
     <View
-      accessibilityLabel="Network waste by month"
+      accessibilityLabel="Your earned XP by month"
       style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: 3, gap: 3 }}
     >
-      {amounts.map((kg, i) => (
+      {amounts.map((points, i) => (
         <View
           key={i}
           style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}
         >
-          <Text style={{ fontSize: 8, color: '#37586b' }}>{kg || ''}</Text>
+          <Text style={{ fontSize: 8, color: '#37586b' }}>{points || ''}</Text>
           <View
             style={{
-              height: (((kg / max) * 75) + '%') as `${number}%`,
+              height: ((points / max) * 75 + '%') as `${number}%`,
               width: '70%',
               backgroundColor: '#43c4d6',
             }}
@@ -195,7 +196,8 @@ export function learning(c: Controller, data: ProjectData) {
       '721:372': level.name,
       '721:373': xp + ' XP',
       '721:376': level.remaining ? level.remaining + ' XP to next level' : 'Top level',
-      '721:274': 'Network waste · ' + new Date().getFullYear(),
+      '721:273': 'XP',
+      '721:274': 'Your monthly XP · ' + new Date().getFullYear(),
       '721:338': 'Level ' + level.number,
       '721:315': 'Wildlife reports',
       '721:316': verified.filter((r) => r.category === 'animal').length + ' verified sightings',

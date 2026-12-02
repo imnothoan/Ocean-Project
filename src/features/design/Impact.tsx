@@ -1,4 +1,5 @@
-import { latestMeasuredRecaps } from './impactMeasurements';
+import { coastlineAreas } from './coastlineAreas';
+import { weightText } from './impactMeasurements';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { Image } from 'expo-image';
@@ -8,7 +9,6 @@ import { action, field, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
 import { levelFor } from './activity';
 import { matchesQuery } from './communityView';
-import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
 import OceanMap from './OceanMap';
 
 function totals(data: ProjectData) {
@@ -22,32 +22,10 @@ function totals(data: ProjectData) {
     { total: 0, plastic: 0, organic: 0, other: 0 },
   );
 }
-export function coastlines(data: ProjectData) {
-  const byArea = new Map<string, { events: number; kg: number; reports: number }>();
-  const ensure = (s: string) => {
-    const key = s.trim() || 'Unspecified location';
-    let area = byArea.get(key);
-    if (!area) {
-      area = { events: 0, kg: 0, reports: 0 };
-      byArea.set(key, area);
-    }
-    return area;
-  };
-  for (const e of data.events) ensure(e.location).events++;
-  for (const recap of latestMeasuredRecaps(data.recaps,data.events)) {
-    const e = data.events.find((e) => e.id === recap.event_id);
-    if (e) ensure(e.location).kg += Number(recap.total_kg || 0);
-  }
-  for (const r of data.reports) ensure(r.location).reports++;
-  const privateIds = new Set(data.reports.map(r=>r.id));
-  for (const pin of data.sharedPins) if (!privateIds.has(pin.id)) ensure(formatCoordinates(pin)).reports++;
-  return [...byArea.entries()].map(([location, counts]) => ({ location, ...counts }));
-}
 function AreaMap({ reportsOnly = false }: { reportsOnly?: boolean }) {
   const { c, data } = useLiveData();
-  const places = coastlines(data).flatMap((a) => {
-    const event = data.events.find(e=>e.location===a.location && eventCoordinates(e));
-    const coordinate = event ? eventCoordinates(event) : parseReportCoordinates(a.location);
+  const places = coastlineAreas(data).flatMap((a) => {
+    const coordinate = a.coordinate;
     if (!coordinate || (reportsOnly && !a.reports)) return [];
     return [{ id: a.location, title: a.location + ' · ' + a.reports + ' reports', coordinate }];
   });
@@ -134,7 +112,7 @@ function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string |
 
 export function AreaList({ overview = false }: { overview?: boolean }) {
   const { c, data, loading } = useLiveData();
-  const areas = coastlines(data)
+  const areas = coastlineAreas(data)
     .filter((a) => matchesQuery(c.values.areaQuery || '', a.location))
     .sort((a, b) => (c.values.areaSort === 'recovered' ? b.kg - a.kg : b.reports - a.reports));
   const pick = (location: string) => {
@@ -153,56 +131,12 @@ export function AreaList({ overview = false }: { overview?: boolean }) {
         <ListRow
           key={a.location}
           title={a.location}
-          description={a.reports + ' visible reports · ' + a.events + ' events · ' + a.kg + ' kg recorded'}
+          description={[a.reports+' visible reports',a.events+' events',a.measured ? weightText(a.kg)+' kg recorded' : '',a.references.length ? 'Research site' : ''].filter(Boolean).join(' · ')}
           onPress={() => pick(a.location)}
         />
       ))}
       {!areas.length && (
         <Text style={styles.body}>{loading ? 'Loading locations…' : 'No locations match.'}</Text>
-      )}
-    </FlowSection>
-  );
-}
-export function AreaDetail({ compare = false }: { compare?: boolean }) {
-  const { c, data } = useLiveData();
-  const areas = coastlines(data);
-  const selected = areas.find((a) => a.location === c.values.area) ?? areas[0];
-  const second = areas.find((a) => a.location === c.values.compareArea && a.location !== selected?.location);
-  const card = (a: NonNullable<typeof selected>) => (
-    <ListRow
-      title={a.location}
-      description={a.events + ' events\n' + a.reports + ' visible reports\n' + a.kg + ' kg in event recaps'}
-    />
-  );
-  return (
-    <FlowSection top={140}>
-      {selected ? card(selected) : <Text style={styles.body}>No area records available.</Text>}
-      {second && compare && card(second)}
-      {compare ? (
-        <>
-          <Text style={styles.heading}>Compare with</Text>
-          {areas
-            .filter((a) => a !== selected)
-            .map((a) => (
-              <SmallButton
-                key={a.location}
-                label={a.location}
-                selected={a === second}
-                onPress={() => c.setValue('compareArea', a.location)}
-              />
-            ))}
-        </>
-      ) : (
-        <View style={styles.actions}>
-          {[
-            ['Compare areas', '311:869'],
-            ['Waste composition', '311:771'],
-            ['Time trends', '311:716'],
-            ['Event impact', '311:1159'],
-          ].map(([label, id]) => (
-            <SmallButton key={id} label={label} onPress={() => c.go(id)} />
-          ))}
-        </View>
       )}
     </FlowSection>
   );
@@ -278,7 +212,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
   const { id, binding: b, values: v } = c;
   const total = totals(data);
   if (id === '311:488') {
-    const areas = coastlines(data);
+    const areas = coastlineAreas(data);
     Object.assign(b.labels, {
       '311:4347': 'Coastlines',
       '311:4348': String(areas.length),
@@ -303,7 +237,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
       b.hidden.add(n);
     b.labels['311:556'] = 'Coastlines';
     action(c, ['networkTrends'], () => c.go('311:716'));
-    action(c, ['311:4350','311:4351','311:4352','311:4353'], () => c.go('311:771'));
+    action(c, ['311:4350','311:4351','311:4352','311:4353'], () => { c.setValue('impactArea',''); c.go('311:771'); });
     action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
     action(c, ['311:4345','311:4369','311:4347','311:4348'], () => c.go('311:579'));
     action(c, ['networkMapLink'], () => c.go('311:1093'));

@@ -1,4 +1,4 @@
-import { AreaDetail } from '../Impact';
+import { AreaDetail } from '../AreaDashboard';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 311:869 · Frame 6 - Area Comparison

@@ -203,9 +203,9 @@ export function Trends() {
 }
 
 export function WasteComposition() {
-  const { data, loading } = useLiveData();
+  const { c, data, loading } = useLiveData();
   const [period, setPeriod] = useState('This year');
-  const [region, setRegion] = useState('');
+  const [region, setRegion] = useState(c.values.impactArea || '');
   const [menu, setMenu] = useState<'region' | 'period' | null>(null);
   const [selected, setSelected] = useState('');
   const year = new Date().getUTCFullYear();
