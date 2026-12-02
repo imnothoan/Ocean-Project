@@ -1,3 +1,4 @@
+import { observedDate } from '../observationDate';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import { supabase } from '../../../lib/supabase';
 import { Frame } from '../components';
@@ -106,7 +107,7 @@ export function Q31Screen() {
             </View>
             <Text style={styles.body}>{report ? location : 'Approximate area · ' + location}</Text>
             <Text style={styles.body}>
-              {report ? new Date(report.created_at).toLocaleDateString() : shared?.observed_on}
+              {report ? periodLabel(observedDate(report.details,report.created_at)) : shared && periodLabel(shared.observed_on)}
             </Text>
             {!!report?.details?.observation && (
               <Text style={styles.body}>{report.details.observation}</Text>
@@ -133,13 +134,13 @@ export function Q31Screen() {
             )}
             <View style={s.row}>
               {!!location.trim() && (report || shared?.category !== 'animal') && (
-              <SmallButton
-                label="Directions"
-                onPress={() => {
-                  c.setValue('mapKind', 'report');
-                  c.go('403:3026');
-                }}
-              />
+                <SmallButton
+                  label="Directions"
+                  onPress={() => {
+                    c.setValue('mapKind', 'report');
+                    c.go('403:3026');
+                  }}
+                />
               )}
               <SmallButton
                 label="Create event"

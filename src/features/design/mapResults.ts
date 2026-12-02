@@ -1,3 +1,4 @@
+import { observedDate } from './observationDate';
 import type { OceanEvent, OceanReport } from '../../lib/supabase';
 import { matchesQuery } from './communityView';
 import { distanceKm, eventCoordinates, parseReportCoordinates, type Coordinates } from './reportLocation';
@@ -81,7 +82,7 @@ export function mapItems(
     pinType: r.category,
     title: r.title,
     location: r.location,
-    date: r.created_at,
+    date: observedDate(r.details, r.created_at),
     coordinate: parseReportCoordinates(r.location),
     category:
       r.category === 'animal'

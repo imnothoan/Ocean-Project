@@ -1,3 +1,4 @@
+import { ReportObservationTime } from './ReportObservationTime';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -151,14 +152,7 @@ export function ReportDetailsStep() {
         style={s.field}
       />
       <Text style={s.caption}>WHEN DID YOU NOTICE IT?</Text>
-      <TextInput
-        testID="242:4978"
-        accessibilityLabel="Observation date and time"
-        value={c.values.observedAt || ''}
-        onChangeText={(v) => c.setValue('observedAt', v)}
-        returnKeyType="done"
-        style={s.field}
-      />
+      <ReportObservationTime />
       <View style={s.note}>
         <Image source={require('../../../assets/figma/mobile/dc501.svg')} style={s.icon} />
         <View style={s.copy}>
@@ -179,7 +173,7 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
     ? [
         ['Species', v.species, '230:2029'],
         ['Location', v.reportLocation, locationStep],
-        ['Observed', v.observedAt, locationStep],
+        ['Observed', v.observedOn ? [v.observedOn, v.observedTime].filter(Boolean).join(' · ') : v.observedAt, locationStep],
         ['Behavior / notes', v.observation, locationStep],
       ]
     : [
@@ -188,7 +182,7 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
         ['Location', v.reportLocation, locationStep],
         ['Observation', v.observation, '230:1333'],
         ['Estimated amount', v.reportAmount, '230:1333'],
-        ['Observed', v.observedAt, '230:1333'],
+        ['Observed', v.observedOn ? [v.observedOn, v.observedTime].filter(Boolean).join(' · ') : v.observedAt, '230:1333'],
       ];
   return (
     <Step animal={animal} review heading={animal ? 'Review your sighting' : 'Check before you submit'}>

@@ -1,3 +1,4 @@
+import { ReportObservationTime } from './ReportObservationTime';
 import { useState } from 'react';
 import * as Location from 'expo-location';
 import { Keyboard, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -76,12 +77,7 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
         {animal && (
           <>
             <Text style={s.label}>Sighting date & time</Text>
-            <TextInput
-              accessibilityLabel="Sighting date and time"
-              value={v.observedAt || ''}
-              onChangeText={(t) => c.setValue('observedAt', t)}
-              style={s.field}
-            />
+            <ReportObservationTime />
             <Text style={s.label}>Behavior / notes</Text>
             <TextInput
               accessibilityLabel="Behavior and notes"

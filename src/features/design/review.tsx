@@ -1,3 +1,4 @@
+import { observationLabel } from './observationDate';
 import { Text } from 'react-native';
 import type { OceanReport } from '../../lib/supabase';
 import { ReportEvidence } from './ReportEvidence';
@@ -56,7 +57,7 @@ export function review(c: Controller, rows: OceanReport[]) {
         '692:878': evidence.length + ' photos',
         '692:881': 'Submission details',
         '692:883': 'Observed at',
-        '692:884': report?.details?.observedAt || '—',
+        '692:884': observationLabel(report?.details?.observedAt) || '—',
         '692:886': '—',
         '692:889': '—',
         '692:898': report ? new Date(report.created_at).toLocaleString() : '',

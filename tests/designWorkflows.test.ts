@@ -1,3 +1,4 @@
+import { observationInstant, observedDate } from '../src/features/design/observationDate';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { donations, pledgeAmount, selectedPledge } from '../src/features/design/donations';
 import { reports } from '../src/features/design/reports';
@@ -18,6 +19,14 @@ function harness(id:string,values:Record<string,string>={}){
 }
 beforeEach(()=>vi.resetAllMocks());
 describe('Native form actions',()=>{
+ it('preserves the local observation day and rejects a future or invalid sighting',()=>{
+  const now = new Date('2026-01-12T00:10');
+  expect(observationInstant('2026-01-11','23:56',now)).toBe(new Date('2026-01-11T23:56').toISOString());
+  expect(()=>observationInstant('2026-01-12','00:11',now)).toThrow(/future/);
+  expect(()=>observationInstant('2025-02-29','08:00',now)).toThrow(/valid/);
+  expect(observedDate({observedOn:'2026-01-11'},now.toISOString())).toBe('2026-01-11');
+  expect(observedDate({observedAt:'11/01/2026'},now.toISOString())).toBe(now.toISOString());
+ });
  it('requires a location before advancing the pollution report',async()=>{
   const {c,click}=harness('230:1237');reports(c,[]);
   await expect(click('242:4769')).rejects.toThrow();expect(c.go).not.toHaveBeenCalled();

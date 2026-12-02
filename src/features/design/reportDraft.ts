@@ -1,5 +1,7 @@
 import { submitReportWithEvidence } from '../../lib/supabase';
 import type { Photo } from './media';
+import { localDateKey, localTime } from './eventDates';
+import { observationInstant } from './observationDate';
 import { parseReportCoordinates } from './reportLocation';
 import { action, required, result, type Controller } from './workflow';
 
@@ -30,7 +32,10 @@ export function startFieldReport(c: Controller, kind: 'pollution' | 'animal', sp
   ])
     c.setValue(key, '');
   c.setValue('species', species);
-  c.setValue('observedAt', new Date().toLocaleString());
+  const now = new Date();
+  c.setValue('observedAt', '');
+  c.setValue('observedOn', localDateKey(now));
+  c.setValue('observedTime', localTime(now));
   c.go(kind === 'animal' ? '230:1356' : '230:1213');
 }
 
@@ -49,6 +54,7 @@ export function reportDraft(c: Controller) {
       c.run(async () => {
         if (required(location, 'Nhập địa điểm hoặc dùng định vị.').length < 2)
           throw new Error('Vị trí cần ít nhất 2 ký tự.');
+        if (animal) observationInstant(v.observedOn,v.observedTime);
         c.go(animal ? '230:2098' : '230:1261');
       }),
     );
@@ -84,6 +90,7 @@ export function reportDraft(c: Controller) {
       c.run(async () => {
         if (observation.length < 3 || observation.length > 300)
           throw new Error('Nhập mô tả từ 3 đến 300 ký tự.');
+        observationInstant(v.observedOn,v.observedTime);
         c.go('230:1425');
       }),
     );
@@ -103,7 +110,8 @@ export function reportDraft(c: Controller) {
           severity: v.severity || '',
           waste: v.waste || '',
           amount: v.reportAmount || '',
-          observedAt: v.observedAt || '',
+          observedAt: observationInstant(v.observedOn,v.observedTime) || v.observedAt || '',
+          observedOn: v.observedOn || '',
           species: v.species || '',
         };
         const saved = result(

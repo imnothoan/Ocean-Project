@@ -12,6 +12,7 @@ export function PhoneDatePicker({
   onChange,
   minimumDate,
   maximumDate,
+  displayValue = false,
 }: {
   label: string;
   mode?: 'date' | 'time';
@@ -19,6 +20,7 @@ export function PhoneDatePicker({
   onChange: (value: string) => void;
   minimumDate?: Date;
   maximumDate?: Date;
+  displayValue?: boolean;
 }) {
   const [draft, setDraft] = useState<Date | null>(null);
   const insets = useSafeAreaInsets();
@@ -57,8 +59,10 @@ export function PhoneDatePicker({
         accessibilityRole="button"
         accessibilityLabel={'Choose ' + label.toLowerCase()}
         onPress={open}
-        style={s.trigger}
+        accessibilityValue={displayValue ? {text:value} : undefined}
+        style={[s.trigger, displayValue && s.valueTrigger]}
       >
+        {displayValue && <Text style={s.valueText}>{mode === 'date' ? (parseLocalDate(value)?.toLocaleDateString() || value) : value}</Text>}
         {mode === 'date' ? (
           <Image
             source={require('../../../assets/figma/mobile/b3cc9.svg')}
@@ -67,7 +71,7 @@ export function PhoneDatePicker({
             accessible={false}
           />
         ) : (
-          <Text style={s.action}>Time</Text>
+          !displayValue && <Text style={s.action}>Time</Text>
         )}
       </Pressable>
       {Platform.OS === 'android'
@@ -111,6 +115,8 @@ export function PhoneDatePicker({
   );
 }
 const s = StyleSheet.create({
+  valueTrigger: {width:'auto', minWidth:78, flexGrow:1, gap:8, flexDirection:'row', paddingHorizontal:12, borderWidth:1, borderColor:'#c9d5de', borderRadius:10},
+  valueText: {fontFamily:'AfacadFlux_500Medium',fontSize:16,color:'#173947'},
   trigger: { minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 24, height: 24 },
   scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(9,30,43,0.4)' },
