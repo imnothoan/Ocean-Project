@@ -34,6 +34,7 @@ function Chip({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={choose}
       style={[s.chip, selected && s.on]}
     >

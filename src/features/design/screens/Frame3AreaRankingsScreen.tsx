@@ -45,6 +45,7 @@ export function Frame3AreaRankingsScreen() {
               testID={node}
               accessibilityRole="tab"
               accessibilityState={{ selected: sort === key }}
+                aria-selected={sort === key}
               onPress={() => c.setValue('areaSort', key)}
               style={[s.tab, sort === key && s.active]}
             >
@@ -74,6 +75,7 @@ export function Frame3AreaRankingsScreen() {
             accessibilityRole="button"
             accessibilityLabel="Filter coastlines"
             accessibilityState={{ expanded: filterOpen }}
+            aria-expanded={filterOpen}
             onPress={() => setFilterOpen(true)}
             style={[s.filter, filter !== 'All locations' && s.tint]}
           >
