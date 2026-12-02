@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import {controlGeometry,textSlots,type ControlLayer} from '../src/features/design/controlGeometry';
+import { phoneTabs, tabMotion } from '../src/features/design/tabMotion';
+import {controlGeometry,phoneTextMetrics,textSlots,type ControlLayer} from '../src/features/design/controlGeometry';
 
 describe('native controls in ungrouped Figma frames',()=>{
   const plate:ControlLayer={node:'plate',role:'shape',box:[20,80,350,46]};
@@ -31,8 +32,7 @@ describe('native controls in ungrouped Figma frames',()=>{
   });
 });
 
-it('keeps captions legible on narrow phones and honors larger text settings', async () => {
-  const { phoneTextMetrics } = await import('../src/features/design/controlGeometry');
+it('keeps captions legible on narrow phones and honors larger text settings', () => {
   expect(phoneTextMetrics(10, 12, 320 / 393, 1, false).size).toBe(14);
   expect(phoneTextMetrics(13, 15, 1, 1, true).size).toBe(16);
   expect(phoneTextMetrics(12, 15, 1, 1.4, false).line).toBeGreaterThan(22);
@@ -43,4 +43,15 @@ it('keeps captions legible on narrow phones and honors larger text settings', as
   expect(slot[0] + slot[2]).toBeLessThan(128);
   expect(slot[3]).toBeGreaterThan(28);
   expect(slot[1] + slot[3]).toBeLessThan(123);
+});
+
+it('preserves each Figma tab direction, the report dissolve, and the 300 ms timing', () => {
+  for (const [i, from] of phoneTabs.entries()) {
+    for (const [j, to] of phoneTabs.entries()) {
+      if (i === j) expect(tabMotion(from, to)).toBeUndefined();
+      else expect(tabMotion(from, to)).toMatchObject({ direction: j > i ? 1 : -1, dissolve: j === 2, duration: 300 });
+    }
+  }
+  expect(tabMotion('403:2759', '258:426')?.easeInOut).toBe(true);
+  expect(tabMotion('666:3592', '101:2769')?.easeInOut).toBe(false);
 });

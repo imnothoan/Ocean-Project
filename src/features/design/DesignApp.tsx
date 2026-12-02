@@ -51,7 +51,9 @@ import { PhoneTabScenes } from './PhoneTabScenes';
 import { OceanTabBar } from './OceanTabBar';
 import { useKeyboardOpen } from './components';
 
-const tabs = new Set(['101:2769', '258:426', '230:1093', '403:2759', '666:3592']);
+import { phoneTabs } from './tabMotion';
+
+const tabs = new Set(phoneTabs);
 const guarded = new Set([
   '1335:4347',
   '1335:4104',

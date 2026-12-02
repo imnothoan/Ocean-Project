@@ -1,39 +1,103 @@
 import { memo, useEffect, useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { tabMotion } from './tabMotion';
+import { useReducedMotion } from './useReducedMotion';
 
-// Inactive tabs retain their native map, scroll position and last route-specific providers.
+// Keep the previous route's providers with its native map and scroll view while hidden.
 const TabContent = memo(
   ({ content }: { active: boolean; content: ReactNode }) => <>{content}</>,
   (_previous, next) => !next.active,
 );
 
+type Transition = NonNullable<ReturnType<typeof tabMotion>> & { from: string; value: Animated.Value };
+type History = { tab?: string; visited: string[]; transition?: Transition };
+
 export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactNode }) {
-  const [visited, setVisited] = useState<string[]>([]);
-  const screens = tab && !visited.includes(tab) ? [...visited, tab] : visited;
+  const { width } = useWindowDimensions();
+  const reduced = useReducedMotion();
+  const [history, setHistory] = useState<History>(() => ({ tab, visited: tab ? [tab] : [] }));
+  const { transition } = history;
+
+  // Allocate the incoming and outgoing layers in the same render, before either can flash.
+  if (history.tab !== tab) {
+    const from = history.tab;
+    const spec = from && tab && reduced === false ? tabMotion(from, tab) : undefined;
+    setHistory({
+      tab,
+      visited: tab && !history.visited.includes(tab) ? [...history.visited, tab] : history.visited,
+      transition: spec && from ? { ...spec, from, value: new Animated.Value(0) } : undefined,
+    });
+  }
+
   useEffect(() => {
-    if (tab) setVisited((old) => (old.includes(tab) ? old : [...old, tab]));
-  }, [tab]);
+    if (!transition) return;
+    const animation = Animated.timing(transition.value, {
+      toValue: 1,
+      duration: reduced ? 0 : transition.duration,
+      easing: transition.easeInOut ? Easing.bezier(0.42, 0, 0.58, 1) : Easing.bezier(0, 0, 0.58, 1),
+      useNativeDriver: Platform.OS !== 'web',
+      isInteraction: false,
+    });
+    animation.start(({ finished }) => {
+      if (finished)
+        setHistory((state) =>
+          state.transition === transition ? { ...state, transition: undefined } : state,
+        );
+    });
+    return () => animation.stop();
+  }, [transition, reduced]);
+
   return (
-    <View style={{ flex: 1 }}>
-      {screens.map((key) => {
+    <View style={styles.viewport}>
+      {history.visited.map((key) => {
         const active = key === tab;
+        const outgoing = key === transition?.from;
+        let motion;
+        if (transition && (active || outgoing)) {
+          const delta = transition.direction * width;
+          motion = transition.dissolve
+            ? { opacity: active ? transition.value : 1 }
+            : {
+                transform: [
+                  {
+                    translateX: transition.value.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: active ? [delta, 0] : [0, -delta],
+                    }),
+                  },
+                ],
+              };
+        }
         return (
-          <View
+          <Animated.View
             key={key}
             pointerEvents={active ? 'auto' : 'none'}
             accessibilityElementsHidden={!active}
             importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
             style={[
               StyleSheet.absoluteFill,
-              !active && (Platform.OS === 'web' ? styles.gone : styles.hidden),
+              active
+                ? styles.front
+                : outgoing
+                  ? styles.leaving
+                  : Platform.OS === 'web'
+                    ? styles.gone
+                    : styles.hidden,
+              motion,
             ]}
           >
             <TabContent active={active} content={content} />
-          </View>
+          </Animated.View>
         );
       })}
       {!tab && content}
     </View>
   );
 }
-const styles = StyleSheet.create({ hidden: { opacity: 0 }, gone: { display: 'none' } });
+const styles = StyleSheet.create({
+  viewport: { flex: 1, overflow: 'hidden' },
+  front: { zIndex: 2 },
+  leaving: { zIndex: 1 },
+  hidden: { opacity: 0 },
+  gone: { display: 'none' },
+});

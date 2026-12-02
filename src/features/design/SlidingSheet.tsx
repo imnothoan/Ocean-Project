@@ -1,6 +1,6 @@
+import { useReducedMotion } from './useReducedMotion';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Keyboard,
@@ -29,7 +29,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const top = edge === 'top';
-  const [reduced, setReduced] = useState<boolean | null>(null);
+  const reduced = useReducedMotion();
   const [extent, setExtent] = useState(height);
   const progress = useRef(new Animated.Value(0)).current;
   const panelHeight = useRef(height * 0.75);
@@ -38,22 +38,6 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
   const contentHeight = useRef(0);
   const viewport = useRef(0);
   const dragStart = useRef(1);
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(
-      (v) => {
-        if (live) setReduced(v);
-      },
-      () => {
-        if (live) setReduced(false);
-      },
-    );
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, []);
   const animate = useCallback(
     (to: number, done?: () => void) => {
       Animated.timing(progress, {
@@ -111,7 +95,12 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
   const drag = responder(false);
   const handle = responder(true);
   const grip = (
-    <View testID="sheet-grip" accessible={false} style={s.gripArea} {...responder(true, true).panHandlers}>
+    <View
+      testID="sheet-grip"
+      accessible={false}
+      style={s.gripArea}
+      {...responder(true, true).panHandlers}
+    >
       <View style={s.grip} />
     </View>
   );
@@ -130,7 +119,10 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
         accessibilityViewIsModal
       >
         <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(23,41,50,0.25)', opacity: progress }]}
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: 'rgba(23,41,50,0.25)', opacity: progress },
+          ]}
         >
           <Pressable
             accessibilityRole="button"
