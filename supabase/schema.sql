@@ -245,21 +245,3 @@ using (bucket_id = 'report-evidence' and (storage.foldername(name))[1] = auth.ui
 drop policy if exists "users can delete own report evidence" on storage.objects;
 create policy "users can delete own report evidence" on storage.objects for delete to authenticated
 using (bucket_id = 'report-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
-
-insert into public.events (title, description, event_date, location, capacity)
-select * from (values
-  ('Làm sạch bãi biển', 'Thu gom và phân loại rác cùng cộng đồng.', now() + interval '5 days', 'Bãi biển Tân Thành', 50),
-  ('Đêm quan sát sinh vật biển', 'Tìm hiểu hệ sinh thái biển cùng chuyên gia.', now() + interval '13 days', 'Trạm nghiên cứu Cù Lao Chàm', 30)
-) as seed(title, description, event_date, location, capacity)
-where not exists (select 1 from public.events);
-
-insert into public.impact_metrics (metric_date, total_kg, plastic_kg, organic_kg, other_kg)
-values
-  (current_date - 6, 240, 100, 75, 65),
-  (current_date - 5, 310, 130, 95, 85),
-  (current_date - 4, 280, 115, 90, 75),
-  (current_date - 3, 390, 165, 115, 110),
-  (current_date - 2, 330, 140, 105, 85),
-  (current_date - 1, 480, 200, 150, 130),
-  (current_date, 420, 175, 130, 115)
-on conflict (metric_date) do nothing;

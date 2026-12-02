@@ -229,11 +229,20 @@ export async function loadImpactMetrics() {
     return { data: [] as ImpactMetric[], error: null };
   }
 
-  return supabase
-    .from('impact_metrics')
-    .select('metric_date, total_kg, plastic_kg, organic_kg, other_kg')
-    .order('metric_date', { ascending: true })
-    .limit(30);
+  const rows: ImpactMetric[] = [];
+  const pageSize = 365;
+  for (;;) {
+    let query = supabase
+      .from('measured_waste_by_day')
+      .select('metric_date,total_kg,plastic_kg,organic_kg,other_kg')
+      .order('metric_date', { ascending: false })
+      .limit(pageSize);
+    if (rows.length) query = query.lt('metric_date', rows[rows.length - 1].metric_date);
+    const { data, error } = await query.returns<ImpactMetric[]>();
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < pageSize) return { data: rows.reverse(), error: null };
+  }
 }
 
 export async function loadReportStatusHistory(reportId: string) {
