@@ -1,6 +1,7 @@
-import { coastlineAreas } from './coastlineAreas';
-import { weightText } from './impactMeasurements';
-import { Text, View } from 'react-native';
+import { coastlineAreas, type CoastlineArea } from './coastlineAreas';
+import { inImpactPeriod, regionalWeighIns, wasteBreakdown, weightText } from './impactMeasurements';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { SlidingSheet } from './SlidingSheet';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { Image } from 'expo-image';
@@ -23,11 +24,11 @@ function totals(data: ProjectData) {
     { total: 0, plastic: 0, organic: 0, other: 0 },
   );
 }
-function AreaMap({ reportsOnly = false }: { reportsOnly?: boolean }) {
+function AreaMap({ areas }: { areas?: CoastlineArea[] }) {
   const { c, data } = useLiveData();
-  const places = coastlineAreas(data).flatMap((a) => {
+  const places = (areas ?? coastlineAreas(data)).flatMap((a) => {
     const coordinate = a.coordinate;
-    if (!coordinate || (reportsOnly && !a.reports)) return [];
+    if (!coordinate) return [];
     return [{ id: a.location, title: a.location + ' · ' + a.reports + ' reports', coordinate }];
   });
   return (
@@ -43,27 +44,32 @@ function AreaMap({ reportsOnly = false }: { reportsOnly?: boolean }) {
   );
 }
 
-const chartColors = ['#706ee7', '#ff928a', '#55c4ae', '#ffae4c'];
-function CompositionChart({ shares }: { shares: number[] }) {
+function CompositionChart({
+  categories,
+}: {
+  categories: ReturnType<typeof wasteBreakdown>['categories'];
+}) {
+  const sum = categories.reduce((total, item) => total + item.kg, 0);
   let offset = 0;
   const circumference = 2 * Math.PI * 40;
   return (
     <Svg width="100%" height="100%" viewBox="0 0 100 100" accessibilityLabel="Waste composition">
       <Circle cx={50} cy={50} r={40} stroke="#e5ecef" strokeWidth={14} fill="none" />
-      {shares.map((share, i) => {
-        if (!share) return null;
+      {categories.map((item) => {
+        if (!item.kg || !sum) return null;
+        const share = item.kg / sum;
         const start = offset;
         const length = circumference * share;
         offset += length;
         return (
           <Circle
-            key={chartColors[i]}
+            key={item.name}
             cx={50}
             cy={50}
             r={40}
             fill="none"
             strokeWidth={14}
-            stroke={chartColors[i]}
+            stroke={item.color}
             strokeDasharray={[length, circumference - length]}
             strokeDashoffset={-start}
             rotation={-90}
@@ -74,6 +80,134 @@ function CompositionChart({ shares }: { shares: number[] }) {
     </Svg>
   );
 }
+
+export function AdminReportMetrics() {
+  const { data, loading } = useLiveData();
+  const [region, setRegion] = useState('');
+  const [period, setPeriod] = useState('All time');
+  const [picker, setPicker] = useState<'region' | 'period'>();
+  const readings = regionalWeighIns(data.recaps, data.events);
+  const locations = [
+    ...new Set(
+      [...data.reports.map((r) => r.location), ...readings.map((r) => r.location)].filter(Boolean),
+    ),
+  ].sort();
+  const reports = data.reports.filter(
+    (r) => (!region || r.location === region) && inImpactPeriod(r.created_at, period),
+  );
+  const weights = (region ? readings.filter((r) => r.location === region) : data.metrics).filter((r) =>
+    inImpactPeriod(r.metric_date, period),
+  );
+  const { categories, total } = wasteBreakdown(weights);
+  const areas = coastlineAreas({
+    reports,
+    sharedPins: [],
+    events: [],
+    recaps: [],
+    observations: [],
+  }).filter((area) => area.coordinate);
+  const resolved = reports.filter((r) => r.status === 'resolved').length;
+  const open = reports.filter((r) => r.status === 'submitted' || r.status === 'reviewing').length;
+  return (
+    <FlowSection top={130}>
+      <View style={styles.actions}>
+        <SmallButton label={region || 'All locations'} onPress={() => setPicker('region')} />
+        <SmallButton label={period} onPress={() => setPicker('period')} />
+      </View>
+      {picker && (
+        <SlidingSheet
+          id="admin-report-filter"
+          title={picker === 'region' ? 'Location' : 'Time period'}
+          edge="bottom"
+          onClose={() => setPicker(undefined)}
+        >
+          {(dismiss) =>
+            (picker === 'region' ? ['', ...locations] : ['All time', 'This year', 'Last year']).map(
+              (value) => (
+                <SmallButton
+                  key={value}
+                  label={value || 'All locations'}
+                  selected={value === (picker === 'region' ? region : period)}
+                  onPress={() =>
+                    dismiss(() => (picker === 'region' ? setRegion(value) : setPeriod(value)))
+                  }
+                />
+              ),
+            )
+          }
+        </SlidingSheet>
+      )}
+      <View style={adminStyles.cards}>
+        {[
+          [
+            'Waste weight',
+            weights.length ? weightText(total) + ' kg' : '—',
+            weights.length ? 'Recorded' : 'No weights yet',
+          ],
+          ['Resolved', String(resolved), reports.length + ' reports'],
+          ['Open reports', String(open), 'Needs review'],
+        ].map(([title, value, caption]) => (
+          <View key={title} style={adminStyles.card}>
+            <Text style={styles.body}>{title}</Text>
+            <Text style={styles.heading}>
+              {loading && !weights.length && !reports.length ? '…' : value}
+            </Text>
+            <Text style={styles.body}>{caption}</Text>
+          </View>
+        ))}
+      </View>
+      <Text accessibilityRole="header" style={styles.heading}>
+        Reported locations
+      </Text>
+      {areas.length ? (
+        <View style={adminStyles.map}>
+          <AreaMap areas={areas} />
+        </View>
+      ) : (
+        <Text style={styles.body}>
+          {loading ? 'Loading reports…' : 'No reports with coordinates in this selection.'}
+        </Text>
+      )}
+      <Text accessibilityRole="header" style={styles.heading}>
+        Waste composition
+      </Text>
+      {weights.length ? (
+        <>
+          <View style={adminStyles.chart}>
+            <CompositionChart categories={categories} />
+          </View>
+          {categories.map((item) => (
+            <View key={item.name} style={adminStyles.legend}>
+              <View style={[adminStyles.swatch, { backgroundColor: item.color }]} />
+              <Text style={[styles.body, { flex: 1 }]}>{item.name}</Text>
+              <Text style={styles.title}>{weightText(item.kg)} kg</Text>
+            </View>
+          ))}
+        </>
+      ) : (
+        <Text style={styles.body}>
+          {loading ? 'Loading weights…' : 'No weights recorded for this selection.'}
+        </Text>
+      )}
+    </FlowSection>
+  );
+}
+const adminStyles = StyleSheet.create({
+  cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  card: {
+    flexGrow: 1,
+    flexBasis: '29%',
+    minWidth: 82,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: '#c9d5de',
+    borderRadius: 10,
+  },
+  map: { height: 288, overflow: 'hidden', borderRadius: 12 },
+  chart: { width: 130, height: 130, alignSelf: 'center' },
+  legend: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingVertical: 3 },
+  swatch: { width: 15, height: 15, borderRadius: 4 },
+});
 
 export function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string | null }) {
   const photos = [
@@ -310,39 +444,5 @@ export function impactBindings(c: Controller, data: ProjectData) {
     b.labels['727:465'] = 'Community profiles';
     action(c, ['727:465'], () => c.go('666:2965'));
   }
-  if (id === '292:4198') {
-    const pending = data.reports.filter((r) => r.status === 'submitted' || r.status === 'reviewing').length;
-    Object.assign(b.labels, {
-      '292:4209': 'All locations',
-      '292:4212': 'All time',
-      '292:4217': 'Waste weight',
-      '292:4222': 'Open reports',
-      '292:4227': 'Resolved',
-      '292:4232': 'Reported locations',
-      '292:4243': 'Visible reports with coordinates',
-      '292:4244': '',
-      '292:4218': data.metrics.length ? weightText(total.total) + ' kg' : '—',
-      '292:4219': data.metrics.length ? 'Recorded' : 'No weights yet',
-      '292:4223': String(pending),
-      '292:4228': String(data.reports.filter((r) => r.status === 'resolved').length),
-      '292:4229': data.reports.length + ' reports',
-    });
-    const amounts = [
-      total.plastic,
-      total.organic,
-      total.other,
-      Math.max(0, total.total - total.plastic - total.organic - total.other),
-    ];
-    const sum = amounts.reduce((a, b) => a + b, 0);
-    const shares = amounts.map((value) => (sum ? value / sum : 0));
-    ['Plastics', 'Organic', 'Other', 'Unclassified'].forEach((name, i) => {
-      b.labels[['1692:713', '1692:717', '1692:721', '1692:725'][i]] = name;
-      b.labels[['1692:714', '1692:718', '1692:722', '1692:726'][i]] = Math.round(shares[i] * 100) + '%';
-      b.tint[['1692:715', '1692:719', '1692:723', '1692:727'][i]] = chartColors[i];
-    });
-    b.hidden.add('292:4248');
-    b.hidden.add('292:4249');
-    b.replacements['1692:728'] = <CompositionChart shares={shares} />;
-    b.replacements['292:4234'] = <AreaMap reportsOnly />;
-  }
+
 }

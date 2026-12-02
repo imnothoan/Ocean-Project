@@ -8,7 +8,6 @@ import {
   createEventRecap,
   type OceanEvent,
   type EventMessage,
-  type EventRecap,
 } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
@@ -44,13 +43,23 @@ const draftKeys = [
 ];
 const defaultItems = ['Reusable gloves', 'Reusable water bottle', 'Hat / sunscreen'];
 
+function recapNumber(value: string | undefined, label: string, integer = false) {
+  const input = value?.trim().replace(',', '.');
+  if (!input) return null;
+  const number = Number(input);
+  if (!/^\d+(?:\.\d+)?$/.test(input) || !Number.isFinite(number) ||
+    (integer && (!Number.isInteger(number) || number > 2147483647))) {
+    throw new Error(integer ? 'Nhập số người tham gia bằng số nguyên không âm.' : 'Kiểm tra số đo ' + label + '.');
+  }
+  return number;
+}
+
 export function events(
   c: Controller,
   events: OceanEvent[],
   registrations: Registration[],
   _messages: EventMessage[],
   checkins: Attendance[] = [],
-  recaps: EventRecap[] = [],
 ) {
   const { id, values: v, binding: b } = c;
   const selected = events.find((e) => e.id === v.eventId);
@@ -363,9 +372,10 @@ export function events(
     field(c, '1356:3014', k + 'body', 'Write your recap', { multiline: true });
     field(c, '1356:3038', k + 'kg', 'Waste collected (kg)', { keyboardType: 'numeric' });
     field(c, '1356:3041', k + 'recycled', 'Recyclable waste (kg)', { keyboardType: 'numeric' });
-    b.labels['1356:2958'] = selected?.title || '';
+    field(c, 'recap-participants', k + 'people', 'Participants counted', { keyboardType: 'numeric' });
+    field(c, 'recap-area', k + 'area', 'Area restored (m²)', { keyboardType: 'numeric' });
+    b.labels['1356:2958'] = selected?.title || 'Select an event';
     b.labels['1356:2959'] = eventDate(selected);
-    b.labels['1356:3043'] = String(attendees.filter((r) => r.status === 'approved').length);
     b.labels['1356:3045'] = selected?.duration_minutes ? String(selected.duration_minutes / 60) : '—';
     b.labels['1356:3016'] = (v[k + 'body'] || '').length + ' / 1000';
     action(c, ['1356:3009', '1356:3010'], () => pick(k + 'photo'));
@@ -374,38 +384,29 @@ export function events(
     action(c, ['1356:344', '1356:345'], () =>
       c.run(async () => {
         const body = required(v[k + 'body'], 'Nhập nội dung tổng kết.');
-        if (body.length > 1000) throw new Error('Tối đa 1.000 ký tự.');
-        const kg = v[k + 'kg'] ? Number(v[k + 'kg']) : null,
-          recycled = v[k + 'recycled'] ? Number(v[k + 'recycled']) : null;
-        if (
-          (kg !== null && (!Number.isFinite(kg) || kg < 0)) ||
-          (recycled !== null && (!Number.isFinite(recycled) || recycled < 0 || kg === null || recycled > kg))
-        )
+        if (body.length < 3 || body.length > 1000) throw new Error('Nhập từ 3 đến 1.000 ký tự cho bài tổng kết.');
+        const kg = recapNumber(v[k + 'kg'], 'khối lượng rác');
+        const recycled = recapNumber(v[k + 'recycled'], 'khối lượng tái chế');
+        const people = recapNumber(v[k + 'people'], 'người tham gia', true);
+        const area = recapNumber(v[k + 'area'], 'diện tích');
+        if (recycled !== null && (kg === null || recycled > kg))
           throw new Error('Kiểm tra khối lượng tổng và tái chế.');
         await withEventPhoto(c.user!.id, photo, async (path) =>
           result(
             await createEventRecap(eid(), body, {
               total_kg: kg,
               recyclable_kg: recycled,
+              participant_count: people,
+              restored_area_m2: area,
               photo_path: path,
             }),
           ),
         );
-        for (const f of ['body', 'kg', 'recycled', 'photo']) c.setValue(k + f, '');
+        for (const f of ['body', 'kg', 'recycled', 'people', 'area', 'photo']) c.setValue(k + f, '');
         c.refresh();
         c.go('1356:3049');
       }, true),
     );
   }
-  if (id === '1356:3049') {
-    const recap = recaps.find((r) => r.event_id === selected?.id);
-    Object.assign(b.labels, {
-      '1356:3059': selected?.title || 'Event recap',
-      '1356:3060': eventDate(selected),
-      '1356:3077': owner ? String(attendees.filter((r) => r.status === 'approved').length) : '—',
-      '1356:3078': selected?.duration_minutes ? String(selected.duration_minutes / 60) : '—',
-      '1356:3121': recap?.total_kg == null ? '—' : recap.total_kg + ' kg',
-      '1356:3122': recap?.recyclable_kg == null ? '—' : recap.recyclable_kg + ' kg',
-    });
-  }
+
 }

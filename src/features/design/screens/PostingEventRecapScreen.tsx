@@ -1,44 +1,218 @@
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { FlowSection, styles, useLiveData } from '../live';
+
+const measurements = [
+  ['1356:3038', 'Waste collected (kg)', require('../../../../assets/figma/mobile/7469e.svg')],
+  ['1356:3041', 'Recyclable waste (kg)', require('../../../../assets/figma/mobile/3f90f.svg')],
+  ['recap-participants', 'Participants counted', require('../../../../assets/figma/mobile/eee46.svg')],
+  ['recap-area', 'Area restored (m²)', require('../../../../assets/figma/mobile/61238.svg')],
+] as const;
 
 // Figma 1356:310 · Posting Event Recap
 export function PostingEventRecapScreen() {
+  const { c, data, loading } = useLiveData();
+  const { labels, fields, actions, images } = c.binding;
+  const event = data.events.find((row) => row.id === c.values.eventId);
+  const body = fields['1356:3014'];
   return (
-    <Frame id="1356:310" width={393.0} height={1021} background={"#ffffff"}>
-      <Surface node="1356:2964" box={[0, 768, 393, 253]} fill={"#ffffff"} />
-      <Surface node="1356:344" box={[20, 930, 353, 50]} fill={"#43c4d6"} radius={15} />
-      <Copy node="1356:345" box={[147, 944, 98, 24]} text={"Publish Recap"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="1356:2958" box={[70, 145, 254, 37]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":28,"lineHeight":33.6,"color":"#202326","textAlign":"left"}} />
-      <Copy node="1356:2959" box={[110, 181, 174, 21]} text={"Oct 20 · 6:30 AM · Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
-      <Surface node="1356:2961" box={[25, 219, 343, 196]} fill={"#ffffff"} radius={15} stroke={[2,"#43c4d6"]} />
-      <Surface node="1356:2962" box={[25, 432, 343, 113]} fill={"#edfbff"} radius={15} stroke={[1,"#d5d5d5"]} />
-      <Surface node="1356:2966" box={[21, 588, 170, 130]} fill={"#ccf1e5"} radius={15} stroke={[1,"#43c4d6"]} />
-      <Surface node="1356:2968" box={[202, 588, 170, 130]} fill={"#ccf1e5"} radius={15} stroke={[1,"#43c4d6"]} />
-      <Surface node="1356:2970" box={[21, 735, 170, 130]} fill={"#ccf1e5"} radius={15} stroke={[1,"#43c4d6"]} />
-      <Surface node="1356:2971" box={[202, 735, 170, 130]} fill={"#ccf1e5"} radius={15} stroke={[1,"#43c4d6"]} />
-      <Artwork node="1356:3009" box={[168, 270, 67, 59]} source={require('../../../../assets/figma/mobile/acc64.svg')} />
-      <Copy node="1356:3010" box={[121, 333, 152, 24]} text={"Tap to upload images"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#43c4d6","textAlign":"left"}} />
-      <Copy node="1356:3012" box={[137, 357, 120, 19]} text={"JPG, PNG up to 10MB"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="1356:3014" box={[45, 447, 249, 21]} text={"Write some memories from the event....."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#8f98a2","textAlign":"right"}} />
-      <Copy node="1356:3027" box={[58, 653, 96, 19]} text={"Waste collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
-      <Copy node="1356:3033" box={[58, 789, 96, 19]} text={"Participants"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
-      <Copy node="1356:3043" box={[56, 807, 96, 40]} text={"24"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":30,"lineHeight":36.0,"color":"#43c4d6","textAlign":"center"}} />
-      <Copy node="1356:3045" box={[238, 805, 96, 40]} text={"3"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":30,"lineHeight":36.0,"color":"#43c4d6","textAlign":"center"}} />
-      <Copy node="1356:3035" box={[239, 789, 96, 19]} text={"Hour duration"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
-      <Copy node="1356:3031" box={[239, 650, 96, 19]} text={"Recyclable waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"center"}} />
-      <Copy node="1356:3016" box={[249, 517, 105, 21]} text={"0/1000"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a2","textAlign":"right"}} />
-      <Artwork node="1356:3018" box={[272, 616, 30, 30]} source={require('../../../../assets/figma/mobile/3f90f.svg')} />
-      <Artwork node="1356:3021" box={[86, 756, 35, 35]} source={require('../../../../assets/figma/mobile/eee46.svg')} />
-      <Artwork node="1356:3022" box={[272, 756, 30, 30]} source={require('../../../../assets/figma/mobile/3f7ad.svg')} />
-      <Artwork node="1356:3023" box={[93, 616, 25, 28]} source={require('../../../../assets/figma/mobile/7469e.svg')} />
-      <Surface node="1356:3037" box={[45, 681, 118, 26]} fill={"#ffffff"} radius={10} />
-      <Copy node="1356:3038" box={[56, 684, 96, 19]} text={"Enter number"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a280","textAlign":"center"}} />
-      <Surface node="1356:3040" box={[228, 681, 118, 26]} fill={"#ffffff"} radius={10} />
-      <Copy node="1356:3041" box={[239, 684, 96, 19]} text={"Enter number"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#8f98a280","textAlign":"center"}} />
-      <Surface node="1356:312" box={[119, 69, 165, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="1356:313" box={[25, 69, 43, 43]} source={require('../../../../assets/figma/mobile/5110e.svg')} />
-      <Copy node="1356:319" box={[137, 76, 133, 27]} text={"Post Event Recap"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="1356:344" box={[20, 930, 353, 50]} to="564:290" label={"Event Home - CTV"} />
-      <Link node="1356:313" box={[25, 69, 43, 43]} to="back" label={"Back"} />
+    <Frame id="1356:310" width={393} height={852} background="#fff">
+      <Surface node="1356:312" box={[112, 69, 169, 43]} fill="#a5e0f2" radius={20} />
+      <Artwork
+        node="1356:313"
+        box={[25, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/5110e.svg')}
+      />
+      <Copy
+        node="1356:319"
+        box={[112, 76, 169, 29]}
+        text="Post Event Recap"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_700Bold',
+          fontSize: 20,
+          color: '#3f596b',
+          textAlign: 'center',
+        }}
+      />
+      <Link node="1356:313" box={[25, 69, 43, 43]} to="back" label="Back" />
+      <FlowSection top={137}>
+        <Text accessibilityRole="header" style={s.title}>
+          {event?.title || (loading ? 'Loading event…' : 'Choose an event')}
+        </Text>
+        {event && event.owner_id === c.user?.id ? (
+          <>
+            <Text style={s.subtitle}>
+              {[
+                labels['1356:2959'],
+                event.duration_minutes ? event.duration_minutes + ' min planned' : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={images['1356:3009'] ? 'Replace recap photo' : 'Add a recap photo'}
+              testID="1356:3009"
+              style={s.photo}
+              onPress={actions['1356:3009']}
+            >
+              {images['1356:3009'] ? (
+                <Image
+                  source={{ uri: images['1356:3009'] }}
+                  contentFit="cover"
+                  style={StyleSheet.absoluteFill}
+                />
+              ) : (
+                <>
+                  <Image
+                    accessible={false}
+                    source={require('../../../../assets/figma/mobile/acc64.svg')}
+                    style={s.photoIcon}
+                    contentFit="contain"
+                  />
+                  <Text style={s.photoLabel}>Add a recap photo</Text>
+                  <Text style={s.subtitle}>Up to 10 MB</Text>
+                </>
+              )}
+            </Pressable>
+            <View style={s.notes}>
+              <Text style={styles.title}>Event memories</Text>
+              <TextInput
+                testID="1356:3014"
+                accessibilityLabel="Write your recap"
+                multiline
+                maxLength={1000}
+                style={s.body}
+                placeholder="What happened at the cleanup?"
+                placeholderTextColor="#526d79"
+                value={body.value}
+                onChangeText={body.update}
+              />
+              <Text style={s.counter}>{labels['1356:3016']}</Text>
+            </View>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Field measurements
+            </Text>
+            <Text style={styles.body}>
+              Fill in the readings your team recorded. Leave other fields empty.
+            </Text>
+            <View style={s.grid}>
+              {measurements.map(([id, label, icon]) => (
+                <View key={id} style={s.card}>
+                  <Image accessible={false} source={icon} style={s.metricIcon} contentFit="contain" />
+                  <Text style={s.measureLabel}>{label}</Text>
+                  <TextInput
+                    testID={id}
+                    accessibilityLabel={label}
+                    value={fields[id].value}
+                    onChangeText={fields[id].update}
+                    keyboardType={id === 'recap-participants' ? 'number-pad' : 'decimal-pad'}
+                    style={s.number}
+                    placeholder="—"
+                    placeholderTextColor="#526d79"
+                  />
+                </View>
+              ))}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              testID="1356:344"
+              onPress={actions['1356:344']}
+              style={s.publish}
+            >
+              <Text style={s.publishLabel}>Publish recap</Text>
+            </Pressable>
+          </>
+        ) : (
+          !loading && (
+            <Pressable accessibilityRole="button" onPress={() => c.go('564:290')} style={s.publish}>
+              <Text style={s.publishLabel}>My organized events</Text>
+            </Pressable>
+          )
+        )}
+      </FlowSection>
     </Frame>
   );
 }
+const s = StyleSheet.create({
+  title: {
+    fontSize: 26,
+    lineHeight: 31,
+    fontFamily: 'AfacadFlux_700Bold',
+    color: '#202b31',
+    textAlign: 'center',
+  },
+  subtitle: { fontSize: 15, fontFamily: 'AfacadFlux_400Regular', color: '#506471', textAlign: 'center' },
+  photo: {
+    height: 168,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#3099a8',
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    marginVertical: 5,
+  },
+  photoIcon: { width: 50, height: 44 },
+  photoLabel: { fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold', color: '#08758e' },
+  notes: {
+    borderWidth: 1,
+    borderColor: '#c9dbe2',
+    borderRadius: 13,
+    padding: 12,
+    backgroundColor: '#edfbff',
+  },
+  body: {
+    minHeight: 88,
+    textAlignVertical: 'top',
+    fontSize: 16,
+    fontFamily: 'AfacadFlux_400Regular',
+    color: '#213e51',
+    paddingVertical: 8,
+  },
+  counter: { fontSize: 14, fontFamily: 'AfacadFlux_400Regular', color: '#526d79', textAlign: 'right' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  card: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    minWidth: 115,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#70bbbf',
+    padding: 10,
+    gap: 6,
+    backgroundColor: '#ccf1e5',
+    alignItems: 'center',
+  },
+  metricIcon: { width: 28, height: 28 },
+  measureLabel: {
+    fontSize: 15,
+    textAlign: 'center',
+    fontFamily: 'AfacadFlux_600SemiBold',
+    color: '#315760',
+  },
+  number: {
+    alignSelf: 'stretch',
+    minHeight: 44,
+    textAlign: 'center',
+    borderRadius: 10,
+    padding: 6,
+    backgroundColor: '#fff',
+    fontSize: 17,
+    color: '#203e50',
+    fontFamily: 'AfacadFlux_500Medium',
+  },
+  publish: {
+    borderRadius: 14,
+    minHeight: 50,
+    padding: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#43c4d6',
+    marginVertical: 10,
+  },
+  publishLabel: { fontSize: 18, fontFamily: 'AfacadFlux_700Bold', color: '#093944' },
+});

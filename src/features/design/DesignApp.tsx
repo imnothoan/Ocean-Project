@@ -402,7 +402,7 @@ function Navigation() {
   };
   community(c, data.items, data.profile);
   reports(c, data.reports);
-  events(c, data.events, data.registrations, data.messages, data.checkins, data.recaps);
+  events(c, data.events, data.registrations, data.messages, data.checkins);
   donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth, setNotice);
   review(c, data.reports);

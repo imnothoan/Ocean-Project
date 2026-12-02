@@ -127,6 +127,8 @@ export type EventMessage = {
 };
 
 export type EventRecap = {
+  participant_count?: number | null;
+  restored_area_m2?: number | null;
   total_kg?: number | null;
   recyclable_kg?: number | null;
   photo_path?: string | null;
@@ -483,7 +485,7 @@ export async function sendEventMessage(eventId: string, body: string) {
 export async function createEventRecap(
   eventId: string,
   body: string,
-  extra: Pick<EventRecap, 'total_kg' | 'recyclable_kg' | 'photo_path'> = {},
+  extra: Pick<EventRecap, 'total_kg' | 'recyclable_kg' | 'participant_count' | 'restored_area_m2' | 'photo_path'> = {},
 ) {
   if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
   const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -500,7 +502,7 @@ export async function loadEventRecaps(eventId: string) {
   if (!isSupabaseConfigured) return { data: [] as EventRecap[], error: null };
   return supabase
     .from('event_recaps')
-    .select('id, event_id, author_id, body, created_at')
+    .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path')
     .eq('event_id', eventId)
     .order('created_at', { ascending: false });
 }

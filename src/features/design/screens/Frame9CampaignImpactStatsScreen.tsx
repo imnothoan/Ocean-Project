@@ -5,7 +5,7 @@ import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
 import { RecapPhotos } from '../Impact';
 import { SlidingSheet } from '../SlidingSheet';
-import { latestMeasuredRecaps, weightText } from '../impactMeasurements';
+import { eventRecapReadings, weightText } from '../impactMeasurements';
 
 const filters = ['All events', 'With a recap', 'Awaiting a recap'] as const;
 const icons = {
@@ -35,8 +35,7 @@ export function Frame9CampaignImpactStatsScreen() {
     events.find((e) => e.id === c.values.eventId) ??
     events.find((e) => e.id === data.recaps[0]?.event_id) ??
     events[0];
-  const recap = data.recaps.find((r) => r.event_id === event?.id);
-  const weighed = latestMeasuredRecaps(data.recaps, data.events).find((r) => r.event_id === event?.id);
+  const { latest: recap, weighed, participants, area } = eventRecapReadings(data.recaps, event);
   const metrics = [
     [
       icons.waste,
@@ -48,8 +47,8 @@ export function Frame9CampaignImpactStatsScreen() {
       'Recycled',
       weighed?.recyclable_kg != null ? weightText(weighed.recyclable_kg) + ' kg' : '—',
     ],
-    [icons.volunteers, 'Volunteers', '—'],
-    [icons.area, 'Area restored', '—'],
+    [icons.volunteers, 'Participants counted', participants?.toLocaleString() ?? '—'],
+    [icons.area, 'Area restored', area == null ? '—' : weightText(area) + ' m²'],
     [icons.carbon, 'Estimated CO₂ saved', '—'],
   ] as const;
   return (

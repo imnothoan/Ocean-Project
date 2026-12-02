@@ -197,7 +197,7 @@ async function readProject(session: Session | null, eventId: string, chat: boole
         recaps: readAllById<EventRecap>(() =>
           supabase
             .from('event_recaps')
-            .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,photo_path'),
+            .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path'),
         ).then((rows) => rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))),
         learning: uid
           ? supabase

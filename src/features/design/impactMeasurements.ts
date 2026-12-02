@@ -60,6 +60,42 @@ export function latestMeasuredRecaps(recaps: EventRecap[], events: OceanEvent[],
   }
   return [...latest.values()];
 }
+export function eventRecapReadings(recaps: EventRecap[], event?: OceanEvent) {
+  const recorded = event
+    ? recaps
+        .filter((r) => r.event_id === event.id && r.author_id === event.owner_id)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))
+    : [];
+  const weighed = recorded.find((r) => r.total_kg != null);
+  return {
+    latest: recorded[0],
+    weighed,
+    participants: recorded.find((r) => r.participant_count != null)?.participant_count,
+    area: recorded.find((r) => r.restored_area_m2 != null)?.restored_area_m2,
+  };
+}
+
+export function regionalWeighIns(recaps: EventRecap[], events: OceanEvent[]) {
+  const byId = new Map(events.map((event) => [event.id, event]));
+  return latestMeasuredRecaps(recaps, events).map((recap) => {
+    const event = byId.get(recap.event_id)!;
+    return {
+      location: event.location,
+      metric_date: event.event_date.slice(0, 10),
+      total_kg: Number(recap.total_kg),
+      plastic_kg: 0,
+      organic_kg: 0,
+      other_kg: 0,
+    };
+  });
+}
+
+export function inImpactPeriod(date: string, period: string, currentYear = new Date().getUTCFullYear()) {
+  return (
+    period === 'All time' || Number(date.slice(0, 4)) === currentYear - (period === 'Last year' ? 1 : 0)
+  );
+}
+
 export const weightText = (n: number) => n.toLocaleString('en', { maximumFractionDigits: 2 });
 
 export function wasteBreakdown(rows: ImpactMetric[]) {

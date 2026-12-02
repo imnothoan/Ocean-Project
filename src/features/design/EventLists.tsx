@@ -222,7 +222,7 @@ export function EventRecapMemories() {
   const checked = data.checkins.some((r) => r.event_id === eventId);
   const recaps = data.recaps.filter((r) => r.event_id === eventId);
   return (
-    <FlowSection top={603}>
+    <>
       <Text style={[styles.heading, { textAlign: 'center' }]}>Some memories…</Text>
       {recaps.map((r) => (
         <View key={r.id} style={{ gap: 10 }}>
@@ -245,6 +245,6 @@ export function EventRecapMemories() {
           <SmallButton label="Add feedback" onPress={() => c.go('258:1500')} />
         </View>
       )}
-    </FlowSection>
+    </>
   );
 }

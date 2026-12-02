@@ -1,6 +1,7 @@
 import { coastlineAreas } from '../src/features/design/coastlineAreas';
 import { describe, expect, it } from 'vitest';
 import {
+  eventRecapReadings,
   latestMeasuredRecaps,
   monthlyTrends,
   wasteBreakdown,
@@ -54,6 +55,19 @@ describe('measured impact charts', () => {
     expect(latestMeasuredRecaps(rows, [past], +now).map((r) => r.total_kg)).toEqual([3]);
     expect(latestMeasuredRecaps(rows, [{ ...past, event_date: '2027-10-01' }], +now)).toEqual([]);
   });
+});
+
+it('keeps measured zeroes and earlier organizer readings after a text-only recap', () => {
+  const event = { id: 'event', owner_id: 'organizer' } as OceanEvent;
+  const row = { event_id: event.id, author_id: event.owner_id, created_at: '2026-08-11' };
+  const recaps = [
+    { ...row, id: '2', participant_count: 0, restored_area_m2: 12.5 },
+    { ...row, id: '1', total_kg: 4, recyclable_kg: 1, participant_count: 5 },
+    { ...row, id: '3', body: 'Follow-up note' },
+    { ...row, id: '4', author_id: 'someone-else', participant_count: 30 },
+  ] as EventRecap[];
+  const result = eventRecapReadings(recaps, event);
+  expect([result.latest?.id, result.weighed?.total_kg, result.participants, result.area]).toEqual(['3', 4, 0, 12.5]);
 });
 
 it('shows named shoreline research without crediting it as a community cleanup or exposing another report', () => {

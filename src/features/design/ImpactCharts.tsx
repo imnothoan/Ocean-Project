@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
-import type { ImpactMetric } from '../../lib/supabase';
 import { FlowSection, useLiveData } from './live';
 import {
-  latestMeasuredRecaps,
+  regionalWeighIns,
+  inImpactPeriod,
   monthlyTrends,
   periods,
   wasteBreakdown,
@@ -208,24 +208,10 @@ export function WasteComposition() {
   const [region, setRegion] = useState(c.values.impactArea || '');
   const [menu, setMenu] = useState<'region' | 'period' | null>(null);
   const [selected, setSelected] = useState('');
-  const year = new Date().getUTCFullYear();
-  const byId = new Map(data.events.map((e) => [e.id, e]));
-  const recaps = latestMeasuredRecaps(data.recaps, data.events);
-  const areas = [...new Set(recaps.map((r) => byId.get(r.event_id)!.location))].sort();
-  const local: ImpactMetric[] = recaps
-    .filter((r) => byId.get(r.event_id)?.location === region)
-    .map((r) => ({
-      metric_date: byId.get(r.event_id)!.event_date.slice(0, 10),
-      total_kg: Number(r.total_kg),
-      plastic_kg: 0,
-      organic_kg: 0,
-      other_kg: 0,
-    }));
-  const rows = (region ? local : data.metrics).filter(
-    (m) =>
-      period === 'All time' ||
-      Number(m.metric_date.slice(0, 4)) === year - (period === 'Last year' ? 1 : 0),
-  );
+  const local = regionalWeighIns(data.recaps, data.events);
+  const areas = [...new Set(local.map(row => row.location))].sort();
+  const rows = (region ? local.filter(row => row.location === region) : data.metrics)
+    .filter(row => inImpactPeriod(row.metric_date, period));
   const { categories, total } = wasteBreakdown(rows);
   const current = categories.find((item) => item.name === selected);
   const sum = categories.reduce((n, c) => n + c.kg, 0);

@@ -113,6 +113,12 @@ def check(browser, url, width):
         ]:
             reviewer.get_by_test_id(opening).last.click()
             screen(reviewer, dest)
+            if dest == '292:4198':
+                button(reviewer, 'All time').click()
+                button(reviewer, 'Last year').click()
+                expect(reviewer.get_by_text('No weights recorded for this selection.')).to_be_visible()
+                button(reviewer, 'All locations').click()
+                button(reviewer, 'Close').click()
             reviewer.get_by_test_id(back).last.click()
         reviewer.get_by_test_id('727:455').last.click()
         screen(reviewer, '605:523')
