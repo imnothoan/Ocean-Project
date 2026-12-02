@@ -53,9 +53,12 @@ appId: host.exp.Exponent
 - tapOn: "Clear filters"
 - tapOn: "Profile"
 - scrollUntilVisible:
-    element: ".*Volunteering.*"
+    element:
+      id: "profile-volunteer"
     direction: DOWN
-- tapOn: ".*Volunteering.*"
+    centerElement: true
+- tapOn:
+    id: "profile-volunteer"
 - assertVisible:
     id: "frame-1358:343"
 - tapOn: ".*Become a volunteer.*"

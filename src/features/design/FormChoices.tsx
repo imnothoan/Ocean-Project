@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
 
 const interests = [
@@ -86,12 +86,7 @@ export function ProfileInterests() {
 export function PostTopics() {
   const { c } = useLiveData();
   return (
-    <ScrollView
-      horizontal
-      keyboardShouldPersistTaps="handled"
-      showsHorizontalScrollIndicator
-      contentContainerStyle={s.rail}
-    >
+    <View accessibilityRole="radiogroup" accessibilityLabel="Post topic" style={s.wrap}>
       {topics.map(([id, label]) => (
         <Chip
           key={id}
@@ -102,15 +97,14 @@ export function PostTopics() {
           choose={() => c.setValue('topic', label)}
         />
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  rail: { alignItems: 'center', columnGap: 7, paddingRight: 4 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#edfbff',

@@ -61,9 +61,22 @@ appId: host.exp.Exponent
 - tapOn:
     id: "115:451"
 - inputText: "Wildlife notes from the coast"
-- hideKeyboard
+- tapOn:
+    id: "post-finish-writing"
 - tapOn:
     id: "115:475"
+- scrollUntilVisible:
+    element:
+      id: "115:486"
+    direction: DOWN
+- tapOn:
+    id: "115:486"
+- inputText: "Coastal path"
+- pressKey: Enter
+- tapOn:
+    id: "115:494"
+- inputText: "Shoreline team"
+- pressKey: Enter
 - scrollUntilVisible:
     element:
       id: "115:502"

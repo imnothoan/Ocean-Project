@@ -336,12 +336,12 @@ export function PhoneTabPage({
     >
       {scroll ? (
         <ScrollView
-          style={{ width, flex: 1 }}
+          style={{ width, flex: 1, marginBottom: keyboard ? 0 : clearance }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingHorizontal: 20,
             paddingTop: 10,
-            paddingBottom: keyboard ? 12 : clearance,
+            paddingBottom: 12,
             gap: 14,
           }}
         >
@@ -460,14 +460,14 @@ export function Frame({
     >
       <ScrollView
         key={id}
-        style={{ width: width * scale, flex: 1 }}
+        style={{ width: width * scale, flex: 1, marginBottom: footer && !keyboardOpen ? clearance : 0 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           minHeight:
             Math.max(0, (bodyEnd - offset) * scale) +
-            (logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom),
-          paddingBottom: footer && !keyboardOpen ? clearance : logo || keyboardOpen ? 0 : insets.bottom,
+            (logo || keyboardOpen || footer ? 0 : insets.bottom),
+          paddingBottom: footer ? 12 : logo || keyboardOpen ? 0 : insets.bottom,
         }}
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
