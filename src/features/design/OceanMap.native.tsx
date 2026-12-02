@@ -3,7 +3,7 @@ import MapView, { Marker, Circle } from 'react-native-maps';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'react-native';
 import { pinArtwork } from './pinArtwork';
-import { clusterPlaces } from './mapClusters';
+import { clusterPlaces, neighborhoodRegion } from './mapClusters';
 import type { MapViewProps } from './mapViewTypes';
 
 export default function OceanMap({
@@ -38,9 +38,9 @@ export default function OceanMap({
       return;
     }
     const points = latest.current.map((p) => p.coordinate);
-    if (points.length === 1)
-      ref.current?.animateToRegion({ ...points[0], latitudeDelta: 0.025, longitudeDelta: 0.025 }, 200);
-    if (points.length > 1)
+    const neighborhood = neighborhoodRegion(points);
+    if (neighborhood) ref.current?.animateToRegion(neighborhood, 200);
+    else if (points.length > 1)
       ref.current?.fitToCoordinates(points, {
         animated: false,
         edgePadding: { top: 65, left: 28, right: 62, bottom: 50 },

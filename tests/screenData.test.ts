@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { latestVolunteerBirthday, localDateKey, parseLocalDate, eventStart, calendarMonth } from '../src/features/design/eventDates';
 import { upcomingEvents } from '../src/features/design/eventFilters';
-import { clusterPlaces } from '../src/features/design/mapClusters';
+import { clusterPlaces, neighborhoodRegion } from '../src/features/design/mapClusters';
 import { badges, badgeProgress } from '../src/features/design/badges';
 import { dayStreak, levelFor } from '../src/features/design/activity';
 import { mapItems } from '../src/features/design/mapResults';
@@ -44,6 +44,13 @@ describe('screen data', () => {
     const places=[0,0.001,2].map((delta,i)=>({id:String(i),title:String(i),coordinate:{latitude:0,longitude:delta}}));
     expect(clusterPlaces(places,0.16).map(c=>c.members.length)).toEqual([2,1]);
     expect(clusterPlaces(places,0.001).length).toBe(3);
+  });
+  it('keeps the surrounding map visible for overlapping reports, including at the date line', () => {
+    const first = { latitude: 16.06, longitude: 179.999 };
+    expect(neighborhoodRegion([first, first])?.longitudeDelta).toBe(0.025);
+    expect(neighborhoodRegion([first, { latitude: 16.061, longitude: -179.999 }])).toBeDefined();
+    expect(neighborhoodRegion([first, { latitude: 17, longitude: 179.99 }])).toBeUndefined();
+    expect(neighborhoodRegion([])).toBeUndefined();
   });
   it('groups calendar events by the selected local day and month', () => {
     const event = (id: string, date: string): OceanEvent => ({

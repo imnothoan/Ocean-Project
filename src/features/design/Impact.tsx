@@ -315,6 +315,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
     Object.assign(b.labels, {
       '292:4209': 'All locations',
       '292:4212': 'All time',
+      '292:4217': 'Waste weight',
       '292:4222': 'Open reports',
       '292:4227': 'Resolved',
       '292:4232': 'Reported locations',

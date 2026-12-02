@@ -156,5 +156,6 @@ xcrun simctl ui "$device" content_size accessibility-medium
 native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
 if [[ -f "$artifacts/screens.xml" ]]; then
   python3 "$repo/tests/ios/coverage.py" "$artifacts" || status=1
+  python3 "$repo/tests/ios/density_capture.py" "$artifacts" || status=1
 fi
 exit "$status"

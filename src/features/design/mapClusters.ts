@@ -1,4 +1,21 @@
 import type { Place } from './mapViewTypes';
+import type { Coordinates } from './reportLocation';
+
+// Fitting coincident pins makes MapKit zoom to a few metres and a density circle fills the map.
+export function neighborhoodRegion(points: Coordinates[]) {
+  const first = points[0];
+  if (!first) return undefined;
+  const delta = 0.025;
+  for (const point of points) {
+    const longitude = Math.abs(point.longitude - first.longitude);
+    if (
+      Math.abs(point.latitude - first.latitude) > delta / 4 ||
+      Math.min(longitude, 360 - longitude) > delta / 4
+    )
+      return undefined;
+  }
+  return { ...first, latitudeDelta: delta, longitudeDelta: delta };
+}
 
 export function clusterPlaces(places: Place[], longitudeDelta: number) {
   const cell = Math.max(
