@@ -123,7 +123,11 @@ native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" ||
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
   fresh="phone-$(uuidgen | cut -c1-12 | tr '[:upper:]' '[:lower:]')@example.invalid"
-  native_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD" --test-output-dir "$artifacts" "$repo/tests/ios/signup.yaml" || status=1
+  if native_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD" --test-output-dir "$artifacts" "$repo/tests/ios/signup.yaml"; then
+    QA_NEW_EMAIL="$fresh" python3 "$repo/tests/ios/backend/member_choices.py" || status=1
+  else
+    status=1
+  fi
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
     native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
     native_flow areas --test-output-dir "$artifacts" "$repo/tests/ios/areas.yaml" || status=1

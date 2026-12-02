@@ -32,6 +32,48 @@ appId: host.exp.Exponent
       id: "frame-666:4366"
     timeout: 60000
 - takeScreenshot: direct-signup-member
+- tapOn:
+    id: "666:4384"
+- eraseText: 100
+- inputText: "Coastal volunteer"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "666:4402"
+    direction: DOWN
+- tapOn:
+    id: "666:4402"
+- tapOn:
+    id: "666:4404"
+- scrollUntilVisible:
+    element:
+      id: "666:4411"
+    direction: DOWN
+- takeScreenshot: profile-interests
+- tapOn:
+    id: "666:4411"
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:3592"
+    timeout: 30000
+- openLink: "exp://127.0.0.1:8081/--/frame/115-422"
+- tapOn:
+    id: "115:451"
+- inputText: "Wildlife notes from the coast"
+- hideKeyboard
+- tapOn:
+    id: "115:475"
+- scrollUntilVisible:
+    element:
+      id: "115:502"
+    direction: DOWN
+- takeScreenshot: post-topic
+- tapOn:
+    id: "115:502"
+- extendedWaitUntil:
+    visible:
+      id: "frame-101:2769"
+    timeout: 30000
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
 - tapOn: "Sign out"
 - extendedWaitUntil:

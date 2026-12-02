@@ -1,11 +1,12 @@
 import { coastlineAreas } from './coastlineAreas';
 import { weightText } from './impactMeasurements';
 import { Text, View } from 'react-native';
+import { SlidingSheet } from './SlidingSheet';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { Image } from 'expo-image';
 import Svg, { Circle } from 'react-native-svg';
 import { eventPhotoUrl } from './eventPhotos';
-import { action, field, type Controller } from './workflow';
+import { action, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
 import { levelFor } from './activity';
 import { matchesQuery } from './communityView';
@@ -74,7 +75,7 @@ function CompositionChart({ shares }: { shares: number[] }) {
   );
 }
 
-function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string | null }) {
+export function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string | null }) {
   const photos = [
     [cover, 'Event cover'],
     [recap, 'Recap photo'],
@@ -110,23 +111,30 @@ function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string |
   );
 }
 
-export function AreaList({ overview = false }: { overview?: boolean }) {
+export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: () => void }) {
   const { c, data, loading } = useLiveData();
+  const filter = c.values.areaFilter || 'All locations';
+  const options = ['All locations', 'With reports', 'With measured waste', 'Research sites'];
   const areas = coastlineAreas(data)
-    .filter((a) => matchesQuery(c.values.areaQuery || '', a.location))
+    .filter((a) => matchesQuery(c.values.areaQuery || '', a.location) &&
+      (filter === 'With reports' ? a.reports > 0 : filter === 'With measured waste' ? a.measured > 0 :
+        filter === 'Research sites' ? a.references.length > 0 : true))
     .sort((a, b) => (c.values.areaSort === 'recovered' ? b.kg - a.kg : b.reports - a.reports));
   const pick = (location: string) => {
     c.setValue('area', location);
     c.go('311:942');
   };
   return (
-    <FlowSection top={overview ? 139 : 250}>
-      {overview && (
-        <View style={{ height: 260, borderRadius: 16, overflow: 'hidden' }}>
-          <AreaMap />
-        </View>
+    <View style={{ gap: 8 }}>
+      {filterOpen && (
+        <SlidingSheet id="area-ranking-filter" title="Filter coastlines" edge="bottom" onClose={close}>
+          {(dismiss) => options.map((label) => (
+            <SmallButton key={label} label={label} selected={label === filter}
+              onPress={() => dismiss(() => c.setValue('areaFilter', label))} />
+          ))}
+        </SlidingSheet>
       )}
-      <Text style={styles.heading}>{overview ? 'Reported locations' : 'Coastlines'}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>{filter === 'All locations' ? 'Coastlines' : filter}</Text>
       {areas.map((a) => (
         <ListRow
           key={a.location}
@@ -138,7 +146,7 @@ export function AreaList({ overview = false }: { overview?: boolean }) {
       {!areas.length && (
         <Text style={styles.body}>{loading ? 'Loading locations…' : 'No locations match.'}</Text>
       )}
-    </FlowSection>
+    </View>
   );
 }
 export function AdminOverview() {
@@ -173,7 +181,7 @@ export function AdminOverview() {
       />
       <ListRow
         title="Waste collected"
-        description={t.total + ' kg recorded'}
+        description={data.metrics.length ? weightText(t.total) + ' kg recorded' : 'No weight recorded'}
         onPress={() => c.go('292:4198')}
       />
       <Text style={styles.heading}>Recent activity</Text>
@@ -216,7 +224,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
     Object.assign(b.labels, {
       '311:4347': 'Coastlines',
       '311:4348': String(areas.length),
-      '311:4353': total.total + ' kg',
+      '311:4353': data.metrics.length ? weightText(total.total) + ' kg' : '—',
       '311:4358': String(data.events.length),
       '311:501': 'Latest activities',
     });
@@ -266,29 +274,6 @@ export function impactBindings(c: Controller, data: ProjectData) {
       });
     });
   }
-  if (id === '311:579') {
-    field(c, '311:688', 'areaQuery', 'Search coastlines');
-    b.labels['311:583'] = 'Most reports';
-    b.labels['311:584'] = 'Waste collected';
-    action(c, ['311:583'], () => c.setValue('areaSort', 'reports'));
-    action(c, ['311:584'], () => c.setValue('areaSort', 'recovered'));
-  }
-  if (id === '311:1159') {
-    const r = v.eventId ? data.recaps.find(row => row.event_id === v.eventId) : data.recaps[0];
-    const event = data.events.find(e => e.id === (v.eventId || r?.event_id));
-    b.replacements['323:5664'] = <RecapPhotos cover={event?.cover_path} recap={r?.photo_path} />;
-    Object.assign(b.labels, {
-      '311:1162': r ? 'Recorded' : 'Awaiting recap',
-      '311:1166': event?.title || 'Event impact',
-      '323:5684': r?.total_kg != null ? r.total_kg + ' kg' : '—',
-      '323:5690': r?.recyclable_kg != null ? r.recyclable_kg + ' kg' : '—',
-      '323:5676': '—',
-      '323:5697': '—',
-      '323:5739': '—',
-      '311:1183': 'Event recap',
-      '311:1184': r?.body || 'No recap has been recorded.',
-    });
-  }
   if (id === '311:1280') {
     const own = data.reports.filter((r) => r.owner_id === c.user?.id);
     const wildlife = own.filter((r) => r.category === 'animal');
@@ -335,8 +320,8 @@ export function impactBindings(c: Controller, data: ProjectData) {
       '292:4232': 'Reported locations',
       '292:4243': 'Visible reports with coordinates',
       '292:4244': '',
-      '292:4218': total.total + ' kg',
-      '292:4219': 'Recorded',
+      '292:4218': data.metrics.length ? weightText(total.total) + ' kg' : '—',
+      '292:4219': data.metrics.length ? 'Recorded' : 'No weights yet',
       '292:4223': String(pending),
       '292:4228': String(data.reports.filter((r) => r.status === 'resolved').length),
       '292:4229': data.reports.length + ' reports',

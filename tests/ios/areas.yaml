@@ -20,3 +20,17 @@ appId: host.exp.Exponent
 - tapOn: "Nam Ô beach"
 - assertVisible: "Overview"
 - takeScreenshot: flow-311-869
+- openLink: "exp://127.0.0.1:8081/--/frame/311-579"
+- tapOn: "Filter coastlines"
+- tapOn: "Research sites"
+- assertVisible: "Research sites"
+- takeScreenshot: flow-311-579
+- openLink: "exp://127.0.0.1:8081/--/frame/311-1159"
+- tapOn:
+    id: "311:1166"
+- tapOn: "Coast survey practice"
+- tapOn:
+    id: "311:1162"
+- tapOn: "Awaiting a recap"
+- assertVisible: "The organizer has not published a recap yet."
+- takeScreenshot: flow-311-1159

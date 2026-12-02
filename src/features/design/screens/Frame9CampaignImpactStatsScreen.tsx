@@ -1,46 +1,237 @@
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { FlowSection, SmallButton, useLiveData } from '../live';
+import { RecapPhotos } from '../Impact';
+import { SlidingSheet } from '../SlidingSheet';
+import { latestMeasuredRecaps, weightText } from '../impactMeasurements';
+
+const filters = ['All events', 'With a recap', 'Awaiting a recap'] as const;
+const icons = {
+  event: require('../../../../assets/figma/mobile/4899e.svg'),
+  status: require('../../../../assets/figma/mobile/9d1ca.svg'),
+  chevron: require('../../../../assets/figma/mobile/4abfc.svg'),
+  waste: require('../../../../assets/figma/mobile/940df.svg'),
+  recycled: require('../../../../assets/figma/mobile/5d788.svg'),
+  area: require('../../../../assets/figma/mobile/61238.svg'),
+  volunteers: require('../../../../assets/figma/mobile/6534c.svg'),
+  carbon: require('../../../../assets/figma/mobile/093d0.svg'),
+};
+type Filter = (typeof filters)[number];
 
 // Figma 311:1159 · Frame 9 - Campaign Impact Stats
 export function Frame9CampaignImpactStatsScreen() {
+  const { c, data, loading } = useLiveData();
+  const [picker, setPicker] = useState<'event' | 'status'>();
+  const [filter, setFilter] = useState<Filter>('All events');
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width / fontScale < 360;
+  const recorded = new Set(data.recaps.map((r) => r.event_id));
+  const events = data.events.filter(
+    (e) => filter === 'All events' || recorded.has(e.id) === (filter === 'With a recap'),
+  );
+  const event =
+    events.find((e) => e.id === c.values.eventId) ??
+    events.find((e) => e.id === data.recaps[0]?.event_id) ??
+    events[0];
+  const recap = data.recaps.find((r) => r.event_id === event?.id);
+  const weighed = latestMeasuredRecaps(data.recaps, data.events).find((r) => r.event_id === event?.id);
+  const metrics = [
+    [
+      icons.waste,
+      'Waste collected',
+      weighed?.total_kg != null ? weightText(weighed.total_kg) + ' kg' : '—',
+    ],
+    [
+      icons.recycled,
+      'Recycled',
+      weighed?.recyclable_kg != null ? weightText(weighed.recyclable_kg) + ' kg' : '—',
+    ],
+    [icons.volunteers, 'Volunteers', '—'],
+    [icons.area, 'Area restored', '—'],
+    [icons.carbon, 'Estimated CO₂ saved', '—'],
+  ] as const;
   return (
-    <Frame id="311:1159" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="323:5737" box={[107, 661, 1, 32]} fill={"#c9d5de"} />
-      <Copy node="323:5739" box={[116, 654, 77, 20]} text={"3,2 Tons CO2"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="323:5740" box={[116, 679, 102, 16]} text={"Estimated CO2 Saved"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="323:5741" box={[48, 652, 50, 50]} source={require('../../../../assets/figma/mobile/38a84.svg')} />
-      <Artwork node="323:5742" box={[63, 667, 20, 20]} source={require('../../../../assets/figma/mobile/093d0.svg')} />
-      <Artwork node="323:5774" box={[49, 658, 48, 34]} source={require('../../../../assets/figma/mobile/48b8b.svg')} />
-      <Surface node="323:5686" box={[203, 566, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="323:5687" box={[247, 607, 50, 19]} text={"Recycled"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="323:5690" box={[247, 579, 27, 20]} text={"65%"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="323:5734" box={[208, 576, 32, 32]} source={require('../../../../assets/figma/mobile/5d788.svg')} />
-      <Surface node="323:5672" box={[33, 566, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="323:5673" box={[77, 607, 58, 19]} text={"Volunteers"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="323:5676" box={[77, 579, 24, 20]} text={"150"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="323:5732" box={[38, 579, 32, 25]} source={require('../../../../assets/figma/mobile/6534c.svg')} />
-      <Surface node="323:5693" box={[203, 484, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="323:5694" box={[247, 525, 78, 19]} text={"Area Restored"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="323:5697" box={[247, 497, 45, 20]} text={"1,5 km2"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="323:5730" box={[208, 498, 32, 29]} source={require('../../../../assets/figma/mobile/61238.svg')} />
-      <Surface node="323:5679" box={[33, 484, 159, 71]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Artwork node="323:5680" box={[38, 493, 32, 32]} source={require('../../../../assets/figma/mobile/940df.svg')} />
-      <Copy node="323:5681" box={[77, 525, 91, 19]} text={"Waste Collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="323:5684" box={[77, 497, 49, 20]} text={"2,4 Tons"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="323:5664" box={[24, 234, 345, 187]} radius={10} />
-      <Copy node="311:1183" box={[31, 196, 164, 27]} text={"Before - After Impact"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#2b2b2b","textAlign":"left"}} />
-      <Copy node="311:1184" box={[108, 432, 178, 21]} text={"88PL → 32PL : -56 PL Points"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#091727","textAlign":"left"}} />
-      <Surface node="311:1161" box={[211, 132, 160, 36]} fill={"#ffffff"} radius={20} stroke={[1,"rgba(201,213,222,0.4)"]} />
-      <Copy node="311:1162" box={[259, 140, 63, 19]} text={"Completed"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="311:1163" box={[349, 147, 10.54, 6.25]} source={require('../../../../assets/figma/mobile/4abfc.svg')} />
-      <Artwork node="311:1179" box={[222, 138, 24, 24]} source={require('../../../../assets/figma/mobile/9d1ca.svg')} />
-      <Surface node="311:1165" box={[22, 132, 160, 36]} fill={"#ffffff"} radius={20} stroke={[1,"rgba(201,213,222,0.4)"]} />
-      <Copy node="311:1166" box={[64, 140, 76, 19]} text={"Xanh Sai Gon"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="311:1167" box={[155, 147, 10.54, 6.25]} source={require('../../../../assets/figma/mobile/4abfc.svg')} />
-      <Artwork node="362:6272" box={[35, 139, 20, 20]} source={require('../../../../assets/figma/mobile/4899e.svg')} />
-      <Surface node="311:1255" box={[107, 69, 180, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="311:1256" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/9e88c.svg')} />
-      <Copy node="311:1259" box={[126, 77, 143, 26]} text={"Campaign Impact"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":20,"lineHeight":25.4,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="311:1256" box={[23, 69, 43, 43]} to="back" label={"Back"} />
+    <Frame id="311:1159" width={393} height={852} background="#fff">
+      <Surface node="311:1255" box={[107, 69, 180, 43]} fill="#a5e0f2" radius={20} />
+      <Artwork
+        node="311:1256"
+        box={[23, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/9e88c.svg')}
+      />
+      <Copy
+        node="311:1259"
+        box={[116, 77, 162, 26]}
+        text="Campaign Impact"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_600SemiBold',
+          fontSize: 20,
+          lineHeight: 25.4,
+          color: '#3f596b',
+          textAlign: 'center',
+        }}
+      />
+      <Link node="311:1256" box={[23, 69, 43, 43]} to="back" label="Back" />
+      <FlowSection top={132}>
+        <View style={[s.controls, stacked && s.vertical]}>
+          {(
+            [
+              ['event', '311:1166', icons.event, 'Choose event', event?.title || 'Choose event'],
+              ['status', '311:1162', icons.status, 'Filter recap status', filter],
+            ] as const
+          ).map(([key, node, icon, label, value]) => (
+            <Pressable
+              key={key}
+              testID={node}
+              accessibilityRole="button"
+              accessibilityLabel={label + ', ' + value}
+              onPress={() => setPicker(key)}
+              style={[s.picker, stacked && s.full]}
+            >
+              <Image source={icon} accessible={false} style={s.icon} />
+              <Text style={[s.body, s.grow]}>{value}</Text>
+              <Image source={icons.chevron} accessible={false} contentFit="contain" style={s.chevron} />
+            </Pressable>
+          ))}
+        </View>
+        {event ? (
+          <>
+            <Text accessibilityRole="header" style={s.heading}>
+              {event.title}
+            </Text>
+            <Text style={s.body}>
+              {[event.location, new Date(event.event_date).toLocaleDateString()]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            <View style={s.photos}>
+              <RecapPhotos cover={event.cover_path} recap={recap?.photo_path} />
+            </View>
+            <Text style={s.heading}>Event recap</Text>
+            <Text style={s.body}>{recap?.body || 'The organizer has not published a recap yet.'}</Text>
+            <Text style={s.heading}>Event impact</Text>
+            {weighed && (
+              <Text style={s.body}>
+                Weight recorded on {new Date(weighed.created_at).toLocaleDateString()}.
+              </Text>
+            )}
+            <View style={s.grid}>
+              {metrics.map(([icon, label, value]) => (
+                <View key={label} style={[s.metric, (stacked || icon === icons.carbon) && s.wide]}>
+                  <Image source={icon} accessible={false} contentFit="contain" style={s.metricIcon} />
+                  <View style={s.grow}>
+                    <Text style={s.number}>{value}</Text>
+                    <Text style={s.body}>{label}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <Text style={s.body}>A dash marks a measurement that has not been reported.</Text>
+            <SmallButton
+              label="Event details"
+              onPress={() => {
+                c.setValue('eventId', event.id);
+                c.go('258:735');
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <Text style={s.body}>
+              {loading
+                ? 'Loading events…'
+                : filter === 'All events'
+                  ? 'No public events yet.'
+                  : 'No events match this status.'}
+            </Text>
+            {filter !== 'All events' && (
+              <SmallButton label="Show all events" onPress={() => setFilter('All events')} />
+            )}
+            <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+          </>
+        )}
+        {picker && (
+          <SlidingSheet
+            id="campaign-impact-picker"
+            title={picker === 'event' ? 'Choose event' : 'Recap status'}
+            edge="bottom"
+            onClose={() => setPicker(undefined)}
+          >
+            {(dismiss) =>
+              picker === 'event' ? (
+                events.length ? (
+                  events.map((e) => (
+                    <SmallButton
+                      key={e.id}
+                      label={e.title}
+                      selected={event?.id === e.id}
+                      onPress={() => dismiss(() => c.setValue('eventId', e.id))}
+                    />
+                  ))
+                ) : (
+                  <Text style={s.body}>No events match this status.</Text>
+                )
+              ) : (
+                filters.map((value) => (
+                  <SmallButton
+                    key={value}
+                    label={value}
+                    selected={filter === value}
+                    onPress={() => dismiss(() => setFilter(value))}
+                  />
+                ))
+              )
+            }
+          </SlidingSheet>
+        )}
+      </FlowSection>
     </Frame>
   );
 }
+const s = StyleSheet.create({
+  controls: { flexDirection: 'row', alignItems: 'stretch', gap: 8 },
+  vertical: { flexDirection: 'column' },
+  full: { flex: 0 },
+  grow: { flex: 1, minWidth: 0 },
+  picker: {
+    flex: 1,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#c9d5de',
+    borderRadius: 20,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  icon: { width: 20, height: 20 },
+  chevron: { width: 11, height: 7 },
+  heading: { fontFamily: 'AfacadFlux_700Bold', color: '#2b2b2b', fontSize: 20, marginTop: 6 },
+  body: { fontFamily: 'AfacadFlux_400Regular', color: '#3f596b', fontSize: 15, lineHeight: 20 },
+  photos: {
+    height: 187,
+    marginVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#edfbff',
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metric: {
+    flexBasis: '46%',
+    flexGrow: 1,
+    minHeight: 71,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#c9d5de',
+    borderRadius: 10,
+    backgroundColor: '#edfbff',
+    gap: 8,
+  },
+  wide: { flexBasis: '100%' },
+  metricIcon: { width: 26, height: 28 },
+  number: { fontFamily: 'AfacadFlux_600SemiBold', color: '#091727', fontSize: 18 },
+});
