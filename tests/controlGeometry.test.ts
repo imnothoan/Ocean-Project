@@ -30,3 +30,17 @@ describe('native controls in ungrouped Figma frames',()=>{
       .toEqual([]);
   });
 });
+
+it('keeps captions legible on narrow phones and honors larger text settings', async () => {
+  const { phoneTextMetrics } = await import('../src/features/design/controlGeometry');
+  expect(phoneTextMetrics(10, 12, 320 / 393, 1, false).size).toBe(14);
+  expect(phoneTextMetrics(13, 15, 1, 1, true).size).toBe(16);
+  expect(phoneTextMetrics(12, 15, 1, 1.4, false).line).toBeGreaterThan(22);
+  const caption: ControlLayer = { node: 'caption', role: 'copy', box: [20, 82, 45, 13], font: 10 };
+  const next: ControlLayer = { node: 'next', role: 'copy', box: [20, 123, 250, 19] };
+  const icon: ControlLayer = { node: 'icon', role: 'shape', box: [128, 80, 20, 19] };
+  const slot = textSlots([caption, next, icon], 393, {}).caption;
+  expect(slot[0] + slot[2]).toBeLessThan(128);
+  expect(slot[3]).toBeGreaterThan(28);
+  expect(slot[1] + slot[3]).toBeLessThan(123);
+});

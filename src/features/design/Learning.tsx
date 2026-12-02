@@ -120,15 +120,15 @@ export function MonthlyChart() {
           key={i}
           style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}
         >
-          <Text style={{ fontSize: 8, color: '#37586b' }}>{points || ''}</Text>
+          <Text style={{ fontSize: 13, fontVariant: ['tabular-nums'], color: '#37586b' }}>{points || ''}</Text>
           <View
             style={{
-              height: ((points / max) * 75 + '%') as `${number}%`,
+              height: ((points / max) * 61 + '%') as `${number}%`,
               width: '70%',
               backgroundColor: '#43c4d6',
             }}
           />
-          <Text style={{ fontSize: 10, color: '#37586b' }}>{i + 1}</Text>
+          <Text style={{ fontSize: 13, color: '#37586b' }}>{i + 1}</Text>
         </View>
       ))}
     </View>

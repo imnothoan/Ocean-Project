@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -47,6 +47,10 @@ type FrameId = keyof typeof frames;
 function isFrame(id: string): id is FrameId {
   return Object.prototype.hasOwnProperty.call(frames, id);
 }
+import { PhoneTabScenes } from './PhoneTabScenes';
+import { OceanTabBar } from './OceanTabBar';
+import { useKeyboardOpen } from './components';
+
 const tabs = new Set(['101:2769', '258:426', '230:1093', '403:2759', '666:3592']);
 const guarded = new Set([
   '1335:4347',
@@ -123,6 +127,7 @@ function Navigation() {
   const id = base ?? route;
   const Overlay = base ? frames[route] : null;
   const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
   const [auth, setAuth] = useState(false);
@@ -140,7 +145,8 @@ function Navigation() {
     values.eventId || '',
     id === '258:1078',
     restored,
-    !intro.includes(id) && !['403:2759','292:3681','403:2866','562:828','403:3026','311:1093'].includes(id),
+    !intro.includes(id) &&
+      !['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id),
   );
   useEffect(() => {
     if (
@@ -183,8 +189,8 @@ function Navigation() {
         const start = old.lastIndexOf(base);
         return start >= 0 ? [...old.slice(0, start + 1), to] : [base, to];
       }
-      if (tabs.has(to)) return [to];
       if (old[old.length - 1] === to) return old;
+      if (tabs.has(to)) return [to];
       const index = old.lastIndexOf(to);
       return index >= 0 ? old.slice(0, index + 1) : [...old, to];
     });
@@ -268,9 +274,8 @@ function Navigation() {
   const introIndex = intro.indexOf(id);
   useEffect(() => {
     if (introIndex < 0 || !loaded || !restored || auth) return;
-    const advance = () => setStack(old =>
-      old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old
-    );
+    const advance = () =>
+      setStack((old) => (old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old));
     if (introIndex > 0 && paintedLogo !== id) {
       // Offline artwork must never keep a member on the opening screen.
       const fallback = setTimeout(advance, 1800);
@@ -437,37 +442,43 @@ function Navigation() {
   const campaignMissing =
     ['1581:1458', '1581:1601', '1581:1655', '1581:1711'].includes(id) &&
     !data.campaigns.some((row) => row.id === values.campaignId);
+  const withData = (child: ReactNode) => (
+    <Interaction.Provider value={c.binding}>
+      <LiveData.Provider value={{ c, data, loading }}>
+        <CommunityProvider controller={c} items={data.items} profile={data.profile}>
+          {child}
+        </CommunityProvider>
+      </LiveData.Provider>
+    </Interaction.Provider>
+  );
+  const screen = campaignMissing ? (
+    <Frame id={id} width={393} height={852} background="#fff">
+      <FlowSection top={80}>
+        <Text style={styles.title}>{loading ? 'Loading campaign…' : 'Choose a published campaign'}</Text>
+        <SmallButton label="Browse campaigns" onPress={() => go('1581:1359')} />
+        <SmallButton label="Back" onPress={back} />
+      </FlowSection>
+    </Frame>
+  ) : id === '258:614' ? (
+    <EventCalendarScreen
+      events={data.events}
+      onSelectEvent={(eventId) => {
+        setValue('eventId', eventId);
+        go('258:735');
+      }}
+    />
+  ) : (
+    <StartupPaint.Provider value={setPaintedLogo}>
+      <Screen />
+    </StartupPaint.Provider>
+  );
+  const isTab = tabs.has(id);
   return (
     <View style={styles.app}>
       <StatusBar style="dark" />
-      <Interaction.Provider value={c.binding}>
-        <LiveData.Provider value={{ c, data, loading }}>
-          <CommunityProvider controller={c} items={data.items} profile={data.profile}>
-            {campaignMissing ? (
-              <Frame id={id} width={393} height={852} background="#fff">
-                <FlowSection top={80}>
-                  <Text style={styles.title}>
-                    {loading ? 'Loading campaign…' : 'Choose a published campaign'}
-                  </Text>
-                  <SmallButton label="Browse campaigns" onPress={() => go('1581:1359')} />
-                  <SmallButton label="Back" onPress={back} />
-                </FlowSection>
-              </Frame>
-            ) : id === '258:614' ? (
-              <EventCalendarScreen
-                events={data.events}
-                onSelectEvent={(eventId) => {
-                  setValue('eventId', eventId);
-                  go('258:735');
-                }}
-              />
-            ) : (
-              <StartupPaint.Provider value={setPaintedLogo}><Screen /></StartupPaint.Provider>
-            )}
-            {Overlay && <Overlay key={route} />}
-          </CommunityProvider>
-        </LiveData.Provider>
-      </Interaction.Provider>
+      <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)} />
+      {(isTab || id === '564:290') && !keyboardOpen && <OceanTabBar screen={id} navigate={go} />}
+      {Overlay && withData(<Overlay key={route} />)}
       {loading && !busy && introIndex < 0 && (
         <View pointerEvents="none" style={[styles.loading, { top: insets.top + 2 }]}>
           <ActivityIndicator size="small" accessibilityLabel="Đang tải dữ liệu" />

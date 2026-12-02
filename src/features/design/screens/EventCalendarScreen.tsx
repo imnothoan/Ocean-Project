@@ -164,7 +164,7 @@ const s = StyleSheet.create({
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   arrowIcon: { width: 24, height: 24 },
   week: { flexDirection: 'row', marginHorizontal: 4 },
-  weekday: { flex: 1, textAlign: 'center', fontSize: 9, color: '#73787d', fontFamily: bold },
+  weekday: { flex: 1, textAlign: 'center', fontSize: 13, color: '#73787d', fontFamily: bold },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, marginHorizontal: 4 },
   cell: { width: '14.2857%', height: 48, alignItems: 'center', justifyContent: 'center' },
   dayCircle: { position: 'absolute', width: 35, height: 35 },

@@ -130,6 +130,8 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
       {first.references.map((r) => (
         <Pressable
           key={r.id}
+          testID={'field-observation-' + r.id}
+          accessibilityLabel={'Field observation. ' + r.subtitle + '. ' + r.citation}
           accessibilityRole="link"
           onPress={() => c.run(() => Linking.openURL(r.source_url))}
           style={s.box}

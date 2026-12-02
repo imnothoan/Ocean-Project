@@ -1,6 +1,12 @@
 import React, { createContext, isValidElement, useContext } from 'react';
-import { textSlots, controlGeometry, type Box, type ControlLayer } from './controlGeometry';
-import { OceanTabBar } from './OceanTabBar';
+import {
+  textSlots,
+  phoneTextMetrics,
+  controlGeometry,
+  type Box,
+  type ControlLayer,
+} from './controlGeometry';
+import { tabCanvas, useTabLayout } from './OceanTabBar';
 import { Image } from 'expo-image';
 import {
   Keyboard,
@@ -44,6 +50,7 @@ export const Interaction = createContext<Binding & { linkActions?: Record<string
 const Geometry = createContext({
   scale: 1,
   offset: 0,
+  fontScale: 1,
   inputs: {} as Record<string, Box>,
   texts: {} as Record<string, Box>,
   logo: false,
@@ -185,14 +192,16 @@ export function Copy({
   lines?: number;
 }) {
   const binding = useContext(Interaction);
-  const { scale, inputs, texts, logo } = useContext(Geometry);
+  const { scale, fontScale, inputs, texts, logo } = useContext(Geometry);
   const font = typeStyle.fontSize || 14;
   const originalLine = typeStyle.lineHeight || font * 1.2;
-  const lineCount = lines ?? Math.max(1, Math.round(box[3] / originalLine));
   const slot = texts[node] ?? box;
-  const size = logo || slot[3] < 12 ? font : Math.max(font, Math.min(12, slot[3] / 1.15));
-  const line = Math.max(originalLine, size * 1.15);
-  const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], line * lineCount)]);
+  const field = binding.fields?.[node];
+  const { size, line } = logo
+    ? { size: font * scale, line: Math.ceil(originalLine * scale) }
+    : phoneTextMetrics(font, originalLine, scale, fontScale, !!field);
+  const lineCount = lines ?? Math.max(1, Math.floor((slot[3] * scale + 1) / line));
+  const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], line / scale)]);
 
   const plate = inputs[node];
   const editPosition = usePlacement(plate || box);
@@ -200,13 +209,12 @@ export function Copy({
   const label = binding.labels?.[node] ?? text;
   const style: TextStyle = {
     ...typeStyle,
-    fontSize: size * scale,
-    lineHeight: Math.ceil(line * scale),
+    fontSize: size,
+    lineHeight: line,
     letterSpacing: (typeStyle.letterSpacing || 0) * scale,
     includeFontPadding: false,
     color: binding.tint?.[node] || typeStyle.color,
   };
-  const field = binding.fields?.[node];
   if (field)
     return (
       <TextInput
@@ -235,14 +243,7 @@ export function Copy({
       />
     );
   const content = (
-    <Text
-      allowFontScaling={false}
-      numberOfLines={lineCount}
-      adjustsFontSizeToFit={lineCount === 1}
-      minimumFontScale={0.94}
-      ellipsizeMode="tail"
-      style={style}
-    >
+    <Text allowFontScaling={false} numberOfLines={lineCount} ellipsizeMode="tail" style={style}>
       {runs && label === text && !binding.tint?.[node]
         ? runs.map(([start, end, color]) => (
             <Text key={start} style={{ color: color ?? style.color }}>
@@ -286,14 +287,16 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
         bottom: Math.min(7, Math.max(0, (44 - style.height) / 2)),
       }}
       style={style}
-      onPress={binding.linkActions?.[node] || binding.actions?.[node] || (() => binding.navigate(to, node))}
+      onPress={
+        binding.linkActions?.[node] || binding.actions?.[node] || (() => binding.navigate(to, node))
+      }
     />
   );
 }
 export function Footer(_props: { top: number }) {
   return null;
 }
-function useKeyboardOpen() {
+export function useKeyboardOpen() {
   const [keyboardOpen, setKeyboardOpen] = React.useState(Keyboard.isVisible());
   React.useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
@@ -315,10 +318,9 @@ export function PhoneTabPage({
   scroll?: boolean;
   children: React.ReactNode;
 }) {
-  const { navigate } = useContext(Interaction);
+  const { clearance } = useTabLayout();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, 600);
-  const scale = width / 393;
   const keyboard = useKeyboardOpen();
   return (
     <KeyboardAvoidingView
@@ -326,26 +328,37 @@ export function PhoneTabPage({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: tabCanvas,
         alignItems: 'center',
         paddingTop: insets.top,
-        paddingBottom: keyboard ? 0 : insets.bottom + 23 * scale,
       }}
     >
       {scroll ? (
         <ScrollView
           style={{ width, flex: 1 }}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 10, gap: 14 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingTop: 10,
+            paddingBottom: keyboard ? 12 : clearance,
+            gap: 14,
+          }}
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={{ width, flex: 1, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 5 }}>
+        <View
+          style={{
+            width,
+            flex: 1,
+            paddingHorizontal: 20,
+            paddingTop: 4,
+            paddingBottom: keyboard ? 5 : clearance,
+          }}
+        >
           {children}
         </View>
       )}
-      {!keyboard && <OceanTabBar screen={id} scale={scale} navigate={navigate} />}
     </KeyboardAvoidingView>
   );
 }
@@ -363,6 +376,7 @@ export function Frame({
   background: string;
   children: React.ReactNode;
 }) {
+  const { clearance } = useTabLayout();
   const binding = useContext(Interaction);
   const { navigate } = binding;
   const keyboardOpen = useKeyboardOpen();
@@ -400,6 +414,7 @@ export function Frame({
         target: to,
         text: label || text,
         align: child.props.typeStyle?.textAlign,
+        font: child.props.typeStyle?.fontSize,
       });
   }
   const geometry = controlGeometry(
@@ -437,9 +452,8 @@ export function Frame({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{
         flex: 1,
-        backgroundColor: background,
+        backgroundColor: footer ? tabCanvas : background,
         paddingTop: logo ? 0 : insets.top,
-        paddingBottom: logo || keyboardOpen ? 0 : insets.bottom + (footer ? 23 * scale : 0),
         alignItems: 'center',
       }}
     >
@@ -448,15 +462,21 @@ export function Frame({
         style={{ width: width * scale, flex: 1 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ minHeight: Math.max(0, (bodyEnd - offset) * scale) }}
+        contentContainerStyle={{
+          minHeight:
+            Math.max(0, (bodyEnd - offset) * scale) +
+            (logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom),
+          paddingBottom: footer && !keyboardOpen ? clearance : logo || keyboardOpen ? 0 : insets.bottom,
+        }}
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
-          <Geometry.Provider value={{ scale, offset, inputs: geometry.inputs, texts, logo }}>
+          <Geometry.Provider
+            value={{ scale, fontScale: window.fontScale, offset, inputs: geometry.inputs, texts, logo }}
+          >
             {content}
           </Geometry.Provider>
         </Interaction.Provider>
       </ScrollView>
-      {footer && !keyboardOpen && <OceanTabBar screen={id} scale={scale} navigate={navigate} />}
     </KeyboardAvoidingView>
   );
 }

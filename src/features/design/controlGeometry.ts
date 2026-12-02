@@ -6,6 +6,7 @@ export type ControlLayer = {
   target?: string;
   text?: string;
   align?: string;
+  font?: number;
 };
 const contains = (outer: Box, inner: Box) =>
   inner[0] >= outer[0] - 0.6 &&
@@ -23,7 +24,8 @@ export function textSlots(layers: ControlLayer[], width: number, labels: Record<
     const plate = shapes
       .filter((s) => s.box[2] >= w + 3 && s.box[3] >= h && contains(s.box, label.box))
       .sort((a, b) => a.box[2] * a.box[3] - b.box[2] * b.box[3])[0]?.box;
-    const room = labels[label.node] !== undefined && labels[label.node] !== label.text ? width : 3;
+    const longer = labels[label.node] !== undefined && labels[label.node] !== label.text;
+    const room = longer || (label.font ?? Infinity) <= 16 ? width : 3;
     const inset = plate ? Math.min(7, Math.max(1, (plate[2] - w) / 6)) : 4;
     let left = Math.max(plate ? plate[0] + inset : 0, x - room);
     let right = Math.min(plate ? plate[0] + plate[2] - inset : width, x + w + room);
@@ -41,6 +43,17 @@ export function textSlots(layers: ControlLayer[], width: number, labels: Record<
       slots[label.node] = [x - extra, y, w + 2 * extra, h];
     } else if (label.align === 'right') slots[label.node] = [left, y, x + w - left, h];
     else slots[label.node] = [x, y, right - x, h];
+    if (longer || (label.font ?? Infinity) <= 16) {
+      const slot = slots[label.node];
+      let bottom = Math.min(y + h + 28, plate ? plate[1] + plate[3] - 2 : Infinity);
+      for (const peer of layers) {
+        if (peer.role === 'link' || peer.node === label.node) continue;
+        const [px, py, pw] = peer.box;
+        if (py < y + h - 1 || px >= slot[0] + slot[2] || px + pw <= slot[0]) continue;
+        bottom = Math.min(bottom, py - 2);
+      }
+      if (bottom - (y + h) >= 14) slot[3] = bottom - y;
+    }
   }
   return slots;
 }
@@ -85,4 +98,11 @@ export function controlGeometry(
     if (plate) sharedActions.push({ plate: plate.node, copy });
   }
   return { inputs, backgrounds, sharedActions };
+}
+
+// Fixed Figma frames place text in boxes, so reserve the scaled line height in those same boxes.
+export function phoneTextMetrics(font: number, originalLine: number, scale: number, systemScale: number, field: boolean) {
+  const preference = Math.min(1.45, Math.max(1, systemScale || 1));
+  const size = Math.max(field ? 16 : 14, font * scale) * preference;
+  return { size, line: Math.ceil(Math.max(originalLine * scale * preference, size * 1.18)) };
 }

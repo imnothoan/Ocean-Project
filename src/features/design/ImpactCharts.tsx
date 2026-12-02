@@ -113,7 +113,7 @@ export function Trends() {
               x={27}
               y={y((i * top) / 4) + 4}
               textAnchor="end"
-              fontSize={10}
+              fontSize={13}
               fill="#3f596b"
             >
               {weightText((i * top) / 4)}
@@ -146,8 +146,8 @@ export function Trends() {
           )}
           {bins.map(
             (b, i) =>
-              (bins.length <= 6 || i % 2 === 0 || i === bins.length - 1) && (
-                <SvgText key={b.title} x={x(i)} y={186} textAnchor="middle" fontSize={9} fill="#3f596b">
+              (i === 0 || i === bins.length - 1 || (i % (bins.length <= 6 ? 2 : 3) === 0 && i < bins.length - 2)) && (
+                <SvgText key={b.title} x={x(i)} y={186} textAnchor="middle" fontSize={13} fill="#3f596b">
                   {b.label}
                 </SvgText>
               ),
@@ -294,8 +294,8 @@ export function WasteComposition() {
         </Svg>
         <View pointerEvents="none" style={s.center}>
           <Text style={s.caption}>{current?.name || 'Total waste'}</Text>
-          <Text adjustsFontSizeToFit numberOfLines={1} style={s.value}>
-            {rows.length ? weightText(current?.kg ?? total) + ' kg' : '—'}
+          <Text numberOfLines={2} style={[s.value, { textAlign: 'center' }]}>
+            {rows.length ? (current?.kg ?? total).toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 }) + ' kg' : '—'}
           </Text>
         </View>
       </View>

@@ -1,5 +1,14 @@
 import { Image } from 'expo-image';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+export const tabCanvas = '#edfbff';
+
+export function useTabLayout() {
+  const scale = Math.min(useWindowDimensions().width, 600) / 393;
+  const bottom = Math.max(useSafeAreaInsets().bottom, 12) + 4 * scale;
+  return { scale, bottom, clearance: bottom + 75 * scale + 10 };
+}
 
 // BottomAppBar 403:2835 and the four selected variants in the Figma phone frames.
 const tabs = [
@@ -69,13 +78,12 @@ const figmaIds: Record<string, string[]> = {
 };
 export function OceanTabBar({
   screen,
-  scale,
   navigate,
 }: {
   screen: string;
-  scale: number;
   navigate: (id: string, source: string) => void;
 }) {
+  const { scale, bottom } = useTabLayout();
   const selected = tabs.find((t) => t.id === screen) ?? tabs[1];
   const box = (x: number, y: number, w: number, h: number) => ({
     position: 'absolute' as const,
@@ -85,54 +93,75 @@ export function OceanTabBar({
     height: h * scale,
   });
   return (
-    <View testID="ocean-tab-bar" style={{ width: 393 * scale, height: 75 * scale }}>
-      <View style={[box(22, 25, 350, 49), { backgroundColor: '#a5e0f2', borderRadius: 18 * scale }]} />
-      {selected.pillWidth > 0 && (
-        <View
-          style={[
-            box(selected.pillX, 25, selected.pillWidth, 49),
-            { backgroundColor: '#0186a8', borderRadius: 18 * scale },
-          ]}
+    <View pointerEvents="box-none" style={[styles.dock, { bottom }]}>
+      <View
+        pointerEvents="box-none"
+        testID="ocean-tab-bar"
+        style={{ width: 393 * scale, height: 75 * scale }}
+      >
+        <View style={[box(22, 25, 350, 49), { backgroundColor: '#a5e0f2', borderRadius: 18 * scale }]} />
+        {selected.pillWidth > 0 && (
+          <View
+            style={[
+              box(selected.pillX, 25, selected.pillWidth, 49),
+              { backgroundColor: '#0186a8', borderRadius: 18 * scale },
+            ]}
+          />
+        )}
+        <Image
+          accessible={false}
+          source={require('../../../assets/figma/mobile/db901.svg')}
+          contentFit="fill"
+          style={box(159, 0, 75, 75)}
         />
-      )}
-      <Image
-        accessible={false}
-        source={require('../../../assets/figma/mobile/db901.svg')}
-        contentFit="fill"
-        style={box(159, 0, 75, 75)}
-      />
-      <Image
-        accessible={false}
-        source={
-          selected === tabs[2]
-            ? require('../../../assets/figma/mobile/38ce1.svg')
-            : require('../../../assets/figma/mobile/19ec0.svg')
-        }
-        contentFit="fill"
-        style={box(164, 6, 65, 65)}
-      />
-      {tabs.map((tab, i) => {
-        const center = i === 2;
-        const id = figmaIds[screen]?.[i] ?? 'tab-' + tab.label;
-        return (
-          <Pressable
-            key={tab.id}
-            testID={id}
-            accessibilityRole="tab"
-            accessibilityLabel={tab.label}
-            accessibilityState={{ selected: tab === selected }}
-            onPress={() => navigate(tab.id, id)}
-            style={box(tab.x, center ? 0 : 25, tab.width, center ? 75 : 49)}
-          >
-            <Image
-              accessible={false}
-              contentFit="fill"
-              source={tab === selected ? tab.active : tab.icon}
-              style={box(tab.iconX - tab.x, center ? 27 : 13, 24, 24)}
-            />
-          </Pressable>
-        );
-      })}
+        <Image
+          accessible={false}
+          source={
+            selected === tabs[2]
+              ? require('../../../assets/figma/mobile/38ce1.svg')
+              : require('../../../assets/figma/mobile/19ec0.svg')
+          }
+          contentFit="fill"
+          style={box(164, 6, 65, 65)}
+        />
+        {tabs.map((tab, i) => {
+          const center = i === 2;
+          const id = figmaIds[screen]?.[i] ?? 'tab-' + tab.label;
+          return (
+            <Pressable
+              key={tab.id}
+              testID={id}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: tab === selected }}
+              onPress={() => navigate(tab.id, id)}
+              style={box(tab.x, center ? 0 : 25, tab.width, center ? 75 : 49)}
+            >
+              <Image
+                accessible={false}
+                contentFit="fill"
+                source={tab.icon}
+                style={[
+                  box(tab.iconX - tab.x, center ? 27 : 13, 24, 24),
+                  { opacity: tab === selected && !center ? 0 : 1 },
+                ]}
+              />
+              {!center && (
+                <Image
+                  accessible={false}
+                  contentFit="fill"
+                  source={tab.active}
+                  style={[box(tab.iconX - tab.x, 13, 24, 24), { opacity: tab === selected ? 1 : 0 }]}
+                />
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  dock: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+});

@@ -8,7 +8,8 @@ appId: host.exp.Exponent
 - tapOn: ".*Mỹ Khê beach.*"
 - assertVisible: "Key metrics"
 - scrollUntilVisible:
-    element: "Field observation"
+    element:
+      id: "field-observation-.*"
     direction: DOWN
 - takeScreenshot: flow-311-942
 - scrollUntilVisible:

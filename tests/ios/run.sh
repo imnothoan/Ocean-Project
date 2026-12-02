@@ -113,6 +113,11 @@ status=0
 native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
 stop_video
 python3 "$repo/tests/ios/startup_frames.py" "$artifacts/startup.mp4" "$artifacts/startup-frames" || status=1
+xcrun simctl io "$device" recordVideo --codec=h264 "$artifacts/tab-switches.mp4" > "$scratch/tabs-video.log" 2>&1 &
+video=$!
+native_flow tabs --test-output-dir "$artifacts" "$repo/tests/ios/tabs.yaml" || status=1
+stop_video
+python3 "$repo/tests/ios/tab_video.py" "$artifacts/tab-switches.mp4" || status=1
 native_flow community --test-output-dir "$artifacts" "$repo/tests/ios/community.yaml" || status=1
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
@@ -131,6 +136,10 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
       python3 "$repo/tests/ios/backend/evidence.py" || status=1
     else
       status=1
+      # A system photo picker can remain above every following route after a failed selection.
+      xcrun simctl terminate "$device" host.exp.Exponent || true
+      xcrun simctl launch "$device" host.exp.Exponent
+      xcrun simctl openurl "$device" 'exp://127.0.0.1:8081'
     fi
     python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
     native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1

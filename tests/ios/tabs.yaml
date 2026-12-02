@@ -1,0 +1,28 @@
+appId: host.exp.Exponent
+---
+- assertVisible:
+    id: "frame-403:2759"
+- tapOn: "Events"
+- assertVisible:
+    id: "frame-258:426"
+- takeScreenshot: tab-events
+- tapOn: "Report"
+- assertVisible:
+    id: "frame-230:1093"
+- takeScreenshot: tab-report
+- tapOn: "Community"
+- assertVisible:
+    id: "frame-101:2769"
+- takeScreenshot: tab-community
+- tapOn: "Profile"
+- assertVisible:
+    id: "frame-666:3592"
+- takeScreenshot: tab-profile
+- tapOn: "Map"
+- assertVisible: "Search map"
+- takeScreenshot: tab-map
+- tapOn: "Events"
+- assertVisible:
+    id: "frame-258:426"
+- tapOn: "Map"
+- assertVisible: "Search map"

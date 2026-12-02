@@ -44,7 +44,7 @@ jobs:
           include-hidden-files: true
           path: |
             .expo/iphone-11/**/*.png
-            .expo/iphone-11/startup.mp4
+            .expo/iphone-11/*.mp4
             .expo/iphone-11/coverage.csv
             .expo/iphone-11/screens.xml
             .expo/iphone-11/metro.log
