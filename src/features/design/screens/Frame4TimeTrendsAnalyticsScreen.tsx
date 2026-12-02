@@ -1,4 +1,4 @@
-import { Trends } from '../Impact';
+import { Trends } from '../ImpactCharts';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 311:716 · Frame 4 - Time Trends Analytics

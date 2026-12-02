@@ -1,3 +1,4 @@
+import { latestMeasuredRecaps } from './impactMeasurements';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { Image } from 'expo-image';
@@ -33,7 +34,7 @@ export function coastlines(data: ProjectData) {
     return area;
   };
   for (const e of data.events) ensure(e.location).events++;
-  for (const recap of data.recaps) {
+  for (const recap of latestMeasuredRecaps(data.recaps,data.events)) {
     const e = data.events.find((e) => e.id === recap.event_id);
     if (e) ensure(e.location).kg += Number(recap.total_kg || 0);
   }
@@ -206,47 +207,6 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
     </FlowSection>
   );
 }
-export function Trends() {
-  const { data, loading } = useLiveData();
-  return (
-    <FlowSection top={145}>
-      <Text style={styles.heading}>Waste collected over time</Text>
-      {data.metrics.map((m) => (
-        <ListRow key={m.metric_date} title={m.metric_date} description={m.total_kg + ' kg recorded'} />
-      ))}
-      {!data.metrics.length && (
-        <Text style={styles.body}>{loading ? 'Loading measurements…' : 'No measurements recorded.'}</Text>
-      )}
-    </FlowSection>
-  );
-}
-export function WasteComposition() {
-  const { data } = useLiveData();
-  const t = totals(data);
-  return (
-    <FlowSection top={152}>
-      <ListRow title="Total waste collected" description={t.total + ' kg'} />
-      {(['plastic', 'organic', 'other'] as const).map((key) => (
-        <View key={key} style={styles.row}>
-          <Text style={styles.title}>{key[0].toUpperCase() + key.slice(1)}</Text>
-          <Text style={styles.body}>
-            {t[key]} kg · {t.total ? Math.round((t[key] / t.total) * 100) : 0}%
-          </Text>
-          <View style={{ height: 8, borderRadius: 8, backgroundColor: '#edfbff' }}>
-            <View
-              style={{
-                height: 8,
-                width: (Math.min(100, t.total ? (t[key] / t.total) * 100 : 0) + '%') as `${number}%`,
-                borderRadius: 8,
-                backgroundColor: '#43c4d6',
-              }}
-            />
-          </View>
-        </View>
-      ))}
-    </FlowSection>
-  );
-}
 export function AdminOverview() {
   const { c, data } = useLiveData();
   const pending = data.reports.filter((r) => r.status === 'submitted' || r.status === 'reviewing');
@@ -341,6 +301,11 @@ export function impactBindings(c: Controller, data: ProjectData) {
       '311:4496',
     ])
       b.hidden.add(n);
+    b.labels['311:556'] = 'Coastlines';
+    action(c, ['networkTrends'], () => c.go('311:716'));
+    action(c, ['311:4350','311:4351','311:4352','311:4353'], () => c.go('311:771'));
+    action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
+    action(c, ['311:4345','311:4369','311:4347','311:4348'], () => c.go('311:579'));
     action(c, ['networkMapLink'], () => c.go('311:1093'));
     const recent = data.recaps.slice(0, 2);
     [
@@ -375,8 +340,8 @@ export function impactBindings(c: Controller, data: ProjectData) {
     action(c, ['311:584'], () => c.setValue('areaSort', 'recovered'));
   }
   if (id === '311:1159') {
-    const r = data.recaps.find((r) => r.event_id === v.eventId) ?? data.recaps[0];
-    const event = data.events.find((e) => e.id === r?.event_id);
+    const r = v.eventId ? data.recaps.find(row => row.event_id === v.eventId) : data.recaps[0];
+    const event = data.events.find(e => e.id === (v.eventId || r?.event_id));
     b.replacements['323:5664'] = <RecapPhotos cover={event?.cover_path} recap={r?.photo_path} />;
     Object.assign(b.labels, {
       '311:1162': r ? 'Recorded' : 'Awaiting recap',

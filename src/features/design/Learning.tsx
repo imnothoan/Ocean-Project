@@ -122,7 +122,7 @@ export function MonthlyChart() {
           <Text style={{ fontSize: 8, color: '#37586b' }}>{kg || ''}</Text>
           <View
             style={{
-              height: (Math.max(1, (kg / max) * 75) + '%') as `${number}%`,
+              height: (((kg / max) * 75) + '%') as `${number}%`,
               width: '70%',
               backgroundColor: '#43c4d6',
             }}

@@ -1,4 +1,4 @@
-import { WasteComposition } from '../Impact';
+import { WasteComposition } from '../ImpactCharts';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 311:771 · Frame 5 - Waste Composition
