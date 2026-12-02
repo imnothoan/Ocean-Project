@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { readAllById } from '../../lib/orderedRows';
 import {
   supabase,
   loadReports,
@@ -94,27 +95,26 @@ async function readProject(session: Session | null, eventId: string, chat: boole
     const signed = result(await bucket.createSignedUrl(uid + '/avatar', 3600));
     return signed!.signedUrl + '&v=' + encodeURIComponent(file.updated_at || file.id || '');
   }
-  const today = new Date();
+  const now = new Date().toISOString();
+  const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   const mapQueries = {
-    observations: supabase
-      .from('coastal_observations')
-      .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url')
-      .order('observed_period', { ascending: false })
-      .then(result),
-    sharedPins: supabase
-      .from('published_map_reports')
-      .select('id,category,status,latitude,longitude,observed_on,severity,waste')
-      .order('observed_on', { ascending: false })
-      .then(result),
-    events: supabase
-      .from('events')
-      .select(
+    observations: readAllById<CoastalObservation>(() =>
+      supabase
+        .from('coastal_observations')
+        .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url'),
+    ).then((rows) => rows.sort((a, b) => b.observed_period.localeCompare(a.observed_period))),
+    sharedPins: readAllById<SharedPin>(() =>
+      supabase
+        .from('published_map_reports')
+        .select('id,category,status,latitude,longitude,observed_on,severity,waste'),
+    ).then((rows) => rows.sort((a, b) => b.observed_on.localeCompare(a.observed_on))),
+    events: readAllById<OceanEvent>(() => {
+      const query = supabase.from('events').select(
         'id,title,description,event_date,location,latitude,longitude,difficulty,capacity,owner_id,category,duration_minutes,preparation,safety,cover_path,ended_at,pledge_campaign_id',
-      )
-      .order('event_date')
-      .limit(100)
-      .then(result),
+      );
+      return full ? query : query.is('ended_at', null).gte('event_date', now);
+    }).then((rows) => rows.sort((a, b) => Date.parse(a.event_date) - Date.parse(b.event_date))),
     reports: uid ? loadReports().then(result) : [],
     notifications: uid ? loadNotifications().then(result) : [],
   };
@@ -151,12 +151,11 @@ async function readProject(session: Session | null, eventId: string, chat: boole
         profile: fetchProfile(session),
         metrics: loadImpactMetrics().then(result),
         registrations: uid
-          ? supabase
-              .from('event_registrations')
-              .select('id,event_id,owner_id,status,participant_name,volunteer_role')
-              .order('created_at', { ascending: false })
-              .limit(200)
-              .then(result)
+          ? readAllById<Registration & { created_at: string }>(() =>
+              supabase
+                .from('event_registrations')
+                .select('id,event_id,owner_id,status,participant_name,volunteer_role,created_at'),
+            ).then((rows) => rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)))
           : [],
         checkins: uid
           ? supabase
@@ -195,12 +194,11 @@ async function readProject(session: Session | null, eventId: string, chat: boole
               .order('submitted_at', { ascending: false })
               .then(result)
           : [],
-        recaps: supabase
-          .from('event_recaps')
-          .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,photo_path')
-          .order('created_at', { ascending: false })
-          .limit(100)
-          .then(result),
+        recaps: readAllById<EventRecap>(() =>
+          supabase
+            .from('event_recaps')
+            .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,photo_path'),
+        ).then((rows) => rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))),
         learning: uid
           ? supabase
               .from('learning_progress')
