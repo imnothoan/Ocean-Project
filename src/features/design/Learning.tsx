@@ -3,17 +3,65 @@ import { Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { action, choices, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
-import { dayStreak, levelFor, memberActivity } from './activity';
+import { SlidingSheet } from './SlidingSheet';
+import { activityKinds, dayStreak, levelFor, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
 import { BadgeMedal, ProgressTrack } from './BadgeCollection';
 import { guideNames } from './account';
 import type { ProjectData } from './useProjectData';
 
-export function ActivityHistory({ top = 315 }: { top?: number }) {
+export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'points' }) {
   const { c, data, loading } = useLiveData();
-  const items = memberActivity(data, c.user?.id);
+  const [picker, setPicker] = useState<'period' | 'kind'>();
+  const year = new Date().getFullYear();
+  const period = c.values.historyPeriod || 'This year';
+  const kindKey = mode === 'eco' ? 'historyKind' : 'pointsKind';
+  const kind = c.values[kindKey] || 'All activities';
+  const items = memberActivity(data, c.user?.id).filter((item) => {
+    const dateYear = new Date(item.date).getFullYear();
+    return (
+      (kind === 'All activities' || item.kind === kind) &&
+      (mode === 'points' ||
+        period === 'All time' ||
+        dateYear === year - (period === 'Last year' ? 1 : 0))
+    );
+  });
   return (
     <FlowSection top={top}>
+      <View style={[styles.actions, { justifyContent: 'space-between' }]}>
+        {mode === 'eco' ? (
+          <SmallButton label={period + ' ▾'} onPress={() => setPicker('period')} />
+        ) : (
+          <Text accessibilityRole="header" style={styles.title}>
+            Transactions
+          </Text>
+        )}
+        <SmallButton label={kind + ' ▾'} onPress={() => setPicker('kind')} />
+      </View>
+      {picker && (
+        <SlidingSheet
+          id="eco-history-filter"
+          title={picker === 'period' ? 'Time period' : 'Activity type'}
+          edge="bottom"
+          onClose={() => setPicker(undefined)}
+        >
+          {(dismiss) =>
+            (picker === 'period'
+              ? ['This year', 'Last year', 'All time']
+              : ['All activities', ...activityKinds]
+            ).map((option) => (
+              <SmallButton
+                key={option}
+                label={option}
+                selected={option === (picker === 'period' ? period : kind)}
+                onPress={() =>
+                  dismiss(() => c.setValue(picker === 'period' ? 'historyPeriod' : kindKey, option))
+                }
+              />
+            ))
+          }
+        </SlidingSheet>
+      )}
       {items.map((r, i) => (
         <ListRow
           key={r.date + i}
@@ -28,7 +76,13 @@ export function ActivityHistory({ top = 315 }: { top?: number }) {
         />
       ))}
       {!items.length && (
-        <Text style={styles.body}>{loading ? 'Loading activity…' : 'No points activity yet.'}</Text>
+        <Text style={styles.body}>
+          {loading
+            ? 'Loading activity…'
+            : mode === 'eco' || kind !== 'All activities'
+              ? 'No activity matches these filters.'
+              : 'No points activity yet.'}
+        </Text>
       )}
     </FlowSection>
   );

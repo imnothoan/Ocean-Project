@@ -24,7 +24,7 @@ export function additionalBindings(
     for (const node of ['666:3907', '666:3969']) b.labels[node] = '—';
     for (const node of ['666:3909', '666:3971', '666:3930', '666:3992'])
       b.labels[node] = String(data.registrations.filter((r) => r.status === 'approved').length);
-    for (const node of ['666:3903', '666:3965']) b.labels[node] = 'Unranked';
+    b.labels['666:3965'] = c.user && data.profile.public_ranking ? 'Rankings' : 'Unranked';
     for (const node of ['666:3980', '666:3986']) b.labels[node] = '—';
     action(c, ['666:3901', '666:3963'], () => (c.user ? c.go('666:4366') : setAuth(true)));
   }

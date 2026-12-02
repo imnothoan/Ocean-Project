@@ -40,7 +40,7 @@ export function Frame11RareSpeciesTypeScreen() {
       <Surface node="255:793" box={[36, 625, 43, 43]} fill={"#cff4fa"} radius={22} />
       <Artwork node="255:794" box={[47, 636, 21, 21]} source={require('../../../../assets/figma/mobile/dc501.svg')} />
       <Copy node="255:797" box={[89, 622, 258, 30]} text={"Identification tip"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:798" box={[89, 645, 263, 31]} text={"Use a photo when identification is uncertain."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
+      <Copy node="255:798" box={[89, 645, 263, 31]} text={"Unsure of the species? Add a photo."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
       <Surface node="255:799" box={[24, 725, 345, 46]} fill={"#43c4d6"} radius={23} />
       <Copy node="255:800" box={[29, 736, 335, 27]} text={"Continue"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":16,"lineHeight":20,"color":"#ffffff","textAlign":"center"}} />
       <Surface node="892:2902" box={[101, 67, 187, 43]} fill={"#a5e0f2"} radius={20} />

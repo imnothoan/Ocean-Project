@@ -19,7 +19,7 @@ export function Frame1ReportTypeScreen() {
       <Surface node="230:4450" box={[36, 490, 42, 42]} fill={"#cff3fa"} radius={21} />
       <Artwork node="230:4451" box={[47, 500, 20, 20]} source={require('../../../../assets/figma/mobile/93212.svg')} />
       <Copy node="230:4454" box={[89, 489, 265, 29]} text={"Three simple steps"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":19,"color":"#091727","textAlign":"left"}} />
-      <Copy node="230:4455" box={[89, 510, 263, 33]} text={"Capture evidence → Location → Submit"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
+      <Copy node="230:4455" box={[89, 510, 263, 33]} text={"Add photos, a location and details"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
       <Surface node="230:4460" box={[26, 572, 345, 66]} fill={"#e8f8f3"} radius={14} />
       <Surface node="230:4461" box={[38, 583, 42, 42]} fill={"#d0f2e4"} radius={21} />
       <Artwork node="230:4462" box={[49, 593, 20, 20]} source={require('../../../../assets/figma/mobile/58ba4.svg')} />

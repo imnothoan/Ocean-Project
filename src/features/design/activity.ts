@@ -1,10 +1,17 @@
 import type { ProjectData } from './useProjectData';
 import { localDateKey } from './eventDates';
-export type Activity = { title: string; date: string; points: number };
+export const activityKinds = ['Event check-ins', 'Verified reports', 'Learning', 'Rewards'] as const;
+export type Activity = {
+  title: string;
+  date: string;
+  points: number;
+  kind: (typeof activityKinds)[number];
+};
 export function memberActivity(data: ProjectData, userId?: string): Activity[] {
   if (!userId) return [];
   return [
     ...data.checkins.map((c) => ({
+      kind: 'Event check-ins' as const,
       title: data.events.find((e) => e.id === c.event_id)?.title || 'Event check-in',
       date: c.created_at,
       points: 50,
@@ -12,16 +19,23 @@ export function memberActivity(data: ProjectData, userId?: string): Activity[] {
     ...data.reports
       .filter((r) => r.owner_id === userId && r.status === 'resolved')
       .map((r) => ({
+        kind: 'Verified reports' as const,
         title: r.title,
         date: r.report_status_history?.find((h) => h.status === 'resolved')?.created_at || r.created_at,
         points: 30,
       })),
     ...data.learning.map((l) => ({
+      kind: 'Learning' as const,
       title: l.activity === 'green-guide' ? 'Green living guide' : 'Sorting quiz',
       date: l.completed_at,
       points: 10,
     })),
-    ...data.claims.map((r) => ({ title: 'Class reward', date: r.claimed_at, points: -r.cost })),
+    ...data.claims.map((r) => ({
+      kind: 'Rewards' as const,
+      title: 'Class reward',
+      date: r.claimed_at,
+      points: -r.cost,
+    })),
   ].sort((a, b) => b.date.localeCompare(a.date));
 }
 export const levels = [
@@ -46,7 +60,10 @@ export function levelFor(xp: number) {
     remaining: next ? Math.max(0, next[1] - xp) : 0,
   };
 }
-export function dayStreak(activities: Activity[], today = new Date()) {
+export function dayStreak(
+  activities: ReadonlyArray<Pick<Activity, 'points' | 'date'>>,
+  today = new Date(),
+) {
   const days = new Set(
     activities.filter((x) => x.points > 0).map((x) => localDateKey(new Date(x.date))),
   );

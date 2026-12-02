@@ -13,15 +13,12 @@ export function Frame15UiPointsHistoryScreen() {
       <Copy node="263:2768" box={[104, 181, 20, 23]} text={"pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#ffffff","textAlign":"left"}} />
       <Artwork node="263:2769" box={[202, 158, 151, 26]} source={require('../../../../assets/figma/mobile/4a4c2.svg')} />
       <Copy node="263:2770" box={[208, 162, 139, 20]} text={"+320 this month"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#178b72","textAlign":"center"}} />
-      <Copy node="263:2771" box={[20, 285, 84, 23]} text={"Transactions"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="263:2772" box={[260, 280, 113, 28]} source={require('../../../../assets/figma/mobile/6faf1.svg')} />
-      <Copy node="263:2773" box={[292, 286, 50, 16]} text={"All activity"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"center"}} />
       <Copy node="263:2794" box={[144, 78, 105, 27]} text={"Points history"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="1278:239" box={[297, 197, 96, 100]} source={require('../../../../assets/figma/mobile/2d12f.svg')} />
       <Artwork node="1278:257" box={[293, 194, 82, 82]} source={require('../../../../assets/figma/mobile/1886a.svg')} />
       <Artwork node="1425:495" box={[293, 194, 82, 82]} source={require('../../../../assets/figma/mobile/1886a.svg')} />
       <Link node="263:2759" box={[23, 69, 43, 43]} to="back" label={"Back"} />
-      <ActivityHistory top={305}/>
+      <ActivityHistory top={280} mode="points" />
     </Frame>
   );
 }
