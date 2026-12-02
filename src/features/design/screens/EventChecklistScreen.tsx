@@ -1,49 +1,306 @@
+import { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { FlowSection, SmallButton, useLiveData } from '../live';
+import { supabase, type OceanEvent } from '../../../lib/supabase';
+import { result } from '../workflow';
+
+const suggestions = [
+  ['Reusable gloves', 'Protect your hands while collecting'],
+  ['Reusable water bottle', 'Avoid single-use plastic'],
+  ['Sunscreen and a hat', 'Stay protected in the sun'],
+  ['Suitable footwear', 'Never walk barefoot'],
+  ['Fully charged phone', 'For QR check-in and photos'],
+];
+
+const art = {
+  checked: require('../../../../assets/figma/mobile/f11b8.svg'),
+  unchecked: require('../../../../assets/figma/mobile/4979a.svg'),
+  tick: require('../../../../assets/figma/mobile/92772.svg'),
+  selectedRow: require('../../../../assets/figma/mobile/3417e.svg'),
+  row: require('../../../../assets/figma/mobile/813e4.svg'),
+  track: require('../../../../assets/figma/mobile/0d71e.svg'),
+  fill: require('../../../../assets/figma/mobile/5f958.svg'),
+  reminder: require('../../../../assets/figma/mobile/50468.svg'),
+  button: require('../../../../assets/figma/mobile/d0739.svg'),
+};
+
+// A return to the screen waits for the last write, including edits made just before leaving.
+let lastWrite = Promise.resolve();
+
+function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: string }) {
+  const { c } = useLiveData();
+  const [packed, setPacked] = useState<string[]>([]);
+  const [ready, setReady] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [saving, setSaving] = useState(0);
+  const userId = c.user?.id;
+  const latest = useRef<string[]>([]);
+  const current = useRef(true);
+  const supplies = [...new Set((event.preparation || []).map((name) => name.trim()).filter(Boolean))];
+  const items = supplies.length ? supplies.map((name) => [name, '']) : suggestions;
+  const count = items.filter(([name]) => packed.includes(name)).length;
+  const percent = Math.round((count / items.length) * 100);
+
+  useEffect(() => {
+    let active = true;
+    current.current = true;
+    setReady(false);
+    setStorageError(false);
+    lastWrite
+      .then(async () => {
+        if (userId) {
+          const rows = result(
+            await supabase
+              .from('event_packing_items')
+              .select('item_name')
+              .eq('owner_id', userId)
+              .eq('event_id', event.id),
+          );
+          return (rows ?? []).map((row) => row.item_name as string);
+        }
+        const raw = await AsyncStorage.getItem(storageKey);
+        const stored: unknown = raw ? JSON.parse(raw) : [];
+        return Array.isArray(stored)
+          ? stored.filter((name): name is string => typeof name === 'string')
+          : [];
+      })
+      .then((names) => {
+        if (!active) return;
+        latest.current = names;
+        setPacked(names);
+        setReady(true);
+      })
+      .catch(() => {
+        if (active) setStorageError(true);
+      });
+    return () => {
+      active = false;
+      current.current = false;
+    };
+  }, [storageKey, userId, event.id, attempt]);
+
+  function toggle(name: string) {
+    const before = latest.current;
+    const after = before.includes(name) ? before.filter((item) => item !== name) : [...before, name];
+    latest.current = after;
+    setPacked(after);
+    setSaving((n) => n + 1);
+    lastWrite = lastWrite
+      .then(async () => {
+        if (!userId) {
+          await AsyncStorage.setItem(storageKey, JSON.stringify(after));
+        } else if (before.includes(name)) {
+          result(
+            await supabase
+              .from('event_packing_items')
+              .delete()
+              .eq('owner_id', userId)
+              .eq('event_id', event.id)
+              .eq('item_name', name),
+          );
+        } else {
+          const response = await supabase
+            .from('event_packing_items')
+            .upsert({ event_id: event.id, item_name: name }, { ignoreDuplicates: true });
+          result(response);
+        }
+      })
+      .catch(() => {
+        if (current.current) {
+          setStorageError(true);
+          setReady(false);
+        }
+      })
+      .finally(() => {
+        if (current.current) setSaving((n) => n - 1);
+      });
+  }
+
+  return (
+    <FlowSection top={131} padding={28}>
+      <Text style={s.heading}>Ready for cleanup day?</Text>
+      <Text style={s.subtitle}>
+        {supplies.length
+          ? 'Pack the supplies listed by the organizer.'
+          : 'Suggested supplies for a coastal cleanup.'}
+      </Text>
+      <View style={s.list}>
+        {items.map(([name, note], index) => {
+          const checked = packed.includes(name);
+          return (
+            <Pressable
+              key={name}
+              testID={'checklist-item-' + index}
+              accessibilityRole="checkbox"
+              accessibilityLabel={name}
+              accessibilityState={{ checked, disabled: !ready }}
+              aria-checked={checked}
+              disabled={!ready}
+              onPress={() => toggle(name)}
+              style={s.row}
+            >
+              <Image
+                accessible={false}
+                source={checked ? art.selectedRow : art.row}
+                contentFit="fill"
+                style={StyleSheet.absoluteFill}
+              />
+              <View style={s.box}>
+                <Image
+                  accessible={false}
+                  source={checked ? art.checked : art.unchecked}
+                  style={StyleSheet.absoluteFill}
+                />
+                {checked && <Image accessible={false} source={art.tick} style={s.tick} />}
+              </View>
+              <View style={s.copy}>
+                <Text style={[s.item, checked && s.selected]}>{name}</Text>
+                {!!note && <Text style={s.note}>{note}</Text>}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={s.progressLabel}>
+        {count} of {items.length} items prepared
+      </Text>
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        style={s.track}
+      >
+        <Image accessible={false} source={art.track} contentFit="fill" style={StyleSheet.absoluteFill} />
+        {count > 0 && (
+          <Image
+            accessible={false}
+            source={art.fill}
+            contentFit="fill"
+            style={{ width: `${percent}%`, height: 5 }}
+          />
+        )}
+      </View>
+      {storageError && (
+        <Text accessibilityRole="alert" style={s.note}>
+          Could not sync the checklist. Reload to see the saved items.
+        </Text>
+      )}
+      {storageError && <SmallButton label="Reload checklist" onPress={() => retry((n) => n + 1)} />}
+      <View style={s.reminder}>
+        <Image
+          accessible={false}
+          source={art.reminder}
+          contentFit="fill"
+          style={StyleSheet.absoluteFill}
+        />
+        <Text style={s.safetyTitle}>Safety reminder</Text>
+        <Text style={s.safety}>
+          {event.safety?.trim() || 'Do not handle sharp objects or medical waste.'}
+        </Text>
+      </View>
+      <Pressable
+        testID="258:872"
+        accessibilityRole="button"
+        disabled={!ready || saving > 0}
+        onPress={c.back}
+        style={s.primary}
+      >
+        <Image
+          accessible={false}
+          source={art.button}
+          contentFit="fill"
+          style={StyleSheet.absoluteFill}
+        />
+        <Text style={s.primaryLabel}>
+          {saving > 0 ? 'Saving…' : count === items.length ? 'Complete checklist' : 'Save and return'}
+        </Text>
+      </Pressable>
+    </FlowSection>
+  );
+}
 
 // Figma 258:842 · Event Checklist
 export function EventChecklistScreen() {
+  const { c, data, loading } = useLiveData();
+  const event = data.events.find((item) => item.id === c.values.eventId);
+  const storageKey = 'ocean:packing:' + (c.user?.id || 'guest') + ':' + c.values.eventId;
   return (
-    <Frame id="258:842" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="258:844" box={[28, 131, 286, 35]} text={"Ready for cleanup day?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#202326","textAlign":"left"}} />
-      <Copy node="258:845" box={[28, 167, 236, 21]} text={"Check off the items you've prepared."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:846" box={[27.5, 205.5, 341, 68]} source={require('../../../../assets/figma/mobile/3417e.svg')} />
-      <Artwork node="258:847" box={[41.5, 226.5, 25, 25]} source={require('../../../../assets/figma/mobile/f11b8.svg')} />
-      <Copy node="258:848" box={[80, 217.5, 135, 24]} text={"Reusable gloves"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:849" box={[80, 241.5, 208, 19]} text={"Protect your hands while collecting"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:850" box={[27.5, 282.5, 341, 68]} source={require('../../../../assets/figma/mobile/813e4.svg')} />
-      <Artwork node="258:851" box={[41.5, 303.5, 25, 25]} source={require('../../../../assets/figma/mobile/4979a.svg')} />
-      <Copy node="258:852" box={[80, 294.5, 184, 24]} text={"Reusable water bottle"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="258:853" box={[80, 318.5, 137, 19]} text={"Avoid single-use plastic"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:854" box={[27.5, 359.5, 341, 68]} source={require('../../../../assets/figma/mobile/3417e.svg')} />
-      <Artwork node="258:855" box={[41.5, 380.5, 25, 25]} source={require('../../../../assets/figma/mobile/f11b8.svg')} />
-      <Copy node="258:856" box={[80, 371.5, 171, 24]} text={"Sunscreen and a hat"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:857" box={[80, 395.5, 147, 19]} text={"Stay protected in the sun"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:858" box={[27.5, 436.5, 341, 68]} source={require('../../../../assets/figma/mobile/3417e.svg')} />
-      <Artwork node="258:859" box={[41.5, 457.5, 25, 25]} source={require('../../../../assets/figma/mobile/f11b8.svg')} />
-      <Copy node="258:860" box={[80, 448.5, 150, 24]} text={"Suitable footwear"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:861" box={[80, 472.5, 123, 19]} text={"Never walk barefoot"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:862" box={[27.5, 513.5, 341, 68]} source={require('../../../../assets/figma/mobile/813e4.svg')} />
-      <Artwork node="258:863" box={[41.5, 534.5, 25, 25]} source={require('../../../../assets/figma/mobile/4979a.svg')} />
-      <Copy node="258:864" box={[80, 525.5, 169, 24]} text={"Fully charged phone"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="258:865" box={[80, 549.5, 162, 19]} text={"For QR check-in and photos"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="258:866" box={[28, 598, 179, 21]} text={"3 of 5 items prepared"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:867" box={[28, 623, 340, 5]} source={require('../../../../assets/figma/mobile/0d71e.svg')} />
-      <Artwork node="258:868" box={[28, 623, 214, 5]} source={require('../../../../assets/figma/mobile/5f958.svg')} />
-      <Artwork node="258:869" box={[28, 654, 340, 74]} source={require('../../../../assets/figma/mobile/50468.svg')} />
-      <Copy node="258:870" box={[43, 666, 151, 24]} text={"Safety reminder"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#fd7b59","textAlign":"left"}} />
-      <Copy node="258:871" box={[47, 693, 271, 19]} text={"Do not handle sharp objects or medical waste."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#fd7b59","textAlign":"left"}} />
-      <Artwork node="258:872" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/d0739.svg')} />
-      <Copy node="258:873" box={[130, 780, 134, 24]} text={"Complete checklist"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="258:875" box={[95, 69, 203, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:876" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Artwork node="258:879" box={[330, 69, 43, 43]} source={require('../../../../assets/figma/mobile/520e5.svg')} />
-      <Copy node="258:882" box={[108, 76, 169, 27]} text={"Preparation Checklist"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="258:883" box={[44, 229, 20, 20]} source={require('../../../../assets/figma/mobile/92772.svg')} />
-      <Artwork node="258:884" box={[44, 383, 20, 20]} source={require('../../../../assets/figma/mobile/4d1e2.svg')} />
-      <Artwork node="258:885" box={[44, 460, 20, 20]} source={require('../../../../assets/figma/mobile/92772.svg')} />
-      <Link node="258:872" box={[20, 768, 353, 50]} to="258:978" label={"Event Participants"} />
-      <Link node="258:876" box={[23, 69, 43, 43]} to="back" label={"Back"} />
-      <Link node="258:879" box={[330, 69, 43, 43]} to="258:978" label={"Event Participants"} />
+    <Frame id="258:842" width={393} height={852} background="#fff">
+      <Surface node="258:875" box={[95, 69, 203, 43]} fill="#a5e0f2" radius={20} />
+      <Copy
+        node="258:882"
+        box={[101, 76, 191, 27]}
+        text="Preparation Checklist"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_700Bold',
+          fontSize: 20,
+          color: '#3f596b',
+          textAlign: 'center',
+        }}
+      />
+      <Artwork
+        node="258:876"
+        box={[23, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/ecd92.svg')}
+      />
+      <Link node="258:876" box={[23, 69, 43, 43]} to="back" label="Back" />
+      {event && (
+        <Artwork
+          node="258:879"
+          box={[330, 69, 43, 43]}
+          source={require('../../../../assets/figma/mobile/520e5.svg')}
+        />
+      )}
+      {event && <Link node="258:879" box={[330, 69, 43, 43]} to="258:978" label="Event participants" />}
+      {event ? (
+        <PackingList key={storageKey} event={event} storageKey={storageKey} />
+      ) : (
+        <FlowSection top={137}>
+          <Text style={s.subtitle}>
+            {loading ? 'Loading event…' : 'Choose an event to see its preparation checklist.'}
+          </Text>
+          <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+        </FlowSection>
+      )}
     </Frame>
   );
 }
+
+const s = StyleSheet.create({
+  heading: { fontFamily: 'AfacadFlux_700Bold', fontSize: 26, lineHeight: 31, color: '#202326' },
+  subtitle: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, color: '#58616a' },
+  list: { gap: 9, marginTop: 9 },
+  row: {
+    minHeight: 68,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  box: { width: 25, height: 25, alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 20, height: 20 },
+  copy: { flex: 1 },
+  item: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 23, color: '#59636a' },
+  selected: { color: '#007d96' },
+  note: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19, color: '#58616a' },
+  progressLabel: { marginTop: 6, fontFamily: 'AfacadFlux_700Bold', fontSize: 16, color: '#59636a' },
+  track: { height: 5 },
+  reminder: { marginVertical: 16, padding: 16, minHeight: 74, gap: 3 },
+  safetyTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#aa3c23' },
+  safety: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, color: '#853e2e' },
+  primary: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: -8,
+    padding: 10,
+  },
+  primaryLabel: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#fff' },
+});

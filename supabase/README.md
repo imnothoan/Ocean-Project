@@ -1,6 +1,6 @@
 ## Database
 
-The current schema has 31 migrations. Events can link to a published pledge campaign. The organizer can change or clear the link. The event detail page opens that campaign, and saving a pledge records a private commitment. The rollback test in [event_pledges.sql](../tests/sql/event_pledges.sql) exercises ownership, removing the link and rejecting unpublished campaigns.
+The current schema has 32 migrations. Events can link to a published pledge campaign. The organizer can change or clear the link. The event detail page opens that campaign, and saving a pledge records a private commitment. The rollback test in [event_pledges.sql](../tests/sql/event_pledges.sql) exercises ownership, removing the link and rejecting unpublished campaigns.
 
 The versioned SQL in `migrations/` follows the hosted Ocean Project history. On 26 November 2026 the first fourteen version/name pairs and their statements were compared to `supabase_migrations.schema_migrations`. The group directory, report review and private photo migrations were subsequently tested in rollback transactions and applied individually.
 
@@ -11,3 +11,5 @@ On 27 November 2026 all twenty-one local migrations matched the hosted versions,
 Six regression scripts run as the migration role inside transactions that roll back their fixtures. They are `ownership.sql`, `community_moderation.sql`, `event_capacity.sql`, `volunteer_training.sql`, `learning_impact.sql` and `daily_post_support.sql`. [SQL tests](../tests/sql) · [Application verification](../docs/implementation/VERIFICATION.md)
 
 Published events and network weights exclude the exact example records from the historical installer. `measured_waste_by_day` combines recorded daily weigh-ins and the latest measured organizer recap per event. A network weigh-in takes precedence for the same UTC date. Unsorted recap mass remains unclassified.
+
+Packing items are private to a member and event. Each selection is stored independently so edits to different items can be made from two devices. Guests keep a checklist on the current device. [Isolation and retry test](../tests/sql/packing_items.sql)
