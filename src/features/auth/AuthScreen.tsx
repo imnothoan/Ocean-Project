@@ -357,6 +357,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: colors.blue,
     ...typography.eyebrow,
+    fontSize: 14,
     marginBottom: spacing.sm,
   },
   heading: { color: colors.navy, ...typography.title },
@@ -375,7 +376,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 1,
     marginBottom: spacing.sm,
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     color: colors.ink,
-    fontSize: 14,
+    fontSize: 16,
     padding: spacing.md,
   },
   passwordRow: {
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderColor: colors.line,
   },
-  passwordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 14, padding: spacing.md },
+  passwordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, padding: spacing.md },
   passwordToggle: { minWidth: 48, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   toggleLabel: { color: colors.blue, fontWeight: '700', fontSize: 14 },
   button: {
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
   buttonText: { color: colors.white, fontSize: 14, fontWeight: '800' },
   switch: {
     color: colors.blue,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     marginTop: spacing.xl,
     textAlign: 'center',

@@ -2,6 +2,7 @@ appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - tapOn: "Chưa có tài khoản.*Đăng ký"
+- takeScreenshot: signup-form
 - tapOn:
     id: "auth-email"
 - eraseText: 160
