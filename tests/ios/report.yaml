@@ -3,6 +3,19 @@ appId: host.exp.Exponent
 - openLink: "exp://127.0.0.1:8081/--/frame/230-1093"
 - tapOn:
     id: "230:2160"
+- tapOn:
+    id: "242:4625"
+- extendedWaitUntil:
+    visible: "Photos"
+    timeout: 20000
+- tapOn:
+    point: "16%,24%"
+- tapOn:
+    text: "Add"
+    optional: true
+- extendedWaitUntil:
+    visible: "Remove selected photo"
+    timeout: 15000
 - takeScreenshot: flow-230-1213
 - tapOn:
     id: "242:4668"

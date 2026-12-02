@@ -52,6 +52,7 @@ mkdir -p "$app"
 tar xzf "$scratch/expo.tgz" -C "$app"
 test -f "$app/Info.plist"
 xcrun simctl install "$device" "$app"
+xcrun simctl addmedia "$device" "$repo/assets/figma/mobile/7e54a.jpg"
 # A fresh Expo Go install shows its own developer-menu tutorial above the first app screen.
 # These are Expo SDK 58 DevMenuPreferences, scoped to the disposable simulator's app container.
 preferences="$(xcrun simctl get_app_container "$device" host.exp.Exponent data)/Library/Preferences"
@@ -115,13 +116,20 @@ native_flow community --test-output-dir "$artifacts" "$repo/tests/ios/community.
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
+  fresh="phone-$(uuidgen | tr '[:upper:]' '[:lower:]')@example.invalid"
+  native_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD" --test-output-dir "$artifacts" "$repo/tests/ios/signup.yaml" || status=1
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
     native_flow volunteer --test-output-dir "$artifacts" "$repo/tests/ios/volunteer.yaml" || status=1
     native_flow pledge --test-output-dir "$artifacts" "$repo/tests/ios/pledge.yaml" || status=1
     if [[ -n "${QA_EVENT_CODE:-}" ]]; then
       native_flow attendance -e QA_EVENT_CODE="$QA_EVENT_CODE" --test-output-dir "$artifacts" "$repo/tests/ios/attendance.yaml" || status=1
     fi
-    native_flow report --test-output-dir "$artifacts" "$repo/tests/ios/report.yaml" || status=1
+    if native_flow report --test-output-dir "$artifacts" "$repo/tests/ios/report.yaml"; then
+      python3 "$repo/tests/ios/backend/evidence.py" || status=1
+    else
+      status=1
+    fi
     python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
     native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1
   else

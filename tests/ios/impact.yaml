@@ -1,0 +1,19 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/311-488"
+- tapOn: "Trends"
+- assertVisible: "Published pollution reports"
+- tapOn: "6M"
+- tapOn: "Weight .*"
+- assertVisible: "Measured cleanup weight"
+- takeScreenshot: flow-311-716
+- tapOn: "View values by period"
+- assertVisible: "Hide values"
+- tapOn:
+    id: "311:747"
+- tapOn: "Total Waste"
+- assertVisible: "All regions"
+- tapOn: "This year"
+- tapOn: "All time"
+- tapOn: "Unclassified.*"
+- takeScreenshot: flow-311-771

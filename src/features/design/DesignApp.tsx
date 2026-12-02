@@ -266,12 +266,16 @@ function Navigation() {
   const introIndex = intro.indexOf(id);
   useEffect(() => {
     if (introIndex < 0 || !loaded || !restored || auth) return;
-    const t = setTimeout(
-      () =>
-        setStack((old) => (old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old)),
-      introIndex === 4 ? 450 : 180,
-    );
-    return () => clearTimeout(t);
+    let timer: ReturnType<typeof setTimeout>;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        setStack(old => old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old);
+      }, introIndex === 4 ? 450 : 180);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [introIndex, loaded, restored, auth, id]);
 
   function go(to: string) {

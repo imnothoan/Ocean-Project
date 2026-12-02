@@ -1,0 +1,25 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- tapOn:
+    id: "auth-email"
+- eraseText
+- inputText: ${QA_NEW_EMAIL}
+- pressKey: Enter
+- inputText: ${QA_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    text: "Not Now"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:4366"
+    timeout: 40000
+- takeScreenshot: direct-signup-member
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 30000
