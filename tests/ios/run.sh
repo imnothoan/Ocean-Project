@@ -112,14 +112,16 @@ native_flow() {
 status=0
 native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
 stop_video
+python3 "$repo/tests/ios/startup_frames.py" "$artifacts/startup.mp4" "$artifacts/startup-frames" || status=1
 native_flow community --test-output-dir "$artifacts" "$repo/tests/ios/community.yaml" || status=1
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
-  fresh="phone-$(uuidgen | tr '[:upper:]' '[:lower:]')@example.invalid"
+  fresh="phone-$(uuidgen | cut -c1-12 | tr '[:upper:]' '[:lower:]')@example.invalid"
   native_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD" --test-output-dir "$artifacts" "$repo/tests/ios/signup.yaml" || status=1
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
     native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
+    native_flow areas --test-output-dir "$artifacts" "$repo/tests/ios/areas.yaml" || status=1
     native_flow volunteer --test-output-dir "$artifacts" "$repo/tests/ios/volunteer.yaml" || status=1
     native_flow pledge --test-output-dir "$artifacts" "$repo/tests/ios/pledge.yaml" || status=1
     if [[ -n "${QA_EVENT_CODE:-}" ]]; then
@@ -139,4 +141,7 @@ fi
 # Verify wrapping and hit targets with the system accessibility text size enabled.
 xcrun simctl ui "$device" content_size accessibility-medium
 native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
+if [[ -f "$artifacts/screens.xml" ]]; then
+  python3 "$repo/tests/ios/coverage.py" "$artifacts" || status=1
+fi
 exit "$status"

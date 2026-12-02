@@ -28,6 +28,7 @@ jobs:
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
       - name: Prepare isolated native services
         run: |
+          command -v ffmpeg >/dev/null || brew install ffmpeg
           if ! test -x "$(brew --prefix postgresql@17)/bin/postgres"; then brew install postgresql@17; fi
           echo "$(brew --prefix postgresql@17)/bin" >> "$GITHUB_PATH"
           tests/ios/backend/install.sh "$RUNNER_TEMP/ocean-services"
@@ -44,5 +45,6 @@ jobs:
           path: |
             .expo/iphone-11/**/*.png
             .expo/iphone-11/startup.mp4
+            .expo/iphone-11/coverage.csv
             .expo/iphone-11/screens.xml
             .expo/iphone-11/metro.log

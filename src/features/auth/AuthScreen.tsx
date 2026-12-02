@@ -12,17 +12,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createRecoveryAuth, supabaseUrl } from '../../lib/supabase';
-import {
-  requestPasswordReset,
-  resendConfirmation,
-  signIn,
-  signUp,
-} from './authService';
+import { requestPasswordReset, resendConfirmation, signIn, signUp } from './authService';
 import { normalizeEmail, recoveryProof } from './recovery';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 
-type Mode =
-  'signIn' | 'signUp' | 'confirmation' | 'reset' | 'verify' | 'password';
+type Mode = 'signIn' | 'signUp' | 'confirmation' | 'reset' | 'verify' | 'password';
 const headings: Record<Mode, string> = {
   signIn: 'Chào mừng trở lại',
   signUp: 'Tạo tài khoản',
@@ -77,6 +71,7 @@ export function AuthScreen({
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [visiblePassword, setVisiblePassword] = useState(false);
   const [proof, setProof] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -107,6 +102,7 @@ export function AuthScreen({
 
   function changeMode(next: Mode, message = '') {
     setMode(next);
+    setVisiblePassword(false);
     setPassword('');
     setProof('');
     setNotice(message);
@@ -115,7 +111,7 @@ export function AuthScreen({
 
   const showEmail = ['signIn', 'signUp', 'reset'].includes(mode);
   const showPassword = ['signIn', 'signUp', 'password'].includes(mode);
-  async function submit(resend = false) {
+  async function submit(resend = false, enteredPassword = password) {
     if (lock.current) return;
     const address = normalizeEmail(email);
     if (resend && Date.now() < resendAt) return;
@@ -123,7 +119,7 @@ export function AuthScreen({
       setNotice('Hãy nhập địa chỉ email hợp lệ.');
       return;
     }
-    if (showPassword && (!password || (mode !== 'signIn' && password.length < 6))) {
+    if (showPassword && (!enteredPassword || (mode !== 'signIn' && enteredPassword.length < 6))) {
       setNotice(mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.');
       return;
     }
@@ -134,8 +130,9 @@ export function AuthScreen({
       if (mode === 'confirmation' && !resend) {
         changeMode('signIn');
       } else if (mode === 'reset' || resend) {
-        const { error } =
-          resend ? await resendConfirmation(address) : await requestPasswordReset(address);
+        const { error } = resend
+          ? await resendConfirmation(address)
+          : await requestPasswordReset(address);
         if (error) throw error;
         if (!mounted.current) return;
         setResendAt(Date.now() + 60_000);
@@ -158,12 +155,12 @@ export function AuthScreen({
           changeMode('reset');
           return;
         }
-        const { error } = await recovery.current.updateUser({ password });
+        const { error } = await recovery.current.updateUser({ password: enteredPassword });
         if (error) throw error;
         if (mounted.current) changeMode('signIn', 'Đã đổi mật khẩu. Bạn có thể đăng nhập.');
       } else {
         const { data, error } =
-          mode === 'signIn' ? await signIn(address, password) : await signUp(address, password);
+          mode === 'signIn' ? await signIn(address, enteredPassword) : await signUp(address, enteredPassword);
         if (!mounted.current) return;
         if (error?.code === 'email_not_confirmed') {
           changeMode('confirmation');
@@ -253,20 +250,39 @@ export function AuthScreen({
             {showPassword && (
               <>
                 <Text style={styles.label}>{mode === 'password' ? 'MẬT KHẨU MỚI' : 'MẬT KHẨU'}</Text>
-                <TextInput
-                  key={mode}
-                  ref={passwordInput}
-                  testID="auth-password"
-                  accessibilityLabel="Mật khẩu"
-                  secureTextEntry
-                  editable={!busy}
-                  autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
-                  value={password}
-                  onChangeText={setPassword}
-                  onSubmitEditing={() => void submit()}
-                  returnKeyType="go"
-                  style={styles.input}
-                />
+                <View style={styles.passwordRow}>
+                  <TextInput
+                    key={mode}
+                    ref={passwordInput}
+                    testID="auth-password"
+                    accessibilityLabel="Mật khẩu"
+                    secureTextEntry={!visiblePassword}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    editable={!busy}
+                    autoComplete={
+                      visiblePassword ? 'off' : mode === 'signIn' ? 'current-password' : 'new-password'
+                    }
+                    textContentType={
+                      visiblePassword ? 'none' : mode === 'signIn' ? 'password' : 'newPassword'
+                    }
+                    value={password}
+                    onChangeText={setPassword}
+                    onSubmitEditing={e => void submit(false, e.nativeEvent.text)}
+                    returnKeyType="go"
+                    style={styles.passwordInput}
+                  />
+                  <Pressable
+                    testID="auth-password-toggle"
+                    accessibilityRole="button"
+                    accessibilityLabel={visiblePassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    disabled={busy}
+                    onPress={() => setVisiblePassword((value) => !value)}
+                    style={styles.passwordToggle}
+                  >
+                    <Text style={styles.toggleLabel}>{visiblePassword ? 'Ẩn' : 'Hiện'}</Text>
+                  </Pressable>
+                </View>
               </>
             )}
             {mode === 'verify' && (
@@ -371,6 +387,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     padding: spacing.md,
   },
+  passwordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radii.md,
+    borderColor: colors.line,
+  },
+  passwordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 14, padding: spacing.md },
+  passwordToggle: { minWidth: 48, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
+  toggleLabel: { color: colors.blue, fontWeight: '700', fontSize: 14 },
   button: {
     alignItems: 'center',
     backgroundColor: colors.blue,

@@ -25,6 +25,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
+import { StartupPaint } from './StartupMark';
 import { Frame, Interaction } from './components';
 import { community } from './community';
 import { CommunityProvider } from './CommunityContext';
@@ -115,6 +116,7 @@ function sheetBase(id: FrameId): FrameId | undefined {
 
 function Navigation() {
   const [loaded, fontError] = useFonts(fonts);
+  const [paintedLogo, setPaintedLogo] = useState('');
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
   const route = stack[stack.length - 1];
   const base = sheetBase(route);
@@ -266,17 +268,23 @@ function Navigation() {
   const introIndex = intro.indexOf(id);
   useEffect(() => {
     if (introIndex < 0 || !loaded || !restored || auth) return;
+    const advance = () => setStack(old =>
+      old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old
+    );
+    if (introIndex > 0 && paintedLogo !== id) {
+      // Offline artwork must never keep a member on the opening screen.
+      const fallback = setTimeout(advance, 1800);
+      return () => clearTimeout(fallback);
+    }
     let timer: ReturnType<typeof setTimeout>;
     const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => {
-        setStack(old => old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old);
-      }, introIndex === 4 ? 450 : 180);
+      timer = setTimeout(advance, introIndex === 4 ? 450 : 180);
     });
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [introIndex, loaded, restored, auth, id]);
+  }, [introIndex, paintedLogo, loaded, restored, auth, id]);
 
   function go(to: string) {
     if (currentUser.current !== uid) return;
@@ -314,6 +322,9 @@ function Navigation() {
       setNotice('Cần điểm danh sự kiện trước khi mở chứng nhận.');
       return;
     }
+    pending.current = null;
+    setAuth(false);
+    setSaved(false);
     open(to);
   }
   const navigateRef = useRef(go);
@@ -451,7 +462,7 @@ function Navigation() {
                 }}
               />
             ) : (
-              <Screen />
+              <StartupPaint.Provider value={setPaintedLogo}><Screen /></StartupPaint.Provider>
             )}
             {Overlay && <Overlay key={route} />}
           </CommunityProvider>

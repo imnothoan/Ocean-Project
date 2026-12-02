@@ -1,0 +1,21 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/311-488"
+- tapOn: "Coastlines"
+- scrollUntilVisible:
+    element: ".*Mỹ Khê beach.*"
+    direction: DOWN
+- tapOn: ".*Mỹ Khê beach.*"
+- assertVisible: "Key metrics"
+- scrollUntilVisible:
+    element: "Field observation"
+    direction: DOWN
+- takeScreenshot: flow-311-942
+- scrollUntilVisible:
+    element: "^Compare$"
+    direction: UP
+- tapOn: "^Compare$"
+- tapOn: "Choose area.*"
+- tapOn: "Nam Ô beach"
+- assertVisible: "Overview"
+- takeScreenshot: flow-311-869

@@ -4,11 +4,18 @@ appId: host.exp.Exponent
 - tapOn: "Chưa có tài khoản.*Đăng ký"
 - tapOn:
     id: "auth-email"
-- eraseText
+- eraseText: 160
 - inputText: ${QA_NEW_EMAIL}
-- pressKey: Enter
+- tapOn:
+    id: "auth-password-toggle"
+- tapOn:
+    id: "auth-password"
+- eraseText: 100
 - inputText: ${QA_PASSWORD}
-- pressKey: Enter
+- tapOn:
+    id: "auth-password-toggle"
+- tapOn:
+    id: "auth-submit"
 - tapOn:
     text: "Not Now"
     optional: true
