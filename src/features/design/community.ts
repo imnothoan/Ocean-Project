@@ -1,8 +1,7 @@
-import { shareText } from './share';
 import { createElement } from 'react';
 import { PhotoSelection } from './CommunityContent';
 import { View } from 'react-native';
-import { action, choices, field, required, type Controller } from './workflow';
+import { action, field, required, type Controller } from './workflow';
 import type { CommunityItem, Profile } from './data';
 import { pickPhoto, publishPost, type Photo } from './media';
 
@@ -75,78 +74,12 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
       }, true),
     );
   }
-  if (id === '666:3173') {
-    const item = items.find((x) => x.post.id === v.postId);
-    const body = item?.post.body || '';
-    const caption = v.shareCaption || '';
-    const location = item?.post.location || '';
-    Object.assign(b.labels, {
-      '666:3182': 'Share',
-      '666:3189': 'COMMUNITY',
-      '666:3191': item?.post.topic || 'Ocean Project',
-      '666:3192': body.slice(0, 45),
-      '666:3193': String(item?.likes || 0),
-      '666:3194': 'Likes',
-      '666:3195': String(item?.comments.length || 0),
-      '666:3196': 'Comments',
-      '666:3197': String(item?.article ? 1 : item?.post.photo_paths?.length || 0),
-      '666:3198': 'Photos',
-      '666:3202': caption.length + ' / 200',
-      '666:3221': 'Include author',
-      '666:3222': 'Credit the author in the shared text',
-      '666:3227': location || 'No location on this post',
-      '666:3233': 'Share to Community',
-    });
-    field(c, '666:3201', 'shareCaption', 'Add a caption');
-    b.fields['666:3201'].update = (text) => c.setValue('shareCaption', text.slice(0, 200));
-    const showAuthor = v.shareAuthor !== 'off';
-    const showLocation = v.shareLocation === 'on';
-    const message = [
-      caption,
-      body,
-      showAuthor && item ? (item.publisher?.name || item.profile?.display_name) : '',
-      showLocation ? location : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-    b.labels['666:3221'] = (showAuthor ? '✓ ' : '') + 'Include author';
-    b.labels['666:3226'] = (showLocation ? '✓ ' : '') + 'Include location';
-    action(c, ['666:3221', '666:3223', '666:3224'], () =>
-      c.setValue('shareAuthor', showAuthor ? 'off' : 'on'),
-    );
-    action(c, ['666:3226', '666:3228', '666:3229'], () =>
-      c.setValue('shareLocation', showLocation ? 'off' : 'on'),
-    );
-    const send = () =>
-      c.run(async () => {
-        await shareText(required(message, 'Add a caption to share.'));
-      });
-    // There is no public post permalink; use the device share sheet for external destinations.
-    for (const node of ['666:3212', '666:3213', '666:3215']) b.hidden.add(node);
-    action(c, ['666:3208', '666:3209', '666:3211', '666:3216', '666:3217', '666:3219'], send);
-    action(c, ['666:3204', '666:3205', '666:3207', '666:3230', '666:3233'], () => {
-      c.setValue('postBody', message);
-      c.setValue('postPhotos', '[]');
-      c.setValue('postLocation', showLocation ? location : '');
-      c.setValue('mention', '');
-      c.setValue('topic', item?.post.topic || 'Beach cleanup');
-      c.go('115:422');
-    });
-    action(c, ['666:3176'], c.back);
-  }
   if (id === '666:2965') {
     field(c, '666:2990', 'search', 'Search posts, groups or people');
     action(c, ['666:2968'], c.back);
   }
   if (id === '105:2895') action(c, ['105:2898'], c.back);
   if (id === '666:4125') action(c, ['666:4128'], c.back);
-  if (id === '115:2686')
-    choices(c, 'groupCategory', {
-      '115:2706': 'All',
-      '115:2708': 'Cleanup',
-      '115:2710': 'Wildlife',
-      '115:2712': 'Education',
-    });
   if (id === '666:3366') field(c, '666:3387', 'memberSearch', 'Search members');
   if (id === '115:2686') field(c, '115:2700', 'groupSearch', 'Search groups or causes');
   if (id === '119:3037' || id === '666:3366')

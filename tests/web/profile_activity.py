@@ -39,9 +39,27 @@ def check(browser, url, width):
         expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()
         btn('Share post').click()
         screen('666:3173')
+        expect(page.get_by_test_id('share-post-photo')).to_be_visible()
+        share = page.get_by_test_id('frame-666:3173')
+        author = share.get_by_role('switch', name='Include author')
+        expect(author).to_be_checked()
+        author.click()
+        expect(author).not_to_be_checked()
+        share.get_by_label('Add a caption').fill('Field note for the group')
+        expect(share.get_by_text('24 / 200')).to_be_visible()
+        ctx.grant_permissions(['clipboard-read','clipboard-write'])
+        btn('Copy text').click()
+        expect(share.get_by_text('Post text copied')).to_be_visible()
+        copied = page.evaluate('navigator.clipboard.readText()')
+        assert 'Field note for the group' in copied and 'https://' in copied and 'Shoreline Notebook' not in copied, copied
         tap('666:3176', '105:2895')
         tap('105:2898', '101:2769')
         tap('755:459', '115:2686')
+        wildlife = page.get_by_role('radio',name='Wildlife')
+        wildlife.click()
+        expect(wildlife).to_be_checked()
+        expect(page.get_by_role('radio',name='All')).not_to_be_checked()
+        page.get_by_role('radio',name='All').click()
         btn(re.compile('^Shoreline Notebook')).first.click()
         screen('119:3037')
         btn(re.compile('members · Public group')).click()
@@ -92,7 +110,7 @@ def check(browser, url, width):
             ('759:521', '238:299', '238:302'),
             ('721:348', '263:2756', '263:2759'),
             ('759:548', '670:5000', '670:5003'),
-            ('721:275', '311:1412', '311:1482'),
+            ('721:275', '263:2756', '263:2759'),
             ('721:239', '311:1280', '311:1388'),
             ('721:900', '311:1506', '311:1574'),
         ]:
@@ -108,10 +126,9 @@ def check(browser, url, width):
         btn(re.compile('visible reports')).first.click()
         screen('311:942')
         for label, dest, closing in [
-            ('Compare areas', '311:869', '311:918'),
+            ('Compare', '311:869', '311:918'),
             ('Waste composition', '311:771', '311:845'),
-            ('Time trends', '311:716', '311:747'),
-            ('Event impact', '311:1159', '311:1256'),
+            ('Network trends', '311:716', '311:747'),
         ]:
             btn(label).click()
             screen(dest)
@@ -121,7 +138,7 @@ def check(browser, url, width):
         tap('1593:2084', '666:3592')
         assert not errors, errors
         print(
-            f'{width}pt · field note, groups, 24 badges, zero XP, levels and 11 impact screens passed.',
+            f'{width}pt · field note, groups, 24 badges, zero XP, levels and measured impact screens passed.',
             flush=True,
         )
     finally:

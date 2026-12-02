@@ -1,10 +1,24 @@
 import { MonthlyChart } from '../Learning';
-import { FlowSection, ListRow, useLiveData } from '../live';
+import { BadgeMedal } from '../BadgeCollection';
+import { badges, badgeProgress } from '../badges';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlowSection, useLiveData } from '../live';
 import { Artwork, Copy, Footer, Frame, Link, Surface } from '../components';
 
 // Figma 666:3592 · 10_UI_My_Profile_Eco_Impact
 export function Frame10UiMyProfileEcoImpactScreen() {
-  const { c } = useLiveData();
+  const { c, data } = useLiveData();
+  const { labels, actions } = c.binding;
+  const metrics = data.badgeMetrics ?? {};
+  const highlights = badges.filter(badge => badge.title === 'First Cleanup' || badge.title === 'Wildlife Friend');
+  const shortcuts = [
+    { id: '721:342', title: 'Achievements & badges', subtitle: labels['721:345'], open: () => c.go('218:2549') },
+    { id: '721:348', title: 'Points history', subtitle: 'View transactions', open: () => c.go('263:2756') },
+    { id: '721:354', title: 'Rewards', subtitle: labels['721:357'], open: () => c.go('240:442') },
+    { id: '721:360', title: labels['721:362'], subtitle: c.user ? data.saved.length + ' saved guides' : 'Waste, wildlife and green living', open: actions['721:360'] },
+    { id: 'profile-volunteer', title: 'Volunteering', subtitle: 'Applications, training and updates', open: () => c.go('1358:343') },
+  ];
   return (
     <Frame id="666:3592" width={393.0} height={1189.4} background={"#ffffff"}>
       <Copy node="666:3898" box={[111, 64, 157, 26]} text={"Community member"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#091727","textAlign":"left"}} />
@@ -42,35 +56,6 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       <Copy node="721:273" box={[324, 519.68, 37, 16.46]} text={"Unit: kg"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#2b2b2b","textAlign":"right"}} />
       <Copy node="721:274" box={[31, 517.62, 193, 20.57]} text={"Monthly Waste Collected (2026)"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#2b2b2b","textAlign":"left"}} />
       <Artwork node="721:310" box={[53, 545.91, 1, 186.17]} source={require('../../../../assets/figma/mobile/1d521.svg')} />
-      <Surface node="721:313" box={[24, 883.81, 349, 71.62]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Surface node="721:314" box={[34, 892, 56, 56]} fill={"#a5e0f2"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="721:315" box={[98, 896, 167, 23]} text={"Marine Wildlife Protector"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":17,"lineHeight":20.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="721:316" box={[98, 922, 184, 19]} text={"Reported 5 rare marine sightlines"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="721:317" box={[47, 905, 30, 31.91]} source={require('../../../../assets/figma/mobile/6df02.svg')} />
-      <Surface node="721:334" box={[24, 798.81, 349, 71.62]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Surface node="721:335" box={[34, 807, 56, 56]} fill={"#a5e0f2"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Artwork node="721:336" box={[46, 823, 32, 23]} source={require('../../../../assets/figma/mobile/2bc47.svg')} />
-      <Copy node="721:337" box={[98, 811, 90, 23]} text={"Beach Knight"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":17,"lineHeight":20.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="721:338" box={[315, 811, 47, 23]} text={"Level 3"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":17,"lineHeight":20.4,"color":"#3f596b","textAlign":"right"}} />
-      <Copy node="721:339" box={[98, 837, 179, 19]} text={"Collected 100kg of beach waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="721:340" box={[23, 761, 242, 31]} text={"Top Badges & Achievements"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":27.6,"color":"#091727","textAlign":"left"}} />
-      <Copy node="721:341" box={[22, 970, 113, 31]} text={"Your journey"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":27.6,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="721:343" box={[21.6, 996.6, 353.8, 45.8]} source={require('../../../../assets/figma/mobile/a54be.svg')} />
-      <Copy node="721:344" box={[37, 1004, 131, 19]} text={"Achievements & badges"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="721:345" box={[37, 1020, 50, 16]} text={"12 earned"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="721:346" box={[352.07, 1012.07, 6.6, 11.85]} source={require('../../../../assets/figma/mobile/6e0d0.svg')} />
-      <Artwork node="721:349" box={[21.6, 1045.6, 353.8, 45.8]} source={require('../../../../assets/figma/mobile/a54be.svg')} />
-      <Copy node="721:350" box={[37, 1053, 74, 19]} text={"Points history"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="721:351" box={[37, 1069, 84, 16]} text={"View transactions"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="721:352" box={[352.07, 1061.07, 6.6, 11.85]} source={require('../../../../assets/figma/mobile/6e0d0.svg')} />
-      <Artwork node="721:355" box={[21.6, 1094.6, 353.8, 45.8]} source={require('../../../../assets/figma/mobile/a54be.svg')} />
-      <Copy node="721:356" box={[37, 1104, 48, 19]} text={"Rewards"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="721:357" box={[37, 1120, 53, 16]} text={"3 available"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="721:358" box={[352.07, 1110.08, 6.6, 11.85]} source={require('../../../../assets/figma/mobile/6e0d0.svg')} />
-      <Artwork node="721:361" box={[21.6, 1143.6, 353.8, 45.8]} source={require('../../../../assets/figma/mobile/a54be.svg')} />
-      <Copy node="721:362" box={[37, 1153, 92, 19]} text={"My saved guides"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="721:363" box={[352.07, 1159.08, 6.6, 11.85]} source={require('../../../../assets/figma/mobile/6e0d0.svg')} />
-      <Copy node="721:365" box={[39, 1168, 46, 12]} text={"6 items"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
       <Copy node="666:3981" box={[31, 330.5, 75, 16]} text={"Waste collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="721:367" box={[19, 382, 353, 115]} source={require('../../../../assets/figma/mobile/1f702.svg')} />
       <Artwork node="721:368" box={[45, 411, 54, 54]} source={require('../../../../assets/figma/mobile/a2500.svg')} />
@@ -92,18 +77,61 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       <Link node="759:523" box={[51, 163, 48, 45]} to="263:2756" label={"15_UI_Points_History"} />
       <Link node="759:548" box={[174, 163, 42, 45]} to="670:5000" label={"18_UI_Daily_Mission"} />
       <Artwork node="monthChart" box={[33,548,324,185]} content={<MonthlyChart/>}/>
-      <Link node="721:275" box={[29, 546, 333, 196]} to="263:2756" label={"Your points history"} />
-      <Link node="721:342" box={[22, 997, 353, 45]} to="218:2549" label={"12_UI_Achievements_Badges"} />
-      <Link node="721:348" box={[22, 1046, 353, 45]} to="263:2756" label={"15_UI_Points_History"} />
-      <Link node="721:354" box={[22, 1095, 353, 45]} to="240:442" label={"16_UI_Levels_Rewards"} />
-      <Link node="721:360" box={[22, 1144, 353, 45]} to="244:550" label={"20_UI_Knowledge_Hub"} />
+      <Link node="721:275" box={[29, 546, 333, 196]} to="263:2756" label="Your points history" />
       <Link node="721:240" box={[193, 354, 179, 23]} to="311:488" label={"Frame 2 - Community Dashboard"} />
       <Link node="721:900" box={[339, 110, 23, 25]} to="311:1506" label={"Frame 12 - Export & Share"} />
       <Link node="737:908" box={[19, 228, 144, 20]} to="722:6967" label={"Q - 37"} />
-      <FlowSection top={1197} padding={22}>
-        <ListRow title="Volunteering" description="Applications, training and updates" onPress={() => c.go('1358:343')} />
+      <FlowSection top={760} padding={22}>
+        <Text accessibilityRole="header" style={s.heading}>Badges &amp; achievements</Text>
+        {highlights.map(badge => (
+          <Pressable
+            key={badge.title}
+            accessibilityRole="button"
+            accessibilityLabel={badge.title}
+            onPress={() => {
+              c.setValue('badgeTitle', badge.title);
+              c.go('670:4529');
+            }}
+            style={s.highlight}
+          >
+            <View style={s.medal}>
+              <BadgeMedal badge={badge} />
+            </View>
+            <View style={s.copy}>
+              <Text style={s.highlightTitle}>{badge.title}</Text>
+              <Text style={s.caption}>{badgeProgress(badge, metrics) === badge.target ? 'Earned' : badge.goal}</Text>
+            </View>
+          </Pressable>
+        ))}
+        <Text accessibilityRole="header" style={[s.heading, s.journeyHeading]}>Your journey</Text>
+        {shortcuts.map(({ id, title, subtitle, open }) => (
+          <Pressable key={id} accessibilityRole="button" testID={id} onPress={open} style={s.row}>
+            <Image source={require('../../../../assets/figma/mobile/a54be.svg')} accessible={false}
+              contentFit="fill" style={StyleSheet.absoluteFill} />
+            <View style={s.copy}>
+              <Text style={s.rowTitle}>{title}</Text>
+              <Text style={s.caption}>{subtitle}</Text>
+            </View>
+            <Image source={require('../../../../assets/figma/mobile/6e0d0.svg')} accessible={false}
+              contentFit="contain" style={s.chevron} />
+          </Pressable>
+        ))}
       </FlowSection>
       <Footer top={751} />
     </Frame>
   );
 }
+
+const s = StyleSheet.create({
+  heading: { fontFamily: 'AfacadFlux_700Bold', color: '#091727', fontSize: 23, lineHeight: 29 },
+  highlight: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 72,
+    backgroundColor: '#edfbff', borderWidth: 1, borderColor: '#c9d5de', borderRadius: 10 },
+  medal: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 10, padding: 5, backgroundColor: '#a5e0f2' },
+  highlightTitle: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 17, color: '#213e51' },
+  copy: { flex: 1, gap: 2 },
+  journeyHeading: { marginTop: 6 },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8, minHeight: 48 },
+  rowTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, lineHeight: 20, color: '#091727' },
+  caption: { fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 18, color: '#4a6678' },
+  chevron: { width: 7, height: 12 },
+});

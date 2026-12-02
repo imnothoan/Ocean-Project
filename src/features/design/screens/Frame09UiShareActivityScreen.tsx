@@ -1,58 +1,295 @@
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import * as Clipboard from 'expo-clipboard';
+import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { supabase } from '../../../lib/supabase';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { FlowSection, SmallButton } from '../live';
+import { useCommunity } from '../CommunityContext';
+import { communityPhoto } from '../communityPhotos';
+import { shareText } from '../share';
+
+const destinations = [
+  ['Community', require('../../../../assets/figma/mobile/bb78d.svg')],
+  ['Message', require('../../../../assets/figma/mobile/4ceb2.svg')],
+  ['Copy text', require('../../../../assets/figma/mobile/5c2b1.svg')],
+  ['More', require('../../../../assets/figma/mobile/57472.svg')],
+] as const;
 
 // Figma 666:3173 · 09_UI_Share_Activity
 export function Frame09UiShareActivityScreen() {
+  const { controller: c, items } = useCommunity();
+  const { shareCaption: caption = '', shareAuthor, shareLocation, postId } = c.values;
+  const item = items.find((row) => row.post.id === postId);
+  const [copied, setCopied] = useState('');
+  const author = item?.publisher?.name || item?.profile?.display_name || '';
+  const location = (item?.post.location || '').trim();
+  const includeAuthor = !!author && shareAuthor !== 'off';
+  const includeLocation = !!location && shareLocation === 'on';
+  const picture = communityPhoto(item?.article?.image_key);
+  const path = item?.post.photo_paths?.[0];
+  const image =
+    picture?.source ||
+    (path
+      ? { uri: supabase.storage.from('community-photos').getPublicUrl(path).data.publicUrl }
+      : undefined);
+  const source = item?.article?.source_url;
+  const message = [
+    caption.trim(),
+    item?.post.body,
+    includeAuthor && author,
+    includeLocation && location,
+    source,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  function compose() {
+    if (!item) return;
+    c.setValue(
+      'postBody',
+      [caption.trim(), item.post.body, includeAuthor && author, source].filter(Boolean).join('\n'),
+    );
+    c.setValue('postPhotos', '[]');
+    c.setValue('postLocation', includeLocation ? location : '');
+    c.setValue('mention', '');
+    c.setValue('topic', item.post.topic);
+    c.go('115:422');
+  }
+  function select(destination: string) {
+    if (destination === 'Community') return compose();
+    c.run(async () => {
+      if (destination === 'Copy text') {
+        if (!(await Clipboard.setStringAsync(message)))
+          throw new Error('Could not copy the post. Use More to share it.');
+        setCopied(message);
+      } else if (destination === 'Message' && Platform.OS !== 'web') {
+        const sms = (Platform.OS === 'ios' ? 'sms:&body=' : 'sms:?body=') + encodeURIComponent(message);
+        await Linking.openURL(sms).catch(() => shareText(message));
+      } else {
+        await shareText(message);
+      }
+    });
+  }
   return (
-    <Frame id="666:3173" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="666:3175" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="666:3182" box={[171, 77, 51, 27]} text={"Profile"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="666:3176" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/a84e1.svg')} />
-      <Artwork node="666:3186" box={[20, 130, 353, 236]} radius={24} source={require('../../../../assets/figma/mobile/beb0e.jpg')} />
-      <Artwork node="666:3187" box={[20, 130, 353, 236]} source={require('../../../../assets/figma/mobile/8dd12.svg')} />
-      <Artwork node="666:3188" box={[34, 144, 82, 22]} source={require('../../../../assets/figma/mobile/44445.svg')} />
-      <Copy node="666:3189" box={[34, 147, 82, 16]} text={"MY IMPACT"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="666:3190" box={[285, 146, 74, 16]} text={"BlueCitizen"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#ffffff","textAlign":"right"}} />
-      <Copy node="666:3191" box={[34, 232, 325, 28]} text={"12 bags collected."} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":22,"lineHeight":28,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="666:3192" box={[34, 260, 325, 28]} text={"One cleaner shore."} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":22,"lineHeight":28,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="666:3193" box={[34, 302, 95, 22]} text={"42 kg"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="666:3194" box={[34, 329, 100, 16]} text={"Waste collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#a5e0f2","textAlign":"left"}} />
-      <Copy node="666:3195" box={[142, 302, 95, 22]} text={"6"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="666:3196" box={[142, 329, 100, 16]} text={"Species protected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#a5e0f2","textAlign":"left"}} />
-      <Copy node="666:3197" box={[262, 302, 95, 22]} text={"18"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="666:3198" box={[262, 329, 100, 16]} text={"Cleanups"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#a5e0f2","textAlign":"left"}} />
-      <Artwork node="666:3199" box={[20, 382, 353, 80]} source={require('../../../../assets/figma/mobile/1d9dd.svg')} />
-      <Copy node="666:3200" box={[34, 391, 310, 22]} text={"Add a caption"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":22,"color":"#091727","textAlign":"left"}} />
-      <Copy node="666:3201" box={[34, 415, 310, 19]} text={"Tell your neighbors what you did today..."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":19,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="666:3202" box={[310, 441, 49, 16]} text={"0 / 200"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#7b92a1","textAlign":"right"}} />
-      <Copy node="666:3203" box={[20, 480, 353, 22]} text={"Share to"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="666:3204" box={[38, 514, 52, 52]} source={require('../../../../assets/figma/mobile/66401.svg')} />
-      <Artwork node="666:3205" box={[52.08, 528.08, 22.68, 22.68]} source={require('../../../../assets/figma/mobile/bb78d.svg')} />
-      <Copy node="666:3207" box={[36, 578.01, 56, 16]} text={"Community"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":16,"color":"#091727","textAlign":"center"}} />
-      <Artwork node="666:3208" box={[126, 514, 52, 52]} source={require('../../../../assets/figma/mobile/1b958.svg')} />
-      <Artwork node="666:3209" box={[140.08, 529.15, 22.69, 22.69]} source={require('../../../../assets/figma/mobile/4ceb2.svg')} />
-      <Copy node="666:3211" box={[131, 578.03, 42, 16]} text={"Message"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="666:3212" box={[214, 514, 52, 52]} source={require('../../../../assets/figma/mobile/1b958.svg')} />
-      <Artwork node="666:3213" box={[228.14, 528.15, 23.64, 23.62]} source={require('../../../../assets/figma/mobile/5c2b1.svg')} />
-      <Copy node="666:3215" box={[217.5, 578.03, 44, 16]} text={"Copy link"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="666:3216" box={[302, 514, 52, 52]} source={require('../../../../assets/figma/mobile/1b958.svg')} />
-      <Artwork node="666:3217" box={[318.24, 537.8, 19.44, 4.32]} source={require('../../../../assets/figma/mobile/57472.svg')} />
-      <Copy node="666:3219" box={[316, 578.03, 25, 16]} text={"More"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="666:3220" box={[20, 604, 353, 109]} source={require('../../../../assets/figma/mobile/d0ef2.svg')} />
-      <Copy node="666:3221" box={[34, 613, 275, 22]} text={"Show my name"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":22,"color":"#091727","textAlign":"left"}} />
-      <Copy node="666:3222" box={[34, 637, 275, 16]} text={"Neighbors can see who shared this"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="666:3223" box={[321, 622, 38, 22]} source={require('../../../../assets/figma/mobile/b391b.svg')} />
-      <Artwork node="666:3224" box={[339.5, 624.5, 17, 17]} source={require('../../../../assets/figma/mobile/30f1b.svg')} />
-      <Artwork node="666:3225" box={[34, 651.6, 325, 0.8]} source={require('../../../../assets/figma/mobile/887c1.svg')} />
-      <Copy node="666:3226" box={[34, 664, 275, 22]} text={"Include location"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":22,"color":"#091727","textAlign":"left"}} />
-      <Copy node="666:3227" box={[34, 688, 275, 16]} text={"My Khe Beach, Da Nang"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":16,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="666:3228" box={[321, 670, 38, 22]} source={require('../../../../assets/figma/mobile/c17fb.svg')} />
-      <Artwork node="666:3229" box={[323.5, 672.5, 17, 17]} source={require('../../../../assets/figma/mobile/30f1b.svg')} />
-      <Artwork node="666:3230" box={[20, 740, 353, 52]} source={require('../../../../assets/figma/mobile/1d6eb.svg')} />
-      <Artwork node="666:3231" box={[141.7, 759.58, 12.76, 12.76]} source={require('../../../../assets/figma/mobile/b3689.svg')} />
-      <Copy node="666:3233" box={[163, 755, 195, 22]} text={"Share to Community"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":22,"color":"#ffffff","textAlign":"left"}} />
-      <Link node="666:3176" box={[23, 69, 43, 43]} to="666:3592" label={"10_UI_My_Profile_Eco_Impact"} />
-      <Link node="666:3204" box={[38, 514, 52, 52]} to="101:2769" label={"01_UI_Community_Feed"} />
-      <Link node="666:3230" box={[20, 740, 353, 52]} to="115:422" label={"03_UI_Create_Post"} />
+    <Frame id="666:3173" width={393} height={852} background="#fff">
+      <Surface node="666:3175" box={[121, 69, 151, 43]} fill="#a5e0f2" radius={20} />
+      <Copy
+        node="666:3182"
+        box={[130, 77, 133, 27]}
+        text="Share"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_700Bold',
+          fontSize: 20,
+          color: '#3f596b',
+          textAlign: 'center',
+        }}
+      />
+      <Artwork
+        node="666:3176"
+        box={[23, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/a84e1.svg')}
+      />
+      <Link node="666:3176" box={[23, 69, 43, 43]} to="back" label="Back" />
+      <FlowSection top={130}>
+        {item ? (
+          <>
+            <View style={s.preview}>
+              {image && (
+                <Image
+                  testID="share-post-photo"
+                  source={image}
+                  accessible={false}
+                  contentFit="cover"
+                  style={StyleSheet.absoluteFill}
+                />
+              )}
+              {image && <View style={s.shade} />}
+              <View style={s.byline}>
+                <Text style={s.tag}>{item.post.topic || 'Community'}</Text>
+                {includeAuthor && <Text style={s.author}>{author}</Text>}
+              </View>
+              <Text style={s.excerpt} numberOfLines={4}>
+                {item.post.body}
+              </Text>
+              {includeLocation && <Text style={s.light}>{location}</Text>}
+              <View style={s.stats}>
+                {[
+                  [item.likes, 'Likes'],
+                  [item.comments.length, 'Comments'],
+                  [(picture ? 1 : 0) + (item.post.photo_paths?.length || 0), 'Photos'],
+                ].map(([n, label]) => (
+                  <View key={label} style={s.stat}>
+                    <Text style={s.count}>{n}</Text>
+                    <Text style={s.light}>{label}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+            <View style={s.card}>
+              <Text style={s.title}>Add a caption</Text>
+              <TextInput
+                testID="666:3201"
+                accessibilityLabel="Add a caption"
+                multiline
+                maxLength={200}
+                value={caption}
+                placeholder="Tell your neighbors why you're sharing this…"
+                placeholderTextColor="#587080"
+                onChangeText={(value) => c.setValue('shareCaption', value)}
+                style={s.input}
+              />
+              <Text style={s.counter}>{caption.length} / 200</Text>
+            </View>
+            <Text accessibilityRole="header" style={s.title}>
+              Share to
+            </Text>
+            <View style={s.destinations}>
+              {destinations.map(([label, icon]) => (
+                <Pressable
+                  key={label}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => select(label)}
+                  style={s.destination}
+                >
+                  <View style={[s.circle, label === 'Community' && s.primaryCircle]}>
+                    <Image accessible={false} source={icon} contentFit="contain" style={s.icon} />
+                  </View>
+                  <Text style={s.destinationName}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {!!message && copied === message && (
+              <Text accessibilityLiveRegion="polite" style={s.note}>
+                Post text copied
+              </Text>
+            )}
+            <View style={s.card}>
+              <View style={s.setting}>
+                <View style={s.settingText}>
+                  <Text style={s.title}>Include author</Text>
+                  <Text style={s.note}>{author || 'No public author name'}</Text>
+                </View>
+                <Switch
+                  testID="share-author-switch"
+                  accessibilityLabel="Include author"
+                  disabled={!author}
+                  value={includeAuthor}
+                  onValueChange={(on) => c.setValue('shareAuthor', on ? 'on' : 'off')}
+                  trackColor={{ true: '#43c4d6' }}
+                />
+              </View>
+              <View style={[s.setting, s.divider]}>
+                <View style={s.settingText}>
+                  <Text style={s.title}>Include location</Text>
+                  <Text style={s.note}>{location || 'No location on this post'}</Text>
+                </View>
+                <Switch
+                  accessibilityLabel="Include location"
+                  disabled={!location}
+                  value={includeLocation}
+                  onValueChange={(on) => c.setValue('shareLocation', on ? 'on' : 'off')}
+                  trackColor={{ true: '#43c4d6' }}
+                />
+              </View>
+            </View>
+            <Pressable accessibilityRole="button" onPress={compose} style={s.primary}>
+              <Image
+                source={require('../../../../assets/figma/mobile/b3689.svg')}
+                accessible={false}
+                style={s.sendIcon}
+              />
+              <Text style={s.primaryText}>Share to Community</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={s.title}>Choose a community post to share</Text>
+            <SmallButton label="Browse posts" onPress={() => c.go('101:2769')} />
+          </>
+        )}
+      </FlowSection>
     </Frame>
   );
 }
+
+const bold = 'AfacadFlux_700Bold',
+  regular = 'AfacadFlux_400Regular';
+const s = StyleSheet.create({
+  preview: {
+    minHeight: 230,
+    padding: 16,
+    gap: 8,
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    borderRadius: 24,
+    backgroundColor: '#134657',
+  },
+  shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(6,27,38,0.66)' },
+  byline: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 'auto' },
+  tag: {
+    flexShrink: 1,
+    borderRadius: 14,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    backgroundColor: '#fff',
+    color: '#087088',
+    fontFamily: bold,
+    fontSize: 14,
+  },
+  author: { flex: 1, textAlign: 'right', color: '#fff', fontFamily: bold, fontSize: 15 },
+  excerpt: { color: '#fff', fontFamily: bold, fontSize: 22, lineHeight: 27 },
+  stats: { flexDirection: 'row', gap: 10, paddingTop: 3 },
+  stat: { flex: 1 },
+  count: { fontFamily: bold, color: '#fff', fontSize: 19 },
+  light: { fontFamily: regular, color: '#d6f6ff', fontSize: 14 },
+  card: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderColor: '#c3d4df',
+    borderWidth: 1,
+    borderRadius: 16,
+    marginVertical: 4,
+  },
+  title: { fontSize: 17, lineHeight: 22, fontFamily: bold, color: '#112c3b' },
+  input: {
+    paddingHorizontal: 0,
+    minHeight: 44,
+    color: '#112c3b',
+    textAlignVertical: 'top',
+    fontSize: 16,
+    lineHeight: 21,
+    fontFamily: regular,
+  },
+  counter: { alignSelf: 'flex-end', color: '#526e7e', fontFamily: regular, fontSize: 14 },
+  destinations: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  destination: { flex: 1, minWidth: 62, alignItems: 'center', gap: 5, paddingVertical: 4 },
+  circle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#e4f7fa',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryCircle: { backgroundColor: '#43c4d6' },
+  icon: { width: 23, height: 23 },
+  destinationName: { fontFamily: regular, fontSize: 14, textAlign: 'center', color: '#213f4e' },
+  setting: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: 10, paddingVertical: 4 },
+  settingText: { flex: 1 },
+  divider: { borderTopWidth: 1, borderColor: '#dce6e9' },
+  note: { fontSize: 14, lineHeight: 18, color: '#526e7e', fontFamily: regular },
+  primary: {
+    minHeight: 50,
+    borderRadius: 14,
+    marginVertical: 8,
+    backgroundColor: '#43c4d6',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  primaryText: { fontFamily: bold, fontSize: 17, color: '#083744' },
+  sendIcon: { width: 16, height: 16 },
+});
