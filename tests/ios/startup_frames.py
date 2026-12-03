@@ -61,7 +61,8 @@ def capture(video, directory):
         chosen = statistics.median_low(indices)
         subprocess.run(base + ['-vf', f'select=eq(n\\,{chosen})', '-fps_mode', 'passthrough',
                                '-frames:v', '1', '-y', str(directory/(name+'.png'))], check=True)
-        print(f'{name} visible at {float(timestamps[chosen].split(",")[0]):.2f} seconds')
+        # simctl can write discontinuous timestamps. The decoded frame index also locates the exact PNG.
+        print(f'{name} visible in decoded video frame {chosen}')
     missing = [name for name, indices in zip(ids, candidates) if not indices]
     if missing: raise SystemExit('Logo states without video evidence: ' + ', '.join(missing))
 

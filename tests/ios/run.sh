@@ -109,6 +109,22 @@ native_flow() {
   xcrun simctl io "$device" screenshot "$artifacts/failure-$label.png" >/dev/null 2>&1 || true
   return 1
 }
+# SpringBoard can return POSIX 60 after it has delivered the URL. Restart once and
+# verify the resulting member screen or saved guest language in the app itself.
+cold_profile_flow() {
+  local label=$1
+  shift
+  local bridge
+  native_flow "$label" --test-output-dir "$artifacts" "$@" "$repo/tests/ios/$label.yaml" || return 1
+  xcrun simctl terminate "$device" host.exp.Exponent || return 1
+  xcrun simctl launch "$device" host.exp.Exponent || return 1
+  if ! bridge=$(xcrun simctl openurl "$device" 'exp://127.0.0.1:8081/--/frame/666-4366' 2>&1); then
+    printf '%s\n' "$bridge" >&2
+    [[ "$bridge" == *"NSPOSIXErrorDomain, code=60"* || "$bridge" == *"Operation timed out"* ]] || return 1
+  fi
+  native_flow "$label-restored" --test-output-dir "$artifacts" "$repo/tests/ios/$label-restored.yaml"
+}
+
 status=0
 native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
 stop_video
@@ -133,12 +149,12 @@ native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" ||
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
   fresh="phone-$(uuidgen | cut -c1-12 | tr '[:upper:]' '[:lower:]')@example.invalid"
-  if native_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD" --test-output-dir "$artifacts" "$repo/tests/ios/signup.yaml"; then
+  if cold_profile_flow signup -e QA_NEW_EMAIL="$fresh" -e QA_PASSWORD="$QA_PASSWORD"; then
     QA_NEW_EMAIL="$fresh" python3 "$repo/tests/ios/backend/member_choices.py" || status=1
   else
     status=1
   fi
-  if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+  if cold_profile_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD"; then
     native_flow chat --test-output-dir "$artifacts" "$repo/tests/ios/event-chat.yaml" || status=1
     native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
     native_flow areas --test-output-dir "$artifacts" "$repo/tests/ios/areas.yaml" || status=1
@@ -173,7 +189,7 @@ xcrun simctl ui "$device" content_size accessibility-medium
 native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
 # Exercise the saved language on its own, after the English screen and accessibility checks.
 xcrun simctl ui "$device" content_size large
-native_flow languages --test-output-dir "$artifacts" "$repo/tests/ios/languages.yaml" || status=1
+cold_profile_flow languages || status=1
 if [[ -f "$artifacts/screens.xml" ]]; then
   python3 "$repo/tests/ios/coverage.py" "$artifacts" || status=1
   python3 "$repo/tests/ios/density_capture.py" "$artifacts" || status=1

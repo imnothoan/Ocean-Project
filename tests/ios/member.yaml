@@ -53,13 +53,3 @@ appId: host.exp.Exponent
     notVisible:
       id: "auth-submit"
     timeout: 40000
-# A system Save Password sheet may appear after the request. Reopen the
-# guarded route in a fresh process to verify that the real session persisted.
-- runFlow: reopen-profile.yaml
-- extendedWaitUntil:
-    visible:
-      id: "frame-666:4366"
-    timeout: 60000
-- tapOn:
-    text: "Not Now"
-    optional: true

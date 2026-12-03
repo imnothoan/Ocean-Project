@@ -41,17 +41,3 @@ appId: host.exp.Exponent
     visible: "Đã mở bảng cam kết"
     timeout: 20000
 - takeScreenshot: pledge-update-vi
-- runFlow: reopen-profile.yaml
-- extendedWaitUntil:
-    visible: "Chào mừng trở lại"
-    timeout: 75000
-- tapOn:
-    id: "language-settings"
-- tapOn:
-    id: "language-en"
-- tapOn: "Close"
-- assertVisible: "Welcome back"
-- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
-- extendedWaitUntil:
-    visible: "^Filter$"
-    timeout: 30000

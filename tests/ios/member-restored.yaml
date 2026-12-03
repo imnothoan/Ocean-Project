@@ -1,0 +1,9 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:4366"
+    timeout: 60000
+- tapOn:
+    text: "Not Now"
+    optional: true
