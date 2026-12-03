@@ -1,3 +1,4 @@
+import { useDesignTypeface } from './DesignFonts';
 import React, { createContext, isValidElement, useContext } from 'react';
 import {
   textSlots,
@@ -194,6 +195,7 @@ export function Copy({
 }) {
   const binding = useContext(Interaction);
   const { scale, fontScale, inputs, texts, buttons, logo } = useContext(Geometry);
+  const typeface = useDesignTypeface(typeStyle.fontFamily);
   const font = typeStyle.fontSize || 14;
   const originalLine = typeStyle.lineHeight || font * 1.2;
   const slot = texts[node] ?? box;
@@ -212,6 +214,7 @@ export function Copy({
   if (binding.hidden?.has(node)) return null;
   const style: TextStyle = {
     ...typeStyle,
+    ...typeface,
     fontSize: size,
     lineHeight: line,
     letterSpacing: (typeStyle.letterSpacing || 0) * scale,

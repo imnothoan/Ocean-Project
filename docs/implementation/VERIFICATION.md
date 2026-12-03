@@ -36,6 +36,12 @@ Hai tài khoản trong Supabase kiểm thử đã gửi và nhận tin ngay khi 
 
 Trên database kiểm thử riêng, thành viên mới lưu hai sở thích, mở lại hồ sơ và phát hành bài với chủ đề đã chọn. Chính tài khoản đó đọc được hai sở thích và chủ đề qua PostgREST. Cũng ở hai chiều rộng trên, bài thử hoàn thành đăng ký, lưu cam kết, đăng xuất, đăng nhập lại và mở giấy ghi nhận cũ. Luồng tình nguyện viên có người xét duyệt riêng, ba bài học và kết quả bài kiểm tra được lưu. [Kiểm tra lựa chọn đã lưu](../../tests/ios/backend/member_choices.py) · [Cam kết ủng hộ](../../tests/web/pledges.py) · [Tập huấn](../../tests/web/volunteer_training.py)
 
+### Khởi động khi mạng chậm
+
+Bản đồ mở trong lúc Expo tải bốn kiểu chữ Afacad Flux và Supabase khôi phục phiên. Ba màn theo dõi, chỉnh sửa và bổ sung báo cáo mới yêu cầu hai kiểu chữ Inter. Lần mở bản đồ đầu tiên bớt tải ba tệp font với tổng dung lượng gốc 898.592 byte. Trên Chromium cùng cấu hình điện thoại, khi chủ động làm chậm các font phụ 5 giây, bản trước hiện bản đồ sau 7,34 giây và bản mới sau 2,46 giây. Khi một font chính tải lỗi, bản mới vẫn mở được bộ lọc bản đồ. Bài thử cũng giữ yêu cầu làm mới phiên của một tài khoản thật, mở bản đồ rồi thả yêu cầu và xác nhận tài khoản vẫn vào được hồ sơ. Thời gian từ lúc quét QR trên Wi-Fi của iPhone cầm tay cần đo trên thiết bị đó.
+
+[Kiểm tra lúc mở app](../../tests/web/phone_startup.py)
+
 ### Kết nối và bản dựng
 
 - Supabase lớp bật đăng ký bằng mật khẩu và tự xác nhận email. GoTrue ở môi trường kiểm thử cấp phiên ngay, chấp nhận đăng nhập lại và không gửi thư xác nhận. Các thao tác ghi dùng database riêng cho lượt thử.

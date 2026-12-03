@@ -18,13 +18,11 @@ import { AfacadFlux_400Regular } from '@expo-google-fonts/afacad-flux/400Regular
 import { AfacadFlux_500Medium } from '@expo-google-fonts/afacad-flux/500Medium';
 import { AfacadFlux_600SemiBold } from '@expo-google-fonts/afacad-flux/600SemiBold';
 import { AfacadFlux_700Bold } from '@expo-google-fonts/afacad-flux/700Bold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand/400Regular';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
+import { BodyFontsReady, ReportFonts } from './DesignFonts';
 import { StartupPaint } from './StartupMark';
 import { Frame, Interaction } from './components';
 import { community } from './community';
@@ -104,14 +102,12 @@ const receipts = new Set([
   '670:5193',
 ]);
 const intro: FrameId[] = ['949:246', '949:253', '949:260', '949:267', '949:276'];
+const interReports = new Set<FrameId>(['1249:216', '1253:343', '1253:427']);
 const fonts = {
   AfacadFlux_400Regular,
   AfacadFlux_500Medium,
   AfacadFlux_600SemiBold,
   AfacadFlux_700Bold,
-  Inter_400Regular,
-  Inter_700Bold,
-  PatrickHand_400Regular,
 };
 
 function sheetBase(id: FrameId): FrameId | undefined {
@@ -121,7 +117,7 @@ function sheetBase(id: FrameId): FrameId | undefined {
 }
 
 function Navigation() {
-  const [loaded, fontError] = useFonts(fonts);
+  const [bodyFontsReady] = useFonts(fonts);
   const [paintedLogo, setPaintedLogo] = useState('');
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
   const route = stack[stack.length - 1];
@@ -273,7 +269,7 @@ function Navigation() {
   }, []);
   const introIndex = intro.indexOf(id);
   useEffect(() => {
-    if (introIndex < 0 || !loaded || !restored || auth) return;
+    if (introIndex < 0 || auth) return;
     const advance = () =>
       setStack((old) => (old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old));
     if (introIndex > 0 && paintedLogo !== id) {
@@ -289,7 +285,7 @@ function Navigation() {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [introIndex, paintedLogo, loaded, restored, auth, id]);
+  }, [introIndex, paintedLogo, auth, id]);
 
   function go(to: string) {
     if (currentUser.current !== uid) return;
@@ -414,13 +410,7 @@ function Navigation() {
     c.binding.labels['721:362'] = label;
     action(c, ['721:360'], () => (session ? setSaved(true) : go('244:550')));
   }
-  if (fontError)
-    return (
-      <View style={styles.center}>
-        <Text>{fontError.message}</Text>
-      </View>
-    );
-  if (introIndex !== 0 && (!loaded || !restored))
+  if (!restored && (auth || (introIndex < 0 && id !== '403:2759')))
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#3DAEBC" />
@@ -446,7 +436,9 @@ function Navigation() {
     <Interaction.Provider value={c.binding}>
       <LiveData.Provider value={{ c, data, loading }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
-          {child}
+          <BodyFontsReady.Provider value={bodyFontsReady}>
+            {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}
+          </BodyFontsReady.Provider>
         </CommunityProvider>
       </LiveData.Provider>
     </Interaction.Provider>

@@ -19,7 +19,6 @@
     "@expo-google-fonts/afacad-flux": "^0.4.2",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/jomhuria": "^0.4.1",
-    "@expo-google-fonts/patrick-hand": "^0.4.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/slider": "5.2.1",
