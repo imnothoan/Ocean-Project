@@ -1,8 +1,14 @@
 # Database design
 
-> This document describes the original prototype. The class project now uses 35 versioned migrations. See the [current database setup](../../supabase/README.md) and the [verified migration and access checks](VERIFICATION.md).
+The phone app stores field reports and their evidence, published map pins, sourced coastal observations, events, team conversations, pledges and community activity in Supabase. A measured zero is recorded as zero. An organizer can publish a recap with unknown weight, headcount or area. [Field measurements](../../src/features/design/impactMeasurements.ts) · [Versioned migrations](../../supabase/migrations)
 
-Verified tables in Supabase REST after running `supabase/schema.sql`:
+Registration records contain private contact details. The team directory gives organizers and approved members access to shared display names and activity roles for their event. The conversation reads dated messages for that event. [Directory](../../supabase/migrations/20261203004645_event_team_directory.sql) · [Access checks](../../tests/sql/event_team.sql)
+
+The classroom project has all 35 versioned migrations. The setup guide explains how to build a fresh database from the bootstrap and replay the history. [Database setup](../../supabase/README.md) · [Verification](VERIFICATION.md)
+
+## Original prototype
+
+The original `supabase/schema.sql` exposed these tables through Supabase REST.
 
 - `reports`
 - `events`
@@ -10,9 +16,9 @@ Verified tables in Supabase REST after running `supabase/schema.sql`:
 - `donations`
 - `impact_metrics`
 
-The current schema has public read/insert policies for the personal prototype. This is not a production-ready authorization model: reports, registrations and donations need authenticated ownership columns and narrower RLS policies before release.
+The original prototype allowed public reads and inserts. The versioned migrations introduced ownership and row policies for reports, registrations and pledges.
 
-Not yet implemented:
+Work listed at the prototype handoff included the following items.
 
 - Supabase Auth user profile relation
 - Storage bucket and upload policies for report evidence

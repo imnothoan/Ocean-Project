@@ -1,8 +1,12 @@
 # Database and security
 
-> This document describes the original prototype. The class project now uses 35 versioned migrations. See the [current database setup](../../supabase/README.md) and the [verified migration and access checks](VERIFICATION.md).
+The classroom app uses Supabase Auth and row-level security. Members own their report evidence, profile photo, checklist and pledge history. Organizers review registrations. Approved participants can read their event’s team directory and conversation. Registration emails and phone numbers stay in the registration table. [Current database setup](../../supabase/README.md) · [Role tests](../../tests/sql/event_team.sql)
 
-## Local migration source
+On 3 December 2026, the repository and hosted project matched on the version, name and normalized SQL of all 35 migrations. Thirteen SQL regression scripts passed in an isolated PostgreSQL database. File upload, membership and pledge flows exercised Supabase Auth, PostgREST and Storage. [Verification](VERIFICATION.md) · [SQL tests](../../tests/sql)
+
+## Original prototype notes
+
+### Local migration source
 
 - Canonical prototype schema: `supabase/schema.sql`
 - Incremental hardening migration: `supabase/migrations/20261114000000_secure_reports.sql`
@@ -18,6 +22,6 @@ The migration adds owner-scoped report/evidence/history/notification access, a p
 - Event registrations expose a pending/approved/rejected status; only the owning event organizer can read all registrations or change that status.
 - Report owners can update their own report details; the corresponding RLS update policy is applied remotely.
 
-## Verification status
+### Verification at the original handoff
 
-Local SQL was inspected; remote RLS and Storage behavior require authenticated staging users and have not been claimed as verified.
+At the original handoff, verification covered local SQL. Current role and Storage checks are linked above.

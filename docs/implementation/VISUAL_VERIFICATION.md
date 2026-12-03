@@ -1,6 +1,8 @@
 # Visual verification
 
-For the 27 November 2026 review, see [the results](VERIFICATION.md), [121 frame comparisons](SCREEN_CHECKS.csv) and [the screenshot album](VISUAL_REVIEW.pdf).
+The iPhone 11 album links 116 product screens and five recorded logo states to the author’s Figma frames. The matrix records how the simulator reached each screen and where its original PNG can be found. [iPhone 11 album](PHONE_REVIEW.pdf) · [Frame matrix](SCREEN_CHECKS.csv) · [Verification by build](VERIFICATION.md)
+
+The browser screenshots from 27 November 2026 are available in the [Expo Web album](VISUAL_REVIEW.pdf).
 
 ## Earlier baseline
 
