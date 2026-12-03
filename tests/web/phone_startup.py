@@ -17,7 +17,10 @@ async def check(args):
             requested = set()
 
             async def font(route):
-                name = Path(urlsplit(route.request.url).path).name.split('.')[0]
+                url = urlsplit(route.request.url)
+                # Metro sends the asset path in the query. An Expo export serves it directly.
+                asset_path = parse_qs(url.query).get('unstable_path', [url.path])[0]
+                name = Path(asset_path).name.split('.')[0]
                 requested.add(name)
                 if fail_body_font and name == 'AfacadFlux_400Regular':
                     await route.abort('failed')
@@ -31,6 +34,7 @@ async def check(args):
             await expect(page.get_by_text('Map filters',exact=True)).to_be_visible()
             assert requested and all(name.startswith('AfacadFlux_') for name in requested), requested
             if fail_body_font:
+                assert 'AfacadFlux_400Regular' in requested, requested
                 await context.close()
                 continue
 

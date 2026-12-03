@@ -11,12 +11,6 @@ const severityRows = [
   ['High', '242:4827', '242:4833', '242:4835'],
   ['Critical', '242:4838', '242:4843', '242:4845'],
 ];
-const speciesRows = [
-  ['Green sea turtle', '255:720', '255:742', '255:744'],
-  ['Hawksbill sea turtle', '255:746', '255:768', '255:770'],
-  ['Dugong', '255:771', '255:772', '255:774'],
-  ['Not sure', '255:785', '255:789', '255:791'],
-];
 export function startFieldReport(c: Controller, kind: 'pollution' | 'animal', species = '') {
   for (const key of [
     'reportPhotos',
@@ -59,21 +53,18 @@ export function reportDraft(c: Controller) {
       }),
     );
   }
-  if (id === '230:1261' || id === '230:2029') {
-    const animal = id === '230:2029';
-    const key = animal ? 'species' : 'severity';
-    for (const [name, card, label, radio] of animal ? speciesRows : severityRows) {
-      const selected = v[key] === name;
-      action(c, [card, label], () => c.setValue(key, name));
+  if (id === '230:1261') {
+    for (const [name, card, label, radio] of severityRows) {
+      const selected = v.severity === name;
+      action(c, [card, label], () => c.setValue('severity', name));
       b.tint[card] = selected ? '#eaf8fb' : '#ffffff';
       b.tint[radio] = selected ? '#0186a8' : '#e6f3f8';
     }
-    b.hidden.add(animal ? '255:745' : '242:4836');
-    if (animal) b.labels['255:718'] = v.species || 'Select a species';
-    action(c, [animal ? '255:799' : '242:4855'], () =>
+    b.hidden.add('242:4836');
+    action(c, ['242:4855'], () =>
       c.run(async () => {
-        required(v[key], animal ? 'Chọn một loài hoặc Not sure.' : 'Chọn mức độ ô nhiễm.');
-        c.go(animal ? '230:2121' : '230:1285');
+        required(v.severity, 'Chọn mức độ ô nhiễm.');
+        c.go('230:1285');
       }),
     );
   }

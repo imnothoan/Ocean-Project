@@ -156,6 +156,7 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
       xcrun simctl launch "$device" host.exp.Exponent
       xcrun simctl openurl "$device" 'exp://127.0.0.1:8081'
     fi
+    native_flow wildlife --test-output-dir "$artifacts" "$repo/tests/ios/wildlife.yaml" || status=1
     python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
     native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1
   else

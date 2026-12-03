@@ -12,6 +12,62 @@ from map_events import swipe_grip
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def submit_private_sighting(page, snap):
+    page.get_by_test_id('230:2205').click()
+    expect(page.get_by_test_id('frame-230:1356')).to_be_visible()
+    expect(page.get_by_text('PHOTOS ATTACHED (1)', exact=True)).to_have_count(0)
+    page.get_by_test_id('255:686').click()
+    search = page.get_by_role('textbox', name='Search species')
+    search.fill('Eretmochelys')
+    page.get_by_role('radio', name='Hawksbill sea turtle').click()
+    expect(page.get_by_role('radio', name='Hawksbill sea turtle')).to_be_checked()
+    search.fill('no such species')
+    expect(page.get_by_text('No species match this search.', exact=True)).to_be_visible()
+    expect(page.get_by_test_id('255:799')).to_be_disabled()
+    expect(page.get_by_role('radio', name='Not sure')).to_be_visible()
+    page.get_by_role('button', name='Clear search').click()
+    page.get_by_role('button', name='Browse all species').click()
+    expect(page.get_by_role('radio', name='Blue whale')).to_be_visible()
+    search.fill('Balaenoptera musculus')
+    page.get_by_role('radio', name='Blue whale').click()
+    page.get_by_test_id('255:799').click()
+    location = page.get_by_label('Address or coordinates')
+    expect(location).to_have_value('')
+    coordinates = '16.05714, 108.24554'
+    location.fill(coordinates)
+    note = 'Observed from the shoreline ' + secrets.token_hex(4)
+    page.get_by_label('Behavior and notes').fill(note)
+    private_pin = page.get_by_label('Share an approximate pin after review')
+    expect(private_pin).not_to_be_checked()
+    page.get_by_role('button', name='Review sighting', exact=True).click()
+    review = page.get_by_test_id('frame-230:2098')
+    expect(review.get_by_text('Blue whale', exact=True)).to_be_visible()
+    expect(review.get_by_text(note, exact=True)).to_be_visible()
+    snap('sighting-review')
+    with page.expect_response(lambda response: urlsplit(response.url).path == '/rest/v1/reports'
+                              and response.request.method == 'POST') as inserted:
+        page.get_by_test_id('255:944').click()
+    expect(page.get_by_test_id('frame-230:1402')).to_be_visible()
+    response = inserted.value
+    assert response.ok
+    report_id = response.json()['id']
+    root = urlsplit(response.url)
+    assert root.hostname in ('localhost', '127.0.0.1', '::1')
+    api = root._replace(path='/rest/v1/', query='', fragment='').geturl()
+    headers = response.request.all_headers()
+    member = {k: headers[k] for k in ('apikey', 'authorization')}
+    rows = page.request.get(api + 'reports', headers=member, params={
+        'id': 'eq.' + report_id, 'select': 'category,title,location,details,share_map_pin,status'})
+    assert rows.ok
+    saved, = rows.json()
+    assert saved['category'] == 'animal' and saved['title'] == saved['details']['species'] == 'Blue whale'
+    assert saved['location'] == coordinates and saved['share_map_pin'] is False
+    assert saved['details']['observation'] == note and saved['details']['observedAt']
+    public = page.request.get(api + 'published_map_reports', params={'id': 'eq.' + report_id},
+                              headers={'apikey': member['apikey'], 'authorization': 'Bearer ' + member['apikey']})
+    assert public.ok and public.json() == []
+
+
 def fieldwork(browser, url, width, capture=None):
     ctx = browser.new_context(viewport={'width': width, 'height': 896 if width == 414 else 690}, has_touch=True)
     page = ctx.new_page()
@@ -152,6 +208,9 @@ def fieldwork(browser, url, width, capture=None):
         screen('230:1093')
         tap('230:2160')
         expect(button('Choose first photo')).to_be_visible()
+        button('Back').click()
+        screen('230:1093')
+        submit_private_sighting(page, snap)
 
         goto('258:906')
         expect(page.get_by_text('Coast survey practice', exact=True)).to_be_visible()
@@ -169,7 +228,7 @@ def fieldwork(browser, url, width, capture=None):
         screen('258:1450')
         snap('certificate')
         assert not errors, errors
-        print(f'{width}pt · photo selection/removal, private upload, follow-up, swipe/cancel, moderation, alert, impact photos and attendance certificate passed.', flush=True)
+        print(f'{width}pt · report photos, moderation, alerts, private species sighting, member readback and attendance certificate passed.', flush=True)
     except Exception:
         if capture:
             snap('fieldwork-failure')

@@ -1,55 +1,329 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Frame } from '../components';
+import { matchesQuery } from '../communityView';
+import { GuideThumbnail } from '../GuideCatalog';
+import { FlowSection, SmallButton, styles, useLiveData } from '../live';
+import { useGuides } from '../useGuides';
 
-// Figma 230:2029 · 11. Rare Species Type
+type Choice = { title: string; subtitle: string; id: string; photo?: number; slug?: string };
+
+// Standard answers drawn in Figma 230:2029. Additional species come from the published field guide.
+const suggested: Choice[] = [
+  {
+    title: 'Green sea turtle',
+    subtitle: 'Chelonia mydas',
+    id: '255:720',
+    photo: require('../../../../assets/figma/mobile/ebf16.png'),
+  },
+  {
+    title: 'Hawksbill sea turtle',
+    subtitle: 'Eretmochelys imbricata',
+    id: '255:746',
+    photo: require('../../../../assets/figma/mobile/ad719.png'),
+  },
+  {
+    title: 'Dugong',
+    subtitle: 'Dugong dugon',
+    id: '255:771',
+    photo: require('../../../../assets/figma/mobile/aec38.png'),
+  },
+];
+const unsure = { title: 'Not sure', subtitle: 'A reviewer can help identify', id: '255:785' };
+
 export function Frame11RareSpeciesTypeScreen() {
+  const { c } = useLiveData();
+  const guide = useGuides('species');
+  const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const selected = c.values.species;
+  const searching = !!query.trim();
+  const catalog: Choice[] = guide.rows
+    .filter((entry) => !suggested.some((item) => item.title === entry.title))
+    .map((entry) => ({
+      title: entry.title,
+      subtitle: entry.summary,
+      slug: entry.slug,
+      id: 'species-' + entry.slug,
+    }));
+  if (
+    selected &&
+    selected !== unsure.title &&
+    ![...suggested, ...catalog].some((item) => item.title === selected)
+  ) {
+    catalog.push({ title: selected, subtitle: 'Selected in this report', id: 'selected-species' });
+  }
+  const choices = [
+    ...suggested,
+    ...catalog.filter((item) => showAll || searching || item.title === selected),
+  ].filter((item) => matchesQuery(query, item.title, item.subtitle));
+  const canContinue =
+    selected === unsure.title || choices.some((choice) => choice.title === selected);
+
+  function select(choice: Choice) {
+    Keyboard.dismiss();
+    c.setValue('species', choice.title);
+  }
   return (
-    <Frame id="230:2029" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="255:710" box={[24, 163, 345, 36]} text={"Which species was it?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":23,"lineHeight":28.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="230:2031" box={[46.5, 400, 11, 15]} text={"All"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":11,"lineHeight":13.2,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="255:705" box={[24, 117, 107, 20]} text={"STEP 2 / 4"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="255:706" box={[235, 117, 134, 20]} text={"RARE SPECIES"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"right"}} />
-      <Surface node="255:707" box={[24, 143, 345, 5]} fill={"#e6f3f8"} radius={3} />
-      <Surface node="255:708" box={[24, 143, 172.5, 5]} fill={"#43c4d6"} radius={3} />
-      <Copy node="255:712" box={[24, 199, 220, 35]} text={"Select a species or choose Not sure."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":17.5,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:714" box={[24, 235, 345, 43]} fill={"#ffffff"} radius={11} stroke={[1,"#d8e5ec"]} />
-      <Artwork node="255:715" box={[36, 245, 20, 20]} source={require('../../../../assets/figma/mobile/1bf9d.svg')} />
-      <Copy node="255:718" box={[68, 246, 276, 30]} text={"Sea turtle"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":17.5,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:720" box={[24, 288, 345, 69]} fill={"#eaf8fb"} radius={12} stroke={[1,"#43c4d6"]} />
-      <Copy node="255:742" box={[107, 302, 211, 30]} text={"Green sea turtle"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:743" box={[107, 323, 220, 30]} text={"Chelonia mydas"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:744" box={[333, 313, 19, 19]} fill={"#0186a8"} radius={10} />
-      <Surface node="255:745" box={[339, 319, 7, 7]} fill={"#ffffff"} radius={4} />
-      <Artwork node="255:805" box={[35, 295, 63, 55]} radius={12} fit="cover" source={require('../../../../assets/figma/mobile/ebf16.png')} />
-      <Surface node="255:746" box={[24, 366, 345, 69]} fill={"#ffffff"} radius={12} stroke={[1,"#d8e5ec"]} />
-      <Copy node="255:768" box={[107, 381, 211, 30]} text={"Hawksbill sea turtle"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:769" box={[107, 401, 220, 15]} text={"Eretmochelys imbricata"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:770" box={[333, 391, 19, 19]} fill={"#ffffff"} radius={10} stroke={[1,"#d8e5ec"]} />
-      <Artwork node="255:806" box={[35, 373, 63, 55]} radius={12} fit="cover" source={require('../../../../assets/figma/mobile/ad719.png')} />
-      <Surface node="255:771" box={[24, 444, 345, 69]} fill={"#ffffff"} radius={12} stroke={[1,"#d8e5ec"]} />
-      <Copy node="255:772" box={[107, 458, 211, 30]} text={"Dugong"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:773" box={[107, 479, 220, 30]} text={"Dugong dugon"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:774" box={[333, 469, 19, 19]} fill={"#ffffff"} radius={10} stroke={[1,"#d8e5ec"]} />
-      <Artwork node="255:808" box={[35, 451, 63, 55]} radius={12} fit="cover" source={require('../../../../assets/figma/mobile/aec38.png')} />
-      <Surface node="255:785" box={[24, 522, 345, 69]} fill={"#ffffff"} radius={12} stroke={[1,"#d8e5ec"]} />
-      <Surface node="255:786" box={[32, 529, 63, 55]} fill={"#eaf8fb"} radius={10} />
-      <Artwork node="255:787" box={[51, 543, 22, 22]} source={require('../../../../assets/figma/mobile/4c6dd.svg')} />
-      <Copy node="255:789" box={[107, 537, 211, 30]} text={"Not sure"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:790" box={[107, 560, 220, 30]} text={"A reviewer can help identify"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:791" box={[333, 547, 19, 19]} fill={"#ffffff"} radius={10} stroke={[1,"#d8e5ec"]} />
-      <Surface node="255:792" box={[24, 613, 345, 65]} fill={"#eaf8fb"} radius={13} />
-      <Surface node="255:793" box={[36, 625, 43, 43]} fill={"#cff4fa"} radius={22} />
-      <Artwork node="255:794" box={[47, 636, 21, 21]} source={require('../../../../assets/figma/mobile/dc501.svg')} />
-      <Copy node="255:797" box={[89, 622, 258, 30]} text={"Identification tip"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":15,"lineHeight":18.75,"color":"#091727","textAlign":"left"}} />
-      <Copy node="255:798" box={[89, 645, 263, 31]} text={"Unsure of the species? Add a photo."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="255:799" box={[24, 725, 345, 46]} fill={"#43c4d6"} radius={23} />
-      <Copy node="255:800" box={[29, 736, 335, 27]} text={"Continue"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":16,"lineHeight":20,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="892:2902" box={[101, 67, 187, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="892:2903" box={[23, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/7330f.svg')} />
-      <Artwork node="892:2906" box={[331, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/9fd81.svg')} />
-      <Artwork node="892:2908" box={[340, 77, 26.27, 24]} source={require('../../../../assets/figma/mobile/c9b94.svg')} />
-      <Copy node="892:2909" box={[113, 75, 165, 27]} text={"Report Rare Species"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Link node="255:799" box={[24, 725, 345, 46]} to="230:2121" label={"12. Rare Species Location"} />
-      <Link node="892:2903" box={[23, 66, 43, 43]} to="back" label={"Back"} />
+    <Frame id="230:2029" width={393} height={852} background="#fff">
+      <FlowSection top={66} padding={24}>
+        <View style={s.header}>
+          <Pressable
+            testID="892:2903"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={c.back}
+            style={s.headerButton}
+          >
+            <Image
+              source={require('../../../../assets/figma/mobile/7330f.svg')}
+              style={s.headerArt}
+            />
+          </Pressable>
+          <Text accessibilityRole="header" style={s.headerTitle}>
+            Report Rare Species
+          </Text>
+          <Pressable
+            testID="892:2906"
+            accessibilityRole="button"
+            accessibilityLabel={showAll ? 'Show suggested species' : 'Browse all species'}
+            accessibilityState={{ expanded: showAll }}
+            aria-expanded={showAll}
+            onPress={() => {
+              Keyboard.dismiss();
+              setQuery('');
+              setShowAll(!showAll);
+            }}
+            style={s.headerButton}
+          >
+            <Image
+              source={require('../../../../assets/figma/mobile/9fd81.svg')}
+              style={s.headerArt}
+            />
+            <Image
+              source={require('../../../../assets/figma/mobile/c9b94.svg')}
+              style={s.menuIcon}
+            />
+          </Pressable>
+        </View>
+        <View style={s.header}>
+          <Text style={s.tag}>STEP 2 / 4</Text>
+          <Text style={s.tag}>RARE SPECIES</Text>
+        </View>
+        <View style={s.track}>
+          <View style={s.progress} />
+        </View>
+        <Text style={[styles.heading, s.heading]}>Which species was it?</Text>
+        <Text style={styles.body}>Select a species or choose Not sure.</Text>
+        <View style={s.search}>
+          <Image source={require('../../../../assets/figma/mobile/1bf9d.svg')} style={s.icon} />
+          <TextInput
+            testID="255:718"
+            accessibilityLabel="Search species"
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search species"
+            placeholderTextColor="#526b79"
+            autoCorrect={false}
+            returnKeyType="search"
+            onSubmitEditing={() => Keyboard.dismiss()}
+            style={s.input}
+          />
+          {!!query && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={() => setQuery('')}
+              style={s.clear}
+            >
+              <Text style={s.link}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+        {(showAll || searching) && guide.loading && (
+          <Text style={styles.body}>Loading the species library…</Text>
+        )}
+        {(showAll || searching) && !!guide.error && (
+          <View style={s.copy}>
+            <Text accessibilityLiveRegion="polite" style={styles.body}>
+              The species library could not load.
+            </Text>
+            <SmallButton label="Retry species library" onPress={guide.retry} />
+          </View>
+        )}
+        {!choices.length && !guide.loading && !guide.error && (
+          <Text style={styles.body}>No species match this search.</Text>
+        )}
+        {[...choices, unsure].map((choice: Choice) => {
+          const checked = choice.title === selected;
+          return (
+            <Pressable
+              key={choice.id}
+              testID={choice.id}
+              accessibilityRole="radio"
+              accessibilityLabel={choice.title}
+              accessibilityState={{ checked }}
+              aria-checked={checked}
+              onPress={() => select(choice)}
+              style={[s.card, checked && s.selected]}
+            >
+              <View style={s.photo}>
+                {choice.photo ? (
+                  <Image source={choice.photo} contentFit="cover" style={StyleSheet.absoluteFill} />
+                ) : choice.slug ? (
+                  <GuideThumbnail slug={choice.slug} compact />
+                ) : (
+                  <Image
+                    source={require('../../../../assets/figma/mobile/4c6dd.svg')}
+                    style={s.icon}
+                  />
+                )}
+              </View>
+              <View style={s.copy}>
+                <Text style={s.name}>{choice.title}</Text>
+                <Text style={s.subtitle}>{choice.subtitle}</Text>
+              </View>
+              <View style={[s.radio, checked && s.checked]}>
+                {checked && <View style={s.dot} />}
+              </View>
+            </Pressable>
+          );
+        })}
+        <View style={s.tip}>
+          <View style={s.badge}>
+            <Image source={require('../../../../assets/figma/mobile/dc501.svg')} style={s.icon} />
+          </View>
+          <View style={s.copy}>
+            <Text style={s.name}>Identification tip</Text>
+            <Text style={s.subtitle}>Use a photo when identification is uncertain.</Text>
+          </View>
+        </View>
+        <Pressable
+          testID="255:799"
+          accessibilityRole="button"
+          accessibilityLabel="Continue"
+          disabled={!canContinue}
+          accessibilityState={{ disabled: !canContinue }}
+          aria-disabled={!canContinue}
+          onPress={() => {
+            Keyboard.dismiss();
+            c.go('230:2121');
+          }}
+          style={[s.next, !canContinue && s.disabled]}
+        >
+          <Text style={s.nextLabel}>Continue</Text>
+        </Pressable>
+      </FlowSection>
     </Frame>
   );
 }
+
+const s = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  headerArt: { width: 43, height: 43 },
+  menuIcon: { width: 26, height: 24, position: 'absolute' },
+  headerTitle: {
+    flexShrink: 1,
+    overflow: 'hidden',
+    borderRadius: 22,
+    backgroundColor: '#a5e0f2',
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    textAlign: 'center',
+    ...styles.title,
+    color: '#3f596b',
+  },
+  tag: { fontSize: 14, fontFamily: 'AfacadFlux_600SemiBold', color: '#3f596b' },
+  track: { height: 5, borderRadius: 3, backgroundColor: '#e6f3f8' },
+  progress: { width: '50%', height: 5, borderRadius: 3, backgroundColor: '#43c4d6' },
+  heading: { fontSize: 23, marginTop: 6 },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: '#d8e5ec',
+    minHeight: 44,
+    paddingHorizontal: 12,
+    marginTop: 5,
+  },
+  icon: { width: 22, height: 22 },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 9,
+    color: '#091727',
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 16,
+  },
+  clear: { minHeight: 44, justifyContent: 'center' },
+  link: { color: '#006c86', fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold' },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 69,
+    paddingVertical: 6,
+    paddingLeft: 9,
+    paddingRight: 15,
+    borderWidth: 1,
+    borderColor: '#d8e5ec',
+    borderRadius: 12,
+  },
+  selected: { borderColor: '#43c4d6', backgroundColor: '#eaf8fb' },
+  photo: {
+    width: 63,
+    height: 55,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#eaf8fb',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  copy: { flex: 1, minWidth: 0, gap: 2 },
+  name: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 16, color: '#091727' },
+  subtitle: { fontFamily: 'AfacadFlux_400Regular', fontSize: 14, color: '#3f596b' },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#cadde4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checked: { backgroundColor: '#0186a8', borderColor: '#0186a8' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#fff' },
+  tip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 65,
+    padding: 10,
+    marginTop: 8,
+    borderRadius: 13,
+    backgroundColor: '#eaf8fb',
+  },
+  badge: {
+    width: 43,
+    height: 43,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#cff4fa',
+  },
+  next: {
+    backgroundColor: '#43c4d6',
+    minHeight: 46,
+    padding: 10,
+    marginTop: 18,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: { backgroundColor: '#d8e5ec' },
+  nextLabel: { fontSize: 17, fontFamily: 'AfacadFlux_700Bold', color: '#123c49' },
+});

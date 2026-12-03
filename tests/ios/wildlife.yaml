@@ -1,0 +1,47 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/230-1093"
+- tapOn:
+    id: "230:2205"
+- assertVisible:
+    id: "frame-230:1356"
+- takeScreenshot: flow-230-1356
+- tapOn:
+    id: "255:686"
+- tapOn:
+    id: "255:718"
+- inputText: "Balaenoptera"
+- extendedWaitUntil:
+    visible:
+      id: "species-blue-whale"
+    timeout: 20000
+- tapOn:
+    id: "species-blue-whale"
+- assertVisible: "Blue whale"
+- takeScreenshot: flow-230-2029
+- scrollUntilVisible:
+    element:
+      id: "255:799"
+    direction: DOWN
+- tapOn:
+    id: "255:799"
+- tapOn: "Address or coordinates"
+- inputText: "16.05714, 108.24554"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Review sighting"
+    direction: DOWN
+- takeScreenshot: flow-230-2121
+- tapOn: "Review sighting"
+- assertVisible: "Blue whale"
+- takeScreenshot: flow-230-2098
+- scrollUntilVisible:
+    element:
+      id: "255:944"
+    direction: DOWN
+- tapOn:
+    id: "255:944"
+- extendedWaitUntil:
+    visible:
+      id: "frame-230:1402"
+    timeout: 30000
