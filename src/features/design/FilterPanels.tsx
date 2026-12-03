@@ -156,6 +156,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
   }
   return (
     <SlidingSheet
+      backdropLabel={tr('Close without applying')}
       id={events ? '258:516' : '292:3312'}
       title={events ? tr('Event filters') : tr('Map filters')}
       edge={events ? 'top' : 'bottom'}

@@ -149,6 +149,7 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     fi
     if native_flow report --test-output-dir "$artifacts" "$repo/tests/ios/report.yaml"; then
       python3 "$repo/tests/ios/backend/evidence.py" || status=1
+      native_flow review-vi --test-output-dir "$artifacts" "$repo/tests/ios/report-review-vi.yaml" || status=1
     else
       status=1
       # A system photo picker can remain above every following route after a failed selection.

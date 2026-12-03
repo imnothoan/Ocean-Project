@@ -1,5 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
-import { notificationBody } from './notificationCopy';
+import { notificationBody, reviewNote } from './notificationCopy';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
@@ -87,7 +87,7 @@ export function ReportTimeline() {
         <ListRow
           key={step.created_at + step.status + i}
           title={tr(step.status)}
-          description={new Date(step.created_at).toLocaleString(uiLocale()) + ' · ' + step.note}
+          description={new Date(step.created_at).toLocaleString(uiLocale()) + ' · ' + reviewNote(step.note)}
         />
       ))}
       <View style={styles.actions}>

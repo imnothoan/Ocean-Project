@@ -1,6 +1,6 @@
 import { tr } from '../../i18n/messages';
 import { useReducedMotion } from './useReducedMotion';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
@@ -14,19 +14,35 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// React Native Web forwards touch-action to CSS so the grip owns its vertical drag.
+const webGrip: (ViewStyle & { touchAction: 'none' }) | undefined =
+  Platform.OS === 'web' ? { touchAction: 'none' } : undefined;
 
 type Props = {
   id: string;
   title: string;
   edge: 'top' | 'bottom';
   onClose: () => void;
+  dismissible?: boolean;
+  backdropLabel?: string;
   children: (dismiss: (after?: () => void) => void) => ReactNode;
   footer?: (dismiss: (after?: () => void) => void) => ReactNode;
 };
 
-export function SlidingSheet({ id, title, edge, onClose, children, footer }: Props) {
+export function SlidingSheet({
+  id,
+  title,
+  edge,
+  onClose,
+  dismissible = true,
+  backdropLabel,
+  children,
+  footer,
+}: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const top = edge === 'top';
@@ -35,6 +51,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
   const progress = useRef(new Animated.Value(0)).current;
   const panelHeight = useRef(height * 0.75);
   const closing = useRef(false);
+  const dragging = useRef(false);
   const scrolled = useRef(0);
   const contentHeight = useRef(0);
   const viewport = useRef(0);
@@ -53,12 +70,12 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
     [progress, reduced],
   );
   useEffect(() => {
-    if (reduced != null && !closing.current) animate(1);
-    return () => progress.stopAnimation();
-  }, [reduced, animate, progress]);
+    if (reduced != null && !closing.current && !dragging.current) animate(1);
+  }, [reduced, animate]);
+  useEffect(() => () => progress.stopAnimation(), [progress]);
   const dismiss = useCallback(
     (after?: () => void) => {
-      if (closing.current) return;
+      if (!dismissible || closing.current) return;
       closing.current = true;
       Keyboard.dismiss();
       animate(0, () => {
@@ -66,42 +83,58 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
         onClose();
       });
     },
-    [animate, onClose],
+    [animate, dismissible, onClose],
   );
   const sign = top ? -1 : 1;
-  const responder = (handle: boolean, grab = false) =>
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => grab,
-      onMoveShouldSetPanResponderCapture: (_, g) => {
-        if (closing.current || sign * g.dy < 10 || Math.abs(g.dy) < Math.abs(g.dx) * 1.5) return false;
-        if (handle) return true;
-        return top
-          ? scrolled.current + viewport.current >= contentHeight.current - 2
-          : scrolled.current <= 1;
-      },
-      onPanResponderGrant: () =>
-        progress.stopAnimation((value) => {
-          dragStart.current = value;
-        }),
-      onPanResponderMove: (_, g) =>
-        progress.setValue(
-          Math.max(0, Math.min(1, dragStart.current - (sign * g.dy) / panelHeight.current)),
-        ),
-      onPanResponderRelease: (_, g) => {
-        if (sign * g.dy > Math.min(88, panelHeight.current * 0.18) || sign * g.vy > 0.65) dismiss();
-        else animate(1);
-      },
-      onPanResponderTerminate: () => animate(1),
-    });
-  const drag = responder(false);
-  const handle = responder(true);
+  const controls = useRef({ animate, dismiss, dismissible });
+  controls.current = { animate, dismiss, dismissible };
+  // Keep gesture ownership when a filter option, location or server response repaints the sheet.
+  const responders = useMemo(() => {
+    function responder(handle: boolean, grab = false) {
+      return PanResponder.create({
+        onStartShouldSetPanResponder: () => grab && controls.current.dismissible,
+        onMoveShouldSetPanResponderCapture: (_, g) => {
+          if (
+            !controls.current.dismissible ||
+            closing.current ||
+            sign * g.dy < 10 ||
+            Math.abs(g.dy) < Math.abs(g.dx) * 1.5
+          )
+            return false;
+          if (handle) return true;
+          return top
+            ? scrolled.current + viewport.current >= contentHeight.current - 2
+            : scrolled.current <= 1;
+        },
+        onPanResponderGrant: () => {
+          dragging.current = true;
+          progress.stopAnimation((value) => {
+            dragStart.current = value;
+          });
+        },
+        onPanResponderMove: (_, g) => {
+          progress.setValue(
+            Math.max(0, Math.min(1, dragStart.current - (sign * g.dy) / panelHeight.current)),
+          );
+        },
+        onPanResponderRelease: (_, g) => {
+          dragging.current = false;
+          if (sign * g.dy > Math.min(88, panelHeight.current * 0.18) || sign * g.vy > 0.65) {
+            controls.current.dismiss();
+          } else {
+            controls.current.animate(1);
+          }
+        },
+        onPanResponderTerminate: () => {
+          dragging.current = false;
+          if (!closing.current) controls.current.animate(1);
+        },
+      });
+    }
+    return { panel: responder(false), header: responder(true), grip: responder(true, true) };
+  }, [progress, sign, top]);
   const grip = (
-    <View
-      testID="sheet-grip"
-      accessible={false}
-      style={s.gripArea}
-      {...responder(true, true).panHandlers}
-    >
+    <View testID="sheet-grip" accessible={false} style={[s.gripArea, webGrip]} {...responders.grip.panHandlers}>
       <View style={s.grip} />
     </View>
   );
@@ -120,14 +153,12 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
         accessibilityViewIsModal
       >
         <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: 'rgba(23,41,50,0.25)', opacity: progress },
-          ]}
+          style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(23,41,50,0.25)', opacity: progress }]}
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={tr('Close without applying')}
+            disabled={!dismissible}
+            accessibilityLabel={backdropLabel ?? tr('Dismiss panel')}
             onPress={() => dismiss()}
             style={StyleSheet.absoluteFill}
           />
@@ -140,7 +171,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
             panelHeight.current = size;
             setExtent(size);
           }}
-          {...drag.panHandlers}
+          {...responders.panel.panHandlers}
           style={[
             s.panel,
             top ? s.top : s.bottom,
@@ -153,13 +184,14 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
           ]}
         >
           {!top && grip}
-          <View testID="sheet-header" style={s.header} {...handle.panHandlers}>
+          <View testID="sheet-header" style={[s.header, webGrip]} {...responders.header.panHandlers}>
             <Text accessibilityRole="header" style={s.title}>
               {title}
             </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr('Close')}
+              disabled={!dismissible}
               onPress={() => dismiss()}
               hitSlop={4}
               style={s.close}
@@ -203,7 +235,7 @@ const s = StyleSheet.create({
   },
   top: { borderBottomLeftRadius: 22, borderBottomRightRadius: 22 },
   bottom: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  gripArea: { minHeight: 42, justifyContent: 'center', flexShrink: 0 },
+  gripArea: { minHeight: 44, justifyContent: 'center', flexShrink: 0 },
   grip: { alignSelf: 'center', height: 5, width: 52, borderRadius: 4, backgroundColor: '#096477' },
   header: {
     flexDirection: 'row',
@@ -212,8 +244,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     minHeight: 42,
   },
-  title: { fontFamily: 'AfacadFlux_700Bold', fontSize: 21, color: '#112936' },
-  close: { height: 44, width: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { flexShrink: 1, fontFamily: 'AfacadFlux_700Bold', fontSize: 21, color: '#112936' },
+  close: { flexShrink: 0, height: 44, width: 44, alignItems: 'center', justifyContent: 'center' },
   cross: { fontSize: 28, lineHeight: 32, color: '#22343b' },
   body: { paddingHorizontal: 20, paddingBottom: 10, gap: 14 },
   footer: {

@@ -5,47 +5,67 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { SlidingSheet } from './SlidingSheet';
 import { styles, useLiveData } from './live';
-import { result } from './workflow';
+import { reviewReasons } from './notificationCopy';
 
-const reasons = [
-  { label: 'Incorrect location', icon: require('../../../assets/figma/mobile/b75cf.svg') },
-  { label: 'Already cleaned', icon: require('../../../assets/figma/mobile/79aec.svg') },
-  { label: 'Spam or incorrect report', icon: require('../../../assets/figma/mobile/b75cf.svg') },
-  { label: 'Unclear photo', icon: require('../../../assets/figma/mobile/fb5c3.svg') },
-];
+const reasonIcons = {
+  'Incorrect location': require('../../../assets/figma/mobile/b75cf.svg'),
+  'Already cleaned': require('../../../assets/figma/mobile/79aec.svg'),
+  'Spam or incorrect report': require('../../../assets/figma/mobile/b75cf.svg'),
+  'Unclear photo': require('../../../assets/figma/mobile/fb5c3.svg'),
+};
 
 export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
   const { c, data, loading } = useLiveData();
   const report = data.reports.find((row) => row.id === c.values.reportId);
   const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const resolve = report?.status === 'reviewing';
   const pending = report?.status === 'submitted' || resolve;
   const title = reject ? 'Reject report' : resolve ? 'Resolve report' : 'Accept report';
-  const canSave = !!report && pending && (!reject || !!reason);
+  const canSave = !saving && !!report && pending && (!reject || !!reason);
   function submit() {
     if (!canSave || !report) return;
     c.run(async () => {
-      result(
-        await supabase.rpc('review_report', {
+      setSaving(true);
+      setSaveError('');
+      try {
+        const { error } = await supabase.rpc('review_report', {
           target: report.id,
-          expected_status: tr(report.status),
+          expected_status: report.status,
           next_status: reject ? 'rejected' : resolve ? 'resolved' : 'reviewing',
           reason: reject ? reason : '',
-        }),
-      );
-      c.refresh();
-      c.go('292:4022');
+        });
+        if (error) {
+          const stale = error.message === 'Report has already changed. Refresh and retry.';
+          setSaveError(stale ? error.message : 'Could not save the decision. Try again.');
+          if (stale) c.refresh();
+          return;
+        }
+        c.refresh();
+        c.go('292:4022');
+      } catch {
+        setSaveError('Could not save the decision. Try again.');
+      } finally {
+        setSaving(false);
+      }
     }, true);
   }
   return (
     <SlidingSheet
       id={reject ? '689:426' : '689:327'}
-      title={title}
+      title={tr(title)}
+      dismissible={!saving}
       edge="bottom"
       onClose={c.back}
       footer={(dismiss) => (
         <View style={s.actions}>
-          <Pressable accessibilityRole="button" onPress={() => dismiss()} style={[s.button, s.cancel]}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={saving}
+            onPress={() => dismiss()}
+            style={[s.button, s.cancel]}
+          >
             <Text style={s.label}>{tr('Cancel')}</Text>
           </Pressable>
           {pending && (
@@ -58,7 +78,13 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
               style={[s.button, reject ? s.reject : s.approve, !canSave && s.disabled]}
             >
               <Text style={[s.label, s.light]}>
-                {reject ? tr('Reject report') : resolve ? tr('Resolve report') : tr('Confirm')}
+                {saving
+                  ? tr('Saving…')
+                  : reject
+                    ? tr('Reject report')
+                    : resolve
+                      ? tr('Resolve report')
+                      : tr('Confirm')}
               </Text>
             </Pressable>
           )}
@@ -67,6 +93,11 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
     >
       {() => (
         <View style={s.body}>
+          {!!saveError && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={s.error}>
+              {tr(saveError)}
+            </Text>
+          )}
           {report ? (
             <>
               <View style={styles.row}>
@@ -83,19 +114,21 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
                         : tr('Move this report into review and notify the reporter.')}
                   </Text>
                   {reject &&
-                    reasons.map((option) => {
-                      const checked = reason === option.label;
+                    reviewReasons.map((option) => {
+                      const checked = reason === option;
                       return (
                         <Pressable
-                          key={option.label}
+                          key={option}
                           accessibilityRole="radio"
+                          accessibilityState={{ checked, disabled: saving }}
+                          disabled={saving}
                           aria-checked={checked}
-                          accessibilityLabel={tr(option.label)}
-                          onPress={() => setReason(option.label)}
+                          accessibilityLabel={tr(option)}
+                          onPress={() => setReason(option)}
                           style={[s.reason, checked && s.picked]}
                         >
-                          <Image source={option.icon} style={s.icon} />
-                          <Text style={styles.title}>{tr(option.label)}</Text>
+                          <Image source={reasonIcons[option]} style={s.icon} />
+                          <Text style={styles.title}>{tr(option)}</Text>
                         </Pressable>
                       );
                     })}
@@ -120,7 +153,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
 }
 const s = StyleSheet.create({
   body: { gap: 10 },
-  actions: { flexDirection: 'row', gap: 8 },
+  actions: { flex: 1, flexDirection: 'row', gap: 8 },
   button: {
     flex: 1,
     minHeight: 46,
@@ -135,6 +168,7 @@ const s = StyleSheet.create({
   label: { ...styles.title, textAlign: 'center' },
   light: { color: '#fff' },
   disabled: { opacity: 0.5 },
+  error: { color: '#8b352f', fontSize: 15 },
   reason: { ...styles.row, flexDirection: 'row', alignItems: 'center', gap: 12 },
   picked: { borderColor: '#a64037', backgroundColor: '#fff2ed' },
   icon: { width: 20, height: 20 },

@@ -8,6 +8,8 @@ import { ReportEvidence } from './ReportEvidence';
 import ReportLocationMap from './ReportLocationMap';
 import { action, choices, field, type Controller } from './workflow';
 
+const categoryLabels = { pollution: 'Pollution', animal: 'Wildlife', recycle: 'Recycling' } as const;
+
 export function review(c: Controller, rows: OceanReport[]) {
   const { id, values: v, binding: b } = c;
   const report = rows.find((r) => r.id === v.reportId);
@@ -53,14 +55,14 @@ export function review(c: Controller, rows: OceanReport[]) {
         '692:837': '',
         '692:840': report?.location || '',
         '692:846': report?.title || '',
-        '692:851': report?.category || '',
-        '692:852': report?.status || '',
+        '692:851': report ? tr(categoryLabels[report.category]) : '',
+        '692:852': report ? tr(report.status) : '',
         '692:855': report?.id || '',
         '692:860': coordinates || tr('No coordinates recorded'),
         '692:861': '',
         '692:867': v.copiedLocation === coordinates && coordinates ? tr('Copied') : tr('Copy'),
         '692:871': tr('Field note'),
-        '692:872': report?.details?.severity || '',
+        '692:872': tr(report?.details?.severity || ''),
         '692:873': report?.details?.observation || report?.title || '',
         '692:878': tr('{length} photos', { length: evidence.length }),
         '692:881': tr('Submission details'),
@@ -93,8 +95,8 @@ export function review(c: Controller, rows: OceanReport[]) {
           report?.title ||
           tr('Select a report from the map or report history.'),
         '562:842': report?.title || tr('Report details'),
-        '562:845': report?.details?.severity || '—',
-        '562:848': report?.status || '',
+        '562:845': tr(report?.details?.severity || '—'),
+        '562:848': report ? tr(report.status) : '',
         '562:849': report ? new Date(report.created_at).toLocaleDateString(uiLocale()) : '',
       });
       action(c, ['562:831', '562:832'], () => {

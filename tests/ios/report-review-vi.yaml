@@ -1,0 +1,55 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- tapOn:
+    id: "language-settings"
+- tapOn:
+    id: "language-vi"
+- tapOn: "^Đóng$"
+- openLink: "exp://127.0.0.1:8081/--/frame/292-4022"
+- extendedWaitUntil:
+    visible: ".*Shoreline field observation.*"
+    timeout: 30000
+- takeScreenshot: flow-292-4022
+- tapOn: ".*Shoreline field observation.*"
+- assertVisible:
+    id: "frame-692:816"
+- takeScreenshot: flow-692-816
+- tapOn:
+    id: "692:915"
+- tapOn: "Ảnh không rõ"
+- takeScreenshot: flow-689-426
+- tapOn: "^Hủy$"
+- tapOn:
+    id: "692:912"
+- assertVisible: "Tiếp nhận báo cáo"
+- takeScreenshot: flow-689-327
+- tapOn:
+    id: "689:379"
+- extendedWaitUntil:
+    visible:
+      id: "frame-292:4022"
+    timeout: 20000
+- tapOn: ".*Shoreline field observation.*"
+- tapOn:
+    id: "692:912"
+- tapOn:
+    id: "689:379"
+- extendedWaitUntil:
+    visible:
+      id: "frame-292:4022"
+    timeout: 20000
+- openLink: "exp://127.0.0.1:8081/--/frame/230-2075"
+- extendedWaitUntil:
+    visible: ".*Shoreline field observation.*đã xử lý.*"
+    timeout: 30000
+- tapOn: ".*Shoreline field observation.*đã xử lý.*"
+- assertVisible:
+    id: "frame-230:2052"
+- takeScreenshot: flow-230-2052
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- tapOn:
+    id: "language-settings"
+- tapOn:
+    id: "language-en"
+- tapOn: "^Close$"

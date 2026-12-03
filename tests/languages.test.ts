@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { deviceLanguage, setMessageLanguage, tr, uiLocale } from '../src/i18n/messages';
 import { languagePreferences } from '../src/i18n/preferences';
-import { notificationBody } from '../src/features/design/notificationCopy';
+import { notificationBody, reviewNote } from '../src/features/design/notificationCopy';
 import { postBody, postTitle } from '../src/features/design/communityView';
 import type { CommunityItem } from '../src/features/design/data';
 import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
@@ -34,6 +34,8 @@ describe('phone language settings', () => {
   it('translates system notices and file headers while retaining the original record values', () => {
     setMessageLanguage('vi');
     expect(notificationBody({ title: 'Report update', body: 'Status: reviewing' })).toBe('Trạng thái: đang duyệt');
+    expect(notificationBody({ title: 'Report update', body: 'Rejected · Unclear photo' })).toBe('Đã từ chối · Ảnh không rõ');
+    expect(reviewNote('Map')).toBe('Map');
     expect(notificationBody({ title: 'Report update', body: 'Rejected · Map $&' })).toBe('Đã từ chối · Map $&');
     expect(notificationBody({ title: 'Volunteer application', body: 'Application approved' })).toBe('Trạng thái đơn · đã duyệt');
     expect(notificationBody({ title: 'Field notes', body: 'Status: reviewing' })).toBe('Status: reviewing');
