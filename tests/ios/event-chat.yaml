@@ -1,0 +1,35 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/258-906"
+- extendedWaitUntil:
+    visible: "Coast survey practice"
+    timeout: 30000
+- tapOn: "^Group chat$"
+- extendedWaitUntil:
+    visible: "Tide markers are ready."
+    timeout: 20000
+- tapOn: "Conversation options"
+- tapOn: "^Participants$"
+- extendedWaitUntil:
+    visible: "Coast coordinator"
+    timeout: 20000
+- takeScreenshot: flow-258-978
+- tapOn: "Mention Coast coordinator in group chat"
+- extendedWaitUntil:
+    visible:
+      id: "event-chat-input"
+    timeout: 10000
+- tapOn:
+    id: "event-chat-input"
+- inputText: "ready at the beach"
+- tapOn:
+    id: "event-chat-send"
+- extendedWaitUntil:
+    visible: ".*@Coast coordinator ready at the beach.*"
+    timeout: 20000
+- tapOn: "Conversation options"
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Tide markers are ready."
+    timeout: 12000
+- takeScreenshot: flow-258-1078

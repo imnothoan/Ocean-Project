@@ -7,7 +7,6 @@ import {
   submitEventFeedback,
   createEventRecap,
   type OceanEvent,
-  type EventMessage,
 } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
@@ -58,7 +57,6 @@ export function events(
   c: Controller,
   events: OceanEvent[],
   registrations: Registration[],
-  _messages: EventMessage[],
   checkins: Attendance[] = [],
 ) {
   const { id, values: v, binding: b } = c;
@@ -302,15 +300,6 @@ export function events(
       }, true),
     );
   }
-  if (id === '1356:347' || id === '258:978') {
-    Object.assign(b.labels, {
-      '1356:392': selected?.title || '',
-      '1356:393': eventDate(selected),
-      '258:980': selected?.title || '',
-      '258:981': owner ? attendees.length + ' registrations' : 'Your participation',
-    });
-    field(c, '258:983', 'participantSearch', 'Search participants');
-  }
   if (id === '258:1135') {
     b.labels['258:1137'] = selected?.title || 'Select an event';
     b.labels['258:1138'] = eventDate(selected);
@@ -329,7 +318,6 @@ export function events(
       }, true),
     );
   }
-  if (id === '258:1078') b.labels['258:1105'] = selected?.title || 'Group chat';
   if (id === '258:1177' || id === '258:1450') {
     const certificate = checked?.id || (v.checkedEvent === v.eventId ? v.attendanceId : '') || '';
     Object.assign(b.labels, {

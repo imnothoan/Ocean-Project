@@ -7,7 +7,7 @@ import { FlowSection, styles, useLiveData } from '../live';
 
 // Figma 115:422 · 03_UI_Create_Post
 export function Frame03UiCreatePostScreen() {
-  const { c } = useLiveData();
+  const { c, data } = useLiveData();
   const { fields, actions, labels, replacements } = c.binding;
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const [writing, setWriting] = useState(false);
@@ -39,7 +39,9 @@ export function Frame03UiCreatePostScreen() {
       <FlowSection top={126}>
         <View style={s.byline}>
           <View style={s.avatar}>
-            <Text style={styles.title}>{labels['115:446']}</Text>
+            {data.avatarUrl ? (
+              <Image accessible={false} source={{ uri: data.avatarUrl }} cachePolicy="memory" contentFit="cover" style={StyleSheet.absoluteFill} />
+            ) : <Text style={styles.title}>{labels['115:446']}</Text>}
           </View>
           <View style={s.grow}>
             <Text style={styles.title}>{labels['115:447']}</Text>
@@ -150,6 +152,7 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#d3dade',

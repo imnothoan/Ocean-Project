@@ -144,8 +144,6 @@ function Navigation() {
   const uid = session?.user.id ?? null;
   const { data, error, refresh, loading } = useProjectData(
     session,
-    values.eventId || '',
-    id === '258:1078',
     restored,
     !intro.includes(id) &&
       !['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id),
@@ -402,7 +400,7 @@ function Navigation() {
   };
   community(c, data.items, data.profile);
   reports(c, data.reports);
-  events(c, data.events, data.registrations, data.messages, data.checkins);
+  events(c, data.events, data.registrations, data.checkins);
   donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth, setNotice);
   review(c, data.reports);

@@ -1,14 +1,9 @@
 import { eventPhotoUrl } from './eventPhotos';
-import { useEffect } from 'react';
 import { Image } from 'expo-image';
-import { Text, View, TextInput } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useLiveData, FlowSection, ListRow, SmallButton, styles } from './live';
-import {
-  supabase,
-  sendEventMessage,
-  moderateEventParticipant,
-  type OceanEvent,
-} from '../../lib/supabase';
+import { supabase, moderateEventParticipant, type OceanEvent } from '../../lib/supabase';
+import { useState } from 'react';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
 
@@ -24,7 +19,9 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
     c.go(id);
   };
   const group = (title: string, upcoming: boolean) => {
-    const filtered = list.filter((e) => (!e.ended_at && Date.parse(e.event_date) >= today) === upcoming);
+    const filtered = list.filter(
+      (e) => (!e.ended_at && Date.parse(e.event_date) >= today) === upcoming,
+    );
     return (
       <>
         <Text style={styles.heading}>{title}</Text>
@@ -36,7 +33,9 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
               key={e.id}
               media={
                 <Image
-                  accessibilityLabel={e.cover_path ? 'Event cover photo' : 'Coastal event illustration'}
+                  accessibilityLabel={
+                    e.cover_path ? 'Event cover photo' : 'Coastal event illustration'
+                  }
                   source={
                     e.cover_path
                       ? {
@@ -109,14 +108,15 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
   );
 }
 
-export function Participants({ moderation = false }: { moderation?: boolean }) {
+export function RegistrationReview() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((e) => e.id === c.values.eventId);
   const owner = !!c.user && event?.owner_id === c.user.id;
+  const [search, setSearch] = useState('');
   const people = data.registrations.filter(
     (r) =>
       r.event_id === event?.id &&
-      matchesQuery(c.values.participantSearch || '', r.participant_name, r.volunteer_role),
+      matchesQuery(search, r.participant_name, r.volunteer_role, r.status),
   );
   const approve = (id: string, status: 'approved' | 'rejected') =>
     c.run(async () => {
@@ -124,14 +124,33 @@ export function Participants({ moderation = false }: { moderation?: boolean }) {
       c.refresh();
     }, true);
   return (
-    <FlowSection top={moderation ? 226 : 244}>
+    <FlowSection top={128}>
+      {event?.cover_path && (
+        <Image
+          accessible={false}
+          source={{ uri: eventPhotoUrl(event.cover_path) }}
+          contentFit="cover"
+          style={{ width: '100%', aspectRatio: 353 / 186, borderRadius: 10 }}
+        />
+      )}
+      {event && <Text style={styles.heading}>{event.title}</Text>}
+      {owner && (
+        <TextInput
+          accessibilityLabel="Search registrations"
+          placeholder="Search by name, activity role or status"
+          placeholderTextColor="#526873"
+          value={search}
+          onChangeText={setSearch}
+          style={[styles.row, styles.body, { minHeight: 44 }]}
+        />
+      )}
       {people.map((p) => (
         <ListRow
           key={p.id}
           title={p.participant_name}
           description={[p.volunteer_role, p.status].filter(Boolean).join(' · ')}
         >
-          {moderation && owner && (
+          {owner && (
             <View style={styles.actions}>
               {p.status !== 'approved' && (
                 <SmallButton label="Approve" onPress={() => approve(p.id, 'approved')} />
@@ -146,70 +165,6 @@ export function Participants({ moderation = false }: { moderation?: boolean }) {
       {!people.length && (
         <Text style={styles.body}>
           {loading ? 'Loading participants…' : 'No participants to display.'}
-        </Text>
-      )}
-      {!moderation && (
-        <View style={styles.actions}>
-          <SmallButton label="Open group chat" onPress={() => c.go('258:1078')} />
-          <SmallButton label="Check-in" onPress={() => c.go('258:1135')} />
-        </View>
-      )}
-    </FlowSection>
-  );
-}
-
-export function EventConversation() {
-  const { c, data } = useLiveData();
-  const event = data.events.find((e) => e.id === c.values.eventId);
-  const member =
-    !!event &&
-    !!c.user &&
-    (event.owner_id === c.user.id ||
-      data.registrations.some(
-        (r) => r.event_id === event.id && r.owner_id === c.user?.id && r.status === 'approved',
-      ));
-  const draft = 'chat:' + event?.id;
-  useEffect(() => {
-    if (!member || !event) return;
-    const timer = setInterval(c.refresh, 15000);
-    return () => clearInterval(timer);
-  }, [event?.id, member, c.refresh]);
-  const send = () =>
-    c.run(async () => {
-      const body = (c.values[draft] || '').trim();
-      if (!event || !body) throw new Error('Nhập tin nhắn.');
-      result(await sendEventMessage(event.id, body));
-      c.setValue(draft, '');
-      c.refresh();
-    }, true);
-  return (
-    <FlowSection top={160}>
-      {member ? (
-        <>
-          {data.messages
-            .filter((m) => m.event_id === event.id)
-            .map((m) => (
-              <ListRow
-                key={m.id}
-                title={m.user_id === c.user?.id ? 'You' : 'Participant'}
-                description={m.body}
-              />
-            ))}
-          {!data.messages.length && <Text style={styles.body}>No messages yet.</Text>}
-          <TextInput
-            maxLength={2000}
-            multiline
-            accessibilityLabel="Message"
-            placeholder="Type a message…"
-            value={c.values[draft] || ''}
-            onChangeText={(t) => c.setValue(draft, t)}
-            style={[styles.row, styles.body]}
-          />
-          <SmallButton label="Send" onPress={send} />
-        </>
-      ) : (
-        <Text style={styles.body}>
-          The conversation is open to the organizer and approved participants.
         </Text>
       )}
     </FlowSection>
@@ -238,7 +193,9 @@ export function EventRecapMemories() {
           )}
         </View>
       ))}
-      {!recaps.length && <Text style={styles.body}>{loading ? 'Loading recap…' : 'No recap published yet.'}</Text>}
+      {!recaps.length && (
+        <Text style={styles.body}>{loading ? 'Loading recap…' : 'No recap published yet.'}</Text>
+      )}
       {checked && (
         <View style={styles.actions}>
           <SmallButton label="View certificate" selected onPress={() => c.go('258:1450')} />

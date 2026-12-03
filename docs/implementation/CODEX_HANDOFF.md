@@ -2,7 +2,7 @@
 
 ## Bản điện thoại ngày 3 tháng 12 năm 2026
 
-Entry point là `App.tsx` → `src/features/design/DesignApp.tsx`. Expo Go dùng SDK 58. Project lớp có 34 migration, đăng ký cấp phiên ngay và Donate lưu cam kết riêng tư bằng USD. Các số liệu cân rác truy về phép đo cộng đồng hoặc tổng kết của người tổ chức. Quy trình iPhone 11 tạo tài khoản riêng cho mỗi lượt chạy và giữ ảnh thử trong Supabase tạm thời.
+Entry point là `App.tsx` → `src/features/design/DesignApp.tsx`. Expo Go dùng SDK 58. Project lớp có 35 migration, đăng ký cấp phiên ngay và Donate lưu cam kết riêng tư bằng USD. Các số liệu cân rác truy về phép đo cộng đồng hoặc tổng kết của người tổ chức. Quy trình iPhone 11 tạo tài khoản riêng cho mỗi lượt chạy và giữ ảnh thử trong Supabase tạm thời.
 
 [Bằng chứng hiện tại và các thao tác còn cần thiết bị cầm tay](VERIFICATION.md) · [Danh mục frame Figma](FIGMA_SCREEN_INVENTORY.md)
 

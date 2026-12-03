@@ -129,6 +129,7 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     status=1
   fi
   if native_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD" "$repo/tests/ios/member.yaml"; then
+    native_flow chat --test-output-dir "$artifacts" "$repo/tests/ios/event-chat.yaml" || status=1
     native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
     native_flow areas --test-output-dir "$artifacts" "$repo/tests/ios/areas.yaml" || status=1
     native_flow volunteer --test-output-dir "$artifacts" "$repo/tests/ios/volunteer.yaml" || status=1

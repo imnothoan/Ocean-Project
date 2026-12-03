@@ -5,13 +5,11 @@ import {
   supabase,
   loadReports,
   loadNotifications,
-  loadEventMessages,
   loadImpactMetrics,
   type EventRecap,
   type OceanReport,
   type OceanEvent,
   type OceanNotification,
-  type EventMessage,
   type ImpactMetric,
 } from '../../lib/supabase';
 import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Profile } from './data';
@@ -50,7 +48,6 @@ export type ProjectData = {
   registrations: Registration[];
   checkins: Attendance[];
   notifications: OceanNotification[];
-  messages: EventMessage[];
   pledges: Pledge[];
   metrics: ImpactMetric[];
   applications: VolunteerApplication[];
@@ -74,7 +71,6 @@ const empty: ProjectData = {
   events: [],
   registrations: [],
   notifications: [],
-  messages: [],
   pledges: [],
   metrics: [],
   checkins: [],
@@ -84,7 +80,7 @@ const empty: ProjectData = {
   claims: [],
 };
 
-async function readProject(session: Session | null, eventId: string, chat: boolean, full: boolean) {
+async function readProject(session: Session | null, full: boolean) {
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -172,7 +168,6 @@ async function readProject(session: Session | null, eventId: string, chat: boole
               .order('created_at', { ascending: false })
               .then(result)
           : [],
-        messages: uid && chat && eventId ? loadEventMessages(eventId).then(result) : [],
         points: uid
           ? supabase
               .rpc('ocean_points')
@@ -228,8 +223,6 @@ async function readProject(session: Session | null, eventId: string, chat: boole
 
 export function useProjectData(
   session: Session | null,
-  eventId: string,
-  chat: boolean,
   ready: boolean,
   needsAll: boolean,
 ) {
@@ -237,13 +230,11 @@ export function useProjectData(
   const identity = uid ?? 'guest';
   const loadedFullFor = useRef('');
   const full = needsAll || loadedFullFor.current === identity;
-  const chatId = chat ? eventId : '';
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
-    chatId: string;
     data: ProjectData;
     error: string;
-  }>({ chatId: '', data: empty, error: '' });
+  }>({ data: empty, error: '' });
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const refresh = useCallback(() => setReload((r) => r + 1), []);
@@ -252,15 +243,14 @@ export function useProjectData(
     let active = true;
     loadedFullFor.current = full ? identity : '';
     setLoading(true);
-    readProject(session, chatId, !!chatId, full)
+    readProject(session, full)
       .then(({ values, error }) => {
         if (!active) return;
         setSnapshot((old) => {
           const previous = old.uid === uid ? old.data : empty;
           return {
             uid,
-            chatId,
-            data: { ...previous, messages: old.chatId === chatId ? previous.messages : [], ...values },
+            data: { ...previous, ...values },
             error,
           };
         });
@@ -269,8 +259,7 @@ export function useProjectData(
         if (active)
           setSnapshot((old) => ({
             uid,
-            chatId,
-            data: old.uid === uid ? { ...old.data, messages: [] } : empty,
+            data: old.uid === uid ? old.data : empty,
             error: e?.message || 'Không thể tải dữ liệu.',
           }));
       })
@@ -280,12 +269,8 @@ export function useProjectData(
     return () => {
       active = false;
     };
-  }, [uid, reload, chatId, full, ready]);
+  }, [uid, reload, full, ready]);
   const own = snapshot.uid === uid;
-  const data = !own
-    ? empty
-    : snapshot.chatId === chatId
-      ? snapshot.data
-      : { ...snapshot.data, messages: [] };
+  const data = own ? snapshot.data : empty;
   return { data, error: own ? snapshot.error : '', refresh, loading };
 }

@@ -36,6 +36,8 @@ registration, = call('/rest/v1/event_registrations', token, {
     'owner_id':member['user']['id'], 'event_id':activity['id'], 'participant_name':'Coast observer',
     'participant_email':os.environ['QA_EMAIL'], 'volunteer_role':'Collect waste'})
 call('/rest/v1/event_registrations?id=eq.'+registration['id'],host,{'status':'approved'},'PATCH')
+call('/rest/v1/ocean_profiles',host,{'id':organizer['user']['id'],'display_name':'Coast coordinator'})
+call('/rest/v1/event_messages',host,{'event_id':activity['id'],'user_id':organizer['user']['id'],'body':'Tide markers are ready.'})
 code = call('/rest/v1/rpc/get_event_checkin_code',host,{'target':activity['id']})
 report, = call('/rest/v1/reports', token, {
     'owner_id':member['user']['id'], 'category':'pollution','title':'Reviewed shoreline observation',
