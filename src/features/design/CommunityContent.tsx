@@ -131,9 +131,7 @@ function PostCard({
           await supabase.from(likeTable).delete().eq('post_id', post.id).eq('user_id', c.user!.id),
         );
       else {
-        const response = await supabase
-          .from(likeTable)
-          .insert({ post_id: post.id, user_id: c.user!.id });
+        const response = await supabase.from(likeTable).insert({ post_id: post.id });
         if (response.error?.code !== '23505') result(response);
       }
       c.refresh();
@@ -211,10 +209,10 @@ function PostCard({
           accessibilityLabel={item.liked ? tr('Unlike post') : tr('Like post')}
           accessibilityState={{ selected: item.liked }}
           onPress={toggleLike}
-          style={s.iconButton}
+          style={[s.iconButton, item.liked && s.liked]}
         >
           <Icon source={assets.like} />
-          <Text style={[s.meta, item.liked && { color: blue }]}>
+          <Text style={[s.meta, item.liked && s.likedCount]}>
             {item.likes}
             {detail ? tr(' likes') : ''}
           </Text>
@@ -683,6 +681,8 @@ const s = StyleSheet.create({
   author: { flexDirection: 'row', gap: 9, alignItems: 'center' },
   photo: { width: '100%', borderRadius: 10, marginTop: 8 },
   actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 14 },
+  liked: { backgroundColor: '#d5eef1', borderRadius: 14 },
+  likedCount: { color: '#164f60', fontFamily: 'AfacadFlux_700Bold' },
   iconButton: {
     flexDirection: 'row',
     gap: 7,
