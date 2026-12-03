@@ -20,6 +20,12 @@ appId: host.exp.Exponent
 - takeScreenshot: tab-profile
 - tapOn: "Map"
 - assertVisible: "Search map"
+- extendedWaitUntil:
+    visible:
+      id: "403:2760"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3500
 - takeScreenshot: tab-map
 - tapOn: "Events"
 - assertVisible:

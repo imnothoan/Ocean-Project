@@ -160,7 +160,17 @@ def run(apk, directory):
                     pass
             open_project(START)
             find('Filter', timeout=145, startup=True)
-            capture(directory, 'map')
+            # Map tiles and marker images load independently of the Filter button.
+            deadline = time.monotonic() + 30
+            while True:
+                capture(directory, 'map')
+                result = subprocess.run(['node', 'tests/mapPinCapture.cjs', str(directory / 'map.png')], capture_output=True)
+                if result.returncode == 0:
+                    print(result.stdout.decode().strip(), flush=True)
+                    break
+                if time.monotonic() >= deadline:
+                    raise RuntimeError(result.stderr.decode())
+                time.sleep(1)
             find('Search map', tap=True)
             find('Search locations or activities', tap=True)
             adb('shell', 'input', 'text', 'My%sKhe')

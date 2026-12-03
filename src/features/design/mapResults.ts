@@ -1,3 +1,4 @@
+import type { Place } from './mapViewTypes';
 import { observedDate } from './observationDate';
 import type { OceanEvent, OceanReport } from '../../lib/supabase';
 import { matchesQuery } from './communityView';
@@ -19,6 +20,24 @@ export type MapItem = {
   approximate?: boolean;
   pinType?: 'pollution' | 'animal' | 'recycle' | 'event';
 };
+export function mapPin(item: MapItem): Pick<Place, 'color' | 'pin'> {
+  const wildlife = item.pinType === 'animal';
+  if (item.kind === 'observation') return { pin: wildlife ? 'wildlife' : 'observation', color: '#356C98' };
+  if (item.kind === 'event') return { pin: 'event', color: '#FEC968' };
+  if (item.status === 'resolved') return { pin: 'cleaned', color: '#178B72' };
+  switch (item.severity) {
+    case 'Low':
+      return { pin: wildlife ? 'lowWildlife' : 'low', color: '#FEC968' };
+    case 'Moderate':
+      return { pin: wildlife ? 'moderateWildlife' : 'moderate', color: '#FD7B59' };
+    case 'High':
+    case 'Critical':
+    case 'Urgent':
+      return { pin: wildlife ? 'urgentWildlife' : 'urgent', color: '#B53636' };
+    default:
+      return { pin: wildlife ? 'reportedWildlife' : 'reported', color: '#E15B5B' };
+  }
+}
 export type SharedPin = {
   id: string;
   category: OceanReport['category'];

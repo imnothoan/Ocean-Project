@@ -282,6 +282,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
 }
 
 const legend = [
+  ['Research observation', 'A published coastal survey or wildlife record.', require('../../../assets/map-pins/observation.png')],
   ['Reported', 'A new issue has been submitted.', require('../../../assets/figma/mobile/f0e2b.svg')],
   ['Event planned', 'A scheduled community event.', require('../../../assets/figma/mobile/430b8.svg')],
   [

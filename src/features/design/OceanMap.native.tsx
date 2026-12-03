@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import MapView, { Marker, Circle } from 'react-native-maps';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Image } from 'react-native';
+import { Image } from 'expo-image';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { pinArtwork } from './pinArtwork';
 import { clusterPlaces, neighborhoodRegion } from './mapClusters';
 import type { MapViewProps } from './mapViewTypes';
@@ -94,6 +94,7 @@ export default function OceanMap({
         {groups.map((g) => {
           const first = g.members[0],
             isCluster = g.members.length > 1;
+          const pin = !isCluster && first.pin ? pinArtwork[first.pin] : undefined;
           const press = () =>
             isCluster && onCluster ? onCluster(g.members.map((m) => m.id)) : onSelect(first.id);
           return (
@@ -102,24 +103,18 @@ export default function OceanMap({
               coordinate={g.coordinate}
               title={isCluster ? g.members.length + ' activities' : first.title}
               pinColor={first.color}
+              image={Platform.OS === 'android' ? pin : undefined}
+              centerOffset={pin ? { x: 0, y: -14 } : undefined}
               onPress={press}
             >
-              {(isCluster || first.kind) && (
-                <View
-                  collapsable={false}
-                  style={[s.pin, { borderColor: isCluster ? '#0a7188' : (first.color ?? '#248695') }]}
-                >
-                  {isCluster ? (
-                    <Text style={s.count}>{g.members.length}</Text>
-                  ) : (
-                    first.kind && (
-                      <Image
-                        source={pinArtwork[first.kind]}
-                        resizeMode="contain"
-                        style={{ width: 22, height: 22 }}
-                      />
-                    )
-                  )}
+              {Platform.OS === 'ios' && pin && (
+                <View collapsable={false} style={s.pin}>
+                  <Image source={pin} style={s.pin} contentFit="contain" />
+                </View>
+              )}
+              {isCluster && (
+                <View collapsable={false} style={s.cluster}>
+                  <Text style={s.count}>{g.members.length}</Text>
                 </View>
               )}
             </Marker>
@@ -149,10 +144,12 @@ export default function OceanMap({
   );
 }
 const s = StyleSheet.create({
-  pin: {
+  pin: { width: 20, height: 28 },
+  cluster: {
     width: 32,
     height: 32,
     borderWidth: 3,
+    borderColor: '#0a7188',
     borderRadius: 16,
     backgroundColor: '#fff',
     alignItems: 'center',

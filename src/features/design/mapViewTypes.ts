@@ -1,3 +1,4 @@
+import type { pinArtwork } from './pinArtwork';
 import type { Coordinates } from './reportLocation';
 
 export type Place = {
@@ -5,7 +6,7 @@ export type Place = {
   title: string;
   coordinate: Coordinates;
   color?: string;
-  kind?: 'pollution' | 'animal' | 'recycle' | 'event';
+  pin?: keyof typeof pinArtwork;
   weight?: number;
 };
 export type CameraFocus = { point: Coordinates };

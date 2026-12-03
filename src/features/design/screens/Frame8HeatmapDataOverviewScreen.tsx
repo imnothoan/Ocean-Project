@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Frame } from '../components';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from '../live';
 import OceanMap from '../OceanMap';
-import { mapItems } from '../mapResults';
+import { mapItems, mapPin } from '../mapResults';
 import { clusterPlaces } from '../mapClusters';
 
 export function Frame8HeatmapDataOverviewScreen() {
@@ -17,7 +17,7 @@ export function Frame8HeatmapDataOverviewScreen() {
     Date.now(),
     data.sharedPins,
   ).filter((r) => r.pinType !== 'animal' && !!r.coordinate);
-  const places = rows.map((r) => ({ id: r.id, title: r.title, coordinate: r.coordinate!, weight: 1 }));
+  const places = rows.map((r) => ({ id: r.id, title: r.title, coordinate: r.coordinate!, ...mapPin(r), weight: 1 }));
   const sectors = clusterPlaces(places, 0.16).sort((a, b) => b.members.length - a.members.length);
   const open = (id: string) => {
     c.setValue('mapKind', 'report');

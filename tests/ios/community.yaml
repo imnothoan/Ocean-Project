@@ -53,4 +53,10 @@ appId: host.exp.Exponent
       id: "frame-403:2759"
     timeout: 30000
 - assertVisible: "Search map"
+- extendedWaitUntil:
+    visible:
+      id: "403:2760"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3500
 - takeScreenshot: returned-map-from-share

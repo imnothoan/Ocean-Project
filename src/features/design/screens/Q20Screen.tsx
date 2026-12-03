@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import OceanMap from '../OceanMap';
-import { visibleMapItems, type MapItem } from '../mapResults';
+import { mapPin, visibleMapItems, type MapItem } from '../mapResults';
 import { currentMapLocation } from '../FilterPanels';
 import { SlidingSheet } from '../SlidingSheet';
 import { parseReportCoordinates } from '../reportLocation';
@@ -12,12 +12,6 @@ import { ReportEvidence } from '../ReportEvidence';
 import { eventPhotoUrl } from '../eventPhotos';
 import type { CameraFocus } from '../mapViewTypes';
 
-function pinColor(item: MapItem) {
-  if (item.status === 'resolved') return '#15876e';
-  if (item.kind === 'observation') return '#356c98';
-  if (item.kind === 'event') return '#e29a28';
-  return ['High', 'Critical', 'Urgent'].includes(item.severity) ? '#c6463b' : '#e16b57';
-}
 const icons = {
   search: require('../../../../assets/figma/mobile/02e4c.svg'),
   filters: require('../../../../assets/figma/mobile/1ad76.svg'),
@@ -38,7 +32,7 @@ export function Q20Screen() {
     results[0];
   const pins = results.flatMap((r) =>
     r.coordinate
-      ? [{ id: r.id, title: r.title, coordinate: r.coordinate, color: pinColor(r), kind: r.pinType }]
+      ? [{ id: r.id, title: r.title, coordinate: r.coordinate, ...mapPin(r) }]
       : [],
   );
   const unread = data.notifications.filter((n) => !n.read_at).length;

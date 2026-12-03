@@ -53,6 +53,8 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
       {history.visited.map((key) => {
         const active = key === tab;
         const outgoing = key === transition?.from;
+        // A zero-sized MapKit viewport drops its annotations while the tab is hidden.
+        const hidden = Platform.OS === 'ios' && key === '403:2759' ? styles.hiddenMap : styles.gone;
         // Keep both properties bound when a cached scene returns from a detail page.
         // The iOS native driver otherwise retains the last off-screen translation.
         let x: Animated.Value | Animated.AnimatedInterpolation<number> = rest.x;
@@ -77,7 +79,7 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
             importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
             style={[
               StyleSheet.absoluteFill,
-              active ? styles.front : outgoing ? styles.leaving : styles.gone,
+              active ? styles.front : outgoing ? styles.leaving : hidden,
             ]}
           >
             <Animated.View style={[styles.scene, { opacity, transform: [{ translateX: x }] }]}>
@@ -96,4 +98,5 @@ const styles = StyleSheet.create({
   front: { zIndex: 2 },
   leaving: { zIndex: 1 },
   gone: { display: 'none' },
+  hiddenMap: { opacity: 0 },
 });
