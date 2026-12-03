@@ -23,6 +23,9 @@ export function startFieldReport(c: Controller, kind: 'pollution' | 'animal', sp
     'waste',
     'reportId',
     'submittedReport',
+    'receiptPhoto',
+    'receiptTitle',
+    'receiptLocation',
   ])
     c.setValue(key, '');
   c.setValue('species', species);
@@ -116,6 +119,9 @@ export function reportDraft(c: Controller) {
           }),
         );
         if (!saved) throw new Error('Chưa nhận được mã báo cáo từ máy chủ.');
+        c.setValue('receiptPhoto', saved.evidencePaths[0] || '');
+        c.setValue('receiptTitle', saved.title);
+        c.setValue('receiptLocation', saved.location);
         c.setValue('submittedReport', saved.id);
         c.setValue('reportId', saved.id);
         c.refresh();

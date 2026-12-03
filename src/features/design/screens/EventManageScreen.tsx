@@ -9,13 +9,13 @@ export function EventManageScreen() {
       <Copy node="258:1392" box={[120, 181, 154, 21]} text={"Oct 20 · 6:30 AM · Draft"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
       <Artwork node="258:1393" box={[19.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/4498f.svg')} />
       <Copy node="258:1394" box={[62, 243, 28, 35]} text={"24"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:1395" box={[44, 275, 67, 21]} text={"Registered"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
+      <Copy node="258:1395" box={[23, 275, 105, 21]} text={"Registered"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
       <Artwork node="258:1396" box={[140.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/734e0.svg')} />
       <Copy node="258:1397" box={[183, 243, 28, 35]} text={"18"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#178b72","textAlign":"left"}} />
-      <Copy node="258:1398" box={[166, 275, 67, 21]} text={"Confirmed"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
+      <Copy node="258:1398" box={[144, 275, 105, 21]} text={"Confirmed"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
       <Artwork node="258:1399" box={[261.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/44e2f.svg')} />
       <Copy node="258:1400" box={[304, 243, 28, 35]} text={"06"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#fdbd4a","textAlign":"left"}} />
-      <Copy node="258:1401" box={[293, 275, 51, 21]} text={"Pending"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
+      <Copy node="258:1401" box={[265, 275, 105, 21]} text={"Pending"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
       <Copy node="258:1402" box={[20, 330, 140, 23]} text={"Preparation progress"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#73787d","textAlign":"left"}} />
       <Artwork node="258:1403" box={[19.5, 364.5, 354, 50]} source={require('../../../../assets/figma/mobile/873d8.svg')} />
       <Artwork node="258:1404" box={[341, 380, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />

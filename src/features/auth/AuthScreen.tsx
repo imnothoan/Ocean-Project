@@ -104,6 +104,7 @@ export function AuthScreen({
   }, []);
 
   function changeMode(next: Mode, message = '') {
+    Keyboard.dismiss();
     setMode(next);
     setVisiblePassword(false);
     setPassword('');
@@ -118,6 +119,7 @@ export function AuthScreen({
     if (lock.current) return;
     const address = normalizeEmail(email);
     if (resend && Date.now() < resendAt) return;
+    Keyboard.dismiss();
     if (showEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
       setNotice('Hãy nhập địa chỉ email hợp lệ.');
       return;
@@ -126,7 +128,6 @@ export function AuthScreen({
       setNotice(mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.');
       return;
     }
-    Keyboard.dismiss();
     lock.current = true;
     setBusy(true);
     setNotice('');
@@ -205,10 +206,10 @@ export function AuthScreen({
     password: tr('Đặt mật khẩu mới cho {email}', { email }),
   };
 
-  function link(label: string, press: () => void) {
+  function link(label: string, press: () => void, testID?: string) {
     return (
-      <Pressable accessibilityRole="button" disabled={busy} onPress={press}>
-        <Text style={styles.switch}>{tr(label)}</Text>
+      <Pressable testID={testID} accessibilityRole="button" disabled={busy} onPress={press} style={styles.switchTarget}>
+        <Text style={styles.switch}>{label}</Text>
       </Pressable>
     );
   }
@@ -344,8 +345,8 @@ export function AuthScreen({
           )}
           {mode === 'signIn' && link(tr('Quên mật khẩu?'), () => changeMode('reset'))}
           {mode === 'verify' && link(tr('Yêu cầu email mới'), () => changeMode('reset'))}
-          {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'))}
-          {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'))}
+          {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'), 'auth-to-signup')}
+          {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'), 'auth-to-signin')}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -416,11 +417,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { color: colors.white, fontSize: 14, fontWeight: '800' },
+  switchTarget: { minHeight: 44, justifyContent: 'center' },
   switch: {
     color: colors.blue,
     fontSize: 14,
     fontWeight: '700',
-    marginTop: spacing.xl,
     textAlign: 'center',
   },
 });

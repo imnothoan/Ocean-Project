@@ -24,9 +24,14 @@ appId: host.exp.Exponent
     visible:
       id: "auth-email"
     timeout: 40000
-- tapOn:
-    text: "Already have an account.*Sign in"
-    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "auth-to-signin"
+    commands:
+      - tapOn:
+          id: "auth-to-signin"
+- assertVisible: "Welcome back"
 - tapOn:
     id: "auth-email"
 - eraseText: 160

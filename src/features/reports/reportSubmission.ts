@@ -85,7 +85,7 @@ export async function submitReport(draft: ReportDraft, deps: ReportSubmissionDep
       });
       if (evidenceError) throw evidenceError;
     }
-    return { data: report, error: null };
+    return { data: { ...report, evidencePaths: uploadedPaths }, error: null };
   } catch (error) {
     const cleanup = await Promise.allSettled([
       ...uploadedPaths.map((path) => deps.removeEvidence(path)),

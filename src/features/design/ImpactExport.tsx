@@ -28,17 +28,17 @@ export function ImpactExport() {
   const rows: ExportRow[] = [];
   if (sections.includes('Personal activity'))
     for (const a of memberActivity(data, c.user?.id))
-      rows.push([date(a.date), a.title, a.points + ' pts']);
+      rows.push([date(a.date), a.title, tr('{value} pts', { value: a.points })]);
   if (sections.includes('Network waste'))
     for (const m of data.metrics)
-      rows.push([m.metric_date, 'Network waste collected', m.total_kg + ' kg']);
+      rows.push([m.metric_date, tr('Network waste collected'), m.total_kg + ' kg']);
   if (sections.includes('Wildlife reports'))
     for (const r of data.reports.filter((r) => r.owner_id === c.user?.id && r.category === 'animal'))
-      rows.push([date(r.created_at), r.title, r.status]);
+      rows.push([date(r.created_at), r.title, tr(r.status)]);
   const filtered = rows
     .filter((r) => r[0] >= from && r[0] <= to)
     .sort((a, b) => b[0].localeCompare(a[0]));
-  const title = 'Ocean Project · Impact report';
+  const title = 'Ocean Project · ' + tr('Impact report');
   function output(share = false) {
     c.run(async () => {
       const valid = (v: string) =>
@@ -97,7 +97,7 @@ export function ImpactExport() {
         ))}
       </View>
       <View ref={ref} collapsable={false} style={styles.row}>
-        <Text style={styles.title}>{tr(title)}</Text>
+        <Text style={styles.title}>{title}</Text>
         <Text style={styles.body}>
           {from} – {to}
         </Text>

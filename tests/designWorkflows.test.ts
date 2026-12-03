@@ -37,8 +37,14 @@ describe('Native form actions',()=>{
   await expect(click('1253:3038')).rejects.toThrow('Offline');expect(c.go).not.toHaveBeenCalled();expect(c.values.observation).toBe('Floating plastic');
  });
  it('uses the persisted report ID when opening the receipt',async()=>{
-  services.submitReportWithEvidence.mockResolvedValue({data:{id:'saved-id'},error:null});const {c,click}=harness('230:1425',{observation:'Plastic',reportLocation:'Beach',waste:'Plastic'});
-  reports(c,[]);await click('1253:3038');expect(c.values.reportId).toBe('saved-id');expect(c.go).toHaveBeenCalledWith('230:1402');
+  const photo = 'user/saved-id/evidence.jpeg';
+  services.submitReportWithEvidence.mockResolvedValue({
+    data: { id: 'saved-id', title: 'Plastic', location: 'Beach', evidencePaths: [photo] }, error: null,
+  });
+  const {c,click}=harness('230:1425',{observation:'Plastic',reportLocation:'Beach',waste:'Plastic'});
+  reports(c,[]);await click('1253:3038');
+  expect(c.values).toMatchObject({ reportId: 'saved-id', receiptTitle: 'Plastic', receiptLocation: 'Beach', receiptPhoto: photo });
+  expect(c.go).toHaveBeenCalledWith('230:1402');
  });
  it('rejects an invalid pledge amount before continuing to supporter details',async()=>{
   const {c,click}=harness('1581:1601',{amount:'-1'});donations(c);

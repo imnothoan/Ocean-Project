@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import type { ProjectData } from './useProjectData';
 import { localDateKey } from './eventDates';
 export const activityKinds = ['Event check-ins', 'Verified reports', 'Learning', 'Rewards'] as const;
@@ -12,7 +13,7 @@ export function memberActivity(data: ProjectData, userId?: string): Activity[] {
   return [
     ...data.checkins.map((c) => ({
       kind: 'Event check-ins' as const,
-      title: data.events.find((e) => e.id === c.event_id)?.title || 'Event check-in',
+      title: data.events.find((e) => e.id === c.event_id)?.title || tr('Event check-in'),
       date: c.created_at,
       points: 50,
     })),
@@ -26,13 +27,13 @@ export function memberActivity(data: ProjectData, userId?: string): Activity[] {
       })),
     ...data.learning.map((l) => ({
       kind: 'Learning' as const,
-      title: l.activity === 'green-guide' ? 'Green living guide' : 'Sorting quiz',
+      title: tr(l.activity === 'green-guide' ? 'Green living guide' : 'Sorting quiz'),
       date: l.completed_at,
       points: 10,
     })),
     ...data.claims.map((r) => ({
       kind: 'Rewards' as const,
-      title: 'Class reward',
+      title: tr('Class reward'),
       date: r.claimed_at,
       points: -r.cost,
     })),

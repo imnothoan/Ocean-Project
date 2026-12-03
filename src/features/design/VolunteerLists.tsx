@@ -1,4 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
+import { notificationBody } from './notificationCopy';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
@@ -20,7 +21,7 @@ export function ApplicationQueue() {
         <ListRow
           key={a.user_id}
           title={a.full_name}
-          description={a.location + ' · ' + a.status}
+          description={a.location + ' · ' + tr(a.status)}
           onPress={() => {
             c.setValue('applicantId', a.user_id);
             c.go('614:766');
@@ -62,7 +63,7 @@ export function ApplicantDetail() {
   const reports = data.reports.filter((r) => r.owner_id === a.user_id);
   return (
     <FlowSection top={137}>
-      <ListRow title={a.full_name} description={a.location + ' · ' + a.status} />
+      <ListRow title={a.full_name} description={a.location + ' · ' + tr(a.status)} />
       <ListRow
         title={tr('Application details')}
         description={[a.email, a.phone, a.birth_date, a.hours, a.motivation].filter(Boolean).join('\n')}
@@ -215,7 +216,7 @@ export function NoticeFeed() {
           description={
             approved
               ? tr('{lessons} of 3 lessons completed', { lessons: mine.lessons })
-              : mine?.status || tr('Check eligibility and apply to protect the coast.')
+              : tr(mine?.status || 'Check eligibility and apply to protect the coast.')
           }
           onPress={openApplication}
         />
@@ -224,7 +225,7 @@ export function NoticeFeed() {
         <ListRow
           key={n.id}
           title={tr(n.title)}
-          description={n.body + ' · ' + new Date(n.created_at).toLocaleDateString(uiLocale())}
+          description={notificationBody(n) + ' · ' + new Date(n.created_at).toLocaleDateString(uiLocale())}
           onPress={() =>
             c.run(async () => {
               if (!n.read_at) result(await markNotificationRead(n.id));

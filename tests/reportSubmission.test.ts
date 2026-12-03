@@ -51,6 +51,7 @@ describe('report submission', () => {
     const deps = dependencies();
     const result = await submitReport({ ...draft, photoUri: 'file:///photo.jpg' }, deps);
     expect(result.error).toBeNull();
+    expect(result.data?.evidencePaths).toEqual(['user-1/report-1/evidence.jpeg']);
     expect(deps.uploadEvidence).toHaveBeenCalledWith('user-1/report-1/evidence.jpeg', expect.any(Blob));
     expect(deps.saveEvidence).toHaveBeenCalledWith(
       expect.objectContaining({ report_id: 'report-1', owner_id: 'user-1' }),

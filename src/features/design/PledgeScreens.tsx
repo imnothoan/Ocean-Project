@@ -69,12 +69,12 @@ function localDate(value: string) {
 
 function acknowledgment(p: Pledge) {
   return [
-    pledgeStatus(p.status),
+    tr(pledgeStatus(p.status)),
     p.campaign,
     money(Number(p.amount)),
     p.donor_name,
     new Date(p.created_at).toLocaleDateString(uiLocale()),
-    "Reference " + p.id,
+    tr("Reference") + " " + p.id,
   ].join(" · ");
 }
 
@@ -371,7 +371,7 @@ export function PledgeHistory() {
             onPress={() => c.setValue("pledgePeriod", key)}
           >
             <Text style={[s.chipText, period === key && s.activeText]}>
-              {title}
+              {tr(title)}
             </Text>
           </Pressable>
         ))}
@@ -393,7 +393,7 @@ export function PledgeHistory() {
             {money(Number(p.amount))} ·{" "}
             {new Date(p.created_at).toLocaleDateString(uiLocale())}
           </Text>
-          <Text style={s.eyebrow}>{pledgeStatus(p.status)}</Text>
+          <Text style={s.eyebrow}>{tr(pledgeStatus(p.status))}</Text>
           {p.status !== "failed" && (
             <Button
               secondary
@@ -431,8 +431,8 @@ export function PledgeAcknowledgment() {
     );
   const receiptTitle =
     p.status === "confirmed"
-      ? "Contribution acknowledgment"
-      : "Pledge acknowledgment";
+      ? tr("Contribution acknowledgment")
+      : tr("Pledge acknowledgment");
   const date = new Date(p.created_at).toLocaleDateString(uiLocale()),
     amount = money(Number(p.amount));
   return (
@@ -458,8 +458,8 @@ export function PledgeAcknowledgment() {
           c.run(() =>
             exportReport("PDF", "Ocean Project · " + receiptTitle, [
               [date, p.campaign, amount],
-              ["", "Supporter", p.donor_name],
-              ["", "Reference", p.id],
+              ["", tr("Supporter"), p.donor_name],
+              ["", tr("Reference"), p.id],
             ]),
           )
         }

@@ -1,4 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
+import { notificationBody } from './notificationCopy';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OceanReport } from '../../lib/supabase';
@@ -63,11 +64,11 @@ export function NotificationDetail() {
     <DetailPage title={tr('Notification')}>
       {notice ? (
         <>
-          <Text style={s.heading}>{notice.title}</Text>
+          <Text style={s.heading}>{tr(notice.title)}</Text>
           <Text style={s.caption}>{new Date(notice.created_at).toLocaleString(uiLocale())}</Text>
           <View style={s.notice}>
             <Image source={require('../../../assets/figma/mobile/897c5.svg')} style={s.icon} />
-            <Text style={[styles.body, s.flex]}>{notice.body}</Text>
+            <Text style={[styles.body, s.flex]}>{notificationBody(notice)}</Text>
           </View>
           {evidence && <Photo path={evidence} />}
           {report && (
@@ -103,7 +104,10 @@ export function ReportReceipt() {
   const { c, data } = useLiveData();
   const id = c.values.submittedReport;
   const report = data.reports.find((row) => row.id === id);
-  const photo = report?.report_evidence?.[0]?.storage_path;
+  // Show the acknowledged upload immediately so a background refresh cannot move the tracking button.
+  const photo = report?.report_evidence?.[0]?.storage_path || c.values.receiptPhoto;
+  const title = report?.title ?? c.values.receiptTitle;
+  const location = report?.location ?? c.values.receiptLocation;
   return (
     <DetailPage title={tr('Report submitted')}>
       {!id && <Action label={tr('My reports')} onPress={() => c.go('230:1379')} />}
@@ -129,17 +133,19 @@ export function ReportReceipt() {
                 })
               }
             />
-            {!!report && (
-              <>
-                <Text style={styles.title}>{report.title}</Text>
-                <Text style={styles.body}>{report.location}</Text>
-              </>
-            )}
+            {!!title && <Text style={styles.title}>{title}</Text>}
+            {!!location && <Text style={styles.body}>{location}</Text>}
             <Text style={s.caption}>{tr(statusLabel[report?.status ?? 'submitted'])}</Text>
           </View>
           <Text style={styles.body}>
             {tr('You can track the review, add evidence and read status updates in My reports.')}
           </Text>
+          <Action
+            secondary
+            id="250:434"
+            label={tr('Create another report')}
+            onPress={() => c.go('230:1093')}
+          />
           <Action
             id="250:437"
             label={tr('Track this report')}
@@ -147,12 +153,6 @@ export function ReportReceipt() {
               c.setValue('reportId', id);
               c.go('1249:216');
             }}
-          />
-          <Action
-            secondary
-            id="250:434"
-            label={tr('Create another report')}
-            onPress={() => c.go('230:1093')}
           />
         </>
       )}
@@ -206,7 +206,7 @@ export function ResolvedImpact() {
           c.run(async () => {
             await shareText(
               report.title +
-                ' · Resolved' +
+                ' · ' + tr('Resolved') +
                 (resolution
                   ? ' · ' + new Date(resolution.created_at).toLocaleDateString(uiLocale())
                   : ''),

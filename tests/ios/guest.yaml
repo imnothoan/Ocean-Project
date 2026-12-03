@@ -85,4 +85,6 @@ appId: host.exp.Exponent
 - tapOn:
     id: "auth-submit"
 - assertVisible: "Enter a valid email address."
-- tapOn: "Already have an account.*Sign in"
+- tapOn:
+    id: "auth-to-signin"
+- assertVisible: "Welcome back"

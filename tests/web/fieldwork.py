@@ -133,8 +133,30 @@ def fieldwork(browser, url, width, capture=None):
         expect(page.get_by_text('2024-09-21 · 08:45',exact=True)).to_be_visible()
         expect(page.get_by_text('1 photo attached', exact=True)).to_be_visible()
         snap('report-review')
+        # Hold the background list read. The receipt must already have the server's
+        # title and photo, and the tracking control must stay under the user's finger.
+        list_reads = []
+        def hold_refresh(route):
+            if route.request.method == 'GET':
+                list_reads.append(route)
+            else:
+                route.continue_()
+        page.route('**/rest/v1/reports?*', hold_refresh)
         tap('1253:3038')
         screen('230:1402')
+        expect(page.get_by_text(title, exact=True)).to_be_visible()
+        receipt_photo = page.get_by_role('img', name='Report evidence', exact=True)
+        expect(receipt_photo).to_be_visible()
+        track = page.get_by_test_id('250:437')
+        initial_y = track.bounding_box()['y']
+        assert list_reads, 'The receipt was not checked during a pending refresh'
+        with page.expect_response(lambda response: urlsplit(response.url).path == '/rest/v1/reports'
+                                  and response.request.method == 'GET'):
+            for pending in list_reads:
+                pending.continue_()
+            page.unroute('**/rest/v1/reports?*', hold_refresh)
+        page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
+        assert abs(track.bounding_box()['y'] - initial_y) <= 1
         tap('250:437')
         screen('1249:216')
         expect(button('Edit report')).to_be_visible()

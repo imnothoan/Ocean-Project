@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { deviceLanguage, setMessageLanguage, tr, uiLocale } from '../src/i18n/messages';
 import { languagePreferences } from '../src/i18n/preferences';
+import { notificationBody } from '../src/features/design/notificationCopy';
+import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
 import vi from '../src/i18n/vi.json';
 import en from '../src/i18n/en.json';
 
@@ -25,6 +27,17 @@ describe('phone language settings', () => {
     setMessageLanguage('en');
     expect(tr('Chào mừng trở lại')).toBe('Welcome back');
     expect(tr('View profile of {name}', { name: 'Map' })).toBe('View profile of Map');
+  });
+
+  it('translates system notices and file headers while retaining the original record values', () => {
+    setMessageLanguage('vi');
+    expect(notificationBody({ title: 'Report update', body: 'Status: reviewing' })).toBe('Trạng thái: đang duyệt');
+    expect(notificationBody({ title: 'Report update', body: 'Rejected · Map $&' })).toBe('Đã từ chối · Map $&');
+    expect(notificationBody({ title: 'Volunteer application', body: 'Application approved' })).toBe('Trạng thái đơn · đã duyệt');
+    expect(notificationBody({ title: 'Field notes', body: 'Status: reviewing' })).toBe('Status: reviewing');
+    expect(reportCsv([['2026-01-01', 'Map', '1 kg']])).toContain('"Ngày","Hoạt động","Kết quả"');
+    expect(reportHtml('Cam kết', [['', '<Map>', '10']])).toContain('&lt;Map&gt;');
+    expect(reportHtml('Cam kết', [])).toContain('<th>Hoạt động</th>');
   });
 
   it('keeps a newer tap when storage finishes restoring, and saves taps in order', async () => {

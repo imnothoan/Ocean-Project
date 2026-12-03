@@ -1,4 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
+import { notificationBody } from './notificationCopy';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
@@ -133,10 +134,10 @@ export function ReportInbox() {
           key={n.id}
           title={(n.report_id && titles.get(n.report_id)) || tr(n.title)}
           description={
-            n.body +
+            notificationBody(n) +
             ' · ' +
             new Date(n.created_at).toLocaleDateString(uiLocale()) +
-            (n.read_at ? '' : ' · Unread')
+            (n.read_at ? '' : ' · ' + tr('Unread'))
           }
           onPress={() =>
             c.run(async () => {
