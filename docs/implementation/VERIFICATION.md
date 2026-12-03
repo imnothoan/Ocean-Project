@@ -22,6 +22,12 @@ Trong cùng đợt kiểm thử ở 320 và 414 điểm, tài khoản thành vi�
 
 [Báo cáo, duyệt và điểm danh](../../tests/web/fieldwork.py) · [Sự kiện và cam kết](../../tests/web/event_campaign.py)
 
+### Bảng tổng quan cộng đồng
+
+Ở bản trước, ba vùng chạm phía trên bản đồ chỉ cao 16–25 điểm ở các chiều rộng đã đo. Một lượt Expo Go vẫn đứng ở trang tổng quan sau khi chạm **Trends**. Bản `d85a143` đặt các nút **Mở bản đồ**, **Xu hướng** và **Bờ biển** trong một hàng có vùng chạm tối thiểu 44 × 44 điểm. Bài thử chạm từng nút và xác nhận màn đích trên khổ 320, 375 và 414 điểm. Bản đồ và mục hoạt động phía dưới có thể dịch xuống khi nhãn cần thêm chỗ. Ghim xanh cho biết khu vực chỉ có quan trắc đã công bố, với số lượng lấy từ Supabase.
+
+[Thiết kế bảng tổng quan](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=311-488) · [Kiểm thử từ hồ sơ đến biểu đồ](../../tests/web/profile_activity.py)
+
 ### Chọn loài và gửi báo cáo sinh vật
 
 Ô tìm kiếm trong frame chọn loài nhận cả tên thường và tên khoa học. Ở chiều rộng 320 và 414 điểm, bài thử tìm đồi mồi bằng “Eretmochelys”, xóa tìm kiếm, mở thư viện, rồi chọn cá voi xanh bằng “Balaenoptera musculus”. Tài khoản gửi đọc lại được loài, ghi chú, thời gian và tọa độ đã lưu từ Supabase kiểm thử. Khi thành viên giữ tắt công tắc chia sẻ vị trí, danh sách ghim công khai không có báo cáo đó.
@@ -38,7 +44,7 @@ Hai tài khoản trong Supabase kiểm thử đã gửi và nhận tin ngay khi 
 
 Đã đọc 121 frame trong trang High-Fidelity bằng Figma Plugin API. Các frame có tổng cộng 233 hành động chuyển đến node và 72 hành động quay lại, tạo 207 cặp màn khác nhau. Trong Figma, nút “Report another issue” trỏ vào section “Main”. Trong ứng dụng, nút này mở màn chọn loại báo cáo. [Nút trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=1253-557) · [Luồng sau khi xử lý báo cáo](../../src/features/design/ReportUpdates.tsx)
 
-Đã đo khung chữ trên 109 màn mở trực tiếp ở chiều rộng 320 và 414 điểm. Sau khi sửa nhãn cân rác trên trang quản trị, các nhãn và giá trị được kiểm tra nằm trong khung ở cả hai chiều rộng. Bài đăng dài có phần xem trước, chạm vào bài để đọc toàn văn.
+Đã đo khung chữ trên 109 màn mở trực tiếp ở chiều rộng 320 và 414 điểm, bằng tiếng Anh và tiếng Việt (436 lượt kiểm tra). Sau khi sửa nhãn cân rác trên trang quản trị, các nhãn và giá trị được kiểm tra nằm trong khung ở cả hai chiều rộng. Bài đăng dài có phần xem trước, chạm vào bài để đọc toàn văn.
 
 Trên database kiểm thử riêng, thành viên mới lưu hai sở thích, mở lại hồ sơ và phát hành bài với chủ đề đã chọn. Chính tài khoản đó đọc được hai sở thích và chủ đề qua PostgREST. Cũng ở hai chiều rộng trên, bài thử hoàn thành đăng ký, lưu cam kết, đăng xuất, đăng nhập lại và mở giấy ghi nhận cũ. Luồng tình nguyện viên có người xét duyệt riêng, ba bài học và kết quả bài kiểm tra được lưu. [Kiểm tra lựa chọn đã lưu](../../tests/ios/backend/member_choices.py) · [Cam kết ủng hộ](../../tests/web/pledges.py) · [Tập huấn](../../tests/web/volunteer_training.py)
 
@@ -48,7 +54,7 @@ Bản đồ mở trong lúc Expo tải bốn kiểu chữ Afacad Flux và Supaba
 
 [Kiểm tra lúc mở app](../../tests/web/phone_startup.py)
 
-Trên bản song ngữ `d0436b6`, lệnh `npm run phone` báo `iOS bundle ready` sau 7,3 giây. Gói iOS dài 5.657.977 byte. Hai lần lấy lại gói đã có trong cache trên cùng máy mất 0,57 và 0,23 giây. Phép đo này bắt đầu từ Metro và chưa bao gồm đường truyền Wi-Fi đến điện thoại.
+Đã đo `npm run phone` trên bản `d85a143` với cùng một máy, sau khi cài dependencies. Thời gian từ lúc chạy lệnh đến dòng `iOS bundle ready` là 21,6 giây khi Metro dùng thư mục cache mới, và 4,01 giây khi dùng lại cache. Gói iOS dài 5.652.529 byte. Bốn lần tải lại từ cùng máy mất 0,21–0,46 giây. Đường truyền Wi-Fi và thời gian Expo Go mở trên iPhone của người dùng cần đo riêng.
 
 ### Hai ngôn ngữ trên điện thoại
 
@@ -60,8 +66,8 @@ Trên giao diện ở chiều rộng 320 và 414 điểm, bài thử chuyển ng
 
 - Supabase lớp bật đăng ký bằng mật khẩu và tự xác nhận email. GoTrue ở môi trường kiểm thử cấp phiên ngay, chấp nhận đăng nhập lại và không gửi thư xác nhận. Các thao tác ghi dùng database riêng cho lượt thử.
 - Trên project lớp, public API trả về 13 quan trắc ven biển, 16 mục kiến thức và một bảng cam kết. Tại thời điểm kiểm tra chưa có sự kiện công khai hoặc số cân rác được xác minh. Các bộ lọc và biểu đồ đọc kết quả này trực tiếp.
-- 37 migration trong repo khớp lịch sử project theo phiên bản và tên. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
-- TypeScript đạt, Vitest có 48 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android. Sau khi cập nhật SDK 58.1.1, lần chuẩn bị bundle iOS trên máy kiểm thử mất 22,1 giây. Hai lần tải lại gói 5,46 MB từ bộ nhớ đệm mất 0,19 và 0,16 giây trên cùng máy. Thời gian này đo trên máy chạy Metro. Thời gian Wi-Fi và khởi động trên iPhone cầm tay phụ thuộc thiết bị và mạng.
+- Đã đối chiếu toàn bộ 37 migration giữa repo và lịch sử của project lớp. Phiên bản, tên và nội dung SQL đều khớp sau khi chuẩn hóa khoảng trắng và dấu chấm phẩy cuối tệp. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
+- TypeScript đạt, Vitest có 48 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android.
 
 [Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../tests/ios/run.sh) · [Quy trình Android](../../tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
 
