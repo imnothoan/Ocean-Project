@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tr } from '../../i18n/messages';
-import { useDesignTypeface } from './DesignFonts';
 import { useReducedMotion } from './useReducedMotion';
 
 export const openingFrames = ['949:246', '949:253', '949:260', '949:267', '949:276'] as const;
@@ -27,6 +26,7 @@ const transitions = [
 ];
 const mark = require('../../../assets/figma/mobile/5cbcd.png');
 const ellipse = require('../../../assets/figma/mobile/5b616.svg');
+const wordmark = require('../../../assets/figma/mobile/bluecitizen-wordmark.svg');
 
 export function OpeningLogo({ initial }: { initial: number }) {
   const finish = useContext(FinishOpening);
@@ -121,7 +121,6 @@ const LogoArtwork = memo(function LogoArtwork({
   onReady: () => void;
   onError: () => void;
 }) {
-  const typeface = useDesignTypeface('AfacadFlux_700Bold');
   const track = (inputRange: number[], outputRange: number[]) =>
     value.interpolate({ inputRange, outputRange, extrapolate: 'clamp' });
   const poses = [0, 1, 2, 3, 4];
@@ -170,6 +169,8 @@ const LogoArtwork = memo(function LogoArtwork({
             width: 80 * scale,
             height: 80 * scale,
             borderRadius: 40 * scale,
+            borderWidth: 0.5 * scale,
+            borderColor: '#76d0c1',
             overflow: 'hidden',
             opacity: track([0, 0.18, 0.48, 1], [0, 0, 1, 1]),
             transform: [
@@ -196,21 +197,20 @@ const LogoArtwork = memo(function LogoArtwork({
           {
             top: 402 * scale,
             left: 153 * scale,
+            width: 231 * scale,
+            height: 60 * scale,
             opacity: track([3, 3.18, 4], [0, 0, 1]),
             transform: [{ translateX: track([3, 4], scaled([-22, 0])) }],
           },
         ]}
       >
-        <Text
-          allowFontScaling={false}
-          style={[
-            s.wordmark,
-            typeface,
-            { fontSize: 40 * scale, lineHeight: 48 * scale, letterSpacing: 0.5 * scale },
-          ]}
-        >
-          <Text style={s.blue}>Blue</Text>Citizen
-        </Text>
+        <Image
+          source={wordmark}
+          contentFit="contain"
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+          onError={onError}
+        />
       </Animated.View>
     </View>
   );
@@ -219,8 +219,6 @@ const LogoArtwork = memo(function LogoArtwork({
 const s = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#a5e0f2' },
   layer: { position: 'absolute' },
-  wordmark: { fontFamily: 'AfacadFlux_700Bold', color: '#144957' },
-  blue: { color: '#43c4d6' },
   skip: {
     position: 'absolute',
     minHeight: 44,
