@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLiveData } from '../live';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
@@ -9,7 +10,7 @@ function ReviewActions() {
     return (
       <View style={s.actions}>
         <Pressable accessibilityRole="button" style={s.secondary} onPress={() => c.go('292:4022')}>
-          <Text style={s.label}>Review queue</Text>
+          <Text style={s.label}>{tr('Review queue')}</Text>
         </Pressable>
       </View>
     );
@@ -22,7 +23,7 @@ function ReviewActions() {
         style={s.secondary}
         onPress={() => c.go('689:426')}
       >
-        <Text style={s.label}>Reject</Text>
+        <Text style={s.label}>{tr('Reject')}</Text>
       </Pressable>
       <Pressable
         testID="692:912"
@@ -30,7 +31,9 @@ function ReviewActions() {
         style={s.primary}
         onPress={() => c.go('689:327')}
       >
-        <Text style={s.primaryLabel}>{report.status === 'reviewing' ? 'Resolve' : 'Accept'}</Text>
+        <Text style={s.primaryLabel}>
+          {report.status === 'reviewing' ? tr('Resolve') : tr('Accept')}
+        </Text>
       </Pressable>
     </View>
   );

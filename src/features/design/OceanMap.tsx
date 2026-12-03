@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import './ocean-map.css';
@@ -55,7 +56,10 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
       if (active && !loaded) setFailed(true);
     });
     tiles.addTo(map);
-    if (interactiveControls) L.control.zoom({ position: 'topleft' }).addTo(map);
+    if (interactiveControls)
+      L.control
+        .zoom({ position: 'topleft', zoomInTitle: tr('Zoom in'), zoomOutTitle: tr('Zoom out') })
+        .addTo(map);
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(container.current);
     return () => {
@@ -68,7 +72,7 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
     <div style={{ position: 'absolute', inset: 0, background: '#e6f6f7', overflow: 'hidden' }}>
       <div
         ref={container}
-        aria-label="Coastal activity map"
+        aria-label={tr('Coastal activity map')}
         style={{ position: 'absolute', inset: 0, visibility: failed ? 'hidden' : 'visible' }}
       />
       {failed && (
@@ -89,7 +93,7 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
               borderRadius: 8,
             }}
           >
-            <Text>Map preview · Retry live map</Text>
+            <Text>{tr('Map preview · Retry live map')}</Text>
           </Pressable>
         </>
       )}

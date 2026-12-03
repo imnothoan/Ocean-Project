@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { levelFor, levels } from '../activity';
@@ -61,16 +62,20 @@ export function Frame16UiLevelsRewardsScreen() {
             />
           </View>
           <View style={s.summary}>
-            <Text style={s.eyebrow}>YOUR CURRENT LEVEL</Text>
+            <Text style={s.eyebrow}>{tr('YOUR CURRENT LEVEL')}</Text>
             <Text style={s.level}>
-              {ready ? 'Level ' + level.number : loading ? 'Loading level…' : 'Level unavailable'}
+              {ready
+                ? tr('Level {number}', { number: level.number })
+                : loading
+                  ? tr('Loading level…')
+                  : tr('Level unavailable')}
             </Text>
             {ready && (
               <>
-                <Text style={s.name}>{level.name}</Text>
+                <Text style={s.name}>{tr(level.name)}</Text>
                 <Text style={s.xp}>
-                  {xp.toLocaleString()}
-                  {level.target ? ' / ' + level.target.toLocaleString() : ''} XP
+                  {xp.toLocaleString(uiLocale())}
+                  {level.target ? ' / ' + level.target.toLocaleString(uiLocale()) : ''} XP
                 </Text>
                 <View style={s.progress}>
                   <ProgressTrack
@@ -81,8 +86,11 @@ export function Frame16UiLevelsRewardsScreen() {
                 </View>
                 <Text style={s.xp}>
                   {level.next
-                    ? level.remaining.toLocaleString() + ' XP to ' + level.next
-                    : 'Highest level'}
+                    ? tr('{value} XP to {next}', {
+                        value: level.remaining.toLocaleString(uiLocale()),
+                        next: tr(level.next),
+                      })
+                    : tr('Highest level')}
                 </Text>
               </>
             )}
@@ -90,27 +98,29 @@ export function Frame16UiLevelsRewardsScreen() {
           <Pressable
             testID="levelProgressLink"
             accessibilityRole="button"
-            accessibilityLabel="Your level progress"
+            accessibilityLabel={tr('Your level progress')}
             onPress={() => c.go('670:5193')}
             style={StyleSheet.absoluteFill}
           />
         </View>
         <View style={s.row}>
-          <Text style={s.heading}>Your level journey</Text>
-          <Text style={s.secondary}>{ready ? level.number + ' of ' + levels.length : '—'}</Text>
+          <Text style={s.heading}>{tr('Your level journey')}</Text>
+          <Text style={s.secondary}>
+            {ready ? tr('{number} of {length}', { number: level.number, length: levels.length }) : '—'}
+          </Text>
         </View>
         {ready && <LevelJourney level={level.number} />}
         <View style={s.divider} />
         <View style={s.row}>
-          <Text style={s.heading}>Available rewards</Text>
+          <Text style={s.heading}>{tr('Available rewards')}</Text>
           <Pressable testID="240:501" accessibilityRole="button" onPress={reward} hitSlop={8}>
-            <Text style={s.link}>View all</Text>
+            <Text style={s.link}>{tr('View all')}</Text>
           </Pressable>
         </View>
         <Pressable
           testID="759:542"
           accessibilityRole="button"
-          accessibilityLabel="Class reward, 300 points. View reward"
+          accessibilityLabel={tr('Class reward, 300 points. View reward')}
           onPress={reward}
           style={[s.reward, width / fontScale < 340 && s.wide]}
         >
@@ -120,9 +130,9 @@ export function Frame16UiLevelsRewardsScreen() {
             contentFit="cover"
             style={s.photo}
           />
-          <Text style={s.rewardName}>Class reward</Text>
-          <Text style={s.cost}>300 points</Text>
-          <Text style={s.redeem}>Redeem</Text>
+          <Text style={s.rewardName}>{tr('Class reward')}</Text>
+          <Text style={s.cost}>{tr('300 points')}</Text>
+          <Text style={s.redeem}>{tr('Redeem')}</Text>
         </Pressable>
       </FlowSection>
     </Frame>

@@ -129,6 +129,7 @@ for name in startup-map tab-map returned-map-from-share; do
   fi
 done
 if [[ "${NATIVE_MAP_ONLY:-false}" == true ]]; then exit "$status"; fi
+native_flow languages --test-output-dir "$artifacts" "$repo/tests/ios/languages.yaml" || status=1
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then

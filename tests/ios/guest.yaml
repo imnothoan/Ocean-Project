@@ -75,14 +75,14 @@ appId: host.exp.Exponent
 - assertVisible:
     id: "frame-666:3592"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
-- assertVisible: "Chào mừng trở lại"
-- tapOn: "Chưa có tài khoản.*Đăng ký"
-- assertVisible: "Tạo tài khoản"
-- assertNotVisible: "Liên kết hoặc mã xác nhận"
+- assertVisible: "Welcome back"
+- tapOn: "New here.*Sign up"
+- assertVisible: "Create an account"
+- assertNotVisible: "Confirmation link or code"
 - tapOn:
     id: "auth-email"
 - inputText: "invalid"
 - tapOn:
     id: "auth-submit"
-- assertVisible: "Hãy nhập địa chỉ email hợp lệ."
-- tapOn: "Đã có tài khoản.*Đăng nhập"
+- assertVisible: "Enter a valid email address."
+- tapOn: "Already have an account.*Sign in"

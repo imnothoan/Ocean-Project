@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { ReportObservationTime } from './ReportObservationTime';
 import { useState } from 'react';
 import * as Location from 'expo-location';
@@ -42,17 +43,19 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
     <Frame id={c.id} width={393} height={852} background="#fff">
       <FlowSection top={68}>
         <View style={s.row}>
-          <SmallButton label="Back" onPress={c.back} />
-          <Text style={s.tag}>{animal ? 'Report rare species' : 'Report pollution'}</Text>
+          <SmallButton label={tr('Back')} onPress={c.back} />
+          <Text style={s.tag}>{animal ? tr('Report rare species') : tr('Report pollution')}</Text>
         </View>
-        <Text style={s.label}>{animal ? 'STEP 3 / 4' : 'STEP 2 / 6'}</Text>
+        <Text style={s.label}>{animal ? tr('STEP 3 / 4') : tr('STEP 2 / 6')}</Text>
         <View style={s.track}>
           <View style={[s.progress, { width: animal ? '75%' : '33%' }]} />
         </View>
-        <Text style={styles.heading}>{animal ? 'Where did you see it?' : 'Mark the location'}</Text>
+        <Text style={styles.heading}>
+          {animal ? tr('Where did you see it?') : tr('Mark the location')}
+        </Text>
         <TextInput
-          accessibilityLabel="Address or coordinates"
-          placeholder="Search address or place"
+          accessibilityLabel={tr('Address or coordinates')}
+          placeholder={tr('Search address or place')}
           value={query}
           onChangeText={(value) => {
             setQuery(value);
@@ -63,25 +66,25 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
           style={s.field}
         />
         <View style={s.row}>
-          <SmallButton label="Find on map" onPress={search} />
-          <SmallButton label="Use my location" onPress={locate} />
+          <SmallButton label={tr('Find on map')} onPress={search} />
+          <SmallButton label={tr('Use my location')} onPress={locate} />
         </View>
         <View style={s.map}>
           <ReportLocationMap location={location} onPick={(p) => choose(formatCoordinates(p))} />
         </View>
         <Text style={styles.body}>
           {point
-            ? 'Selected pin · ' + formatCoordinates(point)
-            : location || 'Tap the map to place the pin, then drag it to adjust.'}
+            ? tr('Selected pin · {value}', { value: formatCoordinates(point) })
+            : location || tr('Tap the map to place the pin, then drag it to adjust.')}
         </Text>
         {animal && (
           <>
-            <Text style={s.label}>Sighting date & time</Text>
+            <Text style={s.label}>{tr('Sighting date & time')}</Text>
             <ReportObservationTime />
-            <Text style={s.label}>Behavior / notes</Text>
+            <Text style={s.label}>{tr('Behavior / notes')}</Text>
             <TextInput
-              accessibilityLabel="Behavior and notes"
-              placeholder="What did you observe?"
+              accessibilityLabel={tr('Behavior and notes')}
+              placeholder={tr('What did you observe?')}
               multiline
               value={v.observation || ''}
               onChangeText={(t) => c.setValue('observation', t)}
@@ -91,25 +94,26 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
         )}
         <View style={s.privacy}>
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={styles.title}>Share an approximate pin</Text>
+            <Text style={styles.title}>{tr('Share an approximate pin')}</Text>
             <Text style={styles.body}>
-              {!point
-                ? 'Select a pin to share the area after review.'
-                : animal
-                  ? 'After review, others can see a broad area, about 11 km across.'
-                  : 'After review, others can see the area rounded to about 1 km.'}{' '}
-              Your notes and photos stay private.
+              {tr('{value} Your notes and photos stay private.', {
+                value: !point
+                  ? tr('Select a pin to share the area after review.')
+                  : animal
+                    ? tr('After review, others can see a broad area, about 11 km across.')
+                    : tr('After review, others can see the area rounded to about 1 km.'),
+              })}
             </Text>
           </View>
           <Switch
-            accessibilityLabel="Share an approximate pin after review"
+            accessibilityLabel={tr('Share an approximate pin after review')}
             disabled={!point}
             value={!!point && v.shareMapPin === 'yes'}
             onValueChange={(on) => c.setValue('shareMapPin', on ? 'yes' : '')}
           />
         </View>
         <SmallButton
-          label={animal ? 'Review sighting' : 'Confirm location'}
+          label={animal ? tr('Review sighting') : tr('Confirm location')}
           selected
           onPress={c.binding.actions[animal ? '255:871' : '242:4769']}
         />

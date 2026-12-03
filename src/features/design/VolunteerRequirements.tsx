@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
@@ -45,13 +46,13 @@ export function VolunteerRequirements() {
             source={require('../../../assets/figma/mobile/be6df.svg')}
             style={{ width: 16, height: 16 }}
           />
-          <Text style={s.ribbonLabel}>Your community needs you</Text>
+          <Text style={s.ribbonLabel}>{tr('Your community needs you')}</Text>
         </View>
         <Text accessibilityRole="header" style={s.heroTitle}>
-          Lead cleanups.{'\n'}Protect the coast.
+          {tr('Lead cleanups.\nProtect the coast.')}
         </Text>
         <Text style={s.heroBody}>
-          Verify reports, organize local events and help your community protect the ocean.
+          {tr('Verify reports, organize local events and help your community protect the ocean.')}
         </Text>
       </View>
       <View style={s.benefits}>
@@ -61,29 +62,29 @@ export function VolunteerRequirements() {
           contentFit="fill"
           style={StyleSheet.absoluteFill}
         />
-        <Text style={s.heading}>What you get</Text>
+        <Text style={s.heading}>{tr('What you get')}</Text>
         {benefits.map(({ title, text, icon }, index) => (
           <View key={title} style={s.row}>
             <Text style={s.index}>{'0' + (index + 1)}</Text>
             <Image accessible={false} source={icon} style={s.benefitIcon} contentFit="contain" />
             <View style={s.copy}>
-              <Text style={s.title}>{title}</Text>
-              <Text style={s.body}>{text}</Text>
+              <Text style={s.title}>{tr(title)}</Text>
+              <Text style={s.body}>{tr(text)}</Text>
             </View>
           </View>
         ))}
       </View>
       <View style={s.requirements}>
         <View style={s.header}>
-          <Text style={s.heading}>Requirements</Text>
+          <Text style={s.heading}>{tr('Requirements')}</Text>
           <Text style={s.pill}>
             {mine
-              ? mine.status.toUpperCase()
+              ? tr(mine.status).toUpperCase()
               : pending
-                ? 'CHECKING'
+                ? tr('CHECKING')
                 : eligible
-                  ? 'READY'
-                  : 'IN PROGRESS'}
+                  ? tr('READY')
+                  : tr('IN PROGRESS')}
           </Text>
         </View>
         <View style={s.row}>
@@ -98,9 +99,11 @@ export function VolunteerRequirements() {
             style={s.statusIcon}
           />
           <View style={s.copy}>
-            <Text style={s.title}>Age 18 or older</Text>
+            <Text style={s.title}>{tr('Age 18 or older')}</Text>
             <Text style={s.body}>
-              {mine ? 'Verified on your application.' : 'Enter your date of birth when you apply.'}
+              {mine
+                ? tr('Verified on your application.')
+                : tr('Enter your date of birth when you apply.')}
             </Text>
           </View>
         </View>
@@ -118,11 +121,13 @@ export function VolunteerRequirements() {
           <View style={s.copy}>
             <Text style={s.title}>
               {pending
-                ? 'Checking verified reports…'
-                : 'Verified reports: ' + Math.min(3, verified) + ' of 3'}
+                ? tr('Checking verified reports…')
+                : tr('Verified reports: {value} of 3', { value: Math.min(3, verified) })}
             </Text>
             <Text style={s.body}>
-              {eligible ? 'Report requirement met.' : 'Your resolved reports count towards eligibility.'}
+              {eligible
+                ? tr('Report requirement met.')
+                : tr('Your resolved reports count towards eligibility.')}
             </Text>
             {!pending && (
               <View style={s.track}>
@@ -149,7 +154,7 @@ export function VolunteerRequirements() {
         }
         style={s.cta}
       >
-        <Text style={s.buttonText}>{pending ? 'Checking requirements…' : action}</Text>
+        <Text style={s.buttonText}>{pending ? tr('Checking requirements…') : tr(action)}</Text>
       </Pressable>
     </FlowSection>
   );

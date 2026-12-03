@@ -1,3 +1,5 @@
+import { tr } from '../../i18n/messages';
+import { useAppLanguage } from '../../i18n/useLanguage';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -117,6 +119,7 @@ function sheetBase(id: FrameId): FrameId | undefined {
 }
 
 function Navigation() {
+  useAppLanguage();
   const [bodyFontsReady] = useFonts(fonts);
   const [paintedLogo, setPaintedLogo] = useState('');
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
@@ -405,7 +408,7 @@ function Navigation() {
   impactBindings(c, data);
   account(c, data, () => setAuth(true));
   if (id === '666:3592') {
-    const label = session ? 'My saved guides' : 'Browse guides';
+    const label = tr(session ? 'My saved guides' : 'Browse guides');
     c.binding.labels['721:360'] = label;
     c.binding.labels['721:362'] = label;
     action(c, ['721:360'], () => (session ? setSaved(true) : go('244:550')));
@@ -446,9 +449,11 @@ function Navigation() {
   const screen = campaignMissing ? (
     <Frame id={id} width={393} height={852} background="#fff">
       <FlowSection top={80}>
-        <Text style={styles.title}>{loading ? 'Loading campaign…' : 'Choose a published campaign'}</Text>
-        <SmallButton label="Browse campaigns" onPress={() => go('1581:1359')} />
-        <SmallButton label="Back" onPress={back} />
+        <Text style={styles.title}>
+          {loading ? tr('Loading campaign…') : tr('Choose a published campaign')}
+        </Text>
+        <SmallButton label={tr('Browse campaigns')} onPress={() => go('1581:1359')} />
+        <SmallButton label={tr('Back')} onPress={back} />
       </FlowSection>
     </Frame>
   ) : id === '258:614' ? (
@@ -473,11 +478,11 @@ function Navigation() {
       {Overlay && withData(<Overlay key={route} />)}
       {loading && !busy && introIndex < 0 && (
         <View pointerEvents="none" style={[styles.loading, { top: insets.top + 2 }]}>
-          <ActivityIndicator size="small" accessibilityLabel="Đang tải dữ liệu" />
+          <ActivityIndicator size="small" accessibilityLabel={tr('Đang tải dữ liệu')} />
         </View>
       )}
       {busy && (
-        <View style={styles.busy} accessibilityLabel="Đang lưu">
+        <View style={styles.busy} accessibilityLabel={tr('Đang lưu')}>
           <ActivityIndicator color="#3DAEBC" />
         </View>
       )}
@@ -489,16 +494,16 @@ function Navigation() {
           onPress={() => (notice ? setNotice('') : refresh())}
         >
           <Text style={styles.feedback}>
-            {notice || error}
-            {notice ? '  ×' : ' · Thử lại'}
+            {tr(notice || error || '')}
+            {notice ? tr('  ×') : tr(' · Thử lại')}
           </Text>
         </Pressable>
       )}
       <Modal visible={saved} transparent animationType="fade" onRequestClose={() => setSaved(false)}>
         <View style={styles.scrim}>
           <View style={styles.dialog}>
-            <Text style={styles.title}>My saved guides</Text>
-            {data.saved.length === 0 && <Text>Save a guide while reading to find it here.</Text>}
+            <Text style={styles.title}>{tr('My saved guides')}</Text>
+            {data.saved.length === 0 && <Text>{tr('Save a guide while reading to find it here.')}</Text>}
             {data.saved.map((frame) => (
               <Pressable
                 key={frame}
@@ -508,7 +513,7 @@ function Navigation() {
                   go(frame);
                 }}
               >
-                <Text style={styles.option}>{guideNames[frame]}</Text>
+                <Text style={styles.option}>{tr(guideNames[frame])}</Text>
               </Pressable>
             ))}
             <Pressable
@@ -518,10 +523,10 @@ function Navigation() {
                 go('244:550');
               }}
             >
-              <Text style={styles.option}>Browse guides</Text>
+              <Text style={styles.option}>{tr('Browse guides')}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => setSaved(false)}>
-              <Text style={styles.option}>Close</Text>
+              <Text style={styles.option}>{tr('Close')}</Text>
             </Pressable>
           </View>
         </View>

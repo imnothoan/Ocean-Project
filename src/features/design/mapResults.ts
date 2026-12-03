@@ -1,3 +1,4 @@
+import { uiLocale } from '../../i18n/messages';
 import type { Place } from './mapViewTypes';
 import { observedDate } from './observationDate';
 import type { OceanEvent, OceanReport } from '../../lib/supabase';
@@ -61,8 +62,8 @@ export type CoastalObservation = {
 };
 export function periodLabel(value: string) {
   if (value.length !== 7)
-    return new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString();
-  return new Date(value + '-15T12:00:00').toLocaleDateString(undefined, {
+    return new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString(uiLocale());
+  return new Date(value + '-15T12:00:00').toLocaleDateString(uiLocale(), {
     year: 'numeric',
     month: 'long',
   });

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { View } from 'react-native';
 import { PhoneDatePicker } from './PhoneDatePicker';
 import { localDateKey, localTime } from './eventDates';
@@ -15,14 +16,14 @@ export function ReportObservationTime() {
   return (
     <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
       <PhoneDatePicker
-        label="Observation date"
+        label={tr('Observation date')}
         value={day}
         displayValue
         maximumDate={now}
         onChange={(value) => change(value, time)}
       />
       <PhoneDatePicker
-        label="Observation time"
+        label={tr('Observation time')}
         mode="time"
         value={time}
         displayValue

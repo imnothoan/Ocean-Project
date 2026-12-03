@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -47,7 +48,7 @@ export function Frame9CampaignImpactStatsScreen() {
       'Recycled',
       weighed?.recyclable_kg != null ? weightText(weighed.recyclable_kg) + ' kg' : '—',
     ],
-    [icons.volunteers, 'Participants counted', participants?.toLocaleString() ?? '—'],
+    [icons.volunteers, 'Participants counted', participants?.toLocaleString(uiLocale()) ?? '—'],
     [icons.area, 'Area restored', area == null ? '—' : weightText(area) + ' m²'],
     [icons.carbon, 'Estimated CO₂ saved', '—'],
   ] as const;
@@ -76,15 +77,15 @@ export function Frame9CampaignImpactStatsScreen() {
         <View style={[s.controls, stacked && s.vertical]}>
           {(
             [
-              ['event', '311:1166', icons.event, 'Choose event', event?.title || 'Choose event'],
-              ['status', '311:1162', icons.status, 'Filter recap status', filter],
+              ['event', '311:1166', icons.event, 'Choose event', event?.title || tr('Choose event')],
+              ['status', '311:1162', icons.status, 'Filter recap status', tr(filter)],
             ] as const
           ).map(([key, node, icon, label, value]) => (
             <Pressable
               key={key}
               testID={node}
               accessibilityRole="button"
-              accessibilityLabel={label + ', ' + value}
+              accessibilityLabel={tr(label) + ', ' + value}
               onPress={() => setPicker(key)}
               style={[s.picker, stacked && s.full]}
             >
@@ -100,19 +101,23 @@ export function Frame9CampaignImpactStatsScreen() {
               {event.title}
             </Text>
             <Text style={s.body}>
-              {[event.location, new Date(event.event_date).toLocaleDateString()]
+              {[event.location, new Date(event.event_date).toLocaleDateString(uiLocale())]
                 .filter(Boolean)
                 .join(' · ')}
             </Text>
             <View style={s.photos}>
               <RecapPhotos cover={event.cover_path} recap={recap?.photo_path} />
             </View>
-            <Text style={s.heading}>Event recap</Text>
-            <Text style={s.body}>{recap?.body || 'The organizer has not published a recap yet.'}</Text>
-            <Text style={s.heading}>Event impact</Text>
+            <Text style={s.heading}>{tr('Event recap')}</Text>
+            <Text style={s.body}>
+              {recap?.body || tr('The organizer has not published a recap yet.')}
+            </Text>
+            <Text style={s.heading}>{tr('Event impact')}</Text>
             {weighed && (
               <Text style={s.body}>
-                Weight recorded on {new Date(weighed.created_at).toLocaleDateString()}.
+                {tr('Weight recorded on {value}.', {
+                  value: new Date(weighed.created_at).toLocaleDateString(uiLocale()),
+                })}
               </Text>
             )}
             <View style={s.grid}>
@@ -121,14 +126,14 @@ export function Frame9CampaignImpactStatsScreen() {
                   <Image source={icon} accessible={false} contentFit="contain" style={s.metricIcon} />
                   <View style={s.grow}>
                     <Text style={s.number}>{value}</Text>
-                    <Text style={s.body}>{label}</Text>
+                    <Text style={s.body}>{tr(label)}</Text>
                   </View>
                 </View>
               ))}
             </View>
-            <Text style={s.body}>A dash marks a measurement that has not been reported.</Text>
+            <Text style={s.body}>{tr('A dash marks a measurement that has not been reported.')}</Text>
             <SmallButton
-              label="Event details"
+              label={tr('Event details')}
               onPress={() => {
                 c.setValue('eventId', event.id);
                 c.go('258:735');
@@ -139,21 +144,21 @@ export function Frame9CampaignImpactStatsScreen() {
           <>
             <Text style={s.body}>
               {loading
-                ? 'Loading events…'
+                ? tr('Loading events…')
                 : filter === 'All events'
-                  ? 'No public events yet.'
-                  : 'No events match this status.'}
+                  ? tr('No public events yet.')
+                  : tr('No events match this status.')}
             </Text>
             {filter !== 'All events' && (
-              <SmallButton label="Show all events" onPress={() => setFilter('All events')} />
+              <SmallButton label={tr('Show all events')} onPress={() => setFilter('All events')} />
             )}
-            <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+            <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
           </>
         )}
         {picker && (
           <SlidingSheet
             id="campaign-impact-picker"
-            title={picker === 'event' ? 'Choose event' : 'Recap status'}
+            title={picker === 'event' ? tr('Choose event') : tr('Recap status')}
             edge="bottom"
             onClose={() => setPicker(undefined)}
           >
@@ -169,7 +174,7 @@ export function Frame9CampaignImpactStatsScreen() {
                     />
                   ))
                 ) : (
-                  <Text style={s.body}>No events match this status.</Text>
+                  <Text style={s.body}>{tr('No events match this status.')}</Text>
                 )
               ) : (
                 filters.map((value) => (

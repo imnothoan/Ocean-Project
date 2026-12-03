@@ -6,6 +6,10 @@ Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 m�
 
 [Xem 116 màn trên iPhone 11 và mở từng frame Figma](docs/implementation/PHONE_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
 
+## Ngôn ngữ trên điện thoại
+
+Mở **Hồ sơ → Cài đặt → Ngôn ngữ ứng dụng** (trong tiếng Anh là **Profile → Settings → App language**). Chọn **Tiếng Việt**, **English** hoặc **Theo ngôn ngữ điện thoại**. Màn đăng nhập cũng có mục **Ngôn ngữ**. Lựa chọn được lưu trên thiết bị cho lần mở sau. Nội dung thành viên đăng và tên địa điểm được giữ theo nguyên bản. Thư viện có bản tiếng Việt và tiếng Anh cho cả 16 hướng dẫn có nguồn.
+
 ## Chạy bằng Expo Go SDK 58
 
 Bản dựng đã được kiểm tra với Node.js 24.22.3 và npm 11.19.1. Nếu đã có bản sao trên nhánh `main`, chạy `git pull --ff-only origin main` trong thư mục đó.
@@ -46,7 +50,7 @@ Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng
 
 Bản dành cho lớp học đã cấu hình URL và publishable key của project. Để dùng project riêng, cung cấp cả `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`.
 
-Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 35 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
+Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 36 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
 
 Service-role key và mật khẩu database thuộc cấu hình phía server. Các biến `EXPO_PUBLIC_*` được đóng gói vào ứng dụng và chỉ dùng cho thông tin được phép công khai.
 

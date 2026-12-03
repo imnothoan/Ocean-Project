@@ -1,3 +1,5 @@
+import { tr } from '../../i18n/messages';
+import { LanguageSettings } from '../design/LanguageSettings';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -200,13 +202,13 @@ export function AuthScreen({
     confirmation: 'Tài khoản này cần xác nhận. Mở liên kết trong email rồi quay lại đăng nhập.',
     reset: 'Nhập email của tài khoản để nhận liên kết đổi mật khẩu.',
     verify: 'Dán liên kết khôi phục hoặc nhập mã từ thư đặt lại mật khẩu.',
-    password: 'Đặt mật khẩu mới cho ' + email,
+    password: tr('Đặt mật khẩu mới cho {email}', { email }),
   };
 
   function link(label: string, press: () => void) {
     return (
       <Pressable accessibilityRole="button" disabled={busy} onPress={press}>
-        <Text style={styles.switch}>{label}</Text>
+        <Text style={styles.switch}>{tr(label)}</Text>
       </Pressable>
     );
   }
@@ -219,11 +221,12 @@ export function AuthScreen({
             disabled={busy}
             onPress={() => (mode === 'signIn' ? onBack() : changeMode('signIn'))}
           >
-            <Text style={styles.back}>‹ Quay lại</Text>
+            <Text style={styles.back}>{tr('‹ Quay lại')}</Text>
           </Pressable>
+          <LanguageSettings fromAuth />
           <Text style={styles.eyebrow}>OCEAN PROJECT</Text>
-          <Text style={styles.heading}>{headings[mode]}</Text>
-          <Text style={styles.subtitle}>{subtitles[mode]}</Text>
+          <Text style={styles.heading}>{tr(headings[mode])}</Text>
+          <Text style={styles.subtitle}>{tr(subtitles[mode])}</Text>
           <View style={styles.card}>
             {showEmail && (
               <>
@@ -251,13 +254,15 @@ export function AuthScreen({
             )}
             {showPassword && (
               <>
-                <Text style={styles.label}>{mode === 'password' ? 'MẬT KHẨU MỚI' : 'MẬT KHẨU'}</Text>
+                <Text style={styles.label}>
+                  {mode === 'password' ? tr('MẬT KHẨU MỚI') : tr('MẬT KHẨU')}
+                </Text>
                 <View style={styles.passwordRow}>
                   <TextInput
                     key={mode}
                     ref={passwordInput}
                     testID="auth-password"
-                    accessibilityLabel="Mật khẩu"
+                    accessibilityLabel={tr('Mật khẩu')}
                     secureTextEntry={!visiblePassword}
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -277,21 +282,21 @@ export function AuthScreen({
                   <Pressable
                     testID="auth-password-toggle"
                     accessibilityRole="button"
-                    accessibilityLabel={visiblePassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    accessibilityLabel={visiblePassword ? tr('Ẩn mật khẩu') : tr('Hiện mật khẩu')}
                     disabled={busy}
                     onPress={() => setVisiblePassword((value) => !value)}
                     style={styles.passwordToggle}
                   >
-                    <Text style={styles.toggleLabel}>{visiblePassword ? 'Ẩn' : 'Hiện'}</Text>
+                    <Text style={styles.toggleLabel}>{visiblePassword ? tr('Ẩn') : tr('Hiện')}</Text>
                   </Pressable>
                 </View>
               </>
             )}
             {mode === 'verify' && (
               <>
-                <Text style={styles.label}>LIÊN KẾT HOẶC MÃ KHÔI PHỤC</Text>
+                <Text style={styles.label}>{tr('LIÊN KẾT HOẶC MÃ KHÔI PHỤC')}</Text>
                 <TextInput
-                  accessibilityLabel="Liên kết hoặc mã khôi phục"
+                  accessibilityLabel={tr('Liên kết hoặc mã khôi phục')}
                   autoComplete="one-time-code"
                   textContentType="oneTimeCode"
                   returnKeyType="go"
@@ -307,7 +312,7 @@ export function AuthScreen({
             )}
             {notice ? (
               <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
-                {notice}
+                {tr(notice)}
               </Text>
             ) : null}
             <Pressable
@@ -320,7 +325,7 @@ export function AuthScreen({
               {busy ? (
                 <ActivityIndicator color={colors.white} />
               ) : (
-                <Text style={styles.buttonText}>{submitLabels[mode]}</Text>
+                <Text style={styles.buttonText}>{tr(submitLabels[mode])}</Text>
               )}
             </Pressable>
           </View>
@@ -331,14 +336,16 @@ export function AuthScreen({
               onPress={() => void submit(true)}
             >
               <Text style={styles.switch}>
-                {seconds > 0 ? 'Có thể gửi lại sau ' + seconds + ' giây' : 'Gửi lại email xác nhận'}
+                {seconds > 0
+                  ? tr('Có thể gửi lại sau {seconds} giây', { seconds })
+                  : tr('Gửi lại email xác nhận')}
               </Text>
             </Pressable>
           )}
-          {mode === 'signIn' && link('Quên mật khẩu?', () => changeMode('reset'))}
-          {mode === 'verify' && link('Yêu cầu email mới', () => changeMode('reset'))}
-          {mode === 'signIn' && link('Chưa có tài khoản? Đăng ký', () => changeMode('signUp'))}
-          {mode === 'signUp' && link('Đã có tài khoản? Đăng nhập', () => changeMode('signIn'))}
+          {mode === 'signIn' && link(tr('Quên mật khẩu?'), () => changeMode('reset'))}
+          {mode === 'verify' && link(tr('Yêu cầu email mới'), () => changeMode('reset'))}
+          {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'))}
+          {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'))}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

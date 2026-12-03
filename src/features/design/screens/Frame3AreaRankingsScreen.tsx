@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -49,7 +50,7 @@ export function Frame3AreaRankingsScreen() {
               onPress={() => c.setValue('areaSort', key)}
               style={[s.tab, sort === key && s.active]}
             >
-              <Text style={[s.tabText, sort === key && s.white]}>{name}</Text>
+              <Text style={[s.tabText, sort === key && s.white]}>{tr(name)}</Text>
             </Pressable>
           ))}
         </View>
@@ -62,8 +63,8 @@ export function Frame3AreaRankingsScreen() {
             />
             <TextInput
               testID="311:688"
-              accessibilityLabel="Search coastlines"
-              placeholder="Search coastlines"
+              accessibilityLabel={tr('Search coastlines')}
+              placeholder={tr('Search coastlines')}
               placeholderTextColor="#597381"
               value={c.values.areaQuery || ''}
               onChangeText={(v) => c.setValue('areaQuery', v)}
@@ -73,13 +74,13 @@ export function Frame3AreaRankingsScreen() {
           <Pressable
             testID="311:684"
             accessibilityRole="button"
-            accessibilityLabel="Filter coastlines"
+            accessibilityLabel={tr('Filter coastlines')}
             accessibilityState={{ expanded: filterOpen }}
             aria-expanded={filterOpen}
             onPress={() => setFilterOpen(true)}
             style={[s.filter, filter !== 'All locations' && s.tint]}
           >
-            <Text style={s.body}>Filter</Text>
+            <Text style={s.body}>{tr('Filter')}</Text>
             <Image
               accessible={false}
               source={require('../../../../assets/figma/mobile/9d6eb.svg')}

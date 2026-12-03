@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { useRef, type ComponentRef } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -34,8 +35,8 @@ export function EventsHomeScreen() {
       >
         {featured && (
           <View style={s.row}>
-            <Text style={s.eyebrow}>FEATURED EVENT</Text>
-            {!!event.difficulty && <Text style={s.detail}>{event.difficulty}</Text>}
+            <Text style={s.eyebrow}>{tr('FEATURED EVENT')}</Text>
+            {!!event.difficulty && <Text style={s.detail}>{tr(event.difficulty)}</Text>}
           </View>
         )}
         {!!cover && (
@@ -47,8 +48,9 @@ export function EventsHomeScreen() {
         )}
         <Text style={featured ? s.title : s.name}>{event.title}</Text>
         <Text style={s.detail}>
-          {new Date(event.event_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} ·{' '}
-          {new Date(event.event_date).toLocaleTimeString(undefined, {
+          {new Date(event.event_date).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' })}{' '}
+          ·{' '}
+          {new Date(event.event_date).toLocaleTimeString(uiLocale(), {
             hour: '2-digit',
             minute: '2-digit',
           })}
@@ -64,8 +66,8 @@ export function EventsHomeScreen() {
           <TextInput
             ref={ref}
             testID="event-search"
-            accessibilityLabel="Search events"
-            placeholder="Event name or location…"
+            accessibilityLabel={tr('Search events')}
+            placeholder={tr('Event name or location…')}
             placeholderTextColor="#556b78"
             value={v.eventSearch || ''}
             onChangeText={(t) => c.setValue('eventSearch', t)}
@@ -75,12 +77,12 @@ export function EventsHomeScreen() {
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={v.eventSearch ? 'Clear search' : 'Search events'}
+            accessibilityLabel={v.eventSearch ? tr('Clear search') : tr('Search events')}
             onPress={() => (v.eventSearch ? c.setValue('eventSearch', '') : ref.current?.focus())}
             style={s.icon}
           >
             {v.eventSearch ? (
-              <Text style={s.title}>×</Text>
+              <Text style={s.title}>{tr('×')}</Text>
             ) : (
               <Image source={require('../../../../assets/figma/mobile/ffcea.svg')} style={s.iconArt} />
             )}
@@ -89,7 +91,7 @@ export function EventsHomeScreen() {
         <Pressable
           testID="258:484"
           accessibilityRole="button"
-          accessibilityLabel="Event filters"
+          accessibilityLabel={tr('Event filters')}
           accessibilityState={{ selected: active }}
           onPress={() => {
             Keyboard.dismiss();
@@ -101,38 +103,38 @@ export function EventsHomeScreen() {
         </Pressable>
       </View>
       <View style={s.row}>
-        {link('Calendar', () => c.go('258:614'))}
-        {link('My events', () => c.go('258:906'))}
-        {link('Organizer', () => c.go('564:290'))}
+        {link(tr('Calendar'), () => c.go('258:614'))}
+        {link(tr('My events'), () => c.go('258:906'))}
+        {link(tr('Organizer'), () => c.go('564:290'))}
       </View>
       {events[0] ? (
         card(events[0], true)
       ) : (
         <View style={s.empty}>
           <Image
-            accessibilityLabel="Coastal illustration"
+            accessibilityLabel={tr('Coastal illustration')}
             source={require('../../../../assets/figma/mobile/7e54a.jpg')}
             contentFit="cover"
             style={[s.photo, { height: 100 }]}
           />
           <Text style={s.title}>
             {loading
-              ? 'Loading events…'
+              ? tr('Loading events…')
               : active || v.eventSearch
-                ? 'No matching events'
-                : 'No upcoming events'}
+                ? tr('No matching events')
+                : tr('No upcoming events')}
           </Text>
           {active || v.eventSearch
-            ? link('Clear filters', () => {
+            ? link(tr('Clear filters'), () => {
                 for (const key of [...eventFilterKeys, 'eventSearch']) c.setValue(key, '');
               })
-            : link('Organize an event', () => c.go('258:1226'))}
+            : link(tr('Organize an event'), () => c.go('258:1226'))}
         </View>
       )}
       <View style={s.row}>
-        <Text style={s.title}>Discover events</Text>
+        <Text style={s.title}>{tr('Discover events')}</Text>
         {events.length > 3 &&
-          link(v.eventShowAll ? 'Show less' : 'View all', () =>
+          link(v.eventShowAll ? tr('Show less') : tr('View all'), () =>
             c.setValue('eventShowAll', v.eventShowAll ? '' : 'yes'),
           )}
       </View>
@@ -147,7 +149,7 @@ export function EventsHomeScreen() {
               onPress={() => c.setValue('eventCategory', category === 'All' ? '' : category)}
               style={[s.chip, selected && s.selected]}
             >
-              <Text style={s.name}>{category}</Text>
+              <Text style={s.name}>{tr(category)}</Text>
             </Pressable>
           );
         })}
@@ -156,8 +158,8 @@ export function EventsHomeScreen() {
         <View style={s.wrap}>{events.slice(1, v.eventShowAll ? undefined : 3).map((e) => card(e))}</View>
       )}
       <View style={s.row}>
-        <Text style={s.title}>Pledge campaigns</Text>
-        {link('View all', () => c.go('1581:1359'))}
+        <Text style={s.title}>{tr('Pledge campaigns')}</Text>
+        {link(tr('View all'), () => c.go('1581:1359'))}
       </View>
       {data.campaigns.slice(0, 2).map((campaign) => (
         <Pressable
@@ -176,7 +178,9 @@ export function EventsHomeScreen() {
         </Pressable>
       ))}
       {!data.campaigns.length && (
-        <Text style={s.detail}>{loading ? 'Loading campaigns…' : 'No campaigns published yet.'}</Text>
+        <Text style={s.detail}>
+          {loading ? tr('Loading campaigns…') : tr('No campaigns published yet.')}
+        </Text>
       )}
     </PhoneTabPage>
   );

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Fragment } from 'react';
 import {
   Keyboard,
@@ -11,10 +12,9 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
-import { useGuides, type Entry, type Kind } from './useGuides';
+import { matchesGuide, useGuides, type Entry, type Kind } from './useGuides';
 import { DetailPage } from './DetailPage';
 import { SmallButton, styles, useLiveData } from './live';
-import { matchesQuery } from './communityView';
 
 type Art = {
   icon?: number;
@@ -154,7 +154,9 @@ function EntryCard({
     >
       <GuideThumbnail slug={entry.slug} compact={grid} />
       <View style={s.cardText}>
-        {!grid && <Text style={s.meta}>{entry.categories.join(' · ')}</Text>}
+        {!grid && (
+          <Text style={s.meta}>{entry.categories.map((category) => tr(category)).join(' · ')}</Text>
+        )}
         <Text style={styles.title}>{entry.title}</Text>
         <Text style={styles.body}>{entry.summary}</Text>
       </View>
@@ -176,12 +178,12 @@ function EntryDetails({ entry }: { entry: Entry }) {
       <Text style={styles.title}>{entry.title}</Text>
       <Text style={styles.body}>{entry.detail}</Text>
       <SmallButton
-        label={'Source · ' + entry.source_name}
+        label={tr('Source · {source_name}', { source_name: entry.source_name })}
         onPress={() => c.run(() => Linking.openURL(entry.source_url))}
       />
       {image?.original && (
         <SmallButton
-          label={'Photo · ' + image.credit}
+          label={tr('Photo · {credit}', { credit: image.credit ?? '' })}
           onPress={() => c.run(() => Linking.openURL(image.original!))}
         />
       )}
@@ -197,9 +199,7 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
   const query = c.values[kind + ':search'] || '';
   const category = c.values[kind + ':category'] || 'All';
   const entries = rows.filter(
-    (entry) =>
-      (category === 'All' || entry.categories.includes(category)) &&
-      matchesQuery(query, entry.title, entry.categories.join(' '), entry.summary, entry.detail),
+    (entry) => (category === 'All' || entry.categories.includes(category)) && matchesGuide(query, entry),
   );
   const filters = [
     ...new Set([...defaultFilters[kind], ...rows.flatMap((entry) => entry.categories)]),
@@ -227,7 +227,7 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
         ? 'Search species or habitat'
         : 'Search tips';
   return (
-    <DetailPage title={titles[kind]}>
+    <DetailPage title={tr(titles[kind])}>
       {(kind !== 'tips' || !!query) && (
         <View style={s.search}>
           <Image
@@ -236,8 +236,8 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
             accessible={false}
           />
           <TextInput
-            accessibilityLabel={searchLabel}
-            placeholder={searchLabel}
+            accessibilityLabel={tr(searchLabel)}
+            placeholder={tr(searchLabel)}
             value={query}
             returnKeyType="search"
             placeholderTextColor="#576d7a"
@@ -251,14 +251,14 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
           {!!query && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Clear search"
+              accessibilityLabel={tr('Clear search')}
               style={s.clear}
               onPress={() => {
                 setExpanded('');
                 c.setValue(kind + ':search', '');
               }}
             >
-              <Text style={s.link}>Clear</Text>
+              <Text style={s.link}>{tr('Clear')}</Text>
             </Pressable>
           )}
         </View>
@@ -268,14 +268,14 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
           {['All', ...filters].map((name) => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={name}
+              accessibilityLabel={tr(name)}
               key={name}
               accessibilityState={{ selected: category === name }}
               aria-selected={category === name}
               onPress={() => selectCategory(name)}
               style={[s.chip, category === name && s.selectedChip]}
             >
-              <Text style={[s.link, category === name && s.selectedLabel]}>{name}</Text>
+              <Text style={[s.link, category === name && s.selectedLabel]}>{tr(name)}</Text>
             </Pressable>
           ))}
         </View>
@@ -283,7 +283,7 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
       {featured && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={'Featured · ' + featured.title}
+          accessibilityLabel={tr('Featured · {title}', { title: featured.title })}
           onPress={() => open(featured)}
           style={s.feature}
         >
@@ -305,10 +305,10 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
       )}
       <Text accessibilityRole="header" style={styles.heading}>
         {kind === 'waste'
-          ? 'Choose a category'
+          ? tr('Choose a category')
           : kind === 'species'
-            ? 'Explore wildlife'
-            : 'Quick tips'}
+            ? tr('Explore wildlife')
+            : tr('Quick tips')}
       </Text>
       {rowsOfCards.map((group) => {
         const selected = group.find((entry) => entry.slug === expanded);
@@ -332,28 +332,28 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
       })}
       {error ? (
         <View style={s.detail}>
-          <Text style={styles.body}>The guides could not be loaded.</Text>
-          <SmallButton label="Retry guides" onPress={retry} />
+          <Text style={styles.body}>{tr('The guides could not be loaded.')}</Text>
+          <SmallButton label={tr('Retry guides')} onPress={retry} />
         </View>
       ) : (
         !entries.length && (
           <Text style={styles.body}>
-            {loading ? 'Loading guides…' : 'No matching entries in this collection.'}
+            {loading ? tr('Loading guides…') : tr('No matching entries in this collection.')}
           </Text>
         )
       )}
       {kind === 'waste' && (
         <>
           <View style={s.notice}>
-            <Text style={styles.title}>Local rules can vary</Text>
+            <Text style={styles.title}>{tr('Local rules can vary')}</Text>
             <Text style={styles.body}>
-              Check your local collection program before disposing of hazardous or special items.
+              {tr('Check your local collection program before disposing of hazardous or special items.')}
             </Text>
           </View>
-          <SmallButton label="Sorting quiz" onPress={() => c.go('682:5716')} />
+          <SmallButton label={tr('Sorting quiz')} onPress={() => c.go('682:5716')} />
         </>
       )}
-      {kind === 'tips' && <SmallButton label="Daily missions" onPress={() => c.go('670:5000')} />}
+      {kind === 'tips' && <SmallButton label={tr('Daily missions')} onPress={() => c.go('670:5000')} />}
     </DetailPage>
   );
 }

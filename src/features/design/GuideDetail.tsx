@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DetailPage } from './DetailPage';
@@ -33,7 +34,7 @@ function Checklist({ kind }: { kind: Kind }) {
     <>
       {waste && (
         <Text accessibilityLiveRegion="polite" style={s.eyebrow}>
-          {done.length} of {list.length} steps checked
+          {tr('{length} of {length2} steps checked', { length: done.length, length2: list.length })}
         </Text>
       )}
       {list.map(([title, description], index) => {
@@ -44,8 +45,8 @@ function Checklist({ kind }: { kind: Kind }) {
               <Text style={s.numberLabel}>{waste && checked ? '✓' : index + 1}</Text>
             </View>
             <View style={s.copy}>
-              <Text style={styles.title}>{title}</Text>
-              <Text style={styles.body}>{description}</Text>
+              <Text style={styles.title}>{tr(title)}</Text>
+              <Text style={styles.body}>{tr(description)}</Text>
             </View>
           </>
         );
@@ -105,7 +106,7 @@ function Cover({ kind, entry }: { kind: Kind; entry: Entry }) {
           <Text accessibilityRole="header" style={s.coverTitle}>
             {entry.title}
           </Text>
-          <Text style={s.coverText}>Chelonia mydas</Text>
+          <Text style={s.coverText}>{tr('Chelonia mydas')}</Text>
         </View>
       )}
     </View>
@@ -120,7 +121,7 @@ export function GuideDetail({ kind }: { kind: Kind }) {
     waste = kind === 'waste';
   const label = waste ? 'Plastic' : species ? 'Species detail' : 'Green living guide';
   function primary() {
-    if (species) startFieldReport(c, 'animal', entry?.title);
+    if (species) startFieldReport(c, 'animal', entry?.canonicalTitle);
     else if (waste) {
       const search =
         Platform.OS === 'ios'
@@ -130,39 +131,43 @@ export function GuideDetail({ kind }: { kind: Kind }) {
     } else c.binding.actions['682:5623']();
   }
   return (
-    <DetailPage title={label}>
+    <DetailPage title={tr(label)}>
       {entry ? (
         <>
           <Cover kind={kind} entry={entry} />
           <Text style={s.eyebrow}>
-            {entry.categories.join(' · ')} · {entry.source_name}
+            {entry.categories.map((value) => tr(value)).join(' · ')} · {entry.source_name}
           </Text>
           {!species && (
             <Text accessibilityRole="header" style={s.title}>
-              {waste ? entry.title : '5 easy ways to cut single-use plastic'}
+              {waste ? entry.title : tr('5 easy ways to cut single-use plastic')}
             </Text>
           )}
           {species && (
             <Text accessibilityRole="header" style={styles.heading}>
-              About this species
+              {tr('About this species')}
             </Text>
           )}
           <Text style={styles.body}>{entry.detail}</Text>
           {species && (
             <View style={s.habitat}>
-              <Text style={s.eyebrow}>Habitat</Text>
-              <Text style={styles.title}>Tropical and subtropical oceans</Text>
+              <Text style={s.eyebrow}>{tr('Habitat')}</Text>
+              <Text style={styles.title}>{tr('Tropical and subtropical oceans')}</Text>
               <Text style={styles.body}>
-                Threats include bycatch, marine debris and damage to nesting habitat.
+                {tr('Threats include bycatch, marine debris and damage to nesting habitat.')}
               </Text>
             </View>
           )}
           <Text accessibilityRole="header" style={styles.heading}>
-            {waste ? 'Before recycling' : species ? 'How you can help' : 'On your next outing'}
+            {waste
+              ? tr('Before recycling')
+              : species
+                ? tr('How you can help')
+                : tr('On your next outing')}
           </Text>
           <Checklist kind={kind} />
           <SmallButton
-            label={'Source · ' + entry.source_name}
+            label={tr('Source · {source_name}', { source_name: entry.source_name })}
             onPress={() => c.run(() => Linking.openURL(entry.source_url))}
           />
           <View style={s.tools}>
@@ -177,7 +182,7 @@ export function GuideDetail({ kind }: { kind: Kind }) {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Share guide"
+              accessibilityLabel={tr('Share guide')}
               onPress={() =>
                 c.run(async () => {
                   await shareText(entry.title + '\n' + entry.source_url);
@@ -185,7 +190,7 @@ export function GuideDetail({ kind }: { kind: Kind }) {
               }
               style={s.tool}
             >
-              <Text style={s.toolText}>Share guide</Text>
+              <Text style={s.toolText}>{tr('Share guide')}</Text>
             </Pressable>
           </View>
           <Pressable
@@ -196,24 +201,24 @@ export function GuideDetail({ kind }: { kind: Kind }) {
           >
             <Text style={s.primaryText}>
               {waste
-                ? 'Find a recycling point'
+                ? tr('Find a recycling point')
                 : species
-                  ? 'Report a wildlife sighting'
+                  ? tr('Report a wildlife sighting')
                   : c.binding.labels['682:5623']}
             </Text>
           </Pressable>
-          {species && <SmallButton label="Explore more species" onPress={() => c.go('272:204')} />}
+          {species && <SmallButton label={tr('Explore more species')} onPress={() => c.go('272:204')} />}
         </>
       ) : (
         <View style={s.habitat}>
           <Text style={styles.body}>
             {loading
-              ? 'Loading guide…'
+              ? tr('Loading guide…')
               : error
-                ? 'The guide could not be loaded.'
-                : 'This guide is unavailable.'}
+                ? tr('The guide could not be loaded.')
+                : tr('This guide is unavailable.')}
           </Text>
-          {!loading && <SmallButton label="Retry guide" onPress={retry} />}
+          {!loading && <SmallButton label={tr('Retry guide')} onPress={retry} />}
         </View>
       )}
     </DetailPage>

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { createElement } from 'react';
 import { PhotoSelection } from './CommunityContent';
 import { View } from 'react-native';
@@ -7,7 +8,7 @@ import { pickPhoto, publishPost, type Photo } from './media';
 
 export function community(c: Controller, items: CommunityItem[], profile: Profile) {
   const { id, values: v, binding: b } = c;
-  const own = profile.display_name || (c.user ? 'Community member' : 'Guest');
+  const own = profile.display_name || tr(c.user ? 'Community member' : 'Guest');
   if (id === '101:2769') {
     for (const [label, art, value] of [
       ['101:2783', '101:2782', 'all'],
@@ -24,7 +25,7 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
       });
     }
     b.labels['101:2792'] = own[0];
-    b.labels['101:2781'] = 'Together for cleaner shores';
+    b.labels['101:2781'] = tr('Together for cleaner shores');
     action(c, ['101:2790', '101:2791', '101:2793', '101:2794', '101:2798'], () => c.go('115:422'));
     action(c, ['101:2786'], () => c.go('666:2965'));
   }
@@ -32,13 +33,13 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     const photos: Photo[] = JSON.parse(v.postPhotos || '[]');
     b.labels['115:447'] = own;
     b.labels['115:446'] = own[0];
-    b.labels['115:455'] = photos.length + '/4 photos';
+    b.labels['115:455'] = tr('{length}/4 photos', { length: photos.length });
     if (photos.length) b.replacements['115:459'] = createElement(PhotoSelection);
     else b.hidden.add('115:459');
     b.hidden.add('115:452');
-    field(c, '115:451', 'postBody', 'What would you like to share?', { multiline: true });
-    field(c, '115:486', 'postLocation', 'Add a location');
-    field(c, '115:494', 'mention', 'Mention your cleanup team');
+    field(c, '115:451', 'postBody', tr('What would you like to share?'), { multiline: true });
+    field(c, '115:486', 'postLocation', tr('Add a location'));
+    field(c, '115:494', 'mention', tr('Mention your cleanup team'));
     const photo = (camera: boolean) =>
       c.run(async () => {
         if (photos.length >= 4) throw new Error('Tối đa 4 ảnh.');
@@ -65,13 +66,13 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     );
   }
   if (id === '666:2965') {
-    field(c, '666:2990', 'search', 'Search posts, groups or people');
+    field(c, '666:2990', 'search', tr('Search posts, groups or people'));
     action(c, ['666:2968'], c.back);
   }
   if (id === '105:2895') action(c, ['105:2898'], c.back);
   if (id === '666:4125') action(c, ['666:4128'], c.back);
-  if (id === '666:3366') field(c, '666:3387', 'memberSearch', 'Search members');
-  if (id === '115:2686') field(c, '115:2700', 'groupSearch', 'Search groups or causes');
+  if (id === '666:3366') field(c, '666:3387', 'memberSearch', tr('Search members'));
+  if (id === '115:2686') field(c, '115:2700', 'groupSearch', tr('Search groups or causes'));
   if (id === '119:3037' || id === '666:3366')
     action(c, [id === '119:3037' ? '119:3040' : '666:3369'], c.back);
 }

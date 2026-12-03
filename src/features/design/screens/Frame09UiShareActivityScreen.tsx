@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
@@ -105,7 +106,7 @@ export function Frame09UiShareActivityScreen() {
               )}
               {image && <View style={s.shade} />}
               <View style={s.byline}>
-                <Text style={s.tag}>{item.post.topic || 'Community'}</Text>
+                <Text style={s.tag}>{tr(item.post.topic || 'Community')}</Text>
                 {includeAuthor && <Text style={s.author}>{author}</Text>}
               </View>
               <Text style={s.excerpt} numberOfLines={4}>
@@ -120,20 +121,20 @@ export function Frame09UiShareActivityScreen() {
                 ].map(([n, label]) => (
                   <View key={label} style={s.stat}>
                     <Text style={s.count}>{n}</Text>
-                    <Text style={s.light}>{label}</Text>
+                    <Text style={s.light}>{tr(String(label))}</Text>
                   </View>
                 ))}
               </View>
             </View>
             <View style={s.card}>
-              <Text style={s.title}>Add a caption</Text>
+              <Text style={s.title}>{tr('Add a caption')}</Text>
               <TextInput
                 testID="666:3201"
-                accessibilityLabel="Add a caption"
+                accessibilityLabel={tr('Add a caption')}
                 multiline
                 maxLength={200}
                 value={caption}
-                placeholder="Tell your neighbors why you're sharing this…"
+                placeholder={tr("Tell your neighbors why you're sharing this…")}
                 placeholderTextColor="#587080"
                 onChangeText={(value) => c.setValue('shareCaption', value)}
                 style={s.input}
@@ -141,38 +142,38 @@ export function Frame09UiShareActivityScreen() {
               <Text style={s.counter}>{caption.length} / 200</Text>
             </View>
             <Text accessibilityRole="header" style={s.title}>
-              Share to
+              {tr('Share to')}
             </Text>
             <View style={s.destinations}>
               {destinations.map(([label, icon]) => (
                 <Pressable
                   key={label}
                   accessibilityRole="button"
-                  accessibilityLabel={label}
+                  accessibilityLabel={tr(String(label))}
                   onPress={() => select(label)}
                   style={s.destination}
                 >
                   <View style={[s.circle, label === 'Community' && s.primaryCircle]}>
                     <Image accessible={false} source={icon} contentFit="contain" style={s.icon} />
                   </View>
-                  <Text style={s.destinationName}>{label}</Text>
+                  <Text style={s.destinationName}>{tr(String(label))}</Text>
                 </Pressable>
               ))}
             </View>
             {!!message && copied === message && (
               <Text accessibilityLiveRegion="polite" style={s.note}>
-                Post text copied
+                {tr('Post text copied')}
               </Text>
             )}
             <View style={s.card}>
               <View style={s.setting}>
                 <View style={s.settingText}>
-                  <Text style={s.title}>Include author</Text>
-                  <Text style={s.note}>{author || 'No public author name'}</Text>
+                  <Text style={s.title}>{tr('Include author')}</Text>
+                  <Text style={s.note}>{author || tr('No public author name')}</Text>
                 </View>
                 <Switch
                   testID="share-author-switch"
-                  accessibilityLabel="Include author"
+                  accessibilityLabel={tr('Include author')}
                   disabled={!author}
                   value={includeAuthor}
                   onValueChange={(on) => c.setValue('shareAuthor', on ? 'on' : 'off')}
@@ -181,11 +182,11 @@ export function Frame09UiShareActivityScreen() {
               </View>
               <View style={[s.setting, s.divider]}>
                 <View style={s.settingText}>
-                  <Text style={s.title}>Include location</Text>
-                  <Text style={s.note}>{location || 'No location on this post'}</Text>
+                  <Text style={s.title}>{tr('Include location')}</Text>
+                  <Text style={s.note}>{location || tr('No location on this post')}</Text>
                 </View>
                 <Switch
-                  accessibilityLabel="Include location"
+                  accessibilityLabel={tr('Include location')}
                   disabled={!location}
                   value={includeLocation}
                   onValueChange={(on) => c.setValue('shareLocation', on ? 'on' : 'off')}
@@ -199,13 +200,13 @@ export function Frame09UiShareActivityScreen() {
                 accessible={false}
                 style={s.sendIcon}
               />
-              <Text style={s.primaryText}>Share to Community</Text>
+              <Text style={s.primaryText}>{tr('Share to Community')}</Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={s.title}>Choose a community post to share</Text>
-            <SmallButton label="Browse posts" onPress={() => c.go('101:2769')} />
+            <Text style={s.title}>{tr('Choose a community post to share')}</Text>
+            <SmallButton label={tr('Browse posts')} onPress={() => c.go('101:2769')} />
           </>
         )}
       </FlowSection>

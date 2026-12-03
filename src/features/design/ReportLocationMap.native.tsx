@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useEffect, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
@@ -14,7 +15,7 @@ export default function ReportLocationMap({ location, onPick }: ReportLocationPr
   return (
     <MapView
       ref={map}
-      accessibilityLabel="Report location map"
+      accessibilityLabel={tr('Report location map')}
       style={StyleSheet.absoluteFill}
       initialRegion={{ latitude: 16.06, longitude: 108.24, latitudeDelta: 0.13, longitudeDelta: 0.11 }}
       onPress={onPick ? (e) => onPick(e.nativeEvent.coordinate) : undefined}
@@ -23,7 +24,7 @@ export default function ReportLocationMap({ location, onPick }: ReportLocationPr
         <Marker
           coordinate={coordinate}
           draggable={!!onPick}
-          title="Selected location"
+          title={tr('Selected location')}
           onDragEnd={onPick ? (e) => onPick(e.nativeEvent.coordinate) : undefined}
         />
       )}

@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
@@ -28,7 +29,7 @@ export function ApplicationQueue() {
       ))}
       {!filtered.length && (
         <Text style={styles.body}>
-          {loading ? 'Loading applications…' : 'No applications in this view.'}
+          {loading ? tr('Loading applications…') : tr('No applications in this view.')}
         </Text>
       )}
     </FlowSection>
@@ -40,7 +41,7 @@ export function ApplicantDetail() {
   if (!a)
     return (
       <FlowSection top={140}>
-        <Text style={styles.body}>Select a volunteer application.</Text>
+        <Text style={styles.body}>{tr('Select a volunteer application.')}</Text>
       </FlowSection>
     );
   function decide(status: string) {
@@ -63,22 +64,20 @@ export function ApplicantDetail() {
     <FlowSection top={137}>
       <ListRow title={a.full_name} description={a.location + ' · ' + a.status} />
       <ListRow
-        title="Application details"
+        title={tr('Application details')}
         description={[a.email, a.phone, a.birth_date, a.hours, a.motivation].filter(Boolean).join('\n')}
       />
       <ListRow
-        title="Report statistics"
-        description={
-          reports.filter((r) => r.status === 'resolved').length +
-          ' verified of ' +
-          reports.length +
-          ' reports'
-        }
+        title={tr('Report statistics')}
+        description={tr('{length} verified of {length2} reports', {
+          length: reports.filter((r) => r.status === 'resolved').length,
+          length2: reports.length,
+        })}
       />
       {a.status === 'pending' && (
         <View style={styles.actions}>
-          <SmallButton label="Approve application" onPress={() => decide('approved')} />
-          <SmallButton label="Reject application" onPress={() => decide('rejected')} />
+          <SmallButton label={tr('Approve application')} onPress={() => decide('approved')} />
+          <SmallButton label={tr('Reject application')} onPress={() => decide('rejected')} />
         </View>
       )}
     </FlowSection>
@@ -153,19 +152,23 @@ export function VolunteerQuiz() {
   const index = answers.length;
   return (
     <View style={{ gap: 10, paddingVertical: 12 }}>
-      <Text style={styles.heading}>Knowledge test</Text>
+      <Text style={styles.heading}>{tr('Knowledge test')}</Text>
       {index < questions.length ? (
         <>
           <Text style={styles.title}>
-            {index + 1}/10 · {questions[index][0]}
+            {index + 1}/10 · {tr(questions[index][0])}
           </Text>
           {questions[index].slice(1).map((label, i) => (
-            <SmallButton key={label} label={label} onPress={() => setAnswers((a) => [...a, i + 1])} />
+            <SmallButton
+              key={label}
+              label={tr(label)}
+              onPress={() => setAnswers((a) => [...a, i + 1])}
+            />
           ))}
         </>
       ) : (
         <SmallButton
-          label="Check answers"
+          label={tr('Check answers')}
           onPress={() =>
             c.run(async () => {
               const score = Number(
@@ -199,21 +202,29 @@ export function NoticeFeed() {
   return (
     <FlowSection top={172}>
       {loading && c.user && !mine ? (
-        <Text style={styles.body}>Loading your application…</Text>
+        <Text style={styles.body}>{tr('Loading your application…')}</Text>
       ) : (
         <ListRow
-          title={approved ? 'Volunteer training' : mine ? 'My volunteer application' : 'Become a volunteer'}
-          description={approved
-            ? mine.lessons + ' of 3 lessons completed'
-            : mine?.status || 'Check eligibility and apply to protect the coast.'}
+          title={
+            approved
+              ? tr('Volunteer training')
+              : mine
+                ? tr('My volunteer application')
+                : tr('Become a volunteer')
+          }
+          description={
+            approved
+              ? tr('{lessons} of 3 lessons completed', { lessons: mine.lessons })
+              : mine?.status || tr('Check eligibility and apply to protect the coast.')
+          }
           onPress={openApplication}
         />
       )}
       {rows.map((n) => (
         <ListRow
           key={n.id}
-          title={n.title}
-          description={n.body + ' · ' + new Date(n.created_at).toLocaleDateString()}
+          title={tr(n.title)}
+          description={n.body + ' · ' + new Date(n.created_at).toLocaleDateString(uiLocale())}
           onPress={() =>
             c.run(async () => {
               if (!n.read_at) result(await markNotificationRead(n.id));
@@ -230,7 +241,7 @@ export function NoticeFeed() {
         />
       ))}
       {!rows.length && (
-        <Text style={styles.body}>{loading ? 'Loading…' : 'No notifications to display.'}</Text>
+        <Text style={styles.body}>{loading ? tr('Loading…') : tr('No notifications to display.')}</Text>
       )}
     </FlowSection>
   );

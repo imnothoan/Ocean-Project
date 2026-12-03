@@ -25,7 +25,7 @@ appId: host.exp.Exponent
       id: "auth-email"
     timeout: 40000
 - tapOn:
-    text: "Đã có tài khoản.*Đăng nhập"
+    text: "Already have an account.*Sign in"
     optional: true
 - tapOn:
     id: "auth-email"

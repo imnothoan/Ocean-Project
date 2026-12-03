@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -74,18 +75,18 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
         <View style={s.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr('Back')}
             onPress={c.back}
             style={s.iconButton}
           >
             <Image source={require('../../../assets/figma/mobile/7330f.svg')} style={s.headerArt} />
           </Pressable>
           <Text accessibilityRole="header" style={s.headerTitle}>
-            {step.title}
+            {tr(step.title)}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Photo privacy"
+            accessibilityLabel={tr('Photo privacy')}
             accessibilityState={{ expanded: showPrivacy }}
             onPress={() => setShowPrivacy((prev) => !prev)}
             style={s.iconButton}
@@ -96,23 +97,23 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
         </View>
         {showPrivacy && (
           <Text style={styles.body}>
-            Your original photos are visible to you and the report reviewers.
+            {tr('Your original photos are visible to you and the report reviewers.')}
           </Text>
         )}
         <View style={s.meta}>
-          <Text style={s.caption}>STEP 1 / {step.steps}</Text>
-          <Text style={s.caption}>{step.category.toUpperCase()}</Text>
+          <Text style={s.caption}>{tr('STEP 1 / {steps}', { steps: step.steps })}</Text>
+          <Text style={s.caption}>{tr(step.category).toLocaleUpperCase(uiLocale())}</Text>
         </View>
         <View style={s.track}>
           <View style={[s.progress, { width: animal ? '25%' : '16.67%' }]} />
         </View>
-        <Text style={s.heading}>{step.heading}</Text>
-        <Text style={styles.body}>{step.description}</Text>
+        <Text style={s.heading}>{tr(step.heading)}</Text>
+        <Text style={styles.body}>{tr(step.description)}</Text>
         {selected ? (
           <View style={s.preview}>
             <Image
               source={{ uri: selected.uri }}
-              accessibilityLabel={'Photo ' + (current + 1) + ' preview'}
+              accessibilityLabel={tr('Photo {value} preview', { value: current + 1 })}
               contentFit="contain"
               style={StyleSheet.absoluteFill}
             />
@@ -120,13 +121,15 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Choose first photo"
+            accessibilityLabel={tr('Choose first photo')}
             onPress={() => add(false)}
             style={[s.preview, s.empty]}
           >
             <Image source={step.gallery} style={s.emptyIcon} />
-            <Text style={styles.title}>Add your first photo</Text>
-            <Text style={s.hint}>Up to {maxReportPhotos} photos · optional</Text>
+            <Text style={styles.title}>{tr('Add your first photo')}</Text>
+            <Text style={s.hint}>
+              {tr('Up to {maxReportPhotos} photos · optional', { maxReportPhotos })}
+            </Text>
           </Pressable>
         )}
         <View style={s.controls}>
@@ -141,22 +144,24 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
               style={[s.control, full && s.disabled]}
             >
               <Image source={camera ? step.camera : step.gallery} style={s.icon} />
-              <Text style={s.controlText}>{camera ? 'Camera' : 'Gallery'}</Text>
+              <Text style={s.controlText}>{camera ? tr('Camera') : tr('Gallery')}</Text>
             </Pressable>
           ))}
         </View>
         {Boolean(photos.length) && (
           <>
             <View style={s.meta}>
-              <Text style={s.caption}>PHOTOS ATTACHED ({photos.length})</Text>
+              <Text style={s.caption}>
+                {tr('PHOTOS ATTACHED ({length})', { length: photos.length })}
+              </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Remove selected photo"
+                accessibilityLabel={tr('Remove selected photo')}
                 testID="reportRemovePhoto"
                 onPress={remove}
                 style={s.remove}
               >
-                <Text style={s.controlText}>Remove</Text>
+                <Text style={s.controlText}>{tr('Remove')}</Text>
               </Pressable>
             </View>
             <View style={s.thumbs}>
@@ -164,7 +169,7 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
                 <Pressable
                   key={photo.uri + index}
                   accessibilityRole="button"
-                  accessibilityLabel={'Preview photo ' + (index + 1)}
+                  accessibilityLabel={tr('Preview photo {value}', { value: index + 1 })}
                   accessibilityState={{ selected: index === current }}
                   onPress={() => c.setValue('previewPhoto', String(index))}
                   style={[s.thumb, index === current && s.active]}
@@ -179,7 +184,7 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
               {!full && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Add another photo"
+                  accessibilityLabel={tr('Add another photo')}
                   onPress={() => add(false)}
                   style={s.thumb}
                 >
@@ -192,8 +197,8 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
         <View style={[s.safety, animal && s.wildlife]}>
           <Image source={step.safety} style={s.icon} />
           <View style={s.description}>
-            <Text style={styles.title}>{step.warning}</Text>
-            <Text style={styles.body}>{step.advice}</Text>
+            <Text style={styles.title}>{tr(step.warning)}</Text>
+            <Text style={styles.body}>{tr(step.advice)}</Text>
           </View>
         </View>
         <Pressable
@@ -202,7 +207,7 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
           onPress={() => c.go(step.next)}
           style={s.next}
         >
-          <Text style={s.nextText}>{step.nextLabel}</Text>
+          <Text style={s.nextText}>{tr(step.nextLabel)}</Text>
         </Pressable>
       </FlowSection>
     </Frame>

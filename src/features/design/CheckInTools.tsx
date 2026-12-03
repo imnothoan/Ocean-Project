@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useMemo, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -31,11 +32,11 @@ export function CodeDialog() {
             { alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: 350 },
           ]}
         >
-          <Text style={styles.title}>Event check-in code</Text>
+          <Text style={styles.title}>{tr('Event check-in code')}</Text>
           {!!source && (
             <Image
               source={{ uri: source }}
-              accessibilityLabel="Event check-in QR"
+              accessibilityLabel={tr('Event check-in QR')}
               style={{ width: 208, height: 208 }}
               contentFit="contain"
             />
@@ -45,10 +46,10 @@ export function CodeDialog() {
           </Text>
           <View style={styles.actions}>
             <SmallButton
-              label={copied ? 'Copied' : 'Share code'}
+              label={copied ? tr('Copied') : tr('Share code')}
               onPress={() => c.run(async () => setCopied((await shareText(code)) === 'copied'))}
             />
-            <SmallButton label="Close" onPress={() => c.setValue('codeOpen', '')} />
+            <SmallButton label={tr('Close')} onPress={() => c.setValue('codeOpen', '')} />
           </View>
         </View>
       </View>
@@ -89,12 +90,12 @@ export function CheckInScanner() {
               } else setMessage('Scan the QR shown by the organizer.');
             }}
           />
-          <SmallButton label="Enter code manually" onPress={() => setScan(false)} />
+          <SmallButton label={tr('Enter code manually')} onPress={() => setScan(false)} />
         </>
       ) : (
         <>
           <SmallButton
-            label="Scan event QR"
+            label={tr('Scan event QR')}
             onPress={() =>
               c.run(async () => {
                 const allowed = permission?.granted || (await request()).granted;
@@ -103,7 +104,7 @@ export function CheckInScanner() {
               })
             }
           />
-          {!!message && <Text style={styles.body}>{message}</Text>}
+          {!!message && <Text style={styles.body}>{tr(message)}</Text>}
         </>
       )}
     </View>

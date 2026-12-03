@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Frame } from './components';
@@ -23,8 +24,8 @@ const checklist = [
 function Header({ title, back }: { title: string; back: () => void }) {
   return (
     <View style={s.header}>
-      <SmallButton label="Back" onPress={back} />
-      <Text style={s.tag}>{title}</Text>
+      <SmallButton label={tr('Back')} onPress={back} />
+      <Text style={s.tag}>{tr(title)}</Text>
     </View>
   );
 }
@@ -62,7 +63,7 @@ function Hero({
           accessibilityValue={{ min: 0, max: 3, now: progress }}
           style={{ gap: 6 }}
         >
-          <Text style={s.eyebrow}>{progress}/3 lessons completed</Text>
+          <Text style={s.eyebrow}>{tr('{progress}/3 lessons completed', { progress })}</Text>
           <View style={s.track}>
             <View style={[s.fill, { width: ((progress / 3) * 100 + '%') as `${number}%` }]} />
           </View>
@@ -84,7 +85,7 @@ export function VolunteerTraining() {
   const name = status ? 'Application status' : overview ? 'Volunteer training' : titles[index];
   const action = (label: string, onPress: () => void) => (
     <Pressable accessibilityRole="button" style={s.button} onPress={onPress}>
-      <Text style={s.buttonText}>{label}</Text>
+      <Text style={s.buttonText}>{tr(label)}</Text>
     </Pressable>
   );
   const showQuiz = overview && approved && done === 3 && v.showTrainingQuiz === 'yes';
@@ -92,43 +93,45 @@ export function VolunteerTraining() {
   return (
     <Frame id={c.id} width={393} height={852} background="#fff">
       <FlowSection top={68}>
-        <Header title={name} back={back} />
+        <Header title={tr(name)} back={back} />
         {status ? (
           <>
             <Hero
               title={
                 mine
-                  ? 'Application ' + mine.status
+                  ? tr('Application {status}', { status: mine.status })
                   : loading
-                    ? 'Loading application…'
-                    : 'No application yet'
+                    ? tr('Loading application…')
+                    : tr('No application yet')
               }
               body={
                 mine?.status === 'pending'
-                  ? 'A reviewer will check your application. You can return here to follow the decision.'
+                  ? tr(
+                      'A reviewer will check your application. You can return here to follow the decision.',
+                    )
                   : mine
-                    ? 'Your application decision is available.'
-                    : 'Check the requirements and apply to become a volunteer.'
+                    ? tr('Your application decision is available.')
+                    : tr('Check the requirements and apply to become a volunteer.')
               }
               art={require('../../../assets/figma/mobile/24c0d.svg')}
             />
             {mine && (
               <View style={s.card}>
-                <Text style={s.heading}>Application progress</Text>
+                <Text style={s.heading}>{tr('Application progress')}</Text>
                 {[
-                  ['Application submitted', new Date(mine.submitted_at).toLocaleString()],
+                  ['Application submitted', new Date(mine.submitted_at).toLocaleString(uiLocale())],
                   ['Eligibility checked', 'Age and report requirements met'],
                   [
                     'Review',
                     mine.reviewed_at
-                      ? new Date(mine.reviewed_at).toLocaleString()
+                      ? new Date(mine.reviewed_at).toLocaleString(uiLocale())
                       : 'Waiting for a reviewer',
                   ],
                   ['Decision', mine.status],
                 ].map(([a, b]) => (
                   <View key={a} style={s.step}>
-                    <Text style={s.itemTitle}>{a}</Text>
-                    <Text style={s.body}>{b}</Text>
+                    <Text style={s.itemTitle}>{tr(a)}</Text>
+                    <Text style={s.body}>{tr(b)}</Text>
                   </View>
                 ))}
               </View>
@@ -142,18 +145,20 @@ export function VolunteerTraining() {
         ) : overview ? (
           <>
             <Hero
-              title={data.profile.display_name || 'Volunteer training'}
-              eyebrow="TRAINEE VOLUNTEER"
+              title={data.profile.display_name || tr('Volunteer training')}
+              eyebrow={tr('TRAINEE VOLUNTEER')}
               progress={done}
               body={
                 approved
                   ? passed
-                    ? 'You passed the knowledge test. Explore events to put your training into practice.'
-                    : 'Complete three lessons and score at least 8/10 on the knowledge test.'
-                  : 'Training progress opens after your application is approved.'
+                    ? tr(
+                        'You passed the knowledge test. Explore events to put your training into practice.',
+                      )
+                    : tr('Complete three lessons and score at least 8/10 on the knowledge test.')
+                  : tr('Training progress opens after your application is approved.')
               }
             />
-            <Text style={s.heading}>Unlock roadmap</Text>
+            <Text style={s.heading}>{tr('Unlock roadmap')}</Text>
             {titles.map((t, i) => (
               <Pressable
                 key={t}
@@ -162,17 +167,17 @@ export function VolunteerTraining() {
                 style={s.card}
               >
                 <Text style={s.itemTitle}>
-                  {i + 1}. {t}
+                  {i + 1}. {tr(t)}
                 </Text>
                 <Text style={s.body}>
-                  {i < done ? 'Completed' : i === done ? 'Next lesson' : 'Read lesson'}
+                  {i < done ? tr('Completed') : i === done ? tr('Next lesson') : tr('Read lesson')}
                 </Text>
               </Pressable>
             ))}
             <View style={s.card}>
-              <Text style={s.itemTitle}>Knowledge test</Text>
+              <Text style={s.itemTitle}>{tr('Knowledge test')}</Text>
               <Text style={s.body}>
-                {mine?.quiz_score == null ? '10 questions · pass at 8/10' : mine.quiz_score + '/10'}
+                {mine?.quiz_score == null ? tr('10 questions · pass at 8/10') : mine.quiz_score + '/10'}
               </Text>
             </View>
             {action(
@@ -190,9 +195,9 @@ export function VolunteerTraining() {
           index >= 0 && (
             <>
               <Hero
-                title={titles[index]}
-                eyebrow={'LESSON 0' + (index + 1) + ' / 03'}
-                body={descriptions[index]}
+                title={tr(titles[index])}
+                eyebrow={tr('LESSON 0{value} / 03', { value: index + 1 })}
+                body={tr(descriptions[index])}
                 progress={done}
                 art={
                   [
@@ -204,18 +209,18 @@ export function VolunteerTraining() {
               />
               {volunteerLessons[index].map((section) => (
                 <View key={section.title} style={s.card}>
-                  <Text style={s.itemTitle}>{section.title}</Text>
+                  <Text style={s.itemTitle}>{tr(section.title)}</Text>
                   {section.lines.map((line) => (
                     <View key={line} style={s.line}>
                       <View style={s.dot} />
-                      <Text style={[s.body, { flex: 1 }]}>{line}</Text>
+                      <Text style={[s.body, { flex: 1 }]}>{tr(line)}</Text>
                     </View>
                   ))}
                 </View>
               ))}
               {index === 2 && (
                 <View style={s.card}>
-                  <Text style={s.itemTitle}>Safety checklist</Text>
+                  <Text style={s.itemTitle}>{tr('Safety checklist')}</Text>
                   {checklist.map(([key, label]) => {
                     const checked = (v.safetyChecklist || '').split('|').includes(key);
                     return (
@@ -228,7 +233,7 @@ export function VolunteerTraining() {
                         style={s.line}
                       >
                         <Text style={s.check}>{checked ? '☑' : '☐'}</Text>
-                        <Text style={[s.body, { flex: 1 }]}>{label}</Text>
+                        <Text style={[s.body, { flex: 1 }]}>{tr(label)}</Text>
                       </Pressable>
                     );
                   })}

@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -30,18 +31,18 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
     <FlowSection top={top}>
       <View style={[styles.actions, { justifyContent: 'space-between' }]}>
         {mode === 'eco' ? (
-          <SmallButton label={period + ' ▾'} onPress={() => setPicker('period')} />
+          <SmallButton label={tr(period) + ' ▾'} onPress={() => setPicker('period')} />
         ) : (
           <Text accessibilityRole="header" style={styles.title}>
-            Transactions
+            {tr('Transactions')}
           </Text>
         )}
-        <SmallButton label={kind + ' ▾'} onPress={() => setPicker('kind')} />
+        <SmallButton label={tr(kind) + ' ▾'} onPress={() => setPicker('kind')} />
       </View>
       {picker && (
         <SlidingSheet
           id="eco-history-filter"
-          title={picker === 'period' ? 'Time period' : 'Activity type'}
+          title={picker === 'period' ? tr('Time period') : tr('Activity type')}
           edge="bottom"
           onClose={() => setPicker(undefined)}
         >
@@ -52,7 +53,7 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
             ).map((option) => (
               <SmallButton
                 key={option}
-                label={option}
+                label={tr(option)}
                 selected={option === (picker === 'period' ? period : kind)}
                 onPress={() =>
                   dismiss(() => c.setValue(picker === 'period' ? 'historyPeriod' : kindKey, option))
@@ -66,22 +67,20 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
         <ListRow
           key={r.date + i}
           title={r.title}
-          description={
-            new Date(r.date).toLocaleDateString() +
-            ' · ' +
-            (r.points > 0 ? '+' : '') +
-            r.points +
-            ' points'
-          }
+          description={tr('{value} · {value2}{points} points', {
+            value: new Date(r.date).toLocaleDateString(uiLocale()),
+            value2: r.points > 0 ? '+' : '',
+            points: r.points,
+          })}
         />
       ))}
       {!items.length && (
         <Text style={styles.body}>
           {loading
-            ? 'Loading activity…'
+            ? tr('Loading activity…')
             : mode === 'eco' || kind !== 'All activities'
-              ? 'No activity matches these filters.'
-              : 'No points activity yet.'}
+              ? tr('No activity matches these filters.')
+              : tr('No points activity yet.')}
         </Text>
       )}
     </FlowSection>
@@ -130,18 +129,18 @@ export function Ranking() {
     }, true);
   return (
     <FlowSection top={185}>
-      <Text style={styles.heading}>Top eco contributors</Text>
+      <Text style={styles.heading}>{tr('Top eco contributors')}</Text>
       <SmallButton
-        label={data.profile.public_ranking ? 'Leave public rankings' : 'Join public rankings'}
+        label={data.profile.public_ranking ? tr('Leave public rankings') : tr('Join public rankings')}
         onPress={toggle}
       />
       {error ? (
-        <SmallButton label="Retry rankings" onPress={() => setVersion((v) => v + 1)} />
+        <SmallButton label={tr('Retry rankings')} onPress={() => setVersion((v) => v + 1)} />
       ) : rows.length ? (
         rows.map((r, i) => (
           <ListRow
             title={i + 1 + '. ' + r.display_name}
-            description={r.points + ' earned points'}
+            description={tr('{points} earned points', { points: r.points })}
             key={r.member_id}
             onPress={() => {
               c.setValue('publicUserId', r.member_id);
@@ -150,7 +149,7 @@ export function Ranking() {
           />
         ))
       ) : (
-        <Text style={styles.body}>No members ranked for this period.</Text>
+        <Text style={styles.body}>{tr('No members ranked for this period.')}</Text>
       )}
     </FlowSection>
   );
@@ -166,7 +165,7 @@ export function MonthlyChart() {
   const max = Math.max(1, ...amounts);
   return (
     <View
-      accessibilityLabel="Your earned XP by month"
+      accessibilityLabel={tr('Your earned XP by month')}
       style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: 3, gap: 3 }}
     >
       {amounts.map((points, i) => (
@@ -192,7 +191,7 @@ export function learning(c: Controller, data: ProjectData) {
   const { id, binding: b, user, values: v } = c;
   if (id in guideNames) {
     const saved = data.saved.includes(id);
-    b.labels.guideSave = saved ? '✓ Saved' : 'Save guide';
+    b.labels.guideSave = saved ? tr('✓ Saved') : tr('Save guide');
     action(c, ['guideSave', '682:5575', '682:5577'], () =>
       c.run(async () => {
         if (saved)
@@ -209,8 +208,8 @@ export function learning(c: Controller, data: ProjectData) {
   }
   if (id === '682:5569') {
     b.labels['682:5623'] = data.learning.some((a) => a.activity === 'green-guide')
-      ? 'Completed'
-      : 'Mark as done · +10 pts';
+      ? tr('Completed')
+      : tr('Mark as done · +10 pts');
     action(c, ['682:5622', '682:5623'], () =>
       c.run(async () => {
         result(await supabase.rpc('complete_green_guide'));
@@ -237,37 +236,40 @@ export function learning(c: Controller, data: ProjectData) {
       <ProgressTrack fraction={level.fraction} track="rgba(255,255,255,0.23)" fill="#fec968" />
     );
     b.hidden.add('721:375');
-    for (const n of ['666:3907', '666:3969']) b.labels[n] = streak + ' days';
+    for (const n of ['666:3907', '666:3969']) b.labels[n] = tr('{streak} days', { streak });
     for (const n of ['666:3909', '666:3971', '666:3930', '666:3992']) b.labels[n] = String(completed);
     for (const n of ['666:3918', '666:3980']) b.labels[n] = '—';
     for (const n of ['666:3924', '666:3986'])
       b.labels[n] = String(verified.filter((r) => r.category === 'animal').length);
-    for (const n of ['666:3925', '666:3987']) b.labels[n] = 'Wildlife reports';
+    for (const n of ['666:3925', '666:3987']) b.labels[n] = tr('Wildlife reports');
     Object.assign(b.labels, {
-      '721:345': known ? earned + ' earned' : '…',
-      '721:357': data.points >= 300 ? '1 available' : '0 available',
-      '721:371': 'LEVEL ' + level.number,
-      '721:372': level.name,
+      '721:345': known ? tr('{earned} earned', { earned }) : '…',
+      '721:357': data.points >= 300 ? tr('1 available') : tr('0 available'),
+      '721:371': tr('LEVEL {number}', { number: level.number }),
+      '721:372': tr(level.name),
       '721:373': xp + ' XP',
-      '721:376': level.remaining ? level.remaining + ' XP to next level' : 'Top level',
+      '721:376': level.remaining
+        ? tr('{remaining} XP to next level', { remaining: level.remaining })
+        : tr('Top level'),
       '721:273': 'XP',
-      '721:274': 'Your monthly XP · ' + new Date().getFullYear(),
-      '721:338': 'Level ' + level.number,
-      '721:315': 'Wildlife reports',
-      '721:316': verified.filter((r) => r.category === 'animal').length + ' verified sightings',
-      '721:339': completed + ' event check-ins',
+      '721:274': tr('Your monthly XP · {value}', { value: new Date().getFullYear() }),
+      '721:338': tr('Level {number}', { number: level.number }),
+      '721:315': tr('Wildlife reports'),
+      '721:316': tr('{length} verified sightings', {
+        length: verified.filter((r) => r.category === 'animal').length,
+      }),
+      '721:339': tr('{completed} event check-ins', { completed }),
     });
   }
   if (id === '263:2756') {
-    const month = new Date().toLocaleDateString(undefined, { month: 'short' });
+    const month = new Date().toLocaleDateString(uiLocale(), { month: 'short' });
     b.labels['263:2767'] = String(data.points);
-    b.labels['263:2770'] =
-      month +
-      ' · ' +
-      activity
+    b.labels['263:2770'] = tr('{month} · {value} pts', {
+      month,
+      value: activity
         .filter((r) => r.date.slice(0, 7) === new Date().toISOString().slice(0, 7))
-        .reduce((n, x) => n + x.points, 0) +
-      ' pts';
+        .reduce((n, x) => n + x.points, 0),
+    });
   }
   if (id === '218:2549') {
     const filter = v.badgeCategory || 'All';
@@ -280,7 +282,7 @@ export function learning(c: Controller, data: ProjectData) {
         <View style={{ flex: 1, borderRadius: 16, backgroundColor: selected ? '#0186a8' : '#edfbff' }} />
       );
       b.tint[text] = selected ? '#fff' : '#3f596b';
-      b.labels[background] = category;
+      b.labels[background] = tr(category);
       action(c, [background, text], () => c.setValue('badgeCategory', category));
     });
     const visible = badges.filter((badge) => filter === 'All' || badge.category === filter);
@@ -288,19 +290,23 @@ export function learning(c: Controller, data: ProjectData) {
       <ProgressTrack fraction={earned / badges.length} track="rgba(255,255,255,0.25)" fill="#fec968" />
     );
     b.hidden.add('218:2566');
-    b.labels['218:2563'] = known ? earned + ' of ' + badges.length + ' badges' : 'Your badges';
-    b.labels['218:2564'] = 'Learn, report and attend events to earn badges.';
+    b.labels['218:2563'] = known
+      ? tr('{earned} of {length} badges', { earned, length: badges.length })
+      : tr('Your badges');
+    b.labels['218:2564'] = tr('Learn, report and attend events to earn badges.');
     b.labels['218:2576'] = known
-      ? visible.filter((badge) => badgeProgress(badge, metrics) === badge.target).length + ' earned'
+      ? tr('{length} earned', {
+          length: visible.filter((badge) => badgeProgress(badge, metrics) === badge.target).length,
+        })
       : '…';
   }
   if (id === '670:4529') {
     const selected = badges.find((badge) => badge.title === v.badgeTitle) ?? badges[2];
-    b.labels['670:4545'] = selected.title;
+    b.labels['670:4545'] = tr(selected.title);
     b.labels['670:4547'] = known
       ? badgeProgress(selected, metrics) === selected.target
-        ? 'EARNED'
-        : 'IN PROGRESS'
+        ? tr('EARNED')
+        : tr('IN PROGRESS')
       : '…';
     b.replacements['670:4544'] = <BadgeMedal badge={selected} />;
   }
@@ -317,26 +323,26 @@ export function learning(c: Controller, data: ProjectData) {
     action(c, ['670:5234', '670:5235'], () => c.go('218:2549'));
     action(c, ['670:5240', '670:5241'], () => c.go('244:550'));
     Object.assign(b.labels, {
-      '670:5202': 'Your level',
-      '670:5216': 'LEVEL',
-      '670:5217': 'Level ' + level.number,
-      '670:5218': level.name,
-      '670:5228': 'Rewards',
-      '670:5229': data.claims.length + ' claimed',
-      '670:5234': 'Badges',
-      '670:5235': known ? earned + ' earned' : '…',
-      '670:5240': 'Guides',
-      '670:5241': data.saved.length + ' saved',
+      '670:5202': tr('Your level'),
+      '670:5216': tr('LEVEL'),
+      '670:5217': tr('Level {number}', { number: level.number }),
+      '670:5218': tr(level.name),
+      '670:5228': tr('Rewards'),
+      '670:5229': tr('{length} claimed', { length: data.claims.length }),
+      '670:5234': tr('Badges'),
+      '670:5235': known ? tr('{earned} earned', { earned }) : '…',
+      '670:5240': tr('Guides'),
+      '670:5241': tr('{length} saved', { length: data.saved.length }),
       '670:5221': xp + ' XP',
-      '670:5222': 'Earned to date',
-      '670:5223': 'Your level progress',
+      '670:5222': tr('Earned to date'),
+      '670:5223': tr('Your level progress'),
       '670:5243': level.next || level.name,
-      '670:5244': level.remaining + ' XP to go',
+      '670:5244': tr('{remaining} XP to go', { remaining: level.remaining }),
     });
   }
   if (id === '670:5000') {
-    const date = new Date().toLocaleDateString(),
-      isToday = (d: string) => new Date(d).toLocaleDateString() === date;
+    const date = new Date().toLocaleDateString(uiLocale()),
+      isToday = (d: string) => new Date(d).toLocaleDateString(uiLocale()) === date;
     const own = data.reports.filter((r) => r.owner_id === user?.id);
     const supported = data.supportedToday;
     const done = [
@@ -345,23 +351,23 @@ export function learning(c: Controller, data: ProjectData) {
       supported >= 3,
       data.checkins.some((r) => isToday(r.created_at)),
     ].filter(Boolean).length;
-    b.labels['670:5012'] = streak + ' days';
-    b.labels['670:5013'] = done + ' of 4 activities complete';
-    b.labels['670:5044'] = done + ' / 4 done';
-    b.labels['670:5069'] = 'Like or comment · ' + Math.min(3, supported) + ' / 3';
-    b.labels['670:5053'] = 'Report';
+    b.labels['670:5012'] = tr('{streak} days', { streak });
+    b.labels['670:5013'] = tr('{done} of 4 activities complete', { done });
+    b.labels['670:5044'] = tr('{done} / 4 done', { done });
+    b.labels['670:5069'] = tr('Like or comment · {value} / 3', { value: Math.min(3, supported) });
+    b.labels['670:5053'] = tr('Report');
     action(c, ['670:5056', '670:5058', '670:5059'], () => c.go('263:2582'));
     action(c, ['670:5071', '670:5072'], () => c.go('101:2769'));
     action(c, ['670:5080', '670:5081'], () => c.go('258:426'));
     action(c, ['670:5053'], () => c.go('230:1093'));
     Object.assign(b.labels, {
-      '670:5051': '+30 pts',
-      '670:5060': '+10 pts',
+      '670:5051': tr('+30 pts'),
+      '670:5060': tr('+10 pts'),
       '670:5070': '',
-      '670:5079': '+50 pts',
-      '670:5089': completed + ' events attended',
-      '670:5088': 'Attend a community cleanup',
-      '670:5083': 'Your progress',
+      '670:5079': tr('+50 pts'),
+      '670:5089': tr('{completed} events attended', { completed }),
+      '670:5088': tr('Attend a community cleanup'),
+      '670:5083': tr('Your progress'),
       '670:5093': '',
     });
   }

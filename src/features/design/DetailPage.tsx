@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -12,7 +13,7 @@ export function DetailPage({ title, children }: { title: string; children: React
         <View style={s.header}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr('Back')}
             onPress={c.back}
             style={s.back}
           >

@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,7 +8,14 @@ import { GuideThumbnail } from '../GuideCatalog';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { useGuides } from '../useGuides';
 
-type Choice = { title: string; subtitle: string; id: string; photo?: number; slug?: string };
+type Choice = {
+  title: string;
+  displayTitle?: string;
+  subtitle: string;
+  id: string;
+  photo?: number;
+  slug?: string;
+};
 
 // Standard answers drawn in Figma 230:2029. Additional species come from the published field guide.
 const suggested: Choice[] = [
@@ -40,9 +48,10 @@ export function Frame11RareSpeciesTypeScreen() {
   const selected = c.values.species;
   const searching = !!query.trim();
   const catalog: Choice[] = guide.rows
-    .filter((entry) => !suggested.some((item) => item.title === entry.title))
+    .filter((entry) => !suggested.some((item) => item.title === entry.canonicalTitle))
     .map((entry) => ({
-      title: entry.title,
+      title: entry.canonicalTitle,
+      displayTitle: entry.title,
       subtitle: entry.summary,
       slug: entry.slug,
       id: 'species-' + entry.slug,
@@ -57,7 +66,7 @@ export function Frame11RareSpeciesTypeScreen() {
   const choices = [
     ...suggested,
     ...catalog.filter((item) => showAll || searching || item.title === selected),
-  ].filter((item) => matchesQuery(query, item.title, item.subtitle));
+  ].filter((item) => matchesQuery(query, item.title, item.displayTitle, tr(item.title), item.subtitle));
   const canContinue =
     selected === unsure.title || choices.some((choice) => choice.title === selected);
 
@@ -72,7 +81,7 @@ export function Frame11RareSpeciesTypeScreen() {
           <Pressable
             testID="892:2903"
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr('Back')}
             onPress={c.back}
             style={s.headerButton}
           >
@@ -82,12 +91,12 @@ export function Frame11RareSpeciesTypeScreen() {
             />
           </Pressable>
           <Text accessibilityRole="header" style={s.headerTitle}>
-            Report Rare Species
+            {tr('Report Rare Species')}
           </Text>
           <Pressable
             testID="892:2906"
             accessibilityRole="button"
-            accessibilityLabel={showAll ? 'Show suggested species' : 'Browse all species'}
+            accessibilityLabel={showAll ? tr('Show suggested species') : tr('Browse all species')}
             accessibilityState={{ expanded: showAll }}
             aria-expanded={showAll}
             onPress={() => {
@@ -108,22 +117,22 @@ export function Frame11RareSpeciesTypeScreen() {
           </Pressable>
         </View>
         <View style={s.header}>
-          <Text style={s.tag}>STEP 2 / 4</Text>
-          <Text style={s.tag}>RARE SPECIES</Text>
+          <Text style={s.tag}>{tr('STEP 2 / 4')}</Text>
+          <Text style={s.tag}>{tr('RARE SPECIES')}</Text>
         </View>
         <View style={s.track}>
           <View style={s.progress} />
         </View>
-        <Text style={[styles.heading, s.heading]}>Which species was it?</Text>
-        <Text style={styles.body}>Select a species or choose Not sure.</Text>
+        <Text style={[styles.heading, s.heading]}>{tr('Which species was it?')}</Text>
+        <Text style={styles.body}>{tr('Select a species or choose Not sure.')}</Text>
         <View style={s.search}>
           <Image source={require('../../../../assets/figma/mobile/1bf9d.svg')} style={s.icon} />
           <TextInput
             testID="255:718"
-            accessibilityLabel="Search species"
+            accessibilityLabel={tr('Search species')}
             value={query}
             onChangeText={setQuery}
-            placeholder="Search species"
+            placeholder={tr('Search species')}
             placeholderTextColor="#526b79"
             autoCorrect={false}
             returnKeyType="search"
@@ -133,27 +142,27 @@ export function Frame11RareSpeciesTypeScreen() {
           {!!query && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Clear search"
+              accessibilityLabel={tr('Clear search')}
               onPress={() => setQuery('')}
               style={s.clear}
             >
-              <Text style={s.link}>Clear</Text>
+              <Text style={s.link}>{tr('Clear')}</Text>
             </Pressable>
           )}
         </View>
         {(showAll || searching) && guide.loading && (
-          <Text style={styles.body}>Loading the species library…</Text>
+          <Text style={styles.body}>{tr('Loading the species library…')}</Text>
         )}
         {(showAll || searching) && !!guide.error && (
           <View style={s.copy}>
             <Text accessibilityLiveRegion="polite" style={styles.body}>
-              The species library could not load.
+              {tr('The species library could not load.')}
             </Text>
-            <SmallButton label="Retry species library" onPress={guide.retry} />
+            <SmallButton label={tr('Retry species library')} onPress={guide.retry} />
           </View>
         )}
         {!choices.length && !guide.loading && !guide.error && (
-          <Text style={styles.body}>No species match this search.</Text>
+          <Text style={styles.body}>{tr('No species match this search.')}</Text>
         )}
         {[...choices, unsure].map((choice: Choice) => {
           const checked = choice.title === selected;
@@ -162,7 +171,7 @@ export function Frame11RareSpeciesTypeScreen() {
               key={choice.id}
               testID={choice.id}
               accessibilityRole="radio"
-              accessibilityLabel={choice.title}
+              accessibilityLabel={choice.displayTitle ?? tr(choice.title)}
               accessibilityState={{ checked }}
               aria-checked={checked}
               onPress={() => select(choice)}
@@ -181,8 +190,10 @@ export function Frame11RareSpeciesTypeScreen() {
                 )}
               </View>
               <View style={s.copy}>
-                <Text style={s.name}>{choice.title}</Text>
-                <Text style={s.subtitle}>{choice.subtitle}</Text>
+                <Text style={s.name}>{choice.displayTitle ?? tr(choice.title)}</Text>
+                <Text style={s.subtitle}>
+                  {choice === unsure ? tr(choice.subtitle) : choice.subtitle}
+                </Text>
               </View>
               <View style={[s.radio, checked && s.checked]}>
                 {checked && <View style={s.dot} />}
@@ -195,14 +206,14 @@ export function Frame11RareSpeciesTypeScreen() {
             <Image source={require('../../../../assets/figma/mobile/dc501.svg')} style={s.icon} />
           </View>
           <View style={s.copy}>
-            <Text style={s.name}>Identification tip</Text>
-            <Text style={s.subtitle}>Use a photo when identification is uncertain.</Text>
+            <Text style={s.name}>{tr('Identification tip')}</Text>
+            <Text style={s.subtitle}>{tr('Use a photo when identification is uncertain.')}</Text>
           </View>
         </View>
         <Pressable
           testID="255:799"
           accessibilityRole="button"
-          accessibilityLabel="Continue"
+          accessibilityLabel={tr('Continue')}
           disabled={!canContinue}
           accessibilityState={{ disabled: !canContinue }}
           aria-disabled={!canContinue}
@@ -212,7 +223,7 @@ export function Frame11RareSpeciesTypeScreen() {
           }}
           style={[s.next, !canContinue && s.disabled]}
         >
-          <Text style={s.nextLabel}>Continue</Text>
+          <Text style={s.nextLabel}>{tr('Continue')}</Text>
         </Pressable>
       </FlowSection>
     </Frame>

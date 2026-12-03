@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -5,7 +6,7 @@ import { DetailPage } from '../DetailPage';
 import { GuideThumbnail } from '../GuideCatalog';
 import { matchesQuery } from '../communityView';
 import { SmallButton, styles, useLiveData } from '../live';
-import { useGuides, type Entry, type Kind } from '../useGuides';
+import { matchesGuide, useGuides, type Entry, type Kind } from '../useGuides';
 
 const topics = {
   waste: {
@@ -39,13 +40,11 @@ export function Frame20UiKnowledgeHubScreen() {
   const query = c.values.knowledgeQuery || '';
   const searching = Boolean(query.trim());
   const visibleTopics = (Object.keys(topics) as Kind[]).filter((kind) =>
-    matchesQuery(query, topics[kind].title, topics[kind].body),
+    matchesQuery(query, topics[kind].title, tr(topics[kind].title), tr(topics[kind].body)),
   );
   const results =
     searching || showAll
-      ? rows.filter((entry) =>
-          matchesQuery(query, entry.title, entry.categories.join(' '), entry.summary, entry.detail),
-        )
+      ? rows.filter((entry) => matchesGuide(query, entry))
       : rows.filter((entry) => ['green-turtle', 'water-bottle'].includes(entry.slug));
   function browse(kind: Kind, selected?: Entry) {
     Keyboard.dismiss();
@@ -59,7 +58,7 @@ export function Frame20UiKnowledgeHubScreen() {
     c.go(topics[kind].frame);
   }
   return (
-    <DetailPage title="Knowledge">
+    <DetailPage title={tr('Knowledge')}>
       <View style={s.search}>
         <Image
           source={require('../../../../assets/figma/mobile/7e0fa.svg')}
@@ -67,8 +66,8 @@ export function Frame20UiKnowledgeHubScreen() {
           accessible={false}
         />
         <TextInput
-          accessibilityLabel="Search topics and guides"
-          placeholder="Guides, species, eco tips…"
+          accessibilityLabel={tr('Search topics and guides')}
+          placeholder={tr('Guides, species, eco tips…')}
           style={s.input}
           value={query}
           onChangeText={(text) => c.setValue('knowledgeQuery', text)}
@@ -79,11 +78,11 @@ export function Frame20UiKnowledgeHubScreen() {
         {!!query && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Clear search"
+            accessibilityLabel={tr('Clear search')}
             onPress={() => c.setValue('knowledgeQuery', '')}
             style={s.clear}
           >
-            <Text style={s.link}>Clear</Text>
+            <Text style={s.link}>{tr('Clear')}</Text>
           </Pressable>
         )}
       </View>
@@ -96,14 +95,14 @@ export function Frame20UiKnowledgeHubScreen() {
             accessible={false}
           />
           <View style={s.caption}>
-            <Text style={s.heroTitle}>A healthier ocean starts with us.</Text>
+            <Text style={s.heroTitle}>{tr('A healthier ocean starts with us.')}</Text>
           </View>
         </View>
       )}
       {!!visibleTopics.length && (
         <>
           <Text style={styles.heading} accessibilityRole="header">
-            Explore topics
+            {tr('Explore topics')}
           </Text>
           <ScrollView
             horizontal
@@ -114,7 +113,7 @@ export function Frame20UiKnowledgeHubScreen() {
             {visibleTopics.map((kind) => (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={topics[kind].title}
+                accessibilityLabel={tr(topics[kind].title)}
                 key={kind}
                 style={s.topic}
                 onPress={() => browse(kind)}
@@ -127,8 +126,8 @@ export function Frame20UiKnowledgeHubScreen() {
                     style={s.icon}
                   />
                 </View>
-                <Text style={styles.title}>{topics[kind].title}</Text>
-                <Text style={styles.body}>{topics[kind].body}</Text>
+                <Text style={styles.title}>{tr(topics[kind].title)}</Text>
+                <Text style={styles.body}>{tr(topics[kind].body)}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -136,11 +135,11 @@ export function Frame20UiKnowledgeHubScreen() {
       )}
       <View style={s.heading}>
         <Text accessibilityRole="header" style={[styles.heading, s.headingText]}>
-          {searching ? 'Search results' : showAll ? 'All guides' : 'Featured guides'}
+          {searching ? tr('Search results') : showAll ? tr('All guides') : tr('Featured guides')}
         </Text>
         {!searching && (
           <SmallButton
-            label={showAll ? 'Show featured' : 'See all'}
+            label={showAll ? tr('Show featured') : tr('See all')}
             onPress={() => setShowAll(!showAll)}
           />
         )}
@@ -156,7 +155,7 @@ export function Frame20UiKnowledgeHubScreen() {
         >
           <GuideThumbnail slug={entry.slug} compact={false} />
           <View style={s.copy}>
-            <Text style={s.tag}>{entry.categories.join(' · ')}</Text>
+            <Text style={s.tag}>{entry.categories.map((category) => tr(category)).join(' · ')}</Text>
             <Text style={styles.title}>{entry.title}</Text>
             <Text style={styles.body}>{entry.summary}</Text>
           </View>
@@ -169,12 +168,12 @@ export function Frame20UiKnowledgeHubScreen() {
       ))}
       {error ? (
         <>
-          <Text style={styles.body}>The guides could not be loaded.</Text>
-          <SmallButton label="Retry guides" onPress={retry} />
+          <Text style={styles.body}>{tr('The guides could not be loaded.')}</Text>
+          <SmallButton label={tr('Retry guides')} onPress={retry} />
         </>
       ) : (
         !results.length && (
-          <Text style={styles.body}>{loading ? 'Loading guides…' : 'No matching guides.'}</Text>
+          <Text style={styles.body}>{loading ? tr('Loading guides…') : tr('No matching guides.')}</Text>
         )
       )}
     </DetailPage>

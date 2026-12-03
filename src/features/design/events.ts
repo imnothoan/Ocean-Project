@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { recordReference, shareText } from './share';
 import {
   supabase,
@@ -23,7 +24,7 @@ export type Registration = {
   participant_name: string;
   volunteer_role: string;
 };
-const eventDate = (e?: OceanEvent) => (e ? new Date(e.event_date).toLocaleString() : '');
+const eventDate = (e?: OceanEvent) => (e ? new Date(e.event_date).toLocaleString(uiLocale()) : '');
 const draftKeys = [
   'eventName',
   'eventDescription',
@@ -81,7 +82,15 @@ export function events(
   if (id === '564:290') action(c, ['organizerBack'], c.back);
   if (id === '258:735') {
     const closed = !!selected && (!!selected.ended_at || Date.parse(selected.event_date) <= Date.now());
-    b.labels['258:752'] = owner ? 'Manage event' : checked ? 'View certificate' : mine ? 'My registration' : closed ? 'View recap' : 'Register for event';
+    b.labels['258:752'] = owner
+      ? tr('Manage event')
+      : checked
+        ? tr('View certificate')
+        : mine
+          ? tr('My registration')
+          : closed
+            ? tr('View recap')
+            : tr('Register for event');
     action(c, ['258:751', '258:752'], () =>
       open(
         selected,
@@ -90,14 +99,14 @@ export function events(
     );
   }
   if (id === '258:792') {
-    b.labels['258:795'] = selected?.title || 'Select an event';
+    b.labels['258:795'] = selected?.title || tr('Select an event');
     b.labels['258:796'] = eventDate(selected);
-    field(c, '258:800', 'participantName', 'Full name');
-    field(c, '258:803', 'participantEmail', 'Email address', {
+    field(c, '258:800', 'participantName', tr('Full name'));
+    field(c, '258:803', 'participantEmail', tr('Email address'), {
       value: v.participantEmail ?? c.user?.email ?? '',
       keyboardType: 'email-address',
     });
-    field(c, '258:806', 'participantPhone', 'Phone (optional)');
+    field(c, '258:806', 'participantPhone', tr('Phone (optional)'));
     choices(c, 'role', {
       '258:809': 'Collect waste',
       '258:811': 'Sort recyclables',
@@ -136,8 +145,8 @@ export function events(
     );
   }
   if (id === '258:1226') {
-    field(c, '258:1235', 'eventName', 'Event name');
-    field(c, '258:1254', 'eventDescription', 'Goals and activity details…', { multiline: true });
+    field(c, '258:1235', 'eventName', tr('Event name'));
+    field(c, '258:1254', 'eventDescription', tr('Goals and activity details…'), { multiline: true });
     choices(c, 'activityType', {
       '258:1239': 'Cleanup',
       '258:1241': 'Education',
@@ -154,10 +163,10 @@ export function events(
     );
   }
   if (id === '258:1279') {
-    field(c, '258:1288', 'eventPlace', 'Location');
+    field(c, '258:1288', 'eventPlace', tr('Location'));
     field(c, '258:1291', 'eventDate', 'YYYY-MM-DD');
     field(c, '258:1294', 'eventTime', 'HH:mm');
-    field(c, '258:1297', 'duration', 'Duration in minutes', { keyboardType: 'numeric' });
+    field(c, '258:1297', 'duration', tr('Duration in minutes'), { keyboardType: 'numeric' });
     action(c, ['258:1298', '258:1299'], () =>
       c.run(async () => {
         required(v.eventPlace, 'Nhập địa điểm.');
@@ -173,8 +182,8 @@ export function events(
     );
   }
   if (id === '700:264') {
-    field(c, '700:273', 'capacity', 'Maximum participants', { keyboardType: 'numeric' });
-    field(c, '700:301', 'safety', 'Safety notes', { multiline: true });
+    field(c, '700:273', 'capacity', tr('Maximum participants'), { keyboardType: 'numeric' });
+    field(c, '700:301', 'safety', tr('Safety notes'), { multiline: true });
     const bring = (v.bring ?? defaultItems.join('|')).split('|').filter(Boolean);
     for (const [i, node] of ['700:276', '700:279', '700:282'].entries()) {
       const item = defaultItems[i];
@@ -186,8 +195,8 @@ export function events(
         ),
       );
     }
-    field(c, '700:294', 'extraItem', 'Add an item');
-    b.labels['700:285'] = 'Publish event';
+    field(c, '700:294', 'extraItem', tr('Add an item'));
+    b.labels['700:285'] = tr('Publish event');
     action(c, ['700:284', '700:285'], () =>
       c.run(async () => {
         const capacity = Number(v.capacity || 0);
@@ -224,17 +233,17 @@ export function events(
   }
   if (id === '258:1389') {
     Object.assign(b.labels, {
-      '258:1391': selected?.title || 'Your event',
+      '258:1391': selected?.title || tr('Your event'),
       '258:1392': eventDate(selected),
       '258:1394': String(attendees.length),
       '258:1397': String(attendees.filter((r) => r.status === 'approved').length),
       '258:1400': String(attendees.filter((r) => r.status === 'pending').length),
-      '258:1416': 'Show QR or share code',
+      '258:1416': tr('Show QR or share code'),
       '258:1418': selected?.ended_at
-        ? 'Event ended'
+        ? tr('Event ended')
         : v.endConfirm === selected?.id
-          ? 'Confirm end event'
-          : 'End event',
+          ? tr('Confirm end event')
+          : tr('End event'),
     });
     action(c, ['258:1394', '258:1397', '258:1399'], () => c.go('1356:347'));
     action(c, ['258:1415', '258:1416'], () =>
@@ -301,9 +310,9 @@ export function events(
     );
   }
   if (id === '258:1135') {
-    b.labels['258:1137'] = selected?.title || 'Select an event';
+    b.labels['258:1137'] = selected?.title || tr('Select an event');
     b.labels['258:1138'] = eventDate(selected);
-    field(c, '258:1146', 'checkinCode', 'Enter the check-in code');
+    field(c, '258:1146', 'checkinCode', tr('Enter the check-in code'));
     action(c, ['258:1139', '258:1140'], () =>
       c.run(async () => {
         const target = eid();
@@ -322,12 +331,14 @@ export function events(
     const certificate = checked?.id || (v.checkedEvent === v.eventId ? v.attendanceId : '') || '';
     Object.assign(b.labels, {
       '258:1184': selected?.title || '',
-      '258:1185': checked ? new Date(checked.created_at).toLocaleString() : 'Attendance recorded',
-      '258:1460': mine?.participant_name || 'Participant',
+      '258:1185': checked
+        ? new Date(checked.created_at).toLocaleString(uiLocale())
+        : tr('Attendance recorded'),
+      '258:1460': mine?.participant_name || tr('Participant'),
       '258:1462': selected?.title || '',
       '258:1463': eventDate(selected),
-      '258:1467': 'Event organizer',
-      '258:1470': 'View my events',
+      '258:1467': tr('Event organizer'),
+      '258:1470': tr('View my events'),
     });
     recordReference(c, '258:1188', certificate);
     recordReference(c, '258:1468', certificate, 'Certificate ID: ');
@@ -345,7 +356,7 @@ export function events(
   if (id === '258:1500') {
     choices(c, 'enjoyed', { '258:1506': 'Organization', '258:1508': 'Teamwork', '258:1510': 'Impact' });
     choices(c, 'again', { '258:1516': 'Definitely', '258:1518': 'Maybe', '258:1520': 'Next time' });
-    field(c, '258:1513', 'feedback', 'What made this event memorable?', { multiline: true });
+    field(c, '258:1513', 'feedback', tr('What made this event memorable?'), { multiline: true });
     action(c, ['258:1522'], () =>
       c.run(async () => {
         const rating = Number(v.rating);
@@ -357,12 +368,14 @@ export function events(
   }
   if (id === '1356:310') {
     const k = 'recap:' + v.eventId + ':';
-    field(c, '1356:3014', k + 'body', 'Write your recap', { multiline: true });
-    field(c, '1356:3038', k + 'kg', 'Waste collected (kg)', { keyboardType: 'numeric' });
-    field(c, '1356:3041', k + 'recycled', 'Recyclable waste (kg)', { keyboardType: 'numeric' });
-    field(c, 'recap-participants', k + 'people', 'Participants counted', { keyboardType: 'numeric' });
-    field(c, 'recap-area', k + 'area', 'Area restored (m²)', { keyboardType: 'numeric' });
-    b.labels['1356:2958'] = selected?.title || 'Select an event';
+    field(c, '1356:3014', k + 'body', tr('Write your recap'), { multiline: true });
+    field(c, '1356:3038', k + 'kg', tr('Waste collected (kg)'), { keyboardType: 'numeric' });
+    field(c, '1356:3041', k + 'recycled', tr('Recyclable waste (kg)'), { keyboardType: 'numeric' });
+    field(c, 'recap-participants', k + 'people', tr('Participants counted'), {
+      keyboardType: 'numeric',
+    });
+    field(c, 'recap-area', k + 'area', tr('Area restored (m²)'), { keyboardType: 'numeric' });
+    b.labels['1356:2958'] = selected?.title || tr('Select an event');
     b.labels['1356:2959'] = eventDate(selected);
     b.labels['1356:3045'] = selected?.duration_minutes ? String(selected.duration_minutes / 60) : '—';
     b.labels['1356:3016'] = (v[k + 'body'] || '').length + ' / 1000';

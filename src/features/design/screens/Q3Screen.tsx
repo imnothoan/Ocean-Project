@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Frame } from '../components';
@@ -37,11 +38,11 @@ export function Q3Screen() {
     <Frame id="292:3681" width={393} height={852} background="#fff">
       <FlowSection top={65}>
         <View style={s.row}>
-          <SmallButton label="Back" onPress={c.back} />
+          <SmallButton label={tr('Back')} onPress={c.back} />
           <TextInput
-            accessibilityLabel="Search locations or activities"
+            accessibilityLabel={tr('Search locations or activities')}
             testID="292:3688"
-            placeholder="Search locations or activities…"
+            placeholder={tr('Search locations or activities…')}
             returnKeyType="search"
             value={v.mapQuery || ''}
             onChangeText={(q) => c.setValue('mapQuery', q)}
@@ -50,7 +51,7 @@ export function Q3Screen() {
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Search"
+            accessibilityLabel={tr('Search')}
             style={s.icon}
             onPress={() => submit(v.mapQuery || '')}
           >
@@ -61,9 +62,9 @@ export function Q3Screen() {
           </Pressable>
         </View>
         <View style={s.row}>
-          <Text style={[styles.heading, { flex: 1 }]}>Recent searches</Text>
+          <Text style={[styles.heading, { flex: 1 }]}>{tr('Recent searches')}</Text>
           {recent.length > 0 && (
-            <SmallButton label="Clear all" onPress={() => c.setValue('recentSearch', '[]')} />
+            <SmallButton label={tr('Clear all')} onPress={() => c.setValue('recentSearch', '[]')} />
           )}
         </View>
         <View style={styles.actions}>
@@ -71,10 +72,10 @@ export function Q3Screen() {
             <SmallButton key={q} label={q} onPress={() => submit(q)} />
           ))}
         </View>
-        {!recent.length && <Text style={styles.body}>Your recent searches appear here.</Text>}
+        {!recent.length && <Text style={styles.body}>{tr('Your recent searches appear here.')}</Text>}
         {places.length > 0 && (
           <>
-            <Text style={styles.heading}>On the map</Text>
+            <Text style={styles.heading}>{tr('On the map')}</Text>
             <View style={styles.actions}>
               {places.map((q) => (
                 <SmallButton key={q} label={q} onPress={() => submit(q)} />
@@ -82,12 +83,12 @@ export function Q3Screen() {
             </View>
           </>
         )}
-        <Text style={styles.heading}>Browse categories</Text>
+        <Text style={styles.heading}>{tr('Browse categories')}</Text>
         <View style={s.cards}>
           {categories.map(([tag, label, icon]) => (
             <Pressable key={tag} accessibilityRole="button" onPress={() => submit(tag)} style={s.card}>
               <Image source={icon} contentFit="contain" style={{ width: 36, height: 36 }} />
-              <Text style={[styles.body, { flex: 1 }]}>{label}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{tr(label)}</Text>
             </Pressable>
           ))}
         </View>

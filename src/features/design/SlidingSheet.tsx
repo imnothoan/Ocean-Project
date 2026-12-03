@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useReducedMotion } from './useReducedMotion';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -126,7 +127,7 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close without applying"
+            accessibilityLabel={tr('Close without applying')}
             onPress={() => dismiss()}
             style={StyleSheet.absoluteFill}
           />
@@ -158,12 +159,12 @@ export function SlidingSheet({ id, title, edge, onClose, children, footer }: Pro
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={tr('Close')}
               onPress={() => dismiss()}
               hitSlop={4}
               style={s.close}
             >
-              <Text style={s.cross}>×</Text>
+              <Text style={s.cross}>{tr('×')}</Text>
             </Pressable>
           </View>
           <ScrollView

@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import {
@@ -31,7 +32,7 @@ function dayLabel(timestamp: string) {
   if (date.toDateString() === today.toDateString()) return 'Today';
   today.setDate(today.getDate() - 1);
   if (date.toDateString() === today.toDateString()) return 'Yesterday';
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function Conversation({ event }: { event: OceanEvent }) {
@@ -59,7 +60,7 @@ function Conversation({ event }: { event: OceanEvent }) {
         maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 48 }}
         ListEmptyComponent={
           <Text style={s.notice}>
-            {chat.loading ? 'Loading messages…' : chat.error ? '' : 'No messages yet.'}
+            {chat.loading ? tr('Loading messages…') : chat.error ? '' : tr('No messages yet.')}
           </Text>
         }
         ListFooterComponent={
@@ -72,10 +73,10 @@ function Conversation({ event }: { event: OceanEvent }) {
             >
               <Text style={s.link}>
                 {chat.loadingEarlier
-                  ? 'Loading…'
+                  ? tr('Loading…')
                   : chat.historyError
-                    ? 'Retry loading earlier messages'
-                    : 'Earlier messages'}
+                    ? tr('Retry loading earlier messages')
+                    : tr('Earlier messages')}
               </Text>
             </Pressable>
           ) : undefined
@@ -103,7 +104,7 @@ function Conversation({ event }: { event: OceanEvent }) {
                     {item.body}
                   </Text>
                   <Text style={s.time}>
-                    {new Date(item.created_at).toLocaleTimeString(undefined, {
+                    {new Date(item.created_at).toLocaleTimeString(uiLocale(), {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
@@ -116,16 +117,16 @@ function Conversation({ event }: { event: OceanEvent }) {
       />
       {!!chat.error && (
         <Pressable accessibilityRole="button" onPress={chat.refresh} style={s.earlier}>
-          <Text style={s.link}>Could not refresh the conversation. Retry</Text>
+          <Text style={s.link}>{tr('Could not refresh the conversation. Retry')}</Text>
         </Pressable>
       )}
       <View style={s.composer}>
         <TextInput
           testID="event-chat-input"
-          accessibilityLabel="Message"
+          accessibilityLabel={tr('Message')}
           multiline
           maxLength={2000}
-          placeholder="Type a message…"
+          placeholder={tr('Type a message…')}
           placeholderTextColor="#526873"
           value={draft}
           onChangeText={(value) => c.setValue(draftKey, value)}
@@ -133,7 +134,7 @@ function Conversation({ event }: { event: OceanEvent }) {
         />
         <Pressable
           testID="event-chat-send"
-          accessibilityLabel="Send"
+          accessibilityLabel={tr('Send')}
           accessibilityRole="button"
           accessibilityState={{ disabled: !draft.trim() }}
           disabled={!draft.trim()}
@@ -182,7 +183,7 @@ export function EventGroupChatScreen() {
           <Pressable
             testID="258:1098"
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr('Back')}
             onPress={c.back}
             style={s.iconButton}
           >
@@ -190,7 +191,7 @@ export function EventGroupChatScreen() {
           </Pressable>
           <View style={s.heading}>
             <Text accessibilityRole="header" style={s.title}>
-              Group Chat
+              {tr('Group Chat')}
             </Text>
             {event && (
               <Text style={s.subtitle} numberOfLines={2}>
@@ -201,7 +202,7 @@ export function EventGroupChatScreen() {
           {event ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Conversation options"
+              accessibilityLabel={tr('Conversation options')}
               onPress={() => {
                 Keyboard.dismiss();
                 setMenu(true);
@@ -219,15 +220,15 @@ export function EventGroupChatScreen() {
         ) : (
           <Text style={s.notice}>
             {loading
-              ? 'Loading the event…'
-              : 'The conversation is open to the organizer and approved participants.'}
+              ? tr('Loading the event…')
+              : tr('The conversation is open to the organizer and approved participants.')}
           </Text>
         )}
       </View>
       {menu && event && (
         <SlidingSheet
           id="event-chat-menu"
-          title="Conversation options"
+          title={tr('Conversation options')}
           edge="bottom"
           onClose={() => setMenu(false)}
         >
@@ -239,7 +240,7 @@ export function EventGroupChatScreen() {
                 style={s.option}
                 onPress={() => dismiss(() => c.go('258:735'))}
               >
-                <Text style={s.link}>Event details</Text>
+                <Text style={s.link}>{tr('Event details')}</Text>
               </Pressable>
               {member && (
                 <Pressable
@@ -247,7 +248,7 @@ export function EventGroupChatScreen() {
                   style={s.option}
                   onPress={() => dismiss(() => c.go('258:978'))}
                 >
-                  <Text style={s.link}>Participants</Text>
+                  <Text style={s.link}>{tr('Participants')}</Text>
                 </Pressable>
               )}
             </>

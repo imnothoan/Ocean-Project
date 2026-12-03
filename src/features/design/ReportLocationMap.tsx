@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Pressable, Text, View } from 'react-native';
 import { type ReportLocationProps } from './reportLocation';
 
@@ -13,11 +14,11 @@ export default function ReportLocationMap({ location, onLocate }: ReportLocation
       }}
     >
       <Text style={{ color: '#3f596b', textAlign: 'center' }}>
-        {location || 'Enter a place or use your current location.'}
+        {location || tr('Enter a place or use your current location.')}
       </Text>
       {onLocate && (
         <Pressable accessibilityRole="button" onPress={onLocate} style={{ padding: 10 }}>
-          <Text style={{ color: '#0186a8', fontWeight: '600' }}>Use current location</Text>
+          <Text style={{ color: '#0186a8', fontWeight: '600' }}>{tr('Use current location')}</Text>
         </Pressable>
       )}
     </View>

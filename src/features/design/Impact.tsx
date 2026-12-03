@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { coastlineAreas, type CoastlineArea } from './coastlineAreas';
 import { inImpactPeriod, regionalWeighIns, wasteBreakdown, weightText } from './impactMeasurements';
 import { useState } from 'react';
@@ -53,7 +54,7 @@ function CompositionChart({
   let offset = 0;
   const circumference = 2 * Math.PI * 40;
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 100 100" accessibilityLabel="Waste composition">
+    <Svg width="100%" height="100%" viewBox="0 0 100 100" accessibilityLabel={tr('Waste composition')}>
       <Circle cx={50} cy={50} r={40} stroke="#e5ecef" strokeWidth={14} fill="none" />
       {categories.map((item) => {
         if (!item.kg || !sum) return null;
@@ -111,13 +112,13 @@ export function AdminReportMetrics() {
   return (
     <FlowSection top={130}>
       <View style={styles.actions}>
-        <SmallButton label={region || 'All locations'} onPress={() => setPicker('region')} />
-        <SmallButton label={period} onPress={() => setPicker('period')} />
+        <SmallButton label={region || tr('All locations')} onPress={() => setPicker('region')} />
+        <SmallButton label={tr(period)} onPress={() => setPicker('period')} />
       </View>
       {picker && (
         <SlidingSheet
           id="admin-report-filter"
-          title={picker === 'region' ? 'Location' : 'Time period'}
+          title={picker === 'region' ? tr('Location') : tr('Time period')}
           edge="bottom"
           onClose={() => setPicker(undefined)}
         >
@@ -126,7 +127,7 @@ export function AdminReportMetrics() {
               (value) => (
                 <SmallButton
                   key={value}
-                  label={value || 'All locations'}
+                  label={picker === 'period' ? tr(value) : value || tr('All locations')}
                   selected={value === (picker === 'region' ? region : period)}
                   onPress={() =>
                     dismiss(() => (picker === 'region' ? setRegion(value) : setPeriod(value)))
@@ -144,20 +145,20 @@ export function AdminReportMetrics() {
             weights.length ? weightText(total) + ' kg' : '—',
             weights.length ? 'Recorded' : 'No weights yet',
           ],
-          ['Resolved', String(resolved), reports.length + ' reports'],
+          ['Resolved', String(resolved), tr('{length} reports', { length: reports.length })],
           ['Open reports', String(open), 'Needs review'],
         ].map(([title, value, caption]) => (
           <View key={title} style={adminStyles.card}>
-            <Text style={styles.body}>{title}</Text>
+            <Text style={styles.body}>{tr(title)}</Text>
             <Text style={styles.heading}>
               {loading && !weights.length && !reports.length ? '…' : value}
             </Text>
-            <Text style={styles.body}>{caption}</Text>
+            <Text style={styles.body}>{tr(caption)}</Text>
           </View>
         ))}
       </View>
       <Text accessibilityRole="header" style={styles.heading}>
-        Reported locations
+        {tr('Reported locations')}
       </Text>
       {areas.length ? (
         <View style={adminStyles.map}>
@@ -165,11 +166,11 @@ export function AdminReportMetrics() {
         </View>
       ) : (
         <Text style={styles.body}>
-          {loading ? 'Loading reports…' : 'No reports with coordinates in this selection.'}
+          {loading ? tr('Loading reports…') : tr('No reports with coordinates in this selection.')}
         </Text>
       )}
       <Text accessibilityRole="header" style={styles.heading}>
-        Waste composition
+        {tr('Waste composition')}
       </Text>
       {weights.length ? (
         <>
@@ -179,14 +180,14 @@ export function AdminReportMetrics() {
           {categories.map((item) => (
             <View key={item.name} style={adminStyles.legend}>
               <View style={[adminStyles.swatch, { backgroundColor: item.color }]} />
-              <Text style={[styles.body, { flex: 1 }]}>{item.name}</Text>
+              <Text style={[styles.body, { flex: 1 }]}>{tr(item.name)}</Text>
               <Text style={styles.title}>{weightText(item.kg)} kg</Text>
             </View>
           ))}
         </>
       ) : (
         <Text style={styles.body}>
-          {loading ? 'Loading weights…' : 'No weights recorded for this selection.'}
+          {loading ? tr('Loading weights…') : tr('No weights recorded for this selection.')}
         </Text>
       )}
     </FlowSection>
@@ -238,7 +239,7 @@ export function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: s
         ))
       ) : (
         <Text style={[styles.body, { alignSelf: 'center', flex: 1, textAlign: 'center' }]}>
-          No event photos yet.
+          {tr('No event photos yet.')}
         </Text>
       )}
     </View>
@@ -261,24 +262,44 @@ export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: ()
   return (
     <View style={{ gap: 8 }}>
       {filterOpen && (
-        <SlidingSheet id="area-ranking-filter" title="Filter coastlines" edge="bottom" onClose={close}>
-          {(dismiss) => options.map((label) => (
-            <SmallButton key={label} label={label} selected={label === filter}
-              onPress={() => dismiss(() => c.setValue('areaFilter', label))} />
-          ))}
+        <SlidingSheet
+          id="area-ranking-filter"
+          title={tr('Filter coastlines')}
+          edge="bottom"
+          onClose={close}
+        >
+          {(dismiss) =>
+            options.map((label) => (
+              <SmallButton
+                key={label}
+                label={tr(label)}
+                selected={label === filter}
+                onPress={() => dismiss(() => c.setValue('areaFilter', label))}
+              />
+            ))
+          }
         </SlidingSheet>
       )}
-      <Text accessibilityRole="header" style={styles.heading}>{filter === 'All locations' ? 'Coastlines' : filter}</Text>
+      <Text accessibilityRole="header" style={styles.heading}>
+        {filter === 'All locations' ? tr('Coastlines') : tr(filter)}
+      </Text>
       {areas.map((a) => (
         <ListRow
           key={a.location}
           title={a.location}
-          description={[a.reports+' visible reports',a.events+' events',a.measured ? weightText(a.kg)+' kg recorded' : '',a.references.length ? 'Research site' : ''].filter(Boolean).join(' · ')}
+          description={[
+            tr('{count} visible reports', { count: a.reports }),
+            tr('{count} events', { count: a.events }),
+            a.measured ? tr('{value} kg recorded', { value: weightText(a.kg) }) : '',
+            a.references.length ? tr('Research site') : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           onPress={() => pick(a.location)}
         />
       ))}
       {!areas.length && (
-        <Text style={styles.body}>{loading ? 'Loading locations…' : 'No locations match.'}</Text>
+        <Text style={styles.body}>{loading ? tr('Loading locations…') : tr('No locations match.')}</Text>
       )}
     </View>
   );
@@ -286,39 +307,46 @@ export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: ()
 export function AdminOverview() {
   const { c, data } = useLiveData();
   const pending = data.reports.filter((r) => r.status === 'submitted' || r.status === 'reviewing');
-  const today = new Date().toLocaleDateString();
+  const today = new Date().toLocaleDateString(uiLocale());
   const t = totals(data);
   return (
     <FlowSection top={140}>
       <ListRow
-        title="New reports today"
+        title={tr('New reports today')}
         description={String(
-          data.reports.filter((r) => new Date(r.created_at).toLocaleDateString() === today).length,
+          data.reports.filter((r) => new Date(r.created_at).toLocaleDateString(uiLocale()) === today)
+            .length,
         )}
       />
       <ListRow
-        title="Awaiting review"
-        description={pending.length + ' reports'}
+        title={tr('Awaiting review')}
+        description={tr('{length} reports', { length: pending.length })}
         onPress={() => c.go('292:4022')}
       />
       <ListRow
-        title="Volunteer applications"
-        description={data.applications.filter((a) => a.status === 'pending').length + ' pending'}
+        title={tr('Volunteer applications')}
+        description={tr('{length} pending', {
+          length: data.applications.filter((a) => a.status === 'pending').length,
+        })}
         onPress={() => c.go('605:523')}
       />
       <ListRow
-        title="Active cleanup events"
-        description={
-          data.events.filter((e) => !e.ended_at && Date.parse(e.event_date) >= Date.now()).length +
-          ' upcoming'
-        }
+        title={tr('Active cleanup events')}
+        description={tr('{length} upcoming', {
+          length: data.events.filter((e) => !e.ended_at && Date.parse(e.event_date) >= Date.now())
+            .length,
+        })}
       />
       <ListRow
-        title="Waste collected"
-        description={data.metrics.length ? weightText(t.total) + ' kg recorded' : 'No weight recorded'}
+        title={tr('Waste collected')}
+        description={
+          data.metrics.length
+            ? tr('{value} kg recorded', { value: weightText(t.total) })
+            : tr('No weight recorded')
+        }
         onPress={() => c.go('292:4198')}
       />
-      <Text style={styles.heading}>Recent activity</Text>
+      <Text style={styles.heading}>{tr('Recent activity')}</Text>
       {data.reports.slice(0, 4).map((r) => (
         <ListRow
           key={r.id}
@@ -338,13 +366,13 @@ export function AdminFinance() {
   return (
     <FlowSection top={146}>
       <ListRow
-        title="Campaigns"
-        description="Public financial totals have not been published."
+        title={tr('Campaigns')}
+        description={tr('Public financial totals have not been published.')}
         onPress={() => c.go('1581:1359')}
       />
       <ListRow
-        title="My contribution history"
-        description="Pledges and confirmed contributions for your account."
+        title={tr('My contribution history')}
+        description={tr('Pledges and confirmed contributions for your account.')}
         onPress={() => c.go('1581:1920')}
       />
     </FlowSection>
@@ -356,11 +384,11 @@ export function impactBindings(c: Controller, data: ProjectData) {
   if (id === '311:488') {
     const areas = coastlineAreas(data);
     Object.assign(b.labels, {
-      '311:4347': 'Coastlines',
+      '311:4347': tr('Coastlines'),
       '311:4348': String(areas.length),
       '311:4353': data.metrics.length ? weightText(total.total) + ' kg' : '—',
       '311:4358': String(data.events.length),
-      '311:501': 'Latest activities',
+      '311:501': tr('Latest activities'),
     });
     b.replacements['311:4374'] = <AreaMap />;
     for (const n of [
@@ -377,7 +405,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
       '311:4496',
     ])
       b.hidden.add(n);
-    b.labels['311:556'] = 'Coastlines';
+    b.labels['311:556'] = tr('Coastlines');
     action(c, ['networkTrends'], () => c.go('311:716'));
     action(c, ['311:4350','311:4351','311:4352','311:4353'], () => { c.setValue('impactArea',''); c.go('311:771'); });
     action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
@@ -390,34 +418,38 @@ export function impactBindings(c: Controller, data: ProjectData) {
     const verified = wildlife.filter((r) => r.status === 'resolved').length;
     const level = levelFor(data.points + data.claims.reduce((s, r) => s + r.cost, 0));
     Object.assign(b.labels, {
-      '311:1300': 'Wildlife reports',
+      '311:1300': tr('Wildlife reports'),
       '311:1301': String(wildlife.length),
-      '335:5886': 'Verified wildlife reports',
+      '335:5886': tr('Verified wildlife reports'),
       '335:5887': String(verified),
-      '311:1308': 'Wildlife reporting',
+      '311:1308': tr('Wildlife reporting'),
       '335:5794': '—',
       '335:5800': String(verified),
-      '335:5799': 'Verified sightings',
+      '335:5799': tr('Verified sightings'),
       '335:5804': '—',
       '335:5809': '—',
-      '311:1319': level.name,
-      '311:1320': 'Earned from recorded activities',
-      '323:5784': 'Level ' + level.number,
-      '323:5786': data.points + ' pts',
+      '311:1319': tr(level.name),
+      '311:1320': tr('Earned from recorded activities'),
+      '323:5784': tr('Level {number}', { number: level.number }),
+      '323:5786': tr('{points} pts', { points: data.points }),
     });
   }
   if (id === '722:6967') {
-    b.labels['722:7083'] = data.profile.display_name || 'Moderator';
-    b.labels['722:7085'] = 'Administrator';
-    for (const [node, status] of [['727:455', 'pending'], ['727:460', 'approved'], ['727:475', 'all']]) {
+    b.labels['722:7083'] = data.profile.display_name || tr('Moderator');
+    b.labels['722:7085'] = tr('Administrator');
+    for (const [node, status] of [
+      ['727:455', 'pending'],
+      ['727:460', 'approved'],
+      ['727:475', 'all'],
+    ]) {
       action(c, [node], () => {
         c.setValue('applicationStatus', status);
         c.setValue('applicationSearch', '');
         c.go('605:523');
       });
     }
-    b.labels['727:465'] = 'Community profiles';
-    b.labels['727:475'] = 'Application history';
+    b.labels['727:465'] = tr('Community profiles');
+    b.labels['727:475'] = tr('Application history');
   }
 
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
 
@@ -32,13 +33,13 @@ function Chip({
     <Pressable
       testID={id}
       accessibilityRole={role}
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
       onPress={choose}
       style={[s.chip, selected && s.on]}
     >
-      <Text style={[s.label, selected && s.white]}>{label}</Text>
+      <Text style={[s.label, selected && s.white]}>{tr(label)}</Text>
     </Pressable>
   );
 }
@@ -50,13 +51,13 @@ export function ProfileInterests() {
     .filter(Boolean);
   return (
     <FlowSection top={633}>
-      <Text style={s.heading}>Interests</Text>
+      <Text style={s.heading}>{tr('Interests')}</Text>
       <View style={s.wrap}>
         {interests.map(([id, label]) => (
           <Chip
             key={id}
             id={id}
-            label={label}
+            label={tr(label)}
             role="checkbox"
             selected={selected.includes(label)}
             choose={() =>
@@ -77,7 +78,7 @@ export function ProfileInterests() {
         onPress={c.binding.actions['666:4411']}
         style={s.save}
       >
-        <Text style={[s.heading, s.white]}>Save changes</Text>
+        <Text style={[s.heading, s.white]}>{tr('Save changes')}</Text>
       </Pressable>
     </FlowSection>
   );
@@ -86,12 +87,12 @@ export function ProfileInterests() {
 export function PostTopics() {
   const { c } = useLiveData();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Post topic" style={s.wrap}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={tr('Post topic')} style={s.wrap}>
       {topics.map(([id, label]) => (
         <Chip
           key={id}
           id={id}
-          label={label}
+          label={tr(label)}
           role="radio"
           selected={(c.values.topic || 'Beach cleanup') === label}
           choose={() => c.setValue('topic', label)}

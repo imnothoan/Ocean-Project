@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useDesignTypeface } from './DesignFonts';
 import React, { createContext, isValidElement, useContext } from 'react';
 import {
@@ -54,6 +55,7 @@ const Geometry = createContext({
   fontScale: 1,
   inputs: {} as Record<string, Box>,
   texts: {} as Record<string, Box>,
+  centered: new Set<string>(),
   buttons: {} as Record<string, Box>,
   logo: false,
 });
@@ -115,7 +117,7 @@ export function Artwork({
     <Pressable
       testID={node}
       accessibilityRole="button"
-      accessibilityLabel={binding.labels?.[node] || 'Open'}
+      accessibilityLabel={binding.labels?.[node] || tr('Open')}
       onPress={action}
       style={[style, { borderRadius: radius * scale, overflow: 'hidden' }]}
     >
@@ -172,7 +174,7 @@ export function Surface({
     <Pressable
       testID={node}
       accessibilityRole="button"
-      accessibilityLabel={binding.labels?.[node] || 'Select'}
+      accessibilityLabel={binding.labels?.[node] || tr('Select')}
       onPress={action}
       style={surface}
     />
@@ -194,7 +196,7 @@ export function Copy({
   lines?: number;
 }) {
   const binding = useContext(Interaction);
-  const { scale, fontScale, inputs, texts, buttons, logo } = useContext(Geometry);
+  const { scale, fontScale, inputs, texts, centered, buttons, logo } = useContext(Geometry);
   const typeface = useDesignTypeface(typeStyle.fontFamily);
   const font = typeStyle.fontSize || 14;
   const originalLine = typeStyle.lineHeight || font * 1.2;
@@ -203,7 +205,7 @@ export function Copy({
   const { size, line } = logo
     ? { size: font * scale, line: Math.ceil(originalLine * scale) }
     : phoneTextMetrics(font, originalLine, scale, fontScale, !!field);
-  const label = binding.labels?.[node] ?? text;
+  const label = binding.labels?.[node] ?? tr(text);
   const authoredLines = Math.max(Math.round(box[3] / originalLine), label.split(/\r\n|\r|\n/).length);
   const lineCount = lines ?? Math.max(1, authoredLines, Math.floor((slot[3] * scale + 1) / line));
   const position = usePlacement([slot[0], slot[1], slot[2], Math.max(slot[3], lineCount * line / scale)]);
@@ -215,6 +217,7 @@ export function Copy({
   const style: TextStyle = {
     ...typeStyle,
     ...typeface,
+    textAlign: centered.has(node) ? 'center' : typeStyle.textAlign,
     fontSize: size,
     lineHeight: line,
     letterSpacing: (typeStyle.letterSpacing || 0) * scale,
@@ -225,10 +228,10 @@ export function Copy({
     return (
       <TextInput
         testID={node}
-        accessibilityLabel={field.placeholder || text}
+        accessibilityLabel={tr(field.placeholder || text)}
         value={field.value}
         onChangeText={field.update}
-        placeholder={field.placeholder ?? text}
+        placeholder={tr(field.placeholder ?? text)}
         placeholderTextColor={typeStyle.color}
         onSubmitEditing={field.onSubmit}
         returnKeyType={field.onSubmit ? 'go' : field.multiline ? 'default' : 'done'}
@@ -297,7 +300,7 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
     <Pressable
       testID={node}
       accessibilityRole="button"
-      accessibilityLabel={binding.labels?.[node] || label}
+      accessibilityLabel={binding.labels?.[node] || tr(label)}
       hitSlop={{
         left: Math.min(7, Math.max(0, (44 - style.width) / 2)),
         right: Math.min(7, Math.max(0, (44 - style.width) / 2)),
@@ -453,10 +456,10 @@ export function Frame({
       continue;
     }
     actions[node] = actions[control.node] || (() => navigate(control.target!, control.node));
-    labels[node] = labels[control.node] || control.text || 'Open';
+    labels[node] = labels[control.node] || tr(control.text || 'Open');
   }
   for (const { plate, copy } of geometry.sharedActions) {
-    labels[plate] ??= labels[copy.node] || copy.text || 'Select';
+    labels[plate] ??= labels[copy.node] || tr(copy.text || 'Select');
     delete actions[copy.node];
   }
   // Figma can use the same node for a painted layer and its prototype hotspot.
@@ -469,7 +472,13 @@ export function Frame({
     }
   }
   const logo = id.startsWith('949:');
-  const texts = logo ? {} : textSlots(layers, width, binding.labels ?? {});
+  const displayed = { ...binding.labels };
+  for (const layer of layers) {
+    if (layer.role === 'copy' && layer.text && displayed[layer.node] === undefined)
+      displayed[layer.node] = tr(layer.text);
+  }
+  const centered = new Set<string>();
+  const texts = logo ? {} : textSlots(layers, width, displayed, centered);
   const offset = logo ? 0 : 59;
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
@@ -498,7 +507,16 @@ export function Frame({
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
           <Geometry.Provider
-            value={{ scale, fontScale: window.fontScale, offset, inputs: geometry.inputs, texts, buttons, logo }}
+            value={{
+              scale,
+              fontScale: window.fontScale,
+              offset,
+              inputs: geometry.inputs,
+              texts,
+              centered,
+              buttons,
+              logo,
+            }}
           >
             {content}
           </Geometry.Provider>

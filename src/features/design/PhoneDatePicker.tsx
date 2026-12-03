@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -57,12 +58,16 @@ export function PhoneDatePicker({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={'Choose ' + label.toLowerCase()}
+        accessibilityLabel={tr('Choose {value}', { value: label.toLowerCase() })}
         onPress={open}
         accessibilityValue={displayValue ? {text:value} : undefined}
         style={[s.trigger, displayValue && s.valueTrigger]}
       >
-        {displayValue && <Text style={s.valueText}>{mode === 'date' ? (parseLocalDate(value)?.toLocaleDateString() || value) : value}</Text>}
+        {displayValue && (
+          <Text style={s.valueText}>
+            {mode === 'date' ? parseLocalDate(value)?.toLocaleDateString(uiLocale()) || value : value}
+          </Text>
+        )}
         {mode === 'date' ? (
           <Image
             source={require('../../../assets/figma/mobile/b3cc9.svg')}
@@ -71,7 +76,7 @@ export function PhoneDatePicker({
             accessible={false}
           />
         ) : (
-          !displayValue && <Text style={s.action}>Time</Text>
+          !displayValue && <Text style={s.action}>{tr('Time')}</Text>
         )}
       </Pressable>
       {Platform.OS === 'android'
@@ -81,7 +86,7 @@ export function PhoneDatePicker({
               <View style={s.scrim}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Dismiss picker"
+                  accessibilityLabel={tr('Dismiss picker')}
                   onPress={() => setDraft(null)}
                   style={StyleSheet.absoluteFill}
                 />
@@ -97,14 +102,14 @@ export function PhoneDatePicker({
                       onPress={() => setDraft(null)}
                       style={s.secondary}
                     >
-                      <Text style={s.action}>Cancel</Text>
+                      <Text style={s.action}>{tr('Cancel')}</Text>
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => confirm(draft)}
                       style={s.primary}
                     >
-                      <Text style={s.white}>Use {mode}</Text>
+                      <Text style={s.white}>{tr('Use {mode}', { mode: tr(mode) })}</Text>
                     </Pressable>
                   </View>
                 </View>

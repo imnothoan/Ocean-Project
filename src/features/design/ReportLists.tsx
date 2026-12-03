@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
@@ -35,25 +36,33 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
   };
   return (
     <FlowSection top={moderation ? 235 : 265}>
-      {moderation && <Text style={styles.body}>{rows.length} reports awaiting review</Text>}
+      {moderation && (
+        <Text style={styles.body}>
+          {tr('{length} reports awaiting review', { length: rows.length })}
+        </Text>
+      )}
       {rows.map((r) => (
         <ListRow
           key={r.id}
           title={r.title}
-          description={[r.location, new Date(r.created_at).toLocaleDateString(), r.status].join(' · ')}
+          description={[
+            r.location,
+            new Date(r.created_at).toLocaleDateString(uiLocale()),
+            tr(r.status),
+          ].join(' · ')}
           onPress={() => open(r)}
         />
       ))}
       {!rows.length && (
         <Text style={styles.body}>
           {loading
-            ? 'Loading reports…'
+            ? tr('Loading reports…')
             : moderation
-              ? 'No pending reports.'
-              : 'No reports match this filter.'}
+              ? tr('No pending reports.')
+              : tr('No reports match this filter.')}
         </Text>
       )}
-      {!moderation && <SmallButton label="Create new report" onPress={() => c.go('230:1093')} />}
+      {!moderation && <SmallButton label={tr('Create new report')} onPress={() => c.go('230:1093')} />}
     </FlowSection>
   );
 }
@@ -64,7 +73,7 @@ export function ReportTimeline() {
   if (!report)
     return (
       <FlowSection top={280}>
-        <Text style={styles.body}>{loading ? 'Loading report…' : 'Report unavailable.'}</Text>
+        <Text style={styles.body}>{loading ? tr('Loading report…') : tr('Report unavailable.')}</Text>
       </FlowSection>
     );
   const history = (report.report_status_history || [])
@@ -72,32 +81,32 @@ export function ReportTimeline() {
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
   return (
     <FlowSection top={315}>
-      <Text style={styles.heading}>Status history</Text>
+      <Text style={styles.heading}>{tr('Status history')}</Text>
       {history.map((step, i) => (
         <ListRow
           key={step.created_at + step.status + i}
-          title={step.status}
-          description={new Date(step.created_at).toLocaleString() + ' · ' + step.note}
+          title={tr(step.status)}
+          description={new Date(step.created_at).toLocaleString(uiLocale()) + ' · ' + step.note}
         />
       ))}
       <View style={styles.actions}>
         {report.owner_id === c.user?.id && (
           <>
             {report.status === 'submitted' && (
-              <SmallButton label="Edit report" onPress={() => c.go('1253:343')} />
+              <SmallButton label={tr('Edit report')} onPress={() => c.go('1253:343')} />
             )}
-            <SmallButton label="Add follow-up evidence" onPress={() => c.go('1253:427')} />
+            <SmallButton label={tr('Add follow-up evidence')} onPress={() => c.go('1253:427')} />
           </>
         )}
         {report.status === 'resolved' && (
-          <SmallButton label="View impact" onPress={() => c.go('1253:517')} />
+          <SmallButton label={tr('View impact')} onPress={() => c.go('1253:517')} />
         )}
       </View>
       {(report.report_followups || []).map((f, i) => (
         <ListRow
           key={f.created_at + i}
-          title={f.note || 'Photo update'}
-          description={new Date(f.created_at).toLocaleString()}
+          title={f.note || tr('Photo update')}
+          description={new Date(f.created_at).toLocaleString(uiLocale())}
         >
           {!!f.evidence_path && (
             <View style={{ height: 140 }}>
@@ -122,9 +131,12 @@ export function ReportInbox() {
       {rows.map((n) => (
         <ListRow
           key={n.id}
-          title={(n.report_id && titles.get(n.report_id)) || n.title}
+          title={(n.report_id && titles.get(n.report_id)) || tr(n.title)}
           description={
-            n.body + ' · ' + new Date(n.created_at).toLocaleDateString() + (n.read_at ? '' : ' · Unread')
+            n.body +
+            ' · ' +
+            new Date(n.created_at).toLocaleDateString(uiLocale()) +
+            (n.read_at ? '' : ' · Unread')
           }
           onPress={() =>
             c.run(async () => {
@@ -142,7 +154,7 @@ export function ReportInbox() {
       ))}
       {!rows.length && (
         <Text style={styles.body}>
-          {loading ? 'Loading notifications…' : 'No notifications in this view.'}
+          {loading ? tr('Loading notifications…') : tr('No notifications in this view.')}
         </Text>
       )}
     </FlowSection>

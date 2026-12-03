@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -27,7 +28,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
       result(
         await supabase.rpc('review_report', {
           target: report.id,
-          expected_status: report.status,
+          expected_status: tr(report.status),
           next_status: reject ? 'rejected' : resolve ? 'resolved' : 'reviewing',
           reason: reject ? reason : '',
         }),
@@ -45,7 +46,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
       footer={(dismiss) => (
         <View style={s.actions}>
           <Pressable accessibilityRole="button" onPress={() => dismiss()} style={[s.button, s.cancel]}>
-            <Text style={s.label}>Cancel</Text>
+            <Text style={s.label}>{tr('Cancel')}</Text>
           </Pressable>
           {pending && (
             <Pressable
@@ -57,7 +58,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
               style={[s.button, reject ? s.reject : s.approve, !canSave && s.disabled]}
             >
               <Text style={[s.label, s.light]}>
-                {reject ? 'Reject report' : resolve ? 'Resolve report' : 'Confirm'}
+                {reject ? tr('Reject report') : resolve ? tr('Resolve report') : tr('Confirm')}
               </Text>
             </Pressable>
           )}
@@ -76,10 +77,10 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
                 <>
                   <Text style={styles.body}>
                     {reject
-                      ? 'Choose the reason the reporter will receive.'
+                      ? tr('Choose the reason the reporter will receive.')
                       : resolve
-                        ? 'Mark the issue as resolved and notify the reporter.'
-                        : 'Move this report into review and notify the reporter.'}
+                        ? tr('Mark the issue as resolved and notify the reporter.')
+                        : tr('Move this report into review and notify the reporter.')}
                   </Text>
                   {reject &&
                     reasons.map((option) => {
@@ -89,23 +90,27 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
                           key={option.label}
                           accessibilityRole="radio"
                           aria-checked={checked}
-                          accessibilityLabel={option.label}
+                          accessibilityLabel={tr(option.label)}
                           onPress={() => setReason(option.label)}
                           style={[s.reason, checked && s.picked]}
                         >
                           <Image source={option.icon} style={s.icon} />
-                          <Text style={styles.title}>{option.label}</Text>
+                          <Text style={styles.title}>{tr(option.label)}</Text>
                         </Pressable>
                       );
                     })}
                 </>
               ) : (
-                <Text style={styles.body}>This report has already been {report.status}.</Text>
+                <Text style={styles.body}>
+                  {tr('This report has already been {status}.', { status: tr(report.status) })}
+                </Text>
               )}
             </>
           ) : (
             <Text style={styles.body}>
-              {loading ? 'Loading report…' : 'Choose a report from the review queue to make a decision.'}
+              {loading
+                ? tr('Loading report…')
+                : tr('Choose a report from the review queue to make a decision.')}
             </Text>
           )}
         </View>

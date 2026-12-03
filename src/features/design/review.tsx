@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import * as Clipboard from 'expo-clipboard';
 import { formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { observationLabel } from './observationDate';
@@ -15,7 +16,7 @@ export function review(c: Controller, rows: OceanReport[]) {
     else b.hidden.add(node);
   }
   if (id === '292:4022') {
-    field(c, '292:4025', 'modSearch', 'Search title, ID, or area');
+    field(c, '292:4025', 'modSearch', tr('Search title, ID, or area'));
     choices(c, 'modSeverity', { '292:4029': 'All', '292:4030': 'Urgent', '292:4031': 'Moderate' });
   }
   if (id === '562:828' || id === '692:816') {
@@ -31,7 +32,9 @@ export function review(c: Controller, rows: OceanReport[]) {
     const hero = admin ? '692:895' : '562:863';
     if (!evidence.length)
       b.replacements[hero] = (
-        <Text style={{ color: '#3f596b', alignSelf: 'center', marginTop: 24 }}>No photo evidence</Text>
+        <Text style={{ color: '#3f596b', alignSelf: 'center', marginTop: 24 }}>
+          {tr('No photo evidence')}
+        </Text>
       );
     else photo(hero, evidence[index]);
     thumbs.forEach((n, i) => {
@@ -46,30 +49,30 @@ export function review(c: Controller, rows: OceanReport[]) {
       const point = parseReportCoordinates(report?.location || '');
       const coordinates = point ? formatCoordinates(point) : '';
       Object.assign(b.labels, {
-        '692:839': report?.title || 'Select a report',
+        '692:839': report?.title || tr('Select a report'),
         '692:837': '',
         '692:840': report?.location || '',
         '692:846': report?.title || '',
         '692:851': report?.category || '',
         '692:852': report?.status || '',
         '692:855': report?.id || '',
-        '692:860': coordinates || 'No coordinates recorded',
+        '692:860': coordinates || tr('No coordinates recorded'),
         '692:861': '',
-        '692:867': v.copiedLocation === coordinates && coordinates ? 'Copied' : 'Copy',
-        '692:871': 'Field note',
+        '692:867': v.copiedLocation === coordinates && coordinates ? tr('Copied') : tr('Copy'),
+        '692:871': tr('Field note'),
         '692:872': report?.details?.severity || '',
         '692:873': report?.details?.observation || report?.title || '',
-        '692:878': evidence.length + ' photos',
-        '692:881': 'Submission details',
-        '692:883': 'Observed at',
+        '692:878': tr('{length} photos', { length: evidence.length }),
+        '692:881': tr('Submission details'),
+        '692:883': tr('Observed at'),
         '692:884': observationLabel(report?.details?.observedAt) || '—',
         '692:886': '—',
         '692:889': '—',
-        '692:898': report ? new Date(report.created_at).toLocaleString() : '',
-        '692:821': 'Reporter updates',
-        '692:822': 'Latest follow-up',
-        '692:825': 'Visible to reporter and reviewers',
-        '692:829': report?.report_followups?.[0]?.note || 'No follow-up yet.',
+        '692:898': report ? new Date(report.created_at).toLocaleString(uiLocale()) : '',
+        '692:821': tr('Reporter updates'),
+        '692:822': tr('Latest follow-up'),
+        '692:825': tr('Visible to reporter and reviewers'),
+        '692:829': report?.report_followups?.[0]?.note || tr('No follow-up yet.'),
       });
       b.replacements['692:833'] = <ReportLocationMap location={report?.location || ''} />;
       for (const n of ['692:835', '692:836', '692:862']) b.hidden.add(n);
@@ -88,11 +91,11 @@ export function review(c: Controller, rows: OceanReport[]) {
         '562:839':
           report?.details?.observation ||
           report?.title ||
-          'Select a report from the map or report history.',
-        '562:842': report?.title || 'Report details',
+          tr('Select a report from the map or report history.'),
+        '562:842': report?.title || tr('Report details'),
         '562:845': report?.details?.severity || '—',
         '562:848': report?.status || '',
-        '562:849': report ? new Date(report.created_at).toLocaleDateString() : '',
+        '562:849': report ? new Date(report.created_at).toLocaleDateString(uiLocale()) : '',
       });
       action(c, ['562:831', '562:832'], () => {
         c.setValue('eventPlace', report?.location || '');
@@ -107,7 +110,9 @@ export function review(c: Controller, rows: OceanReport[]) {
     ['1253:422', '1253:423', '1253:425'].forEach((n, i) =>
       photo(n, report?.report_evidence?.[i]?.storage_path),
     );
-    b.labels['1253:375'] = 'ATTACHED PHOTOS (' + (report?.report_evidence?.length || 0) + ')';
+    b.labels['1253:375'] = tr('ATTACHED PHOTOS ({value})', {
+      value: report?.report_evidence?.length || 0,
+    });
     action(c, ['1253:383'], () => c.go('1253:427'));
   }
   if (id === '1253:427') {

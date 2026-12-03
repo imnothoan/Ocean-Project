@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
 import {
@@ -34,27 +35,27 @@ export function VolunteerForm() {
   const checked = c.values['application:consent'] === 'yes';
   const motivation = c.binding.fields['1335:4387'];
   return (
-    <DetailPage title="Volunteer Application">
+    <DetailPage title={tr('Volunteer Application')}>
       <View style={s.form}>
         {fields.map(([id, label, keyboardType, autoComplete], index) => {
           const field = c.binding.fields[id];
           const next = () => inputs.current[fields[index + 1]?.[0] ?? 'reason']?.focus();
           return (
             <View key={id} style={s.field}>
-              <Text style={s.label}>{label}</Text>
+              <Text style={s.label}>{tr(label)}</Text>
               <View style={[s.inputBox, focused === id && s.focused]}>
                 <TextInput
                   ref={(input) => {
                     inputs.current[id] = input;
                   }}
                   testID={id}
-                  accessibilityLabel={label}
+                  accessibilityLabel={tr(label)}
                   returnKeyType="next"
                   submitBehavior="submit"
                   onSubmitEditing={next}
                   value={field.value}
                   onChangeText={field.update}
-                  placeholder={field.placeholder}
+                  placeholder={field.placeholder && tr(field.placeholder)}
                   placeholderTextColor="#73787d"
                   onFocus={() => setFocused(id)}
                   onBlur={() => setFocused('')}
@@ -66,7 +67,7 @@ export function VolunteerForm() {
                 />
                 {id === '1335:4370' && (
                   <PhoneDatePicker
-                    label={label}
+                    label={tr(label)}
                     value={field.value}
                     onChange={field.update}
                     maximumDate={latestVolunteerBirthday()}
@@ -75,12 +76,12 @@ export function VolunteerForm() {
                 {keyboardType === 'phone-pad' && (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Next field"
+                    accessibilityLabel={tr('Next field')}
                     testID="volunteer-next-field"
                     style={s.keyAction}
                     onPress={next}
                   >
-                    <Text style={s.keyText}>Next</Text>
+                    <Text style={s.keyText}>{tr('Next')}</Text>
                   </Pressable>
                 )}
               </View>
@@ -88,7 +89,7 @@ export function VolunteerForm() {
           );
         })}
         <View style={s.field}>
-          <Text style={s.label}>Weekly time commitment</Text>
+          <Text style={s.label}>{tr('Weekly time commitment')}</Text>
           <View style={s.segments}>
             {hours.map(([id, value]) => {
               const selected = c.values['application:hours'] === value;
@@ -102,22 +103,22 @@ export function VolunteerForm() {
                   onPress={c.binding.actions[id]}
                   style={[s.segment, selected && s.selectedSegment]}
                 >
-                  <Text style={[s.segmentText, selected && s.selectedText]}>{value}</Text>
+                  <Text style={[s.segmentText, selected && s.selectedText]}>{tr(value)}</Text>
                 </Pressable>
               );
             })}
           </View>
         </View>
         <View style={s.field}>
-          <Text style={s.label}>Why do you want to volunteer?</Text>
+          <Text style={s.label}>{tr('Why do you want to volunteer?')}</Text>
           <View style={[s.inputBox, s.notes, focused === 'reason' && s.focused]}>
             <TextInput
               ref={(input) => {
                 inputs.current.reason = input;
               }}
               testID="1335:4387"
-              accessibilityLabel="Why do you want to volunteer?"
-              placeholder="Share your motivation…"
+              accessibilityLabel={tr('Why do you want to volunteer?')}
+              placeholder={tr('Share your motivation…')}
               placeholderTextColor="#73787d"
               value={motivation.value}
               onChangeText={motivation.update}
@@ -131,7 +132,7 @@ export function VolunteerForm() {
               <Text style={s.counter}>{motivation.value.length}/300</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Finish motivation"
+                accessibilityLabel={tr('Finish motivation')}
                 testID="volunteer-finish-motivation"
                 onPress={() => {
                   inputs.current.reason?.blur();
@@ -139,7 +140,7 @@ export function VolunteerForm() {
                 }}
                 style={s.keyAction}
               >
-                <Text style={s.keyText}>Done</Text>
+                <Text style={s.keyText}>{tr('Done')}</Text>
               </Pressable>
             </View>
           </View>
@@ -162,7 +163,7 @@ export function VolunteerForm() {
             <View style={[s.check, s.unchecked]} />
           )}
           <Text style={s.terms}>
-            I confirm the information provided is accurate and agree to the volunteer terms.
+            {tr('I confirm the information provided is accurate and agree to the volunteer terms.')}
           </Text>
         </Pressable>
         <Pressable
@@ -171,7 +172,7 @@ export function VolunteerForm() {
           style={s.submit}
           onPress={c.binding.actions['1335:4403']}
         >
-          <Text style={s.buttonText}>Submit Application</Text>
+          <Text style={s.buttonText}>{tr('Submit Application')}</Text>
         </Pressable>
       </View>
     </DetailPage>

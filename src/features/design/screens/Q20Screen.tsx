@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -56,12 +57,12 @@ export function Q20Screen() {
       <Pressable
         testID={id}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         onPress={onPress}
         style={[s.tool, highlight && s.highlight]}
       >
         {art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
-        <Text style={s.toolText}>{label}</Text>
+        <Text style={s.toolText}>{tr(label)}</Text>
       </Pressable>
     );
   }
@@ -74,7 +75,7 @@ export function Q20Screen() {
         <Pressable
           testID="1378:689"
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
+          accessibilityLabel={tr('Notifications')}
           onPress={() => c.go('230:2075')}
           style={s.circle}
         >
@@ -85,7 +86,7 @@ export function Q20Screen() {
         <Pressable
           testID="403:2823"
           accessibilityRole="button"
-          accessibilityLabel="Search map"
+          accessibilityLabel={tr('Search map')}
           style={s.search}
           onPress={() => {
             c.setValue('mapQuery', v.mapSearch || '');
@@ -94,10 +95,10 @@ export function Q20Screen() {
         >
           <Image source={icons.search} style={s.smallIcon} />
           <Text numberOfLines={1} style={[s.body, { flex: 1 }]}>
-            {v.mapSearch || 'Search the map'}
+            {v.mapSearch || tr('Search the map')}
           </Text>
         </Pressable>
-        {button('Filter', () => c.go('292:3312'), icons.filters, '403:2819', true)}
+        {button(tr('Filter'), () => c.go('292:3312'), icons.filters, '403:2819', true)}
       </View>
       <View style={s.map}>
         <OceanMap
@@ -110,14 +111,14 @@ export function Q20Screen() {
           }}
         />
         <View style={s.tools}>
-          {button('Layers', () => setLayers(true), icons.layers, '403:2798')}
-          {button('Legend', () => c.go('292:3829'), icons.legend, '403:2802')}
+          {button(tr('Layers'), () => setLayers(true), icons.layers, '403:2798')}
+          {button(tr('Legend'), () => c.go('292:3829'), icons.legend, '403:2802')}
         </View>
         <View style={s.locate}>
           <Pressable
             testID="403:2786"
             accessibilityRole="button"
-            accessibilityLabel="Center map on my location"
+            accessibilityLabel={tr('Center map on my location')}
             onPress={locate}
             style={s.circle}
           >
@@ -129,9 +130,9 @@ export function Q20Screen() {
           </Pressable>
         </View>
         <View pointerEvents="box-none" style={s.mapBottom}>
-          {button(unread + ' alerts', () => c.go('230:2075'), icons.bell, '403:2814')}
+          {button(tr('{unread} alerts', { unread }), () => c.go('230:2075'), icons.bell, '403:2814')}
           {button(
-            'List view',
+            tr('List view'),
             () => {
               c.setValue('listStatus', '');
               c.go('403:2866');
@@ -158,11 +159,11 @@ export function Q20Screen() {
         )}
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.name} numberOfLines={2}>
-            {selected?.title || (loading ? 'Loading activities…' : 'Explore the coast')}
+            {selected?.title || (loading ? tr('Loading activities…') : tr('Explore the coast'))}
           </Text>
           <Text style={s.body} numberOfLines={2}>
             {selected?.location ||
-              (results.length ? 'Select an activity' : 'No matching reports or events.')}
+              (results.length ? tr('Select an activity') : tr('No matching reports or events.'))}
           </Text>
           {selected && (
             <Pressable
@@ -174,19 +175,22 @@ export function Q20Screen() {
               }}
               style={s.detail}
             >
-              <Text style={s.link}>View details ›</Text>
+              <Text style={s.link}>{tr('View details ›')}</Text>
             </Pressable>
           )}
         </View>
       </View>
       <Text style={s.caption}>
-        {pins.length} mapped {pins.length === 1 ? 'location' : 'locations'}
+        {tr('{length} mapped {value}', {
+          length: pins.length,
+          value: pins.length === 1 ? tr('location') : tr('locations'),
+        })}
       </Text>
       {cluster.length > 0 && (
         <SlidingSheet
           id="map-cluster"
           edge="bottom"
-          title="Activities here"
+          title={tr('Activities here')}
           onClose={() => setCluster([])}
         >
           {(dismiss) => (
@@ -207,7 +211,7 @@ export function Q20Screen() {
                   >
                     <Text style={s.name}>{r.title}</Text>
                     <Text style={s.body}>
-                      {r.category} · {r.status}
+                      {tr(r.category)} · {tr(r.status)}
                     </Text>
                   </Pressable>
                 ))}
@@ -216,7 +220,12 @@ export function Q20Screen() {
         </SlidingSheet>
       )}
       {layers && (
-        <SlidingSheet id="map-layers" title="Map layers" edge="bottom" onClose={() => setLayers(false)}>
+        <SlidingSheet
+          id="map-layers"
+          title={tr('Map layers')}
+          edge="bottom"
+          onClose={() => setLayers(false)}
+        >
           {(dismiss) => (
             <View style={{ gap: 8 }}>
               {[
@@ -232,7 +241,7 @@ export function Q20Screen() {
                   onPress={() => dismiss(() => c.setValue('mapLayer', key))}
                   style={[s.layer, (v.mapLayer || '') === key && s.highlight]}
                 >
-                  <Text style={s.name}>{label}</Text>
+                  <Text style={s.name}>{tr(label)}</Text>
                 </Pressable>
               ))}
               <Pressable
@@ -240,7 +249,7 @@ export function Q20Screen() {
                 style={s.layer}
                 onPress={() => dismiss(() => c.go('311:1093'))}
               >
-                <Text style={s.name}>Report density</Text>
+                <Text style={s.name}>{tr('Report density')}</Text>
               </Pressable>
             </View>
           )}

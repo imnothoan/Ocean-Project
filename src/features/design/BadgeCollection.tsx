@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
@@ -121,9 +122,11 @@ export function BadgeCollection() {
                 }}
               >
                 <Text style={{ fontFamily: bold, color: ink, fontSize: 15 }}>
-                  Next up · {next.title}
+                  {tr('Next up · {title}', { title: tr(next.title) })}
                 </Text>
-                <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 14 }}>{next.goal}</Text>
+                <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 14 }}>
+                  {tr(next.goal)}
+                </Text>
                 <View style={{ height: 6 * s }}>
                   <ProgressTrack fraction={badgeProgress(next, metrics) / next.target} />
                 </View>
@@ -140,7 +143,7 @@ export function BadgeCollection() {
                     key={b.title}
                     testID={'badge-' + badges.indexOf(b)}
                     accessibilityRole="button"
-                    accessibilityLabel={b.title}
+                    accessibilityLabel={tr(b.title)}
                     onPress={() => open(b)}
                     style={{
                       flex: 1,
@@ -159,8 +162,10 @@ export function BadgeCollection() {
                         <BadgeMedal badge={b} />
                       </View>
                       <View style={{ flex: 1, gap: 3 * s }}>
-                        <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{b.title}</Text>
-                        <Text style={{ fontFamily: regular, fontSize: 14, color: muted }}>{b.goal}</Text>
+                        <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{tr(b.title)}</Text>
+                        <Text style={{ fontFamily: regular, fontSize: 14, color: muted }}>
+                          {tr(b.goal)}
+                        </Text>
                       </View>
                     </View>
                     <View
@@ -175,7 +180,13 @@ export function BadgeCollection() {
                       <Text
                         style={{ fontFamily: bold, fontSize: 14, color: earned ? '#178b72' : muted }}
                       >
-                        {available ? (earned ? 'EARNED' : 'LOCKED') : loading ? '…' : 'Unavailable'}
+                        {available
+                          ? earned
+                            ? tr('EARNED')
+                            : tr('LOCKED')
+                          : loading
+                            ? '…'
+                            : tr('Unavailable')}
                       </Text>
                     </View>
                   </Pressable>
@@ -199,9 +210,9 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
     .slice(0, 3);
   return (
     <FlowSection top={352}>
-      <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 15 }}>{badge.goal}.</Text>
+      <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 15 }}>{tr(badge.goal)}.</Text>
       <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s, marginTop: 14 * s }}>
-        How to earn
+        {tr('How to earn')}
       </Text>
       <Pressable
         accessibilityRole="button"
@@ -214,12 +225,12 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
           gap: 8 * s,
         }}
       >
-        <Text style={{ fontFamily: bold, fontSize: 16, color: ink }}>{badge.goal}</Text>
+        <Text style={{ fontFamily: bold, fontSize: 16, color: ink }}>{tr(badge.goal)}</Text>
         <View style={{ height: 7 * s }}>
           <ProgressTrack fraction={current / badge.target} />
         </View>
         <Text style={{ fontFamily: bold, fontSize: 15, color: blue }}>
-          {has ? current + ' / ' + badge.target : 'Progress unavailable'} ›
+          {has ? current + ' / ' + badge.target : tr('Progress unavailable')} ›
         </Text>
       </Pressable>
       <Pressable
@@ -227,8 +238,8 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
         onPress={() => c.go('218:2549')}
         style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 * s }}
       >
-        <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>Related badges</Text>
-        <Text style={{ fontFamily: bold, color: blue, fontSize: 15 }}>View all</Text>
+        <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>{tr('Related badges')}</Text>
+        <Text style={{ fontFamily: bold, color: blue, fontSize: 15 }}>{tr('View all')}</Text>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 * s }}>
         {related.map((b) => (
@@ -247,7 +258,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
             <View style={{ width: 28 * s, height: 28 * s }}>
               <BadgeMedal badge={b} />
             </View>
-            <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{b.title}</Text>
+            <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{tr(b.title)}</Text>
           </Pressable>
         ))}
       </View>

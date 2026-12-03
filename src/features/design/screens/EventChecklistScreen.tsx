@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
@@ -122,11 +123,11 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
 
   return (
     <FlowSection top={131} padding={28}>
-      <Text style={s.heading}>Ready for cleanup day?</Text>
+      <Text style={s.heading}>{tr('Ready for cleanup day?')}</Text>
       <Text style={s.subtitle}>
         {supplies.length
-          ? 'Pack the supplies listed by the organizer.'
-          : 'Suggested supplies for a coastal cleanup.'}
+          ? tr('Pack the supplies listed by the organizer.')
+          : tr('Suggested supplies for a coastal cleanup.')}
       </Text>
       <View style={s.list}>
         {items.map(([name, note], index) => {
@@ -136,7 +137,7 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
               key={name}
               testID={'checklist-item-' + index}
               accessibilityRole="checkbox"
-              accessibilityLabel={name}
+              accessibilityLabel={tr(name)}
               accessibilityState={{ checked, disabled: !ready }}
               aria-checked={checked}
               disabled={!ready}
@@ -158,15 +159,15 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
                 {checked && <Image accessible={false} source={art.tick} style={s.tick} />}
               </View>
               <View style={s.copy}>
-                <Text style={[s.item, checked && s.selected]}>{name}</Text>
-                {!!note && <Text style={s.note}>{note}</Text>}
+                <Text style={[s.item, checked && s.selected]}>{tr(name)}</Text>
+                {!!note && <Text style={s.note}>{tr(note)}</Text>}
               </View>
             </Pressable>
           );
         })}
       </View>
       <Text style={s.progressLabel}>
-        {count} of {items.length} items prepared
+        {tr('{count} of {length} items prepared', { count, length: items.length })}
       </Text>
       <View
         accessible
@@ -188,10 +189,12 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
       </View>
       {storageError && (
         <Text accessibilityRole="alert" style={s.note}>
-          Could not sync the checklist. Reload to see the saved items.
+          {tr('Could not sync the checklist. Reload to see the saved items.')}
         </Text>
       )}
-      {storageError && <SmallButton label="Reload checklist" onPress={() => retry((n) => n + 1)} />}
+      {storageError && (
+        <SmallButton label={tr('Reload checklist')} onPress={() => retry((n) => n + 1)} />
+      )}
       <View style={s.reminder}>
         <Image
           accessible={false}
@@ -199,9 +202,9 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
           contentFit="fill"
           style={StyleSheet.absoluteFill}
         />
-        <Text style={s.safetyTitle}>Safety reminder</Text>
+        <Text style={s.safetyTitle}>{tr('Safety reminder')}</Text>
         <Text style={s.safety}>
-          {event.safety?.trim() || 'Do not handle sharp objects or medical waste.'}
+          {event.safety?.trim() || tr('Do not handle sharp objects or medical waste.')}
         </Text>
       </View>
       <Pressable
@@ -218,7 +221,11 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
           style={StyleSheet.absoluteFill}
         />
         <Text style={s.primaryLabel}>
-          {saving > 0 ? 'Saving…' : count === items.length ? 'Complete checklist' : 'Save and return'}
+          {saving > 0
+            ? tr('Saving…')
+            : count === items.length
+              ? tr('Complete checklist')
+              : tr('Save and return')}
         </Text>
       </Pressable>
     </FlowSection>
@@ -263,9 +270,9 @@ export function EventChecklistScreen() {
       ) : (
         <FlowSection top={137}>
           <Text style={s.subtitle}>
-            {loading ? 'Loading event…' : 'Choose an event to see its preparation checklist.'}
+            {loading ? tr('Loading event…') : tr('Choose an event to see its preparation checklist.')}
           </Text>
-          <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+          <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
         </FlowSection>
       )}
     </Frame>

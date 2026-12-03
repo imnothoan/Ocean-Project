@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { levels } from './activity';
@@ -61,7 +62,7 @@ export function LevelJourney({ level }: { level: number }) {
                 lineHeight: 17,
               }}
             >
-              {name}
+              {tr(name)}
             </Text>
             <Text
               style={{
@@ -70,7 +71,7 @@ export function LevelJourney({ level }: { level: number }) {
                 color: current ? '#0186a8' : '#7b92a1',
               }}
             >
-              {current ? 'Now' : done ? 'Done' : 'Next'}
+              {current ? tr('Now') : done ? tr('Done') : tr('Next')}
             </Text>
           </View>
         );

@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useContext, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -34,7 +35,7 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
       <Image source={photo} style={s.photo} contentFit="cover" />
       <Text style={s.eventName}>{event.title}</Text>
       <Text style={s.detail}>
-        {new Date(event.event_date).toLocaleString(undefined, {
+        {new Date(event.event_date).toLocaleString(uiLocale(), {
           month: 'short',
           day: 'numeric',
           hour: 'numeric',
@@ -51,30 +52,30 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
           <Pressable
             style={s.back}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr('Back')}
             onPress={() => interaction.navigate('back', '258:698')}
           >
             <Image source={back} style={s.backIcon} />
           </Pressable>
           <View style={s.titlePill}>
-            <Text style={s.title}>Calendar</Text>
+            <Text style={s.title}>{tr('Calendar')}</Text>
           </View>
         </View>
         <View style={s.month}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Previous month"
+            accessibilityLabel={tr('Previous month')}
             onPress={() => goMonth(-1)}
             style={s.arrow}
           >
             <Image source={chevron} style={s.arrowIcon} />
           </Pressable>
           <Text style={s.monthText}>
-            {selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            {selected.toLocaleDateString(uiLocale(), { month: 'long', year: 'numeric' })}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Next month"
+            accessibilityLabel={tr('Next month')}
             onPress={() => goMonth(1)}
             style={s.arrow}
           >
@@ -84,7 +85,7 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
         <View style={s.week}>
           {weekdays.map((day) => (
             <Text key={day} style={s.weekday}>
-              {day}
+              {tr(day)}
             </Text>
           ))}
         </View>
@@ -103,8 +104,8 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
                 style={s.cell}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) +
-                  (marked ? ', events scheduled' : '')
+                  date.toLocaleDateString(uiLocale(), { month: 'long', day: 'numeric' }) +
+                  (marked ? tr(', events scheduled') : '')
                 }
                 accessibilityState={{ selected: active }}
                 onPress={() => setSelected(date)}
@@ -118,18 +119,18 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
         </View>
         <View style={s.agenda}>
           <Text style={s.section}>
-            {selected.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            {selected.toLocaleDateString(uiLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
           {selectedEvents.length ? (
             selectedEvents.map((event) => card(event, selectedPhoto))
           ) : (
-            <Text style={s.empty}>No events scheduled for this day.</Text>
+            <Text style={s.empty}>{tr('No events scheduled for this day.')}</Text>
           )}
-          <Text style={s.section}>Other events this month</Text>
+          <Text style={s.section}>{tr('Other events this month')}</Text>
           {otherEvents.length ? (
             otherEvents.map((event) => card(event, otherPhoto))
           ) : (
-            <Text style={s.empty}>No other events scheduled.</Text>
+            <Text style={s.empty}>{tr('No other events scheduled.')}</Text>
           )}
         </View>
       </ScrollView>

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
@@ -18,19 +19,19 @@ export function CampaignList() {
       matchesQuery(v.fundQuery || "", a.name, a.category, a.organizer),
   );
   return (
-    <CampaignPage title="Campaigns">
+    <CampaignPage title={tr('Campaigns')}>
       <TextInput
-        accessibilityLabel="Search campaigns"
-        placeholder="Search campaigns"
-        value={v.fundQuery || ""}
-        onChangeText={(q) => c.setValue("fundQuery", q)}
+        accessibilityLabel={tr('Search campaigns')}
+        placeholder={tr('Search campaigns')}
+        value={v.fundQuery || ''}
+        onChangeText={(q) => c.setValue('fundQuery', q)}
         style={[styles.row, styles.body, { minHeight: 48 }]}
       />
       <View style={styles.actions}>
         {["All", "Cleanups", "Wildlife", "Reefs", "Other"].map((x) => (
           <SmallButton
             key={x}
-            label={x}
+            label={tr(x)}
             selected={category === x}
             onPress={() => c.setValue("fundCategory", x)}
           />
@@ -68,11 +69,11 @@ export function CampaignList() {
               />
             )}
             <View style={{ flex: 1, gap: 5 }}>
-              <Text style={styles.body}>{a.category}</Text>
+              <Text style={styles.body}>{tr(a.category)}</Text>
               <Text style={styles.title}>{a.name}</Text>
               <Text style={styles.body}>{a.organizer}</Text>
               {a.goal_usd !== null && (
-                <Text style={styles.body}>{"Goal " + money(a.goal_usd)}</Text>
+                <Text style={styles.body}>{tr('Goal {value}', { value: money(a.goal_usd) })}</Text>
               )}
             </View>
           </Pressable>
@@ -81,16 +82,13 @@ export function CampaignList() {
       {!rows.length && (
         <Text style={styles.body}>
           {loading
-            ? "Loading campaigns…"
+            ? tr('Loading campaigns…')
             : data.campaigns.length
-              ? "No matching campaigns."
-              : "No campaigns published yet."}
+              ? tr('No matching campaigns.')
+              : tr('No campaigns published yet.')}
         </Text>
       )}
-      <SmallButton
-        label="My pledge history"
-        onPress={() => c.go("1581:1920")}
-      />
+      <SmallButton label={tr('My pledge history')} onPress={() => c.go('1581:1920')} />
     </CampaignPage>
   );
 }
@@ -136,11 +134,11 @@ export function CampaignRecords({
   return (
     <CampaignPage
       title={
-        view === "supporters"
-          ? "Supporters"
-          : view === "impact"
-            ? "Impact report"
-            : "Campaign updates"
+        view === 'supporters'
+          ? tr('Supporters')
+          : view === 'impact'
+            ? tr('Impact report')
+            : tr('Campaign updates')
       }
     >
       {campaign && <Text style={styles.heading}>{campaign.name}</Text>}
@@ -153,30 +151,24 @@ export function CampaignRecords({
       ))}
       {!!error && (
         <SmallButton
-          label="Retry loading updates"
+          label={tr('Retry loading updates')}
           onPress={() => setRetry((value) => value + 1)}
         />
       )}
       {!records.length && !error && (
         <Text style={styles.body}>
           {loading
-            ? "Loading…"
-            : view === "supporters"
-              ? "Supporter names are private. Your pledges appear in your personal history."
-              : view === "impact"
-                ? "No impact measurements published yet."
-                : "No campaign updates published yet."}
+            ? tr('Loading…')
+            : view === 'supporters'
+              ? tr('Supporter names are private. Your pledges appear in your personal history.')
+              : view === 'impact'
+                ? tr('No impact measurements published yet.')
+                : tr('No campaign updates published yet.')}
         </Text>
       )}
-      <SmallButton
-        label="My pledge history"
-        onPress={() => c.go("1581:1920")}
-      />
-      {view === "impact" && (
-        <SmallButton
-          label="Export my activity"
-          onPress={() => c.go("311:1506")}
-        />
+      <SmallButton label={tr('My pledge history')} onPress={() => c.go('1581:1920')} />
+      {view === 'impact' && (
+        <SmallButton label={tr('Export my activity')} onPress={() => c.go('311:1506')} />
       )}
     </CampaignPage>
   );

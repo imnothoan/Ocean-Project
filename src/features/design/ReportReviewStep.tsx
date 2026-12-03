@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { ReportObservationTime } from './ReportObservationTime';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image } from 'expo-image';
@@ -32,12 +33,12 @@ function Step({
   const total = animal ? 4 : 6;
   const step = review ? total : stepNumber;
   return (
-    <DetailPage title={review ? (animal ? 'Review sighting' : 'Review report') : 'Report pollution'}>
+    <DetailPage
+      title={review ? (animal ? tr('Review sighting') : tr('Review report')) : tr('Report pollution')}
+    >
       <View style={s.meta}>
-        <Text style={s.caption}>
-          STEP {step} / {total}
-        </Text>
-        <Text style={s.caption}>{animal ? 'RARE SPECIES' : 'POLLUTION'}</Text>
+        <Text style={s.caption}>{tr('STEP {step} / {total}', { step, total })}</Text>
+        <Text style={s.caption}>{animal ? tr('RARE SPECIES') : tr('POLLUTION')}</Text>
       </View>
       <View style={s.track}>
         <View style={[s.fill, { width: `${(step / total) * 100}%` }]} />
@@ -64,8 +65,8 @@ export function ReportWasteStep() {
   const { c } = useLiveData();
   const selected = (c.values.waste || '').split('|').filter(Boolean);
   return (
-    <Step heading="What type of waste?">
-      <Text style={styles.body}>Select one or more visible pollution types.</Text>
+    <Step heading={tr('What type of waste?')}>
+      <Text style={styles.body}>{tr('Select one or more visible pollution types.')}</Text>
       <View style={s.chips}>
         {wasteTypes.map(([label, node]) => {
           const checked = selected.includes(label);
@@ -75,7 +76,7 @@ export function ReportWasteStep() {
               testID={node}
               accessibilityRole="checkbox"
               aria-checked={checked}
-              accessibilityLabel={label}
+              accessibilityLabel={tr(label)}
               onPress={() =>
                 c.setValue(
                   'waste',
@@ -84,7 +85,7 @@ export function ReportWasteStep() {
               }
               style={[s.chip, checked && s.chosen]}
             >
-              <Text style={[s.chipText, checked && s.chosenText]}>{label}</Text>
+              <Text style={[s.chipText, checked && s.chosenText]}>{tr(label)}</Text>
             </Pressable>
           );
         })}
@@ -92,11 +93,11 @@ export function ReportWasteStep() {
       <View style={s.note}>
         <Image source={require('../../../assets/figma/mobile/93212.svg')} style={s.icon} />
         <View style={s.copy}>
-          <Text style={styles.title}>Help the reviewer</Text>
-          <Text style={styles.body}>Describe other visible waste in the next step.</Text>
+          <Text style={styles.title}>{tr('Help the reviewer')}</Text>
+          <Text style={styles.body}>{tr('Describe other visible waste in the next step.')}</Text>
         </View>
       </View>
-      <Submit node="242:4927" title="Continue" />
+      <Submit node="242:4927" title={tr('Continue')} />
     </Step>
   );
 }
@@ -110,25 +111,25 @@ export function ReportDetailsStep() {
     Keyboard.dismiss();
   }
   return (
-    <Step stepNumber={5} heading="Add more details">
-      <Text style={styles.body}>Your description makes the report actionable.</Text>
+    <Step stepNumber={5} heading={tr('Add more details')}>
+      <Text style={styles.body}>{tr('Your description makes the report actionable.')}</Text>
       <View style={s.meta}>
-        <Text style={s.caption}>WHAT DID YOU OBSERVE?</Text>
+        <Text style={s.caption}>{tr('WHAT DID YOU OBSERVE?')}</Text>
         {editing && (
           <Pressable
             testID="report-finish-notes"
-            accessibilityLabel="Done editing observation"
+            accessibilityLabel={tr('Done editing observation')}
             accessibilityRole="button"
             onPress={done}
             style={s.edit}
           >
-            <Text style={s.link}>Done</Text>
+            <Text style={s.link}>{tr('Done')}</Text>
           </Pressable>
         )}
       </View>
       <TextInput
         testID="242:4968"
-        accessibilityLabel="What did you observe?"
+        accessibilityLabel={tr('What did you observe?')}
         ref={input}
         value={notes}
         onChangeText={(v) => c.setValue('observation', v)}
@@ -136,31 +137,31 @@ export function ReportDetailsStep() {
         maxLength={300}
         onFocus={() => setEditing(true)}
         onBlur={() => setEditing(false)}
-        placeholder="What did you see along the shoreline?"
+        placeholder={tr('What did you see along the shoreline?')}
         placeholderTextColor="#637985"
         style={[s.field, s.multiline]}
       />
       <Text style={s.counter}>{notes.length} / 300</Text>
-      <Text style={s.caption}>ESTIMATED AMOUNT</Text>
+      <Text style={s.caption}>{tr('ESTIMATED AMOUNT')}</Text>
       <TextInput
         testID="242:4973"
-        accessibilityLabel="Estimated amount"
-        placeholder="Optional"
+        accessibilityLabel={tr('Estimated amount')}
+        placeholder={tr('Optional')}
         value={c.values.reportAmount || ''}
         onChangeText={(v) => c.setValue('reportAmount', v)}
         returnKeyType="done"
         style={s.field}
       />
-      <Text style={s.caption}>WHEN DID YOU NOTICE IT?</Text>
+      <Text style={s.caption}>{tr('WHEN DID YOU NOTICE IT?')}</Text>
       <ReportObservationTime />
       <View style={s.note}>
         <Image source={require('../../../assets/figma/mobile/dc501.svg')} style={s.icon} />
         <View style={s.copy}>
-          <Text style={styles.title}>Privacy reminder</Text>
-          <Text style={styles.body}>Avoid names, phone numbers, or faces.</Text>
+          <Text style={styles.title}>{tr('Privacy reminder')}</Text>
+          <Text style={styles.body}>{tr('Avoid names, phone numbers, or faces.')}</Text>
         </View>
       </View>
-      <Submit node="242:4988" title="Review report" />
+      <Submit node="242:4988" title={tr('Review report')} />
     </Step>
   );
 }
@@ -171,34 +172,49 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
   const locationStep = animal ? '230:2121' : '230:1237';
   const rows = animal
     ? [
-        ['Species', v.species, '230:2029'],
+        ['Species', v.species && tr(v.species), '230:2029'],
         ['Location', v.reportLocation, locationStep],
         ['Observed', v.observedOn ? [v.observedOn, v.observedTime].filter(Boolean).join(' · ') : v.observedAt, locationStep],
         ['Behavior / notes', v.observation, locationStep],
       ]
     : [
-        ['Waste', (v.waste || '').split('|').filter(Boolean).join(', '), '230:1285'],
-        ['Severity', v.severity, '230:1261'],
+        [
+          'Waste',
+          (v.waste || '')
+            .split('|')
+            .filter(Boolean)
+            .map((item) => tr(item))
+            .join(', '),
+          '230:1285',
+        ],
+        ['Severity', v.severity && tr(v.severity), '230:1261'],
         ['Location', v.reportLocation, locationStep],
         ['Observation', v.observation, '230:1333'],
         ['Estimated amount', v.reportAmount, '230:1333'],
         ['Observed', v.observedOn ? [v.observedOn, v.observedTime].filter(Boolean).join(' · ') : v.observedAt, '230:1333'],
       ];
   return (
-    <Step animal={animal} review heading={animal ? 'Review your sighting' : 'Check before you submit'}>
-      <Text style={styles.body}>Review all information for accuracy.</Text>
+    <Step
+      animal={animal}
+      review
+      heading={animal ? tr('Review your sighting') : tr('Check before you submit')}
+    >
+      <Text style={styles.body}>{tr('Review all information for accuracy.')}</Text>
       <View style={styles.row}>
         <View style={s.meta}>
           <Text style={styles.title}>
-            {photos.length} {photos.length === 1 ? 'photo' : 'photos'} attached
+            {tr('{length} {value} attached', {
+              length: photos.length,
+              value: photos.length === 1 ? tr('photo') : tr('photos'),
+            })}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Edit photos"
+            accessibilityLabel={tr('Edit photos')}
             onPress={() => c.go(animal ? '230:1356' : '230:1213')}
             style={s.edit}
           >
-            <Text style={s.link}>Edit</Text>
+            <Text style={s.link}>{tr('Edit')}</Text>
           </Pressable>
         </View>
         {photos.length > 0 && (
@@ -207,7 +223,7 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
               <Image
                 key={photo.uri + index}
                 source={{ uri: photo.uri }}
-                accessibilityLabel={'Attached photo ' + (index + 1)}
+                accessibilityLabel={tr('Attached photo {value}', { value: index + 1 })}
                 style={s.thumb}
                 contentFit="cover"
               />
@@ -226,13 +242,16 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
             <Pressable
               key={label}
               accessibilityRole="button"
-              accessibilityLabel={'Edit ' + label + ', ' + (value || 'Add details')}
+              accessibilityLabel={tr('Edit {label}, {value}', {
+                label: tr(label),
+                value: value || tr('Add details'),
+              })}
               onPress={() => c.go(frame!)}
               style={s.line}
             >
               <View style={s.copy}>
-                <Text style={s.caption}>{label}</Text>
-                <Text style={styles.title}>{value || 'Add details'}</Text>
+                <Text style={s.caption}>{tr(label)}</Text>
+                <Text style={styles.title}>{value || tr('Add details')}</Text>
               </View>
               <Image source={require('../../../assets/figma/mobile/23a5d.svg')} style={s.chevron} />
             </Pressable>
@@ -242,17 +261,19 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
       <View style={s.note}>
         <Image source={require('../../../assets/figma/mobile/dc501.svg')} style={s.icon} />
         <View style={s.copy}>
-          <Text style={styles.title}>{animal ? 'Conservation notice' : 'Ready to submit'}</Text>
+          <Text style={styles.title}>{animal ? tr('Conservation notice') : tr('Ready to submit')}</Text>
           <Text style={styles.body}>
             {v.shareMapPin === 'yes'
-              ? 'After review, the shared map can show an approximate pin. Your original photos stay private.'
-              : 'A reviewer can check your report. Your photos and exact location stay private.'}
+              ? tr(
+                  'After review, the shared map can show an approximate pin. Your original photos stay private.',
+                )
+              : tr('A reviewer can check your report. Your photos and exact location stay private.')}
           </Text>
         </View>
       </View>
       <Submit
         node={animal ? '255:944' : '1253:3038'}
-        title={animal ? 'Submit sighting report' : 'Submit pollution report'}
+        title={animal ? tr('Submit sighting report') : tr('Submit pollution report')}
       />
     </Step>
   );

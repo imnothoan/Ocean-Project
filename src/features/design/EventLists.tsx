@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { eventPhotoUrl } from './eventPhotos';
 import { Image } from 'expo-image';
 import { Text, TextInput, View } from 'react-native';
@@ -24,7 +25,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
     );
     return (
       <>
-        <Text style={styles.heading}>{title}</Text>
+        <Text style={styles.heading}>{tr(title)}</Text>
         {filtered.map((e) => {
           const reg = registrations.find((r) => r.event_id === e.id);
           const checked = data.checkins.some((r) => r.event_id === e.id);
@@ -34,7 +35,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
               media={
                 <Image
                   accessibilityLabel={
-                    e.cover_path ? 'Event cover photo' : 'Coastal event illustration'
+                    e.cover_path ? tr('Event cover photo') : tr('Coastal event illustration')
                   }
                   source={
                     e.cover_path
@@ -50,7 +51,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
               }
               title={e.title}
               description={[
-                new Date(e.event_date).toLocaleString(),
+                new Date(e.event_date).toLocaleString(uiLocale()),
                 e.location,
                 organizer ? '' : reg?.status,
               ]
@@ -59,27 +60,27 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
             >
               <View style={styles.actions}>
                 <SmallButton
-                  label={organizer ? 'Manage event' : 'View details'}
+                  label={organizer ? tr('Manage event') : tr('View details')}
                   onPress={() => open(e, organizer ? '258:1389' : '258:735')}
                 />
                 {reg?.status === 'approved' && (
                   <>
-                    <SmallButton label="Checklist" onPress={() => open(e, '258:842')} />
-                    <SmallButton label="Group chat" onPress={() => open(e, '258:1078')} />
+                    <SmallButton label={tr('Checklist')} onPress={() => open(e, '258:842')} />
+                    <SmallButton label={tr('Group chat')} onPress={() => open(e, '258:1078')} />
                   </>
                 )}
                 {reg?.status === 'approved' && !checked && (
-                  <SmallButton label="Check-in" onPress={() => open(e, '258:1135')} />
+                  <SmallButton label={tr('Check-in')} onPress={() => open(e, '258:1135')} />
                 )}
                 {checked && (
                   <>
-                    <SmallButton label="Certificate" onPress={() => open(e, '258:1450')} />
-                    <SmallButton label="Feedback" onPress={() => open(e, '258:1500')} />
+                    <SmallButton label={tr('Certificate')} onPress={() => open(e, '258:1450')} />
+                    <SmallButton label={tr('Feedback')} onPress={() => open(e, '258:1500')} />
                   </>
                 )}
                 {!upcoming && (
                   <SmallButton
-                    label={organizer ? 'Post recap' : 'View recap'}
+                    label={organizer ? tr('Post recap') : tr('View recap')}
                     onPress={() => open(e, organizer ? '1356:310' : '1356:3049')}
                   />
                 )}
@@ -88,7 +89,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
           );
         })}
         {!filtered.length && (
-          <Text style={styles.body}>{loading ? 'Loading events…' : 'No events here yet.'}</Text>
+          <Text style={styles.body}>{loading ? tr('Loading events…') : tr('No events here yet.')}</Text>
         )}
       </>
     );
@@ -96,14 +97,14 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
   return (
     <FlowSection top={124}>
       <View style={styles.actions}>
-        <SmallButton label="Calendar" onPress={() => c.go('258:614')} />
+        <SmallButton label={tr('Calendar')} onPress={() => c.go('258:614')} />
         <SmallButton
-          label={organizer ? 'Create event' : 'Organizer'}
+          label={organizer ? tr('Create event') : tr('Organizer')}
           onPress={() => c.go(organizer ? '258:1226' : '564:290')}
         />
       </View>
-      {group(organizer ? 'Your events' : 'Your next events', true)}
-      {group('Past activities', false)}
+      {group(organizer ? tr('Your events') : tr('Your next events'), true)}
+      {group(tr('Past activities'), false)}
     </FlowSection>
   );
 }
@@ -136,8 +137,8 @@ export function RegistrationReview() {
       {event && <Text style={styles.heading}>{event.title}</Text>}
       {owner && (
         <TextInput
-          accessibilityLabel="Search registrations"
-          placeholder="Search by name, activity role or status"
+          accessibilityLabel={tr('Search registrations')}
+          placeholder={tr('Search by name, activity role or status')}
           placeholderTextColor="#526873"
           value={search}
           onChangeText={setSearch}
@@ -153,10 +154,10 @@ export function RegistrationReview() {
           {owner && (
             <View style={styles.actions}>
               {p.status !== 'approved' && (
-                <SmallButton label="Approve" onPress={() => approve(p.id, 'approved')} />
+                <SmallButton label={tr('Approve')} onPress={() => approve(p.id, 'approved')} />
               )}
               {p.status !== 'rejected' && (
-                <SmallButton label="Reject" onPress={() => approve(p.id, 'rejected')} />
+                <SmallButton label={tr('Reject')} onPress={() => approve(p.id, 'rejected')} />
               )}
             </View>
           )}
@@ -164,7 +165,7 @@ export function RegistrationReview() {
       ))}
       {!people.length && (
         <Text style={styles.body}>
-          {loading ? 'Loading participants…' : 'No participants to display.'}
+          {loading ? tr('Loading participants…') : tr('No participants to display.')}
         </Text>
       )}
     </FlowSection>
@@ -178,14 +179,14 @@ export function EventRecapMemories() {
   const recaps = data.recaps.filter((r) => r.event_id === eventId);
   return (
     <>
-      <Text style={[styles.heading, { textAlign: 'center' }]}>Some memories…</Text>
+      <Text style={[styles.heading, { textAlign: 'center' }]}>{tr('Some memories…')}</Text>
       {recaps.map((r) => (
         <View key={r.id} style={{ gap: 10 }}>
           <Text style={styles.body}>{r.body}</Text>
           {r.photo_path && (
             <Image
               accessible
-              accessibilityLabel="Event recap photo"
+              accessibilityLabel={tr('Event recap photo')}
               source={{ uri: eventPhotoUrl(r.photo_path) }}
               contentFit="cover"
               style={{ aspectRatio: 285 / 165, width: '88%', borderRadius: 16 }}
@@ -194,12 +195,12 @@ export function EventRecapMemories() {
         </View>
       ))}
       {!recaps.length && (
-        <Text style={styles.body}>{loading ? 'Loading recap…' : 'No recap published yet.'}</Text>
+        <Text style={styles.body}>{loading ? tr('Loading recap…') : tr('No recap published yet.')}</Text>
       )}
       {checked && (
         <View style={styles.actions}>
-          <SmallButton label="View certificate" selected onPress={() => c.go('258:1450')} />
-          <SmallButton label="Add feedback" onPress={() => c.go('258:1500')} />
+          <SmallButton label={tr('View certificate')} selected onPress={() => c.go('258:1450')} />
+          <SmallButton label={tr('Add feedback')} onPress={() => c.go('258:1500')} />
         </View>
       )}
     </>

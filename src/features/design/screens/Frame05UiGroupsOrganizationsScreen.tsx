@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { CommunitySection, GroupDirectory } from '../CommunityContent';
 import { Image } from 'expo-image';
 import { Pressable, Text, View, StyleSheet } from 'react-native';
@@ -18,21 +19,30 @@ export function Frame05UiGroupsOrganizationsScreen() {
       <Copy node="115:2700" box={[61, 134, 270, 19]} text={"Search groups or causes"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":19,"color":"#7b92a1","textAlign":"left"}} />
       <Link node="115:2689" box={[23, 69, 43, 43]} to="101:2769" label={"01_UI_Community_Feed"} />
       <CommunitySection top={171} padding={20}>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Group category" style={s.filters}>
-          {['All','Cleanup','Wildlife','Education'].map((name,i) => (
-            <Pressable key={name} testID={'115:' + (2706+i*2)} accessibilityRole="radio" accessibilityLabel={name}
-              accessibilityState={{checked:selected === name}} aria-checked={selected === name}
-              onPress={() => c.setValue('groupCategory', name)} style={s.touch}>
-              <View style={[s.pill, selected === name && s.on]}><Text style={[s.label, selected === name && s.onText]}>{name}</Text></View>
+        <View accessibilityRole="radiogroup" accessibilityLabel={tr('Group category')} style={s.filters}>
+          {['All', 'Cleanup', 'Wildlife', 'Education'].map((name, i) => (
+            <Pressable
+              key={name}
+              testID={'115:' + (2706 + i * 2)}
+              accessibilityRole="radio"
+              accessibilityLabel={tr(name)}
+              accessibilityState={{ checked: selected === name }}
+              aria-checked={selected === name}
+              onPress={() => c.setValue('groupCategory', name)}
+              style={s.touch}
+            >
+              <View style={[s.pill, selected === name && s.on]}>
+                <Text style={[s.label, selected === name && s.onText]}>{tr(name)}</Text>
+              </View>
             </Pressable>
           ))}
         </View>
         <View style={s.banner}>
           <Image source={require('../../../../assets/figma/mobile/978c5.jpg')} accessible={false} contentFit="cover" style={StyleSheet.absoluteFill} />
           <View style={s.shade} />
-          <Text style={s.kicker}>BETTER TOGETHER</Text>
-          <Text style={s.headline}>Find your people.{ '\n' }Make a real impact.</Text>
-          <Text style={s.caption}>Local communities for a healthier coast</Text>
+          <Text style={s.kicker}>{tr('BETTER TOGETHER')}</Text>
+          <Text style={s.headline}>{tr('Find your people.\nMake a real impact.')}</Text>
+          <Text style={s.caption}>{tr('Local communities for a healthier coast')}</Text>
         </View>
         <GroupDirectory />
       </CommunitySection>

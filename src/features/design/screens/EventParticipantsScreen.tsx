@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -67,26 +68,29 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
     <>
       <Text style={s.title}>{event.title}</Text>
       {loading ? (
-        <Text style={s.count}>Loading participants…</Text>
+        <Text style={s.count}>{tr('Loading participants…')}</Text>
       ) : error ? (
         <SmallButton
-          label="Could not load the team. Retry"
+          label={tr('Could not load the team. Retry')}
           onPress={() => setAttempt((n) => n + 1)}
         />
       ) : team.length ? (
         <>
           <Text style={s.count}>
-            {registered} approved
-            {event.capacity != null
-              ? ` · ${Math.max(0, event.capacity - registered)} spots available`
-              : ''}
+            {tr('{registered} approved{value}', {
+              registered,
+              value:
+                event.capacity != null
+                  ? tr(' · {value} spots available', { value: Math.max(0, event.capacity - registered) })
+                  : '',
+            })}
           </Text>
           <View style={s.search}>
             <TextInput
               testID="258:983"
-              placeholder="Search participants"
+              placeholder={tr('Search participants')}
               placeholderTextColor="#526873"
-              accessibilityLabel="Search participants"
+              accessibilityLabel={tr('Search participants')}
               value={search}
               onChangeText={setSearch}
               style={s.input}
@@ -104,23 +108,25 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
               </View>
               <View style={s.byline}>
                 <Text style={text.title}>{person.display_name}</Text>
-                <Text style={text.body}>{person.team_role}</Text>
+                <Text style={text.body}>{tr(person.team_role)}</Text>
               </View>
               {person.member_id !== c.user?.id && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={'Mention ' + person.display_name + ' in group chat'}
+                  accessibilityLabel={tr('Mention {display_name} in group chat', {
+                    display_name: person.display_name,
+                  })}
                   onPress={() => mention(person.display_name)}
                   style={s.mention}
                 >
-                  <Text style={s.link}>Mention</Text>
+                  <Text style={s.link}>{tr('Mention')}</Text>
                 </Pressable>
               )}
             </View>
           ))}
-          {!filtered.length && <Text style={text.body}>No matching participants.</Text>}
+          {!filtered.length && <Text style={text.body}>{tr('No matching participants.')}</Text>}
           <Pressable accessibilityRole="button" onPress={() => c.go('258:1078')} style={s.primary}>
-            <Text style={s.primaryLabel}>Open group chat</Text>
+            <Text style={s.primaryLabel}>{tr('Open group chat')}</Text>
           </Pressable>
           {event.owner_id !== c.user?.id && (
             <Pressable
@@ -128,13 +134,13 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
               onPress={() => c.go(checked ? '258:1450' : '258:1135')}
               style={s.outline}
             >
-              <Text style={s.link}>{checked ? 'View certificate' : 'Check-in'}</Text>
+              <Text style={s.link}>{checked ? tr('View certificate') : tr('Check-in')}</Text>
             </Pressable>
           )}
         </>
       ) : (
         <Text style={text.body}>
-          The team list is available to the organizer and approved participants.
+          {tr('The team list is available to the organizer and approved participants.')}
         </Text>
       )}
     </>
@@ -171,9 +177,9 @@ export function EventParticipantsScreen() {
         ) : (
           <>
             <Text style={s.count}>
-              {loading ? 'Loading event…' : 'Choose an event to see its team.'}
+              {loading ? tr('Loading event…') : tr('Choose an event to see its team.')}
             </Text>
-            {!loading && <SmallButton label="Find events" onPress={() => c.go('258:426')} />}
+            {!loading && <SmallButton label={tr('Find events')} onPress={() => c.go('258:426')} />}
           </>
         )}
       </FlowSection>

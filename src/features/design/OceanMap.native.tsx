@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useContext, useEffect, useRef, useState } from 'react';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import { Image } from 'expo-image';
@@ -67,7 +68,7 @@ export default function OceanMap({
     <View style={StyleSheet.absoluteFill}>
       <MapView
         ref={ref}
-        accessibilityLabel="Coastal map"
+        accessibilityLabel={tr('Coastal map')}
         onMapReady={() => setReady(true)}
         initialRegion={region.current}
         onRegionChangeComplete={(r) => {
@@ -110,7 +111,7 @@ export default function OceanMap({
             <Marker
               key={isCluster ? 'cluster-' + g.key : first.id}
               coordinate={g.coordinate}
-              title={isCluster ? g.members.length + ' activities' : first.title}
+              title={isCluster ? tr('{length} activities', { length: g.members.length }) : first.title}
               pinColor={first.color}
               image={Platform.OS === 'android' ? pin : undefined}
               centerOffset={pin ? { x: 0, y: -14 } : undefined}
@@ -129,7 +130,7 @@ export default function OceanMap({
             </Marker>
           );
         })}
-        {focus && <Marker coordinate={focus.point} title="Your position" pinColor="#167cca" />}
+        {focus && <Marker coordinate={focus.point} title={tr('Your position')} pinColor="#167cca" />}
       </MapView>
       {interactiveControls && (
         <View style={s.zoom}>
@@ -140,7 +141,7 @@ export default function OceanMap({
             <Pressable
               key={String(label)}
               accessibilityRole="button"
-              accessibilityLabel={String(label)}
+              accessibilityLabel={tr(String(label))}
               onPress={() => zoom(Number(factor))}
               style={s.button}
             >

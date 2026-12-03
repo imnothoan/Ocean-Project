@@ -49,7 +49,7 @@ MEASURE = """frame => {
 async def main(args):
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
-        context = await browser.new_context(reduced_motion='reduce', viewport={'width': 414, 'height': 896})
+        context = await browser.new_context(locale=args.locale, reduced_motion='reduce', viewport={'width': 414, 'height': 896})
         login = await context.new_page()
         await login.goto(args.url + '/?frame=666-4366', wait_until='domcontentloaded')
         await login.get_by_test_id('auth-email').fill(os.environ['QA_EMAIL'])
@@ -84,13 +84,14 @@ async def main(args):
         await browser.close()
         if failures:
             raise AssertionError(failures)
-        print(f'{len(routes)} frames × 2 sizes passed. {reachable} off-screen labels were reached by horizontal scrolling.')
+        print(f'{args.locale}: {len(routes)} frames × 2 sizes passed. {reachable} off-screen labels were reached by horizontal scrolling.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('url', type=lambda url: url.rstrip('/'))
     parser.add_argument('--chromium')
+    parser.add_argument('--locale', choices=['en-US', 'vi-VN'], default='en-US')
     args = parser.parse_args()
     if urlsplit(args.url).hostname not in ('localhost', '127.0.0.1', '::1'):
         parser.error('Use the isolated test app and its QA member session.')

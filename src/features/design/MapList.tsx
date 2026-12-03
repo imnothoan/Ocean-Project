@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
@@ -20,13 +21,22 @@ export function MapList() {
   return (
     <FlowSection top={155}>
       <View style={styles.actions}>
-        <SmallButton label="By date" selected={v.mapSort !== 'distance'} onPress={() => c.setValue('mapSort', '')} />
-        <SmallButton label="Nearest to me" selected={v.mapSort === 'distance'} onPress={() =>
-          c.run(async () => {
-            const location = await currentMapLocation();
-            c.setValue('mapOrigin', location);
-            c.setValue('mapSort', 'distance');
-          })} />
+        <SmallButton
+          label={tr('By date')}
+          selected={v.mapSort !== 'distance'}
+          onPress={() => c.setValue('mapSort', '')}
+        />
+        <SmallButton
+          label={tr('Nearest to me')}
+          selected={v.mapSort === 'distance'}
+          onPress={() =>
+            c.run(async () => {
+              const location = await currentMapLocation();
+              c.setValue('mapOrigin', location);
+              c.setValue('mapSort', 'distance');
+            })
+          }
+        />
       </View>
       <View style={styles.actions}>
         {[
@@ -38,7 +48,9 @@ export function MapList() {
         ].map(([key, title]) => (
           <SmallButton
             key={title}
-            label={title + ' (' + (key ? all.filter((r) => r.status === key).length : all.length) + ')'}
+            label={
+              tr(title) + ' (' + (key ? all.filter((r) => r.status === key).length : all.length) + ')'
+            }
             selected={(v.listStatus || '') === key}
             onPress={() => c.setValue('listStatus', key)}
           />
@@ -49,11 +61,11 @@ export function MapList() {
           key={r.kind + r.id}
           title={r.title}
           description={[
-            r.category,
+            tr(r.category),
             r.location,
             periodLabel(r.date),
             r.distance == null ? '' : (r.approximate ? '≈ ' : '') + r.distance.toFixed(1) + ' km',
-            r.status,
+            tr(r.status),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -75,14 +87,16 @@ export function MapList() {
           )}
           <View style={styles.actions}>
             {!(r.approximate && r.pinType === 'animal') && !!(r.coordinate || r.location.trim()) && (
-              <SmallButton label="Get directions" onPress={() => open(r, true)} />
+              <SmallButton label={tr('Get directions')} onPress={() => open(r, true)} />
             )}
-            <SmallButton label="View details" selected onPress={() => open(r)} />
+            <SmallButton label={tr('View details')} selected onPress={() => open(r)} />
           </View>
         </ListRow>
       ))}
       {!rows.length && (
-        <Text style={styles.body}>{loading ? 'Loading…' : 'No locations match these filters.'}</Text>
+        <Text style={styles.body}>
+          {loading ? tr('Loading…') : tr('No locations match these filters.')}
+        </Text>
       )}
     </FlowSection>
   );

@@ -1,3 +1,4 @@
+import { uiLocale } from '../../i18n/messages';
 import { randomUUID } from "expo-crypto";
 import { createDonation } from "../../lib/supabase";
 import {
@@ -19,9 +20,7 @@ export type Pledge = {
 };
 
 export const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    amount,
-  );
+  new Intl.NumberFormat(uiLocale(), { style: 'currency', currency: 'USD' }).format(amount);
 
 export function pledgeAmount(value: string | undefined) {
   const input = (value ?? "").trim().replace(",", ".");

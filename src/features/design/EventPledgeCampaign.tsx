@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DetailPage as CampaignPage } from './DetailPage';
 import { styles, useLiveData } from './live';
@@ -31,13 +32,13 @@ export function EventCampaignOptions({
     );
   }
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Pledge campaign" style={s.copy}>
-      {option('', 'No campaign')}
+    <View accessibilityRole="radiogroup" accessibilityLabel={tr('Pledge campaign')} style={s.copy}>
+      {option('', tr('No campaign'))}
       {data.campaigns.map((campaign) => option(campaign.id, campaign.name, campaign.organizer))}
-      {loading && <Text style={styles.body}>Loading campaigns…</Text>}
+      {loading && <Text style={styles.body}>{tr('Loading campaigns…')}</Text>}
       {!loading && !!value && !data.campaigns.some((campaign) => campaign.id === value) && (
         <Text style={styles.body}>
-          The linked campaign is unavailable. You can choose another campaign.
+          {tr('The linked campaign is unavailable. You can choose another campaign.')}
         </Text>
       )}
     </View>
@@ -47,17 +48,18 @@ export function EventCampaignOptions({
 export function EventPledgeStep() {
   const { c } = useLiveData();
   return (
-    <CampaignPage title="Create event">
-      <Text style={s.step}>Step 3 of 4</Text>
+    <CampaignPage title={tr('Create event')}>
+      <Text style={s.step}>{tr('Step 3 of 4')}</Text>
       <View style={s.track}>
         <View style={s.fill} />
       </View>
       <Text accessibilityRole="header" style={s.title}>
-        Link a pledge campaign
+        {tr('Link a pledge campaign')}
       </Text>
       <Text style={styles.body}>
-        Choose a campaign if participants can pledge support for this event. A pledge records their
-        intention to contribute.
+        {tr(
+          'Choose a campaign if participants can pledge support for this event. A pledge records their intention to contribute.',
+        )}
       </Text>
       <EventCampaignOptions
         value={c.values.eventCampaign || ''}
@@ -69,7 +71,7 @@ export function EventPledgeStep() {
         onPress={() => c.go('700:264')}
         style={s.next}
       >
-        <Text style={s.nextText}>Continue</Text>
+        <Text style={s.nextText}>{tr('Continue')}</Text>
       </Pressable>
       <Pressable
         testID="708:705"
@@ -80,7 +82,7 @@ export function EventPledgeStep() {
         }}
         style={s.skip}
       >
-        <Text style={s.skipText}>Skip</Text>
+        <Text style={s.skipText}>{tr('Skip')}</Text>
       </Pressable>
     </CampaignPage>
   );

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, SmallButton, useLiveData } from './live';
@@ -7,7 +8,7 @@ import { weightText } from './impactMeasurements';
 function Metric({ name, value }: { name: string; value: string }) {
   return (
     <View style={s.metric}>
-      <Text style={s.label}>{name}</Text>
+      <Text style={s.label}>{tr(name)}</Text>
       <Text style={s.value}>{value}</Text>
     </View>
   );
@@ -16,23 +17,25 @@ function history(area: CoastlineArea) {
   const max = Math.max(1, ...area.quarters);
   return (
     <View style={s.box}>
-      <Text style={s.heading}>Cleanup history · {new Date().getUTCFullYear()}</Text>
+      <Text style={s.heading}>
+        {tr('Cleanup history · {value}', { value: new Date().getUTCFullYear() })}
+      </Text>
       <View style={s.bars}>
         {area.quarters.map((n, i) => (
           <View
             key={i}
             style={s.column}
             accessible
-            accessibilityLabel={'Quarter ' + (i + 1) + ', ' + n + ' completed events'}
+            accessibilityLabel={tr('Quarter {value}, {n} completed events', { value: i + 1, n })}
           >
             <Text style={s.label}>{n}</Text>
             <View style={{ width: 22, height: (n / max) * 84, backgroundColor: '#339db2' }} />
-            <Text style={s.label}>Q{i + 1}</Text>
+            <Text style={s.label}>{tr('Q{value}', { value: i + 1 })}</Text>
           </View>
         ))}
       </View>
       {!area.quarters.some(Boolean) && (
-        <Text style={s.muted}>No completed cleanup events recorded this year.</Text>
+        <Text style={s.muted}>{tr('No completed cleanup events recorded this year.')}</Text>
       )}
     </View>
   );
@@ -47,7 +50,9 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
   if (!first)
     return (
       <FlowSection top={143}>
-        <Text style={s.muted}>{loading ? 'Loading coastlines…' : 'No coastal records available.'}</Text>
+        <Text style={s.muted}>
+          {loading ? tr('Loading coastlines…') : tr('No coastal records available.')}
+        </Text>
       </FlowSection>
     );
   function choose(key: 'area' | 'compareArea', area: CoastlineArea) {
@@ -81,7 +86,7 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
           }
         >
           <Text style={s.option}>
-            {compare ? (second?.location || 'Choose area') + ' ▾' : 'Compare'}
+            {compare ? (second?.location || 'Choose area') + ' ▾' : tr('Compare')}
           </Text>
         </Pressable>
       </View>
@@ -96,17 +101,17 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
             />
           ))}
           {picker === 'compareArea' && !otherOptions.length && (
-            <Text style={s.muted}>A second area is needed to compare records.</Text>
+            <Text style={s.muted}>{tr('A second area is needed to compare records.')}</Text>
           )}
         </View>
       )}
       {compare ? (
         <View style={s.box}>
-          <Text style={s.heading}>Overview</Text>
+          <Text style={s.heading}>{tr('Overview')}</Text>
           <View style={s.tableRow}>
             <View style={s.cell} />
             <Text style={[s.cell, s.label]}>{first.location}</Text>
-            <Text style={[s.cell, s.label]}>{second?.location || 'Choose area'}</Text>
+            <Text style={[s.cell, s.label]}>{second?.location || tr('Choose area')}</Text>
           </View>
           {names.map((n, i) => (
             <View key={n} style={s.tableRow}>
@@ -118,7 +123,7 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
         </View>
       ) : (
         <View style={s.box}>
-          <Text style={s.heading}>Key metrics</Text>
+          <Text style={s.heading}>{tr('Key metrics')}</Text>
           <View style={s.grid}>
             {names.map((n, i) => (
               <Metric key={n} name={n} value={records(first)[i]} />
@@ -131,12 +136,15 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
         <Pressable
           key={r.id}
           testID={'field-observation-' + r.id}
-          accessibilityLabel={'Field observation. ' + r.subtitle + '. ' + r.citation}
+          accessibilityLabel={tr('Field observation. {subtitle}. {citation}', {
+            subtitle: r.subtitle,
+            citation: r.citation,
+          })}
           accessibilityRole="link"
           onPress={() => c.run(() => Linking.openURL(r.source_url))}
           style={s.box}
         >
-          <Text style={s.heading}>Field observation</Text>
+          <Text style={s.heading}>{tr('Field observation')}</Text>
           <Text style={s.label}>
             {r.subtitle} · {r.observed_period}
           </Text>
@@ -146,17 +154,17 @@ export function AreaDetail({ compare = false }: { compare?: boolean }) {
       {!compare && (
         <View style={s.links}>
           <SmallButton
-            label="Waste composition"
+            label={tr('Waste composition')}
             onPress={() => {
               c.setValue('impactArea', first.location);
               c.go('311:771');
             }}
           />
-          <SmallButton label="Network trends" onPress={() => c.go('311:716')} />
+          <SmallButton label={tr('Network trends')} onPress={() => c.go('311:716')} />
           {first.recapEvents.map((id) => (
             <SmallButton
               key={id}
-              label={data.events.find((e) => e.id === id)?.title || 'Event impact'}
+              label={data.events.find((e) => e.id === id)?.title || tr('Event impact')}
               onPress={() => {
                 c.setValue('eventId', id);
                 c.go('311:1159');

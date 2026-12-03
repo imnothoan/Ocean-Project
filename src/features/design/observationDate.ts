@@ -1,3 +1,4 @@
+import { uiLocale } from '../../i18n/messages';
 import { localDateKey, localTime, parseLocalDate } from './eventDates';
 
 export function observationInstant(day?: string, time?: string, now = new Date()) {
@@ -28,5 +29,5 @@ export function observationLabel(value?: string) {
   // Early versions accepted free text in the author's locale.
   if (!/^\d{4}-\d{2}-\d{2}T.*Z$/.test(value)) return value;
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toLocaleString() : value;
+  return Number.isFinite(date.getTime()) ? date.toLocaleString(uiLocale()) : value;
 }

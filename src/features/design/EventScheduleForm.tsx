@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PhoneDatePicker } from './PhoneDatePicker';
 import { EventCampaignOptions } from './EventPledgeCampaign';
@@ -29,13 +30,13 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
   ) {
     return (
       <View style={{ gap: 4 }}>
-        <Text style={s.label}>{label}</Text>
+        <Text style={s.label}>{tr(label)}</Text>
         <View style={s.inputRow}>
           <TextInput
-            accessibilityLabel={label}
+            accessibilityLabel={tr(label)}
             style={[s.field, { flex: 1, minWidth: 0 }]}
             value={v[k] ?? defaultValue}
-            placeholder={placeholder}
+            placeholder={tr(placeholder)}
             placeholderTextColor="#627680"
             keyboardType={numeric ? 'numeric' : 'default'}
             returnKeyType="done"
@@ -44,7 +45,7 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
           />
           {pick && (
             <PhoneDatePicker
-              label={label}
+              label={tr(label)}
               mode={pick}
               value={v[k] ?? defaultValue}
               minimumDate={pick === 'date' && !edit ? new Date() : undefined}
@@ -65,18 +66,18 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
     <Frame id={c.id} width={393} height={852} background="#fff">
       <FlowSection top={69}>
         <View style={s.header}>
-          <SmallButton label="Back" onPress={c.back} />
-          <Text style={s.title}>{edit ? 'Edit event' : 'Create event'}</Text>
+          <SmallButton label={tr('Back')} onPress={c.back} />
+          <Text style={s.title}>{edit ? tr('Edit event') : tr('Create event')}</Text>
         </View>
         {(!edit || event) && (
           <>
             {!edit && (
               <>
-                <Text style={s.label}>Step 2 of 4</Text>
+                <Text style={s.label}>{tr('Step 2 of 4')}</Text>
                 <View style={s.track}>
                   <View style={s.fill} />
                 </View>
-                <Text style={s.title}>Set the place and time</Text>
+                <Text style={s.title}>{tr('Set the place and time')}</Text>
               </>
             )}
             {edit && input('Event name', 'editName', 'Event name', event?.title)}
@@ -85,16 +86,16 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
               <ReportLocationMap location={point} onPick={(p) => pin(formatCoordinates(p))} />
             </View>
             <Text style={s.body}>
-              {point ? 'Map pin · ' + point : 'Tap the map to place the event pin.'}
+              {point ? tr('Map pin · {point}', { point }) : tr('Tap the map to place the event pin.')}
             </Text>
             <View style={s.row}>
               <SmallButton
-                label="Use my location"
+                label={tr('Use my location')}
                 onPress={() => c.run(async () => pin(await currentMapLocation()))}
               />
               {!!point && (
                 <SmallButton
-                  label="Remove pin"
+                  label={tr('Remove pin')}
                   onPress={() => {
                     c.setValue(pointKey, '');
                     if ((v[placeKey] ?? event?.location) === point) c.setValue(placeKey, '');
@@ -127,14 +128,14 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
                   String(event?.capacity ?? 0),
                   true,
                 )}
-            <Text style={s.label}>Difficulty</Text>
+            <Text style={s.label}>{tr('Difficulty')}</Text>
             <View style={s.row}>
               {['Easy', 'Moderate', 'Advanced'].map((level) => {
                 const picked = (v[difficultyKey] ?? event?.difficulty) === level;
                 return (
                   <SmallButton
                     key={level}
-                    label={level}
+                    label={tr(level)}
                     selected={picked}
                     onPress={() => c.setValue(difficultyKey, picked ? '' : level)}
                   />
@@ -143,7 +144,7 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
             </View>
             {edit && (
               <>
-                <Text style={s.label}>Pledge campaign</Text>
+                <Text style={s.label}>{tr('Pledge campaign')}</Text>
                 <EventCampaignOptions
                   value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
                   onChange={(id) => c.setValue('editCampaign', id)}
@@ -156,12 +157,12 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
               onPress={c.binding.actions[save]}
               style={s.cta}
             >
-              <Text style={s.ctaText}>{edit ? 'Save changes' : 'Continue'}</Text>
+              <Text style={s.ctaText}>{edit ? tr('Save changes') : tr('Continue')}</Text>
             </Pressable>
           </>
         )}
         {edit && !event && (
-          <Text style={s.body}>Choose an event you organize to edit its details.</Text>
+          <Text style={s.body}>{tr('Choose an event you organize to edit its details.')}</Text>
         )}
       </FlowSection>
     </Frame>

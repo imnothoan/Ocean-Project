@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { EventRecapMemories } from '../EventLists';
@@ -23,7 +24,7 @@ export function EventRecapScreen() {
     ],
     [
       'Participants',
-      participants?.toLocaleString() ?? '—',
+      participants?.toLocaleString(uiLocale()) ?? '—',
       require('../../../../assets/figma/mobile/eee46.svg'),
     ],
     [
@@ -59,29 +60,35 @@ export function EventRecapScreen() {
               {event.title}
             </Text>
             <Text style={s.meta}>
-              {[new Date(event.event_date).toLocaleString(), event.category].filter(Boolean).join(' · ')}
+              {[new Date(event.event_date).toLocaleString(uiLocale()), event.category]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
             <View style={s.overview}>
               <Text accessibilityRole="header" style={s.heading}>
-                Overview
+                {tr('Overview')}
               </Text>
               <View style={s.grid}>
                 {metrics.map(([label, value, icon]) => (
                   <View style={s.card} key={label}>
                     <Image accessible={false} source={icon} contentFit="contain" style={s.icon} />
-                    <Text style={s.meta}>{label}</Text>
+                    <Text style={s.meta}>{tr(label)}</Text>
                     <Text style={s.value}>{value}</Text>
                   </View>
                 ))}
               </View>
-              {area != null && <Text style={s.meta}>Area restored · {weightText(area)} m²</Text>}
+              {area != null && (
+                <Text style={s.meta}>
+                  {tr('Area restored · {value} m²', { value: weightText(area) })}
+                </Text>
+              )}
             </View>
             <EventRecapMemories />
           </>
         ) : loading ? (
-          <Text style={styles.body}>Loading event…</Text>
+          <Text style={styles.body}>{tr('Loading event…')}</Text>
         ) : (
-          <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+          <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
         )}
       </FlowSection>
     </Frame>

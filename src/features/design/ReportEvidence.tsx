@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
@@ -26,12 +27,12 @@ export function ReportEvidence({ path }: { path: string }) {
   if (image.failed)
     return (
       <Pressable accessibilityRole="button" onPress={() => setAttempt((v) => v + 1)}>
-        <Text>Retry photo</Text>
+        <Text>{tr('Retry photo')}</Text>
       </Pressable>
     );
   return (
     <Image
-      accessibilityLabel="Report evidence"
+      accessibilityLabel={tr('Report evidence')}
       source={{ uri: image.url }}
       contentFit="cover"
       cachePolicy="memory"

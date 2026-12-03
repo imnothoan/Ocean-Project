@@ -15,7 +15,12 @@ const contains = (outer: Box, inner: Box) =>
   inner[1] + inner[3] <= outer[1] + outer[3] + 0.6;
 
 // A Figma text node often bounds the original word, while the adjacent card has room for a longer value.
-export function textSlots(layers: ControlLayer[], width: number, labels: Record<string, string>) {
+export function textSlots(
+  layers: ControlLayer[],
+  width: number,
+  labels: Record<string, string>,
+  centered = new Set<string>(),
+) {
   const slots: Record<string, Box> = {};
   const shapes = layers.filter((l) => l.role === 'shape');
   for (const label of layers) {
@@ -38,7 +43,25 @@ export function textSlots(layers: ControlLayer[], width: number, labels: Record<
     }
     left = Math.min(x, left);
     right = Math.max(x + w, right);
-    if (label.align === 'center') {
+    // Figma often positions the English word by hand inside a centred chip.
+    // Let a translation use both margins of that chip, leaving room for neighbouring icons.
+    const centeredOnPlate =
+      longer &&
+      plate &&
+      plate[3] <= h + 32 &&
+      Math.abs(x + w / 2 - (plate[0] + plate[2] / 2)) <= 9 &&
+      !layers.some(
+        (peer) =>
+          peer.node !== label.node &&
+          peer.role !== 'link' &&
+          contains(plate, peer.box) &&
+          !contains(peer.box, label.box) &&
+          Math.min(y + h, peer.box[1] + peer.box[3]) - Math.max(y, peer.box[1]) > h / 2,
+      );
+    if (centeredOnPlate) {
+      centered.add(label.node);
+      slots[label.node] = [plate[0] + 2, y, plate[2] - 4, h];
+    } else if (label.align === 'center') {
       const extra = Math.min(x - left, right - x - w);
       slots[label.node] = [x - extra, y, w + 2 * extra, h];
     } else if (label.align === 'right') slots[label.node] = [left, y, x + w - left, h];

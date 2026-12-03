@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import {
@@ -107,12 +108,12 @@ export function Q22Screen() {
       setReversed((value) => !value);
     });
   }
-  const originLabel = 'Your current location';
+  const originLabel = tr('Your current location');
   const targetLabel = title || place || '';
   const back = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Back"
+      accessibilityLabel={tr('Back')}
       onPress={c.back}
       style={s.iconButton}
     >
@@ -131,18 +132,21 @@ export function Q22Screen() {
             {back}
             <View style={s.endpoints}>
               <Text
-                accessibilityLabel={'From: ' + (reversed ? targetLabel : originLabel)}
+                accessibilityLabel={tr('From: {value}', { value: reversed ? targetLabel : originLabel })}
                 style={s.field}
               >
                 {reversed ? targetLabel : originLabel}
               </Text>
-              <Text accessibilityLabel={'To: ' + (reversed ? originLabel : targetLabel)} style={s.field}>
+              <Text
+                accessibilityLabel={tr('To: {value}', { value: reversed ? originLabel : targetLabel })}
+                style={s.field}
+              >
                 {reversed ? originLabel : targetLabel}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Swap origin and destination"
+              accessibilityLabel={tr('Swap origin and destination')}
               onPress={swap}
               style={s.iconButton}
             >
@@ -194,7 +198,9 @@ export function Q22Screen() {
             <View testID="route-sheet-grip" {...grip.panHandlers}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={collapsed ? 'Expand route details' : 'Collapse route details'}
+                accessibilityLabel={
+                  collapsed ? tr('Expand route details') : tr('Collapse route details')
+                }
                 accessibilityState={{ expanded: !collapsed }}
                 onPress={() => settle(!collapsed)}
                 style={s.handleTouch}
@@ -203,18 +209,18 @@ export function Q22Screen() {
               </Pressable>
             </View>
             <Text accessibilityRole="header" style={s.heading}>
-              Route to {reversed ? 'your location' : targetLabel}
+              {tr('Route to {value}', { value: reversed ? tr('your location') : targetLabel })}
             </Text>
             {!collapsed && (
               <View style={s.card}>
                 <Text style={s.cardTitle}>
                   {approximate
-                    ? 'Approximate area'
+                    ? tr('Approximate area')
                     : observation
-                      ? 'Coastal sampling site'
+                      ? tr('Coastal sampling site')
                       : event
-                        ? 'Event location'
-                        : 'Report location'}
+                        ? tr('Event location')
+                        : tr('Report location')}
                 </Text>
                 {!!summary && <Text style={s.body}>{summary}</Text>}
                 {!!coordinate && (
@@ -223,27 +229,29 @@ export function Q22Screen() {
                   </Text>
                 )}
                 {distance !== undefined && (
-                  <Text style={s.body}>{distance.toFixed(1)} km in a straight line</Text>
+                  <Text style={s.body}>
+                    {tr('{value} km in a straight line', { value: distance.toFixed(1) })}
+                  </Text>
                 )}
-                <Text style={s.hint}>Open Maps for directions and travel time.</Text>
+                <Text style={s.hint}>{tr('Open Maps for directions and travel time.')}</Text>
               </View>
             )}
             <View style={s.actions}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Start navigation"
+                accessibilityLabel={tr('Start navigation')}
                 onPress={() => c.run(() => Linking.openURL(route + '&dir_action=navigate'))}
                 style={s.action}
               >
-                <Text style={s.actionText}>Start navigation</Text>
+                <Text style={s.actionText}>{tr('Start navigation')}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Share route"
+                accessibilityLabel={tr('Share route')}
                 onPress={() => c.run(() => shareText(route).then(() => {}))}
                 style={[s.action, s.share]}
               >
-                <Text style={[s.actionText, s.shareText]}>Share route</Text>
+                <Text style={[s.actionText, s.shareText]}>{tr('Share route')}</Text>
               </Pressable>
             </View>
             <Pressable
@@ -251,7 +259,7 @@ export function Q22Screen() {
               onPress={() => c.run(() => Linking.openURL(route))}
               style={s.external}
             >
-              <Text style={s.externalText}>Open external map app</Text>
+              <Text style={s.externalText}>{tr('Open external map app')}</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -259,16 +267,16 @@ export function Q22Screen() {
         <View style={s.empty}>
           {back}
           <Text accessibilityRole="header" style={s.heading}>
-            Directions
+            {tr('Directions')}
           </Text>
           <Text style={s.body}>
             {loading
-              ? 'Loading location…'
+              ? tr('Loading location…')
               : wildlifeArea
-                ? 'This observation covers an approximate wildlife area.'
-                : 'Choose a mapped location to get directions.'}
+                ? tr('This observation covers an approximate wildlife area.')
+                : tr('Choose a mapped location to get directions.')}
           </Text>
-          <SmallButton label="View activities" onPress={() => c.go('403:2866')} />
+          <SmallButton label={tr('View activities')} onPress={() => c.go('403:2866')} />
         </View>
       )}
     </SafeAreaView>

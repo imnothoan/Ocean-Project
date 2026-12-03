@@ -31,7 +31,7 @@ def check(browser, url, width):
     button('Review pledge').click()
     expect(page.get_by_text('Coast reader', exact=True)).to_be_visible()
     button('Save pledge').click()
-    page.get_by_text('Chưa có tài khoản? Đăng ký', exact=True).click()
+    page.get_by_text('New here? Sign up', exact=True).click()
     login()
     expect(page.get_by_test_id('frame-1581:1711')).to_be_visible()
     button('Save pledge').click()

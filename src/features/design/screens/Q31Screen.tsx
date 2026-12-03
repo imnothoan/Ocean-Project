@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { observedDate } from '../observationDate';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import { supabase } from '../../../lib/supabase';
@@ -26,31 +27,35 @@ export function Q31Screen() {
       <Frame id="562:828" width={393} height={852} background="#fff">
         <FlowSection top={69}>
           <View style={s.row}>
-            <SmallButton label="Back" onPress={c.back} />
-            <Text style={s.tag}>Published observation</Text>
+            <SmallButton label={tr('Back')} onPress={c.back} />
+            <Text style={s.tag}>{tr('Published observation')}</Text>
           </View>
           <Text style={styles.heading}>{observation.title}</Text>
           <Text style={styles.title}>{observation.subtitle}</Text>
-          <Text style={styles.body}>Observed · {periodLabel(observation.observed_period)}</Text>
           <Text style={styles.body}>
-            {observation.kind === 'wildlife' ? 'Approximate area · ' : 'Sampling site · '}
+            {tr('Observed · {value}', { value: periodLabel(observation.observed_period) })}
+          </Text>
+          <Text style={styles.body}>
+            {observation.kind === 'wildlife' ? tr('Approximate area · ') : tr('Sampling site · ')}
             {formatCoordinates(observation)}
           </Text>
           <Text style={styles.body}>
             {observation.kind === 'wildlife'
-              ? 'A published bird observation near the Đà Nẵng coast.'
-              : 'Researchers sampled beach sediment here in November 2019 as part of a study of shoreline microplastics.'}
+              ? tr('A published bird observation near the Đà Nẵng coast.')
+              : tr(
+                  'Researchers sampled beach sediment here in November 2019 as part of a study of shoreline microplastics.',
+                )}
           </Text>
           <Text style={styles.body}>{observation.citation}</Text>
           <View style={s.row}>
             <SmallButton
-              label="Open source"
+              label={tr('Open source')}
               selected
               onPress={() => c.run(() => Linking.openURL(observation.source_url))}
             />
             {observation.kind === 'sediment' && (
               <SmallButton
-                label="Directions"
+                label={tr('Directions')}
                 onPress={() => {
                   c.setValue('mapKind', 'observation');
                   c.go('403:3026');
@@ -59,7 +64,7 @@ export function Q31Screen() {
             )}
             {observation.kind === 'wildlife' && (
               <SmallButton
-                label="Data license"
+                label={tr('Data license')}
                 onPress={() =>
                   c.run(() => Linking.openURL('https://creativecommons.org/licenses/by/4.0/'))
                 }
@@ -73,8 +78,8 @@ export function Q31Screen() {
     <Frame id="562:828" width={393} height={852} background="#fff">
       <FlowSection top={69}>
         <View style={s.row}>
-          <SmallButton label="Back" onPress={c.back} />
-          <Text style={s.tag}>Report detail</Text>
+          <SmallButton label={tr('Back')} onPress={c.back} />
+          <Text style={s.tag}>{tr('Report detail')}</Text>
         </View>
         {report || shared ? (
           <>
@@ -89,7 +94,7 @@ export function Q31Screen() {
                   <SmallButton
                     key={j}
                     selected={j === i}
-                    label={'Photo ' + (j + 1)}
+                    label={tr('Photo {value}', { value: j + 1 })}
                     onPress={() => c.setValue('evidenceIndex', String(j))}
                   />
                 ))}
@@ -101,11 +106,10 @@ export function Q31Screen() {
                 .filter(Boolean)
                 .map((t) => (
                   <Text key={t} style={s.tag}>
-                    {t}
+                    {tr(t ?? '')}
                   </Text>
                 ))}
             </View>
-            <Text style={styles.body}>{report ? location : 'Approximate area · ' + location}</Text>
             <Text style={styles.body}>
               {report ? periodLabel(observedDate(report.details,report.created_at)) : shared && periodLabel(shared.observed_on)}
             </Text>
@@ -115,13 +119,13 @@ export function Q31Screen() {
             {report && report.owner_id === c.user?.id && !!parseReportCoordinates(location) && (
               <View style={s.sharing}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.title}>Share an approximate pin</Text>
+                  <Text style={styles.title}>{tr('Share an approximate pin')}</Text>
                   <Text style={styles.body}>
-                    Visible on the community map after review. You can withdraw it here.
+                    {tr('Visible on the community map after review. You can withdraw it here.')}
                   </Text>
                 </View>
                 <Switch
-                  accessibilityLabel="Share report pin"
+                  accessibilityLabel={tr('Share report pin')}
                   value={!!report.share_map_pin}
                   onValueChange={(visible) =>
                     c.run(async () => {
@@ -135,7 +139,7 @@ export function Q31Screen() {
             <View style={s.row}>
               {!!location.trim() && (report || shared?.category !== 'animal') && (
                 <SmallButton
-                  label="Directions"
+                  label={tr('Directions')}
                   onPress={() => {
                     c.setValue('mapKind', 'report');
                     c.go('403:3026');
@@ -143,7 +147,7 @@ export function Q31Screen() {
                 />
               )}
               <SmallButton
-                label="Create event"
+                label={tr('Create event')}
                 selected
                 onPress={() => {
                   c.setValue('eventPlace', location);
@@ -155,7 +159,7 @@ export function Q31Screen() {
           </>
         ) : (
           <Text style={styles.body}>
-            {loading ? 'Loading report…' : 'Select a report from your history or the map.'}
+            {loading ? tr('Loading report…') : tr('Select a report from your history or the map.')}
           </Text>
         )}
       </FlowSection>

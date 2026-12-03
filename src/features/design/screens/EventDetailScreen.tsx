@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -37,7 +38,7 @@ export function EventDetailScreen() {
         : undefined;
   const cover = eventPhotoUrl(event?.cover_path);
   const when = event
-    ? new Date(event.event_date).toLocaleString(undefined, {
+    ? new Date(event.event_date).toLocaleString(uiLocale(), {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -54,16 +55,21 @@ export function EventDetailScreen() {
     <Frame id="258:735" width={393} height={941} background="#fff">
       <FlowSection top={68}>
         <View style={s.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={s.circle} onPress={c.back}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Back')}
+            style={s.circle}
+            onPress={c.back}
+          >
             <Image source={require('../../../../assets/figma/mobile/ca774.svg')} style={s.icon} />
           </Pressable>
           <Text style={s.heading} accessibilityRole="header">
-            Event detail
+            {tr('Event detail')}
           </Text>
           {event ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Share event"
+              accessibilityLabel={tr('Share event')}
               style={s.circle}
               onPress={() =>
                 c.run(async () => {
@@ -99,41 +105,49 @@ export function EventDetailScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Directions to the event"
+                accessibilityLabel={tr('Directions to the event')}
                 onPress={goThere}
                 style={s.inline}
               >
                 <Image source={require('../../../../assets/figma/mobile/dfcf6.svg')} style={s.small} />
                 <View style={s.flex}>
                   <Text style={s.body}>{event.location}</Text>
-                  <Text style={s.link}>Get directions</Text>
+                  <Text style={s.link}>{tr('Get directions')}</Text>
                 </View>
               </Pressable>
             </View>
             {!!event.description && (
               <>
-                <Text style={s.value}>About this event</Text>
+                <Text style={s.value}>{tr('About this event')}</Text>
                 <Text style={s.body}>{event.description}</Text>
               </>
             )}
             {campaign && (
-              <Pressable accessibilityRole="button" accessibilityLabel={'View pledge campaign ' + campaign.name}
-                style={styles.row} onPress={() => {
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('View pledge campaign {name}', { name: campaign.name })}
+                style={styles.row}
+                onPress={() => {
                   c.setValue('campaignId', campaign.id);
                   c.setValue('campaign', campaign.name);
                   c.go('1581:1458');
-                }}>
-                <Text style={s.body}>Pledge campaign</Text>
+                }}
+              >
+                <Text style={s.body}>{tr('Pledge campaign')}</Text>
                 <Text style={s.link}>{campaign.name} ›</Text>
               </Pressable>
             )}
             {!!name && (
               <>
-                <Text style={s.value}>Organized by</Text>
+                <Text style={s.value}>{tr('Organized by')}</Text>
                 <Text style={s.body}>{name}</Text>
               </>
             )}
-            <Text style={s.value}>{event.capacity ? event.capacity + ' places' : 'Open attendance'}</Text>
+            <Text style={s.value}>
+              {event.capacity
+                ? tr('{capacity} places', { capacity: event.capacity })
+                : tr('Open attendance')}
+            </Text>
             <Pressable
               testID="258:751"
               accessibilityRole="button"
@@ -142,12 +156,12 @@ export function EventDetailScreen() {
             >
               <Text style={s.primaryText}>{c.binding.labels['258:752']}</Text>
             </Pressable>
-            <SmallButton label="Event checklist" onPress={() => c.go('258:842')} />
+            <SmallButton label={tr('Event checklist')} onPress={() => c.go('258:842')} />
           </>
         ) : (
           <>
-            <Text style={s.title}>{loading ? 'Loading event…' : 'Choose an event'}</Text>
-            <SmallButton label="Browse events" onPress={() => c.go('258:426')} />
+            <Text style={s.title}>{loading ? tr('Loading event…') : tr('Choose an event')}</Text>
+            <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
           </>
         )}
       </FlowSection>

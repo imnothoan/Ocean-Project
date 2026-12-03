@@ -1,3 +1,5 @@
+import { tr } from '../../../i18n/messages';
+import { LanguageSettings } from '../LanguageSettings';
 import { MonthlyChart } from '../Learning';
 import { BadgeMedal } from '../BadgeCollection';
 import { badges, badgeProgress } from '../badges';
@@ -31,7 +33,9 @@ export function Frame10UiMyProfileEcoImpactScreen() {
     {
       id: '721:360',
       title: labels['721:362'],
-      subtitle: c.user ? data.saved.length + ' saved guides' : 'Waste, wildlife and green living',
+      subtitle: c.user
+        ? tr('{length} saved guides', { length: data.saved.length })
+        : 'Waste, wildlife and green living',
       open: actions['721:360'],
     },
     {
@@ -76,14 +80,14 @@ export function Frame10UiMyProfileEcoImpactScreen() {
               onPress={actions['666:3963']}
               style={s.edit}
             >
-              <Text style={s.smallAction}>Edit profile</Text>
+              <Text style={s.smallAction}>{tr('Edit profile')}</Text>
             </Pressable>
           </View>
           <View style={s.sideActions}>
             <Pressable
               testID="759:521"
               accessibilityRole="button"
-              accessibilityLabel="View public rankings"
+              accessibilityLabel={tr('View public rankings')}
               onPress={() => c.go('238:299')}
               style={s.ranking}
             >
@@ -92,7 +96,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             <Pressable
               testID="721:900"
               accessibilityRole="button"
-              accessibilityLabel="Export and share"
+              accessibilityLabel={tr('Export and share')}
               onPress={() => c.go('311:1506')}
               style={s.share}
             >
@@ -105,6 +109,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             </Pressable>
           </View>
         </View>
+        <LanguageSettings />
         <View style={s.stats}>
           {(
             [
@@ -127,7 +132,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
               style={s.stat}
             >
               <Text style={s.statValue}>{value}</Text>
-              <Text style={s.statLabel}>{label}</Text>
+              <Text style={s.statLabel}>{tr(label)}</Text>
             </Pressable>
           ))}
         </View>
@@ -138,12 +143,12 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             onPress={() => c.go('722:6967')}
             style={s.textButton}
           >
-            <Text style={s.linkText}>Go to Admin Dashboard</Text>
+            <Text style={s.linkText}>{tr('Go to Admin Dashboard')}</Text>
           </Pressable>
         )}
         <View style={s.sectionHead}>
           <Text accessibilityRole="header" style={s.heading}>
-            Your impact
+            {tr('Your impact')}
           </Text>
           <Pressable
             testID="721:239"
@@ -151,7 +156,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             onPress={() => c.go('311:1280')}
             style={s.textButton}
           >
-            <Text style={s.linkText}>Impact overview</Text>
+            <Text style={s.linkText}>{tr('Impact overview')}</Text>
           </Pressable>
         </View>
         <View style={s.impactRow}>
@@ -178,7 +183,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
                 style={{ width: 21, height: 18 }}
               />
               <Text style={s.rowTitle}>{value}</Text>
-              <Text style={s.caption}>{name}</Text>
+              <Text style={s.caption}>{tr(name)}</Text>
             </View>
           ))}
         </View>
@@ -188,11 +193,11 @@ export function Frame10UiMyProfileEcoImpactScreen() {
           onPress={() => c.go('311:488')}
           style={[s.textButton, { alignSelf: 'flex-end' }]}
         >
-          <Text style={s.linkText}>View network impact</Text>
+          <Text style={s.linkText}>{tr('View network impact')}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="View levels and rewards"
+          accessibilityLabel={tr('View levels and rewards')}
           onPress={() => c.go('240:442')}
           style={s.level}
         >
@@ -225,7 +230,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
         <Pressable
           testID="721:275"
           accessibilityRole="button"
-          accessibilityLabel="Your points history"
+          accessibilityLabel={tr('Your points history')}
           onPress={() => c.go('263:2756')}
           style={s.chart}
         >
@@ -235,13 +240,13 @@ export function Frame10UiMyProfileEcoImpactScreen() {
           </View>
         </Pressable>
         <Text accessibilityRole="header" style={s.heading}>
-          Badges &amp; achievements
+          {tr('Badges & achievements')}
         </Text>
         {highlights.map((badge) => (
           <Pressable
             key={badge.title}
             accessibilityRole="button"
-            accessibilityLabel={badge.title}
+            accessibilityLabel={tr(badge.title)}
             onPress={() => {
               c.setValue('badgeTitle', badge.title);
               c.go('670:4529');
@@ -252,15 +257,15 @@ export function Frame10UiMyProfileEcoImpactScreen() {
               <BadgeMedal badge={badge} />
             </View>
             <View style={s.copy}>
-              <Text style={s.highlightTitle}>{badge.title}</Text>
+              <Text style={s.highlightTitle}>{tr(badge.title)}</Text>
               <Text style={s.caption}>
-                {badgeProgress(badge, metrics) === badge.target ? 'Earned' : badge.goal}
+                {badgeProgress(badge, metrics) === badge.target ? tr('Earned') : tr(badge.goal)}
               </Text>
             </View>
           </Pressable>
         ))}
         <Text accessibilityRole="header" style={[s.heading, s.journeyHeading]}>
-          Your journey
+          {tr('Your journey')}
         </Text>
         {shortcuts.map(({ id, title, subtitle, open }) => (
           <Pressable key={id} accessibilityRole="button" testID={id} onPress={open} style={s.row}>
@@ -271,8 +276,8 @@ export function Frame10UiMyProfileEcoImpactScreen() {
               style={StyleSheet.absoluteFill}
             />
             <View style={s.copy}>
-              <Text style={s.rowTitle}>{title}</Text>
-              <Text style={s.caption}>{subtitle}</Text>
+              <Text style={s.rowTitle}>{tr(title)}</Text>
+              <Text style={s.caption}>{tr(subtitle)}</Text>
             </View>
             <Image
               source={require('../../../../assets/figma/mobile/6e0d0.svg')}

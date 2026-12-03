@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
@@ -28,14 +29,14 @@ function Option({
       onPress={onPress}
       style={[s.option, selected && s.active]}
     >
-      <Text style={[s.optionText, selected && s.white]}>{label}</Text>
+      <Text style={[s.optionText, selected && s.white]}>{tr(label)}</Text>
     </Pressable>
   );
 }
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={s.stat}>
-      <Text style={s.body}>{label}</Text>
+      <Text style={s.body}>{tr(label)}</Text>
       <Text style={s.value}>{value}</Text>
     </View>
   );
@@ -79,12 +80,14 @@ export function Trends() {
         ))}
       </View>
       <View style={s.panel}>
-        <Text style={s.title}>{report ? 'Published pollution reports' : 'Measured cleanup weight'}</Text>
+        <Text style={s.title}>
+          {report ? tr('Published pollution reports') : tr('Measured cleanup weight')}
+        </Text>
         <View style={s.switches}>
           {(['reports', 'kg'] as const).map((key) => (
             <Option
               key={key}
-              label={key === 'reports' ? 'Reports' : 'Weight (kg)'}
+              label={key === 'reports' ? tr('Reports') : tr('Weight (kg)')}
               selected={series === key}
               onPress={() => setSeries(key)}
             />
@@ -94,7 +97,9 @@ export function Trends() {
           width="100%"
           height={210}
           viewBox="0 0 324 194"
-          accessibilityLabel={report ? 'Published reports by period' : 'Measured kilograms by period'}
+          accessibilityLabel={
+            report ? tr('Published reports by period') : tr('Measured kilograms by period')
+          }
         >
           {[0, 1, 2, 3, 4].map((i) => (
             <Line
@@ -155,18 +160,17 @@ export function Trends() {
         </Svg>
         <Text style={s.body}>
           {loading && empty
-            ? 'Loading records…'
+            ? tr('Loading records…')
             : empty
               ? report
-                ? 'No pollution reports have been published for this period.'
-                : 'No cleanup weights have been recorded for this period.'
+                ? tr('No pollution reports have been published for this period.')
+                : tr('No cleanup weights have been recorded for this period.')
               : report
-                ? 'Each report is counted on its published observation date.'
-                : 'Gaps indicate periods without a weigh-in.'}
+                ? tr('Each report is counted on its published observation date.')
+                : tr('Gaps indicate periods without a weigh-in.')}
         </Text>
       </View>
       <View style={s.stats}>
-        <Stat label="Period total" value={empty && !report ? '—' : weightText(total) + ' ' + unit} />
         <Stat
           label={selected.title}
           value={
@@ -182,7 +186,7 @@ export function Trends() {
         onPress={() => setDetails(!details)}
         style={s.select}
       >
-        <Text style={s.optionText}>{details ? 'Hide values' : 'View values by period'}</Text>
+        <Text style={s.optionText}>{details ? tr('Hide values') : tr('View values by period')}</Text>
       </Pressable>
       {details &&
         bins.map((bin, i) => (
@@ -192,9 +196,9 @@ export function Trends() {
             onPress={() => setPicked(i)}
             style={s.entry}
           >
-            <Text style={s.body}>{bin.title}</Text>
+            <Text style={s.body}>{tr(bin.title)}</Text>
             <Text style={s.body}>
-              {values[i] === null ? 'No measurement' : weightText(values[i] ?? 0) + ' ' + unit}
+              {values[i] === null ? tr('No measurement') : weightText(values[i] ?? 0) + ' ' + unit}
             </Text>
           </Pressable>
         ))}
@@ -221,7 +225,7 @@ export function WasteComposition() {
     <FlowSection top={134}>
       <View style={s.switches}>
         <Option
-          label={region || 'All regions'}
+          label={region || tr('All regions')}
           selected={menu === 'region'}
           onPress={() => setMenu(menu === 'region' ? null : 'region')}
         />
@@ -236,7 +240,7 @@ export function WasteComposition() {
           {(menu === 'region' ? ['', ...areas] : ['This year', 'Last year', 'All time']).map((value) => (
             <Option
               key={value}
-              label={value || 'All regions'}
+              label={value || tr('All regions')}
               selected={(menu === 'region' ? region : period) === value}
               onPress={() => {
                 if (menu === 'region') setRegion(value);
@@ -251,7 +255,7 @@ export function WasteComposition() {
       <View
         style={s.ring}
         accessible
-        accessibilityLabel={'Total waste ' + weightText(total) + ' kilograms'}
+        accessibilityLabel={tr('Total waste {value} kilograms', { value: weightText(total) })}
       >
         <Svg width="100%" height="100%" viewBox="0 0 180 180">
           <Circle cx={90} cy={90} r={64} stroke="#e3edf1" strokeWidth={42} fill="none" />
@@ -279,9 +283,14 @@ export function WasteComposition() {
           })}
         </Svg>
         <View pointerEvents="none" style={s.center}>
-          <Text style={s.caption}>{current?.name || 'Total waste'}</Text>
+          <Text style={s.caption}>{tr(current?.name || 'Total waste')}</Text>
           <Text numberOfLines={2} style={[s.value, { textAlign: 'center' }]}>
-            {rows.length ? (current?.kg ?? total).toLocaleString('en', { notation: 'compact', maximumFractionDigits: 1 }) + ' kg' : '—'}
+            {rows.length
+              ? (current?.kg ?? total).toLocaleString(uiLocale(), {
+                  notation: 'compact',
+                  maximumFractionDigits: 1,
+                }) + ' kg'
+              : '—'}
           </Text>
         </View>
       </View>
@@ -305,11 +314,13 @@ export function WasteComposition() {
       <Text style={s.note}>
         {!rows.length
           ? loading
-            ? 'Loading recorded weights…'
-            : 'No measured weights for this selection.'
+            ? tr('Loading recorded weights…')
+            : tr('No measured weights for this selection.')
           : current
-            ? (total ? weightText((100 * current.kg) / total) : '0') + '% of recorded weight'
-            : 'Select a material to see its share.'}
+            ? tr('{value}% of recorded weight', {
+                value: total ? weightText((100 * current.kg) / total) : '0',
+              })
+            : tr('Select a material to see its share.')}
       </Text>
     </FlowSection>
   );

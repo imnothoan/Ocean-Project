@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { shareText } from './share';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -21,7 +22,7 @@ const assets = {
   cleanup: require('../../../assets/figma/mobile/efaeb.jpg'),
 };
 const blue = '#0186A8';
-const date = (timestamp: string) => new Date(timestamp).toLocaleDateString();
+const date = (timestamp: string) => new Date(timestamp).toLocaleDateString(uiLocale());
 function url(path: string) {
   return supabase.storage.from('community-photos').getPublicUrl(path).data.publicUrl;
 }
@@ -77,7 +78,7 @@ function DirectoryStatus() {
     );
   return loading ? (
     <Text accessibilityLiveRegion="polite" style={s.meta}>
-      Loading…
+      {tr('Loading…')}
     </Text>
   ) : null;
 }
@@ -141,8 +142,12 @@ function PostCard({
     <View style={s.card}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={'View profile of ' + name}
-        onPress={() => item.publisher ? routes.group(item.publisher.id) : post.author_id && routes.profile(post.author_id)}
+        accessibilityLabel={tr('View profile of {name}', { name })}
+        onPress={() =>
+          item.publisher
+            ? routes.group(item.publisher.id)
+            : post.author_id && routes.profile(post.author_id)
+        }
         style={s.author}
       >
         {item.publisher && picture ? <Image source={picture.source} contentFit="cover" style={s.publisherAvatar} /> : <Avatar name={name} />}
@@ -158,36 +163,52 @@ function PostCard({
         disabled={detail}
         onPress={() => routes.post(post.id)}
       >
-        <Text style={s.title}>{post.topic}</Text>
+        <Text style={s.title}>{tr(post.topic)}</Text>
         <Text style={s.body} numberOfLines={detail ? undefined : 3}>
           {post.body}
         </Text>
-        {!detail && <Text style={s.pillText}>Read full post ›</Text>}
+        {!detail && <Text style={s.pillText}>{tr('Read full post ›')}</Text>}
         {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
-        {picture && <Image source={picture.source} accessibilityLabel={post.topic} contentFit="cover"
-          style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]} />}
+        {picture && (
+          <Image
+            source={picture.source}
+            accessibilityLabel={tr(post.topic)}
+            contentFit="cover"
+            style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
+          />
+        )}
         {(detail ? photos : photos.slice(0, 1)).map((path) => (
           <Image
             key={path}
             source={{ uri: url(path) }}
-            accessibilityLabel="Post photo"
+            accessibilityLabel={tr('Post photo')}
             contentFit="cover"
             style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
           />
         ))}
       </Pressable>
-      {detail && article && <View style={s.sources}>
-        <Pressable accessibilityRole="link" onPress={() => c.run(() => Linking.openURL(article.source_url))}>
-          <Text style={s.pillText}>{article.source_name} ↗</Text>
-        </Pressable>
-        {picture?.original && <Pressable accessibilityRole="link" onPress={() => c.run(() => Linking.openURL(picture.original!))}>
-          <Text style={s.meta}>Photo · {picture.credit} ↗</Text>
-        </Pressable>}
-      </View>}
+      {detail && article && (
+        <View style={s.sources}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => c.run(() => Linking.openURL(article.source_url))}
+          >
+            <Text style={s.pillText}>{article.source_name} ↗</Text>
+          </Pressable>
+          {picture?.original && (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => c.run(() => Linking.openURL(picture.original!))}
+            >
+              <Text style={s.meta}>{tr('Photo · {credit} ↗', { credit: picture.credit ?? '' })}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
       <View style={s.actions}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={item.liked ? 'Unlike post' : 'Like post'}
+          accessibilityLabel={item.liked ? tr('Unlike post') : tr('Like post')}
           accessibilityState={{ selected: item.liked }}
           onPress={toggleLike}
           style={s.iconButton}
@@ -195,7 +216,7 @@ function PostCard({
           <Icon source={assets.like} />
           <Text style={[s.meta, item.liked && { color: blue }]}>
             {item.likes}
-            {detail ? ' likes' : ''}
+            {detail ? tr(' likes') : ''}
           </Text>
         </Pressable>
         <Pressable
@@ -204,11 +225,11 @@ function PostCard({
           style={s.iconButton}
         >
           <Icon source={assets.comment} />
-          <Text style={s.meta}>{item.comments.length} comments</Text>
+          <Text style={s.meta}>{tr('{length} comments', { length: item.comments.length })}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Share post"
+          accessibilityLabel={tr('Share post')}
           onPress={() => routes.share(post.id)}
           style={[s.iconButton, { marginLeft: 'auto' }]}
         >
@@ -232,22 +253,22 @@ export function CommunityFeed() {
         <View style={s.card}>
           {following && <DirectoryStatus />}
           <Text style={s.title}>
-            {following ? 'No recent posts from people you follow' : 'No community posts yet'}
+            {following ? tr('No recent posts from people you follow') : tr('No community posts yet')}
           </Text>
-          <Text style={s.body}>Share a small action with the community.</Text>
+          <Text style={s.body}>{tr('Share a small action with the community.')}</Text>
         </View>
       )}
       <View style={s.spotlight}>
-        <Text style={s.eyebrow}>COMMUNITY SPOTLIGHT</Text>
-        <Text style={s.title}>Every bag keeps wildlife safer.</Text>
-        <Text style={s.meta}>Discover local cleanups near you.</Text>
+        <Text style={s.eyebrow}>{tr('COMMUNITY SPOTLIGHT')}</Text>
+        <Text style={s.title}>{tr('Every bag keeps wildlife safer.')}</Text>
+        <Text style={s.meta}>{tr('Discover local cleanups near you.')}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={() => c.go('258:426')}
           style={[s.iconButton, s.spotlightButton]}
         >
           <Icon source={assets.calendar} />
-          <Text style={s.pillText}>See local actions</Text>
+          <Text style={s.pillText}>{tr('See local actions')}</Text>
         </Pressable>
       </View>
       {posts.slice(1).map((item) => (
@@ -261,7 +282,7 @@ export function PostDetail() {
   const item = items.find((i) => i.post.id === c.values.postId);
   const routes = useRoutes();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-  if (!item) return <Text style={s.body}>This post is unavailable.</Text>;
+  if (!item) return <Text style={s.body}>{tr('This post is unavailable.')}</Text>;
   const draft = 'comment:' + item.post.id;
   const send = () =>
     c.run(async () => {
@@ -274,7 +295,8 @@ export function PostDetail() {
     <>
       <PostCard item={item} detail onComment={() => input.current?.focus()} />
       <Text style={s.heading}>
-        Comments <Text style={s.meta}>{item.comments.length}</Text>
+        {tr('Comments ')}
+        <Text style={s.meta}>{item.comments.length}</Text>
       </Text>
       {item.comments.map((comment) => {
         const name =
@@ -283,8 +305,12 @@ export function PostDetail() {
           <View key={comment.id} style={s.comment}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={'View profile of ' + name}
-              onPress={() => comment.author_id ? routes.profile(comment.author_id) : item.publisher && routes.group(item.publisher.id)}
+              accessibilityLabel={tr('View profile of {name}', { name })}
+              onPress={() =>
+                comment.author_id
+                  ? routes.profile(comment.author_id)
+                  : item.publisher && routes.group(item.publisher.id)
+              }
             >
               <Avatar name={name} size={30} />
             </Pressable>
@@ -300,8 +326,8 @@ export function PostDetail() {
         <Avatar name={profile.display_name || 'Guest'} size={26} />
         <TextInput
           ref={input}
-          accessibilityLabel="Write a comment"
-          placeholder="Write a comment…"
+          accessibilityLabel={tr('Write a comment')}
+          placeholder={tr('Write a comment…')}
           multiline
           maxLength={2000}
           value={c.values[draft] || ''}
@@ -310,7 +336,7 @@ export function PostDetail() {
         />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Send comment"
+          accessibilityLabel={tr('Send comment')}
           onPress={send}
           style={s.send}
         >
@@ -331,7 +357,10 @@ export function PhotoSelection() {
     <View style={s.preview}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={'Photo ' + (index + 1) + ' of ' + photos.length + '. View next'}
+        accessibilityLabel={tr('Photo {value} of {length}. View next', {
+          value: index + 1,
+          length: photos.length,
+        })}
         onPress={() => setFocused((index + 1) % photos.length)}
         style={s.flex}
       >
@@ -339,11 +368,11 @@ export function PhotoSelection() {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Remove selected photo"
+        accessibilityLabel={tr('Remove selected photo')}
         onPress={() => c.setValue('postPhotos', JSON.stringify(photos.filter((_, i) => i !== index)))}
         style={s.remove}
       >
-        <Text style={s.activeText}>×</Text>
+        <Text style={s.activeText}>{tr('×')}</Text>
       </Pressable>
     </View>
   );
@@ -375,7 +404,7 @@ export function SearchDirectory() {
       rows: groups
         .filter((g) => matchesQuery(query, g.name, g.category, g.description))
         .map((g) => (
-          <Row key={g.id} title={g.name} detail={g.category} onPress={() => routes.group(g.id)} />
+          <Row key={g.id} title={g.name} detail={tr(g.category)} onPress={() => routes.group(g.id)} />
         )),
     },
     {
@@ -385,7 +414,7 @@ export function SearchDirectory() {
         .map((p) => (
           <Row
             key={p.id}
-            title={p.display_name || 'Community member'}
+            title={p.display_name || tr('Community member')}
             detail={p.handle ?? undefined}
             onPress={() => routes.profile(p.id)}
           />
@@ -411,7 +440,7 @@ export function SearchDirectory() {
         {['All', 'Posts', 'Groups', 'People', 'Hashtags'].map((name) => (
           <Button
             key={name}
-            label={name}
+            label={tr(name)}
             selected={tab === name}
             onPress={() => c.setValue('searchTab', name)}
           />
@@ -422,11 +451,11 @@ export function SearchDirectory() {
         .filter((g) => g.rows.length)
         .map((g) => (
           <View key={g.name}>
-            <Text style={s.heading}>{g.name}</Text>
+            <Text style={s.heading}>{tr(g.name)}</Text>
             {g.rows}
           </View>
         ))}
-      {sections.every((g) => !g.rows.length) && <Text style={s.meta}>No matches.</Text>}
+      {sections.every((g) => !g.rows.length) && <Text style={s.meta}>{tr('No matches.')}</Text>}
     </>
   );
 }
@@ -443,7 +472,7 @@ export function GroupDirectory() {
   );
   return (
     <>
-      <Text style={s.heading}>Communities</Text>
+      <Text style={s.heading}>{tr('Communities')}</Text>
       <DirectoryStatus />
       {visible.map((g) => {
         const people = members.filter((m) => m.group_id === g.id);
@@ -460,14 +489,21 @@ export function GroupDirectory() {
             </Pressable>
             <View style={s.actions}>
               <Text style={s.meta}>
-                {people.length} members · {g.category}
+                {tr('{length} members · {category}', {
+                  length: people.length,
+                  category: tr(g.category),
+                })}
               </Text>
-              <Button label={joined ? 'Joined' : 'Join'} selected={joined} onPress={() => join(g.id)} />
+              <Button
+                label={joined ? tr('Joined') : tr('Join')}
+                selected={joined}
+                onPress={() => join(g.id)}
+              />
             </View>
           </View>
         );
       })}
-      {!visible.length && <Text style={s.meta}>No matching groups.</Text>}
+      {!visible.length && <Text style={s.meta}>{tr('No matching groups.')}</Text>}
     </>
   );
 }
@@ -480,22 +516,25 @@ export function GroupDetail() {
     return (
       <>
         <DirectoryStatus />
-        <Text style={s.meta}>Select a group from the directory.</Text>
+        <Text style={s.meta}>{tr('Select a group from the directory.')}</Text>
       </>
     );
   const people = members.filter((m) => m.group_id === group.id);
   const joined = people.some((m) => m.user_id === c.user?.id);
   return (
     <>
-      <Row title={people.length + ' members · Public group'} onPress={() => c.go('666:3366')} />
+      <Row
+        title={tr('{length} members · Public group', { length: people.length })}
+        onPress={() => c.go('666:3366')}
+      />
       <View style={s.tabs}>
         <Button
-          label={joined ? 'Joined' : 'Join group'}
+          label={joined ? tr('Joined') : tr('Join group')}
           selected={joined}
           onPress={() => join(group.id)}
         />
         <Button
-          label="Invite friends"
+          label={tr('Invite friends')}
           onPress={() =>
             c.run(async () => {
               await shareText('Join ' + group.name + ' in the Ocean Project community.');
@@ -503,20 +542,23 @@ export function GroupDetail() {
           }
         />
       </View>
-      <Text style={s.heading}>About</Text>
+      <Text style={s.heading}>{tr('About')}</Text>
       <Text style={s.body}>{group.description}</Text>
-      {items.filter(item => item.publisher?.id === group.id).map(item =>
-        <PostCard key={item.post.id} item={item} />)}
-      <Text style={s.heading}>Recent members</Text>
+      {items
+        .filter((item) => item.publisher?.id === group.id)
+        .map((item) => (
+          <PostCard key={item.post.id} item={item} />
+        ))}
+      <Text style={s.heading}>{tr('Recent members')}</Text>
       {people.slice(0, 4).map((m) => (
         <Row
           key={m.user_id}
-          title={profiles.find((p) => p.id === m.user_id)?.display_name || 'Community member'}
-          detail={'Joined ' + date(m.joined_at)}
+          title={profiles.find((p) => p.id === m.user_id)?.display_name || tr('Community member')}
+          detail={tr('Joined {value}', { value: date(m.joined_at) })}
           onPress={() => routes.profile(m.user_id)}
         />
       ))}
-      {!people.length && <Text style={s.meta}>Be the first to join this group.</Text>}
+      {!people.length && <Text style={s.meta}>{tr('Be the first to join this group.')}</Text>}
     </>
   );
 }
@@ -536,7 +578,7 @@ export function GroupMembers() {
     );
   return (
     <>
-      <Text style={s.heading}>Members · {groupMembers.length}</Text>
+      <Text style={s.heading}>{tr('Members · {length}', { length: groupMembers.length })}</Text>
       <DirectoryStatus />
       {groupMembers.map(({ member: m, profile: p }) => (
         <View key={m.user_id} style={s.member}>
@@ -546,18 +588,18 @@ export function GroupMembers() {
             onPress={() => routes.profile(m.user_id)}
           >
             <Avatar name={p?.display_name || 'Community member'} />
-            <Text style={s.title}>{p?.display_name || 'Community member'}</Text>
+            <Text style={s.title}>{p?.display_name || tr('Community member')}</Text>
           </Pressable>
           {m.user_id !== c.user?.id && (
             <Button
-              label={followed.includes(m.user_id) ? 'Following' : 'Follow'}
+              label={followed.includes(m.user_id) ? tr('Following') : tr('Follow')}
               selected={followed.includes(m.user_id)}
               onPress={() => follow(m.user_id)}
             />
           )}
         </View>
       ))}
-      {!groupMembers.length && <Text style={s.meta}>No matching members.</Text>}
+      {!groupMembers.length && <Text style={s.meta}>{tr('No matching members.')}</Text>}
     </>
   );
 }
@@ -568,7 +610,7 @@ export function PublicProfile() {
   const person = profiles.find((p) => p.id === id);
   const name = person?.display_name || 'Community member';
   const posts = items.filter((i) => i.post.author_id === id);
-  if (!id) return <Text style={s.meta}>Select a community member.</Text>;
+  if (!id) return <Text style={s.meta}>{tr('Select a community member.')}</Text>;
   return (
     <>
       <View style={s.profile}>
@@ -579,17 +621,17 @@ export function PublicProfile() {
         {!!person?.bio && <Text style={s.body}>{person.bio}</Text>}
         {id !== c.user?.id && (
           <Button
-            label={followed.includes(id) ? 'Following' : 'Follow'}
+            label={followed.includes(id) ? tr('Following') : tr('Follow')}
             selected={followed.includes(id)}
             onPress={() => follow(id)}
           />
         )}
       </View>
-      <Text style={s.heading}>Recent posts</Text>
+      <Text style={s.heading}>{tr('Recent posts')}</Text>
       {posts.map((item) => (
         <PostCard item={item} key={item.post.id} />
       ))}
-      {!posts.length && <Text style={s.meta}>No recent posts.</Text>}
+      {!posts.length && <Text style={s.meta}>{tr('No recent posts.')}</Text>}
     </>
   );
 }

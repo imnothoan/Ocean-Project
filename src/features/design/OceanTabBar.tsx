@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -132,7 +133,7 @@ export function OceanTabBar({
               key={tab.id}
               testID={id}
               accessibilityRole="tab"
-              accessibilityLabel={tab.label}
+              accessibilityLabel={tr(tab.label)}
               accessibilityState={{ selected: tab === selected }}
               onPress={() => navigate(tab.id, id)}
               style={box(tab.x, center ? 0 : 25, tab.width, center ? 75 : 49)}

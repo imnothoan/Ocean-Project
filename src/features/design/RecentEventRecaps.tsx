@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
@@ -18,7 +19,7 @@ export function RecentEventRecaps() {
   return (
     <FlowSection top={710} padding={22}>
       {!recent.length && (
-        <Text style={s.body}>{loading ? 'Loading activities…' : 'No recaps yet.'}</Text>
+        <Text style={s.body}>{loading ? tr('Loading activities…') : tr('No recaps yet.')}</Text>
       )}
       {recent.map((recap, index) => {
         const event = data.events.find((row) => row.id === recap.event_id);
@@ -28,7 +29,7 @@ export function RecentEventRecaps() {
             key={recap.id}
             testID={index === 0 ? '311:4423' : '311:4457'}
             accessibilityRole="button"
-            accessibilityLabel={'Open recap for ' + title}
+            accessibilityLabel={tr('Open recap for {title}', { title })}
             onPress={() => {
               c.setValue('eventId', recap.event_id);
               c.go('311:1159');
@@ -41,11 +42,13 @@ export function RecentEventRecaps() {
             <View style={s.copy}>
               <View style={s.heading}>
                 <Text style={s.title}>{title}</Text>
-                <Text style={s.body}>{new Date(recap.created_at).toLocaleDateString()}</Text>
+                <Text style={s.body}>{new Date(recap.created_at).toLocaleDateString(uiLocale())}</Text>
               </View>
               {!!event?.location && <Text style={s.body}>{event.location}</Text>}
               {recap.total_kg != null && (
-                <Text style={s.body}>{weightText(Number(recap.total_kg))} kg recorded</Text>
+                <Text style={s.body}>
+                  {tr('{value} kg recorded', { value: weightText(Number(recap.total_kg)) })}
+                </Text>
               )}
             </View>
           </Pressable>

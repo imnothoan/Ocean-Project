@@ -54,7 +54,7 @@ def check_retry(browser, url):
     try:
         page.route(pattern, unavailable)
         page.goto(url, wait_until="domcontentloaded")
-        retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Thử lại"))
+        retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Retry"))
         expect(retry).to_be_visible(timeout=60000)
         page.unroute(pattern, unavailable)
         with page.expect_response(lambda r: "/rest/v1/coastal_observations?" in r.url and r.ok):

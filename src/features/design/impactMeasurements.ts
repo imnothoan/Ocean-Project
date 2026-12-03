@@ -1,3 +1,4 @@
+import { uiLocale } from '../../i18n/messages';
 import type { EventRecap, ImpactMetric, OceanEvent } from '../../lib/supabase';
 import type { SharedPin } from './mapResults';
 
@@ -20,7 +21,7 @@ export function monthlyTrends(
     const short =
       stride === 3
         ? 'Q' + (Math.floor(date.getUTCMonth() / 3) + 1)
-        : date.toLocaleString('en', { month: 'short', timeZone: 'UTC' });
+        : date.toLocaleString(uiLocale(), { month: 'short', timeZone: 'UTC' });
     return { label: short, title: short + ' ' + date.getUTCFullYear(), reports: 0, kg: 0, weights: 0 };
   });
   const today = now.toISOString().slice(0, 10);
@@ -96,7 +97,7 @@ export function inImpactPeriod(date: string, period: string, currentYear = new D
   );
 }
 
-export const weightText = (n: number) => n.toLocaleString('en', { maximumFractionDigits: 2 });
+export const weightText = (n: number) => n.toLocaleString(uiLocale(), { maximumFractionDigits: 2 });
 
 export function wasteBreakdown(rows: ImpactMetric[]) {
   const totals = rows.reduce(

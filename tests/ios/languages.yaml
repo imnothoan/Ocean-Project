@@ -1,0 +1,34 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- tapOn:
+    id: "language-settings"
+- tapOn:
+    id: "language-vi"
+- assertVisible: "Ngôn ngữ ứng dụng"
+- takeScreenshot: language-settings-vi
+- tapOn: "Đóng"
+- assertVisible: "Sửa hồ sơ"
+- tapOn: "Sự kiện"
+- tapOn:
+    id: "258:484"
+- assertVisible: "Bộ lọc sự kiện"
+- tapOn: "Trung bình"
+- takeScreenshot: event-filters-vi
+- tapOn: "Áp dụng.*"
+- assertVisible: "Không có sự kiện phù hợp"
+- stopApp: host.exp.Exponent
+- openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+- extendedWaitUntil:
+    visible: "Chào mừng trở lại"
+    timeout: 75000
+- tapOn:
+    id: "language-settings"
+- tapOn:
+    id: "language-en"
+- tapOn: "Close"
+- assertVisible: "Welcome back"
+- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
+- extendedWaitUntil:
+    visible: "^Filter$"
+    timeout: 30000

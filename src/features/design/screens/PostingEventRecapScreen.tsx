@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
@@ -38,7 +39,7 @@ export function PostingEventRecapScreen() {
       <Link node="1356:313" box={[25, 69, 43, 43]} to="back" label="Back" />
       <FlowSection top={137}>
         <Text accessibilityRole="header" style={s.title}>
-          {event?.title || (loading ? 'Loading event…' : 'Choose an event')}
+          {event?.title || (loading ? tr('Loading event…') : tr('Choose an event'))}
         </Text>
         {event && event.owner_id === c.user?.id ? (
           <>
@@ -52,7 +53,9 @@ export function PostingEventRecapScreen() {
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={images['1356:3009'] ? 'Replace recap photo' : 'Add a recap photo'}
+              accessibilityLabel={
+                images['1356:3009'] ? tr('Replace recap photo') : tr('Add a recap photo')
+              }
               testID="1356:3009"
               style={s.photo}
               onPress={actions['1356:3009']}
@@ -71,20 +74,20 @@ export function PostingEventRecapScreen() {
                     style={s.photoIcon}
                     contentFit="contain"
                   />
-                  <Text style={s.photoLabel}>Add a recap photo</Text>
-                  <Text style={s.subtitle}>Up to 10 MB</Text>
+                  <Text style={s.photoLabel}>{tr('Add a recap photo')}</Text>
+                  <Text style={s.subtitle}>{tr('Up to 10 MB')}</Text>
                 </>
               )}
             </Pressable>
             <View style={s.notes}>
-              <Text style={styles.title}>Event memories</Text>
+              <Text style={styles.title}>{tr('Event memories')}</Text>
               <TextInput
                 testID="1356:3014"
-                accessibilityLabel="Write your recap"
+                accessibilityLabel={tr('Write your recap')}
                 multiline
                 maxLength={1000}
                 style={s.body}
-                placeholder="What happened at the cleanup?"
+                placeholder={tr('What happened at the cleanup?')}
                 placeholderTextColor="#526d79"
                 value={body.value}
                 onChangeText={body.update}
@@ -92,10 +95,10 @@ export function PostingEventRecapScreen() {
               <Text style={s.counter}>{labels['1356:3016']}</Text>
             </View>
             <Text accessibilityRole="header" style={styles.heading}>
-              Field measurements
+              {tr('Field measurements')}
             </Text>
             <Text style={styles.body}>
-              Fill in the readings your team recorded. Leave other fields empty.
+              {tr('Fill in the readings your team recorded. Leave other fields empty.')}
             </Text>
             <View style={s.grid}>
               {measurements.map(([id, label, icon]) => (
@@ -121,13 +124,13 @@ export function PostingEventRecapScreen() {
               onPress={actions['1356:344']}
               style={s.publish}
             >
-              <Text style={s.publishLabel}>Publish recap</Text>
+              <Text style={s.publishLabel}>{tr('Publish recap')}</Text>
             </Pressable>
           </>
         ) : (
           !loading && (
             <Pressable accessibilityRole="button" onPress={() => c.go('564:290')} style={s.publish}>
-              <Text style={s.publishLabel}>My organized events</Text>
+              <Text style={s.publishLabel}>{tr('My organized events')}</Text>
             </Pressable>
           )
         )}

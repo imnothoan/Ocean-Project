@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { latestVolunteerBirthday, localDateKey, parseLocalDate } from './eventDates';
 import { supabase } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
@@ -32,12 +33,12 @@ export function volunteer(c: Controller, data: ProjectData) {
         value: v['application:' + key] ?? initial,
         multiline,
       });
-    draft('1335:4366', 'name', 'Full name', data.profile.display_name);
+    draft('1335:4366', 'name', tr('Full name'), data.profile.display_name);
     draft('1335:4370', 'birth', 'YYYY-MM-DD');
     draft('1335:4375', 'email', 'Email', user?.email);
-    draft('1335:4379', 'phone', 'Phone number (optional)');
-    draft('1335:4383', 'place', 'Preferred location', data.profile.location);
-    draft('1335:4387', 'reason', 'Why do you want to volunteer?', '', true);
+    draft('1335:4379', 'phone', tr('Phone number (optional)'));
+    draft('1335:4383', 'place', tr('Preferred location'), data.profile.location);
+    draft('1335:4387', 'reason', tr('Why do you want to volunteer?'), '', true);
     choices(c, 'application:hours', {
       '1335:4393': '2-4 hours',
       '1335:4394': '8+ hours',
@@ -82,15 +83,16 @@ export function volunteer(c: Controller, data: ProjectData) {
     );
   }
   if (id === '605:523') {
-    b.labels['605:602'] = v.applicationStatus === 'all' ? 'Application history' : 'Applications';
-    field(c, '606:651', 'applicationSearch', 'Search applications');
+    b.labels['605:602'] = v.applicationStatus === 'all' ? tr('Application history') : tr('Applications');
+    field(c, '606:651', 'applicationSearch', tr('Search applications'));
     choices(c, 'applicationStatus', {
       '606:626': 'pending',
       '606:636': 'rejected',
       '606:638': 'approved',
     });
-    b.labels['606:626'] =
-      'Pending (' + data.applications.filter((a) => a.status === 'pending').length + ')';
+    b.labels['606:626'] = tr('Pending ({length})', {
+      length: data.applications.filter((a) => a.status === 'pending').length,
+    });
   }
   if (id === '1335:4216') {
     const done = mine?.lessons || 0,

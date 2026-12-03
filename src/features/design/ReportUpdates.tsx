@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OceanReport } from '../../lib/supabase';
@@ -59,11 +60,11 @@ export function NotificationDetail() {
     c.go(destination);
   }
   return (
-    <DetailPage title="Notification">
+    <DetailPage title={tr('Notification')}>
       {notice ? (
         <>
           <Text style={s.heading}>{notice.title}</Text>
-          <Text style={s.caption}>{new Date(notice.created_at).toLocaleString()}</Text>
+          <Text style={s.caption}>{new Date(notice.created_at).toLocaleString(uiLocale())}</Text>
           <View style={s.notice}>
             <Image source={require('../../../assets/figma/mobile/897c5.svg')} style={s.icon} />
             <Text style={[styles.body, s.flex]}>{notice.body}</Text>
@@ -74,24 +75,26 @@ export function NotificationDetail() {
               <View style={styles.row}>
                 <Text style={styles.title}>{report.title}</Text>
                 <Text style={styles.body}>{report.location}</Text>
-                <Text style={s.caption}>{statusLabel[report.status]}</Text>
+                <Text style={s.caption}>{tr(statusLabel[report.status])}</Text>
               </View>
-              <Action id="264:1167" label="Track this report" onPress={() => open('1249:216')} />
-              <Action label="View location" secondary onPress={() => open('403:3026')} />
+              <Action id="264:1167" label={tr('Track this report')} onPress={() => open('1249:216')} />
+              <Action label={tr('View location')} secondary onPress={() => open('403:3026')} />
             </>
           )}
           {!!notice.report_id && !report && (
             <Text style={styles.body}>
-              {loading ? 'Loading report…' : 'The linked report is unavailable.'}
+              {loading ? tr('Loading report…') : tr('The linked report is unavailable.')}
             </Text>
           )}
         </>
       ) : (
         <Text style={styles.body}>
-          {loading ? 'Loading notification…' : 'Choose a message from your inbox to see its details.'}
+          {loading
+            ? tr('Loading notification…')
+            : tr('Choose a message from your inbox to see its details.')}
         </Text>
       )}
-      <Action secondary label="Open inbox" onPress={() => c.go('230:2075')} />
+      <Action secondary label={tr('Open inbox')} onPress={() => c.go('230:2075')} />
     </DetailPage>
   );
 }
@@ -102,24 +105,24 @@ export function ReportReceipt() {
   const report = data.reports.find((row) => row.id === id);
   const photo = report?.report_evidence?.[0]?.storage_path;
   return (
-    <DetailPage title="Report submitted">
-      {!id && <Action label="My reports" onPress={() => c.go('230:1379')} />}
+    <DetailPage title={tr('Report submitted')}>
+      {!id && <Action label={tr('My reports')} onPress={() => c.go('230:1379')} />}
       {!!id && (
         <>
           {photo && <Photo path={photo} />}
           <View style={s.received}>
             <Image source={require('../../../assets/figma/mobile/eb9e2.svg')} style={s.icon} />
-            <Text style={[styles.title, s.flex]}>Thank you for taking action!</Text>
+            <Text style={[styles.title, s.flex]}>{tr('Thank you for taking action!')}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={s.caption}>REPORT ID</Text>
+            <Text style={s.caption}>{tr('REPORT ID')}</Text>
             <Text selectable style={s.reference}>
               {id}
             </Text>
             <Action
               secondary
               id="250:412"
-              label="Share report reference"
+              label={tr('Share report reference')}
               onPress={() =>
                 c.run(async () => {
                   await shareText(id);
@@ -132,14 +135,14 @@ export function ReportReceipt() {
                 <Text style={styles.body}>{report.location}</Text>
               </>
             )}
-            <Text style={s.caption}>{statusLabel[report?.status ?? 'submitted']}</Text>
+            <Text style={s.caption}>{tr(statusLabel[report?.status ?? 'submitted'])}</Text>
           </View>
           <Text style={styles.body}>
-            You can track the review, add evidence and read status updates in My reports.
+            {tr('You can track the review, add evidence and read status updates in My reports.')}
           </Text>
           <Action
             id="250:437"
-            label="Track this report"
+            label={tr('Track this report')}
             onPress={() => {
               c.setValue('reportId', id);
               c.go('1249:216');
@@ -148,7 +151,7 @@ export function ReportReceipt() {
           <Action
             secondary
             id="250:434"
-            label="Create another report"
+            label={tr('Create another report')}
             onPress={() => c.go('230:1093')}
           />
         </>
@@ -162,9 +165,9 @@ export function ResolvedImpact() {
   const report = data.reports.find((row) => row.id === c.values.reportId && row.status === 'resolved');
   if (!report)
     return (
-      <DetailPage title="Report impact">
-        <Text style={styles.body}>Choose a resolved report to see its outcome.</Text>
-        <Action label="My reports" onPress={() => c.go('230:1379')} />
+      <DetailPage title={tr('Report impact')}>
+        <Text style={styles.body}>{tr('Choose a resolved report to see its outcome.')}</Text>
+        <Action label={tr('My reports')} onPress={() => c.go('230:1379')} />
       </DetailPage>
     );
   const before = report.report_evidence?.[0]?.storage_path;
@@ -175,20 +178,20 @@ export function ResolvedImpact() {
     .filter((h) => h.status === 'resolved')
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   return (
-    <DetailPage title="Report impact">
+    <DetailPage title={tr('Report impact')}>
       <View style={s.received}>
-        <Text style={styles.title}>Report resolved</Text>
+        <Text style={styles.title}>{tr('Report resolved')}</Text>
       </View>
       <Text style={s.heading}>{report.title}</Text>
       <Text style={styles.body}>{report.location}</Text>
       <View style={s.pair}>
-        {before && <Photo path={before} caption="Original report" />}
-        {latest?.evidence_path && <Photo path={latest.evidence_path} caption="Latest follow-up" />}
+        {before && <Photo path={before} caption={tr('Original report')} />}
+        {latest?.evidence_path && <Photo path={latest.evidence_path} caption={tr('Latest follow-up')} />}
       </View>
       <View style={styles.row}>
-        <Text style={styles.title}>Review outcome</Text>
+        <Text style={styles.title}>{tr('Review outcome')}</Text>
         {!!resolution && (
-          <Text style={s.caption}>{new Date(resolution.created_at).toLocaleString()}</Text>
+          <Text style={s.caption}>{new Date(resolution.created_at).toLocaleString(uiLocale())}</Text>
         )}
         {!!resolution?.note && <Text style={styles.body}>{resolution.note}</Text>}
         {!!latest?.note && <Text style={styles.body}>{latest.note}</Text>}
@@ -198,18 +201,25 @@ export function ResolvedImpact() {
       </View>
       <Action
         id="1253:555"
-        label="Share impact"
+        label={tr('Share impact')}
         onPress={() =>
           c.run(async () => {
             await shareText(
               report.title +
                 ' · Resolved' +
-                (resolution ? ' · ' + new Date(resolution.created_at).toLocaleDateString() : ''),
+                (resolution
+                  ? ' · ' + new Date(resolution.created_at).toLocaleDateString(uiLocale())
+                  : ''),
             );
           })
         }
       />
-      <Action secondary id="1253:557" label="Report another issue" onPress={() => c.go('230:1093')} />
+      <Action
+        secondary
+        id="1253:557"
+        label={tr('Report another issue')}
+        onPress={() => c.go('230:1093')}
+      />
     </DetailPage>
   );
 }

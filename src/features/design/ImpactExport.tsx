@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { FlowSection, styles, SmallButton, useLiveData } from './live';
@@ -54,49 +55,49 @@ export function ImpactExport() {
   }
   return (
     <FlowSection top={134}>
-      <Text style={styles.heading}>Select date range</Text>
+      <Text style={styles.heading}>{tr('Select date range')}</Text>
       <View style={styles.actions}>
         {['This month', 'This year', 'Custom'].map((x) => (
-          <SmallButton key={x} label={x} selected={period === x} onPress={() => setPeriod(x)} />
+          <SmallButton key={x} label={tr(x)} selected={period === x} onPress={() => setPeriod(x)} />
         ))}
       </View>
       {period === 'Custom' && (
         <>
           <TextInput
-            accessibilityLabel="Start date"
-            placeholder="From YYYY-MM-DD"
+            accessibilityLabel={tr('Start date')}
+            placeholder={tr('From YYYY-MM-DD')}
             style={styles.row}
             value={start}
             onChangeText={setStart}
           />
           <TextInput
-            accessibilityLabel="End date"
-            placeholder="To YYYY-MM-DD"
+            accessibilityLabel={tr('End date')}
+            placeholder={tr('To YYYY-MM-DD')}
             style={styles.row}
             value={end}
             onChangeText={setEnd}
           />
         </>
       )}
-      <Text style={styles.heading}>Choose format</Text>
+      <Text style={styles.heading}>{tr('Choose format')}</Text>
       <View style={styles.actions}>
         {(['PDF', 'PNG', 'CSV'] as const).map((x) => (
-          <SmallButton key={x} label={x} selected={format === x} onPress={() => setFormat(x)} />
+          <SmallButton key={x} label={tr(x)} selected={format === x} onPress={() => setFormat(x)} />
         ))}
       </View>
-      <Text style={styles.heading}>Select data metrics</Text>
+      <Text style={styles.heading}>{tr('Select data metrics')}</Text>
       <View style={styles.actions}>
         {['Personal activity', 'Network waste', 'Wildlife reports'].map((x) => (
           <SmallButton
             key={x}
-            label={x}
+            label={tr(x)}
             selected={sections.includes(x)}
             onPress={() => setSections((s) => (s.includes(x) ? s.filter((v) => v !== x) : [...s, x]))}
           />
         ))}
       </View>
       <View ref={ref} collapsable={false} style={styles.row}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title}>{tr(title)}</Text>
         <Text style={styles.body}>
           {from} – {to}
         </Text>
@@ -105,10 +106,10 @@ export function ImpactExport() {
             {r.join(' · ')}
           </Text>
         ))}
-        {!filtered.length && <Text style={styles.body}>No records in this period.</Text>}
+        {!filtered.length && <Text style={styles.body}>{tr('No records in this period.')}</Text>}
       </View>
-      <SmallButton label="Generate & Download" onPress={() => output()} />
-      <SmallButton label="Share report" onPress={() => output(true)} />
+      <SmallButton label={tr('Generate & Download')} onPress={() => output()} />
+      <SmallButton label={tr('Share report')} onPress={() => output(true)} />
     </FlowSection>
   );
 }

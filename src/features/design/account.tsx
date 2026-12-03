@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { supabase } from '../../lib/supabase';
 import { fileBytes, pickPhoto } from './media';
@@ -13,14 +14,14 @@ export const guideNames: Record<string, string> = {
 export function account(c: Controller, data: ProjectData, signIn: () => void) {
   const { id, values: v, binding: b, user } = c;
   const profile = data.profile;
-  const name = profile.display_name || (user ? 'Community member' : 'Guest');
+  const name = profile.display_name || tr(user ? 'Community member' : 'Guest');
   if (id === '666:3592') {
     Object.assign(b.labels, {
       '666:3898': name,
       '666:3897': name[0],
       '666:3960': name[0],
-      '666:3899': user ? 'Sign out' : 'Sign in or create an account',
-      '666:3961': user ? 'Sign out' : 'Sign in or create an account',
+      '666:3899': user ? tr('Sign out') : tr('Sign in or create an account'),
+      '666:3961': user ? tr('Sign out') : tr('Sign in or create an account'),
     });
     action(
       c,

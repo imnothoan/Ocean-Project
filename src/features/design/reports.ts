@@ -1,3 +1,4 @@
+import { tr, uiLocale } from '../../i18n/messages';
 import {
   supabase,
   updateOwnReport,
@@ -15,9 +16,9 @@ export function reports(c: Controller, rows: OceanReport[]) {
   reportDraft(c);
   if (id === '1249:216') {
     recordReference(c, '1249:233', report?.id || v.reportId);
-    b.labels['1249:234'] = report ? new Date(report.created_at).toLocaleString() : '';
-    b.labels['1249:236'] = report?.status || 'Submitted';
-    b.labels['1249:260'] = 'Updated when reviewed';
+    b.labels['1249:234'] = report ? new Date(report.created_at).toLocaleString(uiLocale()) : '';
+    b.labels['1249:236'] = report?.status || tr('Submitted');
+    b.labels['1249:260'] = tr('Updated when reviewed');
   }
   if (id === '230:1379') {
     choices(c, 'historyFilter', { '253:465': 'All', '253:468': 'Pending', '253:471': 'Verified' });
@@ -27,9 +28,9 @@ export function reports(c: Controller, rows: OceanReport[]) {
     const key = 'reportEdit:' + report?.id + ':';
     const notes = v[key + 'notes'] ?? report?.details?.observation ?? report?.title ?? '';
     const severity = v[key + 'severity'] ?? report?.details?.severity ?? '';
-    field(c, '1253:373', key + 'notes', 'Report notes', { value: notes, multiline: true });
+    field(c, '1253:373', key + 'notes', tr('Report notes'), { value: notes, multiline: true });
     b.labels['1253:374'] = notes.length + ' / 300';
-    field(c, '1253:370', key + 'waste', 'Waste type', {
+    field(c, '1253:370', key + 'waste', tr('Waste type'), {
       value: v[key + 'waste'] ?? report?.details?.waste ?? '',
     });
     choices(c, key + 'severity', {
@@ -66,7 +67,7 @@ export function reports(c: Controller, rows: OceanReport[]) {
     const photoKey = 'followupPhoto:' + report?.id,
       mimeKey = 'followupMime:' + report?.id;
     b.labels['1253:442'] = report?.id || '—';
-    field(c, '1253:459', 'followup:' + report?.id, 'Write an update', { multiline: true });
+    field(c, '1253:459', 'followup:' + report?.id, tr('Write an update'), { multiline: true });
     for (const node of ['1253:498', '1253:499', '1253:511', '1253:512']) {
       if (v[photoKey] && node === '1253:499') b.images[node] = v[photoKey];
       else b.hidden.add(node);

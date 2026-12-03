@@ -1,3 +1,4 @@
+import { tr } from '../../../i18n/messages';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -45,9 +46,9 @@ export function Frame03UiCreatePostScreen() {
           </View>
           <View style={s.grow}>
             <Text style={styles.title}>{labels['115:447']}</Text>
-            <Text style={styles.body}>Posting to Community</Text>
+            <Text style={styles.body}>{tr('Posting to Community')}</Text>
           </View>
-          <Text style={s.public}>Public</Text>
+          <Text style={s.public}>{tr('Public')}</Text>
         </View>
         <View style={s.editor}>
           <TextInput
@@ -67,16 +68,16 @@ export function Frame03UiCreatePostScreen() {
             <Pressable
               testID="post-finish-writing"
               accessibilityRole="button"
-              accessibilityLabel="Finish writing"
+              accessibilityLabel={tr('Finish writing')}
               onPress={finishWriting}
               style={s.done}
             >
-              <Text style={s.action}>Done</Text>
+              <Text style={s.action}>{tr('Done')}</Text>
             </Pressable>
           )}
         </View>
         <View style={s.byline}>
-          <Text style={[styles.title, s.grow]}>Add photos</Text>
+          <Text style={[styles.title, s.grow]}>{tr('Add photos')}</Text>
           <Text style={styles.body}>{labels['115:455']}</Text>
         </View>
         <View style={s.photoRow}>
@@ -95,11 +96,11 @@ export function Frame03UiCreatePostScreen() {
               style={s.photo}
             >
               <Image source={art} accessible={false} contentFit="contain" style={s.icon} />
-              <Text style={s.action}>{label}</Text>
+              <Text style={s.action}>{tr(label)}</Text>
             </Pressable>
           ))}
         </View>
-        <Text style={styles.title}>Choose a topic</Text>
+        <Text style={styles.title}>{tr('Choose a topic')}</Text>
         <PostTopics />
         {(
           [
@@ -114,7 +115,7 @@ export function Frame03UiCreatePostScreen() {
           <View style={s.field} key={id}>
             <Image accessible={false} source={art} contentFit="contain" style={s.icon} />
             <View style={s.grow}>
-              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.title}>{tr(title)}</Text>
               <TextInput
                 testID={id}
                 accessibilityLabel={fields[id].placeholder}
@@ -139,7 +140,7 @@ export function Frame03UiCreatePostScreen() {
             source={require('../../../../assets/figma/mobile/7b19a.svg')}
             style={s.icon}
           />
-          <Text style={s.publishLabel}>Publish post</Text>
+          <Text style={s.publishLabel}>{tr('Publish post')}</Text>
         </Pressable>
       </FlowSection>
     </Frame>

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/messages';
 import { useEffect, useRef, useState } from 'react';
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
@@ -79,7 +80,7 @@ function Options({
               onPress={toggle}
               style={[s.chip, selected && s.active]}
             >
-              <Text style={[s.chipText, selected && s.white]}>{label}</Text>
+              <Text style={[s.chipText, selected && s.white]}>{tr(label)}</Text>
             </Pressable>
           );
         })}
@@ -91,11 +92,11 @@ function Radius({ value, change }: { value?: string; change: (next: string) => v
   return (
     <View style={s.group}>
       <View style={s.row}>
-        <Text style={s.label}>Distance</Text>
-        <Text style={s.chipText}>{value ? 'Within ' + value + ' km' : 'Any distance'}</Text>
+        <Text style={s.label}>{tr('Distance')}</Text>
+        <Text style={s.chipText}>{value ? tr('Within {value} km', { value }) : tr('Any distance')}</Text>
       </View>
       <Slider
-        accessibilityLabel="Distance in kilometres"
+        accessibilityLabel={tr('Distance in kilometres')}
         accessibilityValue={{
           min: 0,
           max: 50,
@@ -156,7 +157,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
   return (
     <SlidingSheet
       id={events ? '258:516' : '292:3312'}
-      title={events ? 'Event filters' : 'Map filters'}
+      title={events ? tr('Event filters') : tr('Map filters')}
       edge={events ? 'top' : 'bottom'}
       onClose={onClose}
       footer={(dismiss) => (
@@ -168,10 +169,10 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             }
             style={s.reset}
           >
-            <Text style={s.link}>Reset</Text>
+            <Text style={s.link}>{tr('Reset')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => dismiss()} style={s.secondary}>
-            <Text style={s.link}>Cancel</Text>
+            <Text style={s.link}>{tr('Cancel')}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -180,7 +181,11 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             style={[s.primary, busy && { opacity: 0.65 }]}
           >
             <Text style={[s.chipText, s.white]}>
-              {busy ? 'Locating…' : needsOrigin && !draft.mapOrigin ? 'Apply' : 'Apply (' + count + ')'}
+              {busy
+                ? tr('Locating…')
+                : needsOrigin && !draft.mapOrigin
+                  ? tr('Apply')
+                  : tr('Apply ({count})', { count })}
             </Text>
           </Pressable>
         </>
@@ -190,26 +195,26 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
         events ? (
           <>
             <Options
-              title="Category"
+              title={tr('Category')}
               options={['Cleanup', 'Education', 'Rescues', 'Conservation']}
               value={draft.eventCategory}
               change={(v) => set('eventCategory', v)}
             />
             <Options
-              title="Date"
+              title={tr('Date')}
               options={['Today', 'Weekend', 'This month']}
               value={draft.eventPeriod}
               change={(v) => set('eventPeriod', v)}
             />
             <Radius value={draft.eventRadius} change={(v) => set('eventRadius', v)} />
             <Options
-              title="Difficulty"
+              title={tr('Difficulty')}
               options={['Easy', 'Moderate', 'Advanced']}
               value={draft.eventDifficulty}
               change={(v) => set('eventDifficulty', v)}
             />
             <Options
-              title="Sort by"
+              title={tr('Sort by')}
               options={[
                 ['', 'Soonest'],
                 ['distance', 'Nearest to me'],
@@ -219,14 +224,14 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             />
             {!!error && (
               <Text accessibilityLiveRegion="polite" style={s.error}>
-                {error}
+                {tr(error)}
               </Text>
             )}
           </>
         ) : (
           <>
             <Options
-              title="Categories"
+              title={tr('Categories')}
               multi
               options={[
                 ['Plastic', 'Plastic pollution'],
@@ -240,14 +245,14 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
               change={(v) => set('mapCategories', v)}
             />
             <Options
-              title="Severity level"
+              title={tr('Severity level')}
               multi
               options={['Urgent', 'Moderate', 'Low']}
               value={draft.mapSeverity}
               change={(v) => set('mapSeverity', v)}
             />
             <Options
-              title="Status"
+              title={tr('Status')}
               options={[
                 ['submitted', 'Newly reported'],
                 ['reviewing', 'In review'],
@@ -259,7 +264,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             />
             <Radius value={draft.mapRadius} change={(v) => set('mapRadius', v)} />
             <Options
-              title="Date"
+              title={tr('Date')}
               options={[
                 ['1', 'Last 24 hours'],
                 ['7', 'Last 7 days'],
@@ -271,7 +276,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             />
             {!!error && (
               <Text accessibilityLiveRegion="polite" style={s.error}>
-                {error}
+                {tr(error)}
               </Text>
             )}
           </>
@@ -320,20 +325,20 @@ const categories = [
 ] as const;
 export function MapLegend({ onClose }: { onClose: () => void }) {
   return (
-    <SlidingSheet title="Map legend" id="292:3829" edge="bottom" onClose={onClose}>
+    <SlidingSheet title={tr('Map legend')} id="292:3829" edge="bottom" onClose={onClose}>
       {() =>
         [
           ['Status', legend],
           ['Report categories', categories],
         ].map(([title, items]) => (
           <View key={String(title)} style={s.group}>
-            <Text style={s.label}>{String(title)}</Text>
+            <Text style={s.label}>{tr(String(title))}</Text>
             {(items as typeof legend | typeof categories).map(([name, description, art]) => (
               <View key={name} style={s.legendRow}>
                 <Image source={art} contentFit="contain" style={{ width: 32, height: 32 }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.chipText}>{name}</Text>
-                  <Text style={s.description}>{description}</Text>
+                  <Text style={s.chipText}>{tr(name)}</Text>
+                  <Text style={s.description}>{tr(description)}</Text>
                 </View>
               </View>
             ))}
