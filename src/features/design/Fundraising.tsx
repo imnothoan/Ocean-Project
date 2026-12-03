@@ -1,4 +1,4 @@
-import { tr } from '../../i18n/messages';
+import { edition, tr } from '../../i18n/messages';
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
@@ -7,7 +7,7 @@ import { ListRow, SmallButton, styles, useLiveData } from "./live";
 import { matchesQuery } from "./communityView";
 import { communityPhoto } from "./communityPhotos";
 import { DetailPage as CampaignPage } from "./DetailPage";
-import { money } from "./donations";
+import { campaignTitle, money } from "./donations";
 
 export function CampaignList() {
   const { c, data, loading } = useLiveData();
@@ -16,7 +16,7 @@ export function CampaignList() {
   const rows = data.campaigns.filter(
     (a) =>
       (category === "All" || a.category === category) &&
-      matchesQuery(v.fundQuery || "", a.name, a.category, a.organizer),
+      matchesQuery(v.fundQuery || "", a.name, a.name_vi, a.category, tr(a.category), a.organizer),
   );
   return (
     <CampaignPage title={tr('Campaigns')}>
@@ -45,7 +45,7 @@ export function CampaignList() {
           <Pressable
             key={a.id}
             accessibilityRole="button"
-            accessibilityLabel={a.name}
+            accessibilityLabel={campaignTitle(a)}
             onPress={() => {
               c.setValue("campaignId", a.id);
               c.setValue("campaign", a.name);
@@ -70,7 +70,7 @@ export function CampaignList() {
             )}
             <View style={{ flex: 1, gap: 5 }}>
               <Text style={styles.body}>{tr(a.category)}</Text>
-              <Text style={styles.title}>{a.name}</Text>
+              <Text style={styles.title}>{campaignTitle(a)}</Text>
               <Text style={styles.body}>{a.organizer}</Text>
               {a.goal_usd !== null && (
                 <Text style={styles.body}>{tr('Goal {value}', { value: money(a.goal_usd) })}</Text>
@@ -100,7 +100,7 @@ export function CampaignRecords({
   const { c, data } = useLiveData();
   const campaign = data.campaigns.find((row) => row.id === c.values.campaignId);
   const [records, setRecords] = useState<
-    { id: string; title: string; body: string }[]
+    { id: string; title: string; body: string; title_vi: string | null; body_vi: string | null }[]
   >([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -116,7 +116,7 @@ export function CampaignRecords({
     setLoading(true);
     supabase
       .from("campaign_updates")
-      .select("id,title,body")
+      .select("id,title,body,title_vi,body_vi")
       .eq("campaign_id", campaign.id)
       .eq("kind", view === "impact" ? "impact" : "update")
       .order("published_at", { ascending: false })
@@ -141,12 +141,12 @@ export function CampaignRecords({
             : tr('Campaign updates')
       }
     >
-      {campaign && <Text style={styles.heading}>{campaign.name}</Text>}
+      {campaign && <Text style={styles.heading}>{campaignTitle(campaign)}</Text>}
       {records.map((record) => (
         <ListRow
           key={record.id}
-          title={record.title}
-          description={record.body}
+          title={edition(record.title, record.title_vi)}
+          description={edition(record.body, record.body_vi)}
         />
       ))}
       {!!error && (

@@ -536,12 +536,12 @@ export async function createDonation(
       status: 'pledged',
       donor_id: userData.user.id,
     })
-    .select('id,amount,campaign,donor_name,note,status,created_at')
+    .select('id,amount,campaign,campaign_id,donor_name,note,status,created_at')
     .single();
   if (saved.error?.code === '23505' && requestId) {
     return supabase
       .from('donations')
-      .select('id,amount,campaign,donor_name,note,status,created_at')
+      .select('id,amount,campaign,campaign_id,donor_name,note,status,created_at')
       .eq('id', requestId)
       .eq('donor_id', userData.user.id)
       .single();

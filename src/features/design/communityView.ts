@@ -1,4 +1,21 @@
+import { edition, tr } from '../../i18n/messages';
 import type { CommunityItem } from './data';
+
+export const topics = [
+  ['115:473', 'Beach cleanup'],
+  ['115:475', 'Wildlife'],
+  ['115:477', 'Zero waste'],
+  ['115:479', 'Education'],
+] as const;
+
+export function postTitle(item: CommunityItem) {
+  if (item.article) return edition(item.post.topic, item.article.title_vi);
+  return topics.some(([, title]) => title === item.post.topic) ? tr(item.post.topic) : item.post.topic;
+}
+
+export function postBody(item: CommunityItem) {
+  return edition(item.post.body, item.article?.body_vi);
+}
 
 export function initials(name: string) {
   const words = name.trim().split(/\s+/);

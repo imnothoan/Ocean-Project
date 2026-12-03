@@ -2,7 +2,7 @@
 
 The classroom app uses Supabase Auth and row-level security. Members own their report evidence, profile photo, checklist and pledge history. Organizers review registrations. Approved participants can read their event’s team directory and conversation. Registration emails and phone numbers stay in the registration table. [Current database setup](../../supabase/README.md) · [Role tests](../../tests/sql/event_team.sql)
 
-On 3 December 2026, the repository and hosted project matched on the version, name and normalized SQL of all 36 migrations. Thirteen SQL regression scripts passed in an isolated PostgreSQL database. File upload, membership and pledge flows exercised Supabase Auth, PostgREST and Storage. [Verification](VERIFICATION.md) · [SQL tests](../../tests/sql)
+On 3 December 2026, the repository and hosted project matched on the version, name and normalized SQL of all 37 migrations. Thirteen SQL regression scripts passed in an isolated PostgreSQL database. File upload, membership and pledge flows exercised Supabase Auth, PostgREST and Storage. [Verification](VERIFICATION.md) · [SQL tests](../../tests/sql)
 
 ## Original prototype notes
 

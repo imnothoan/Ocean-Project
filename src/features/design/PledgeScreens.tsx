@@ -1,4 +1,4 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { edition, tr, uiLocale } from '../../i18n/messages';
 import { useState } from "react";
 import { Image } from "expo-image";
 import {
@@ -13,6 +13,8 @@ import { DetailPage as CampaignPage } from "./DetailPage";
 import { styles, useLiveData } from "./live";
 import { communityPhoto } from "./communityPhotos";
 import {
+  campaignTitle,
+  savedCampaignTitle,
   money,
   newPledge,
   pledgeAmount,
@@ -67,10 +69,10 @@ function localDate(value: string) {
   ].join("-");
 }
 
-function acknowledgment(p: Pledge) {
+function acknowledgment(p: Pledge, campaign: string) {
   return [
     tr(pledgeStatus(p.status)),
-    p.campaign,
+    campaign,
     money(Number(p.amount)),
     p.donor_name,
     new Date(p.created_at).toLocaleDateString(uiLocale()),
@@ -93,17 +95,17 @@ export function CampaignDetail() {
           contentFit="cover"
           style={s.cover}
           accessibilityLabel={
-            campaign.image_key === "marine-debris" ? tr("Marine debris on Midway Atoll") : campaign.name
+            campaign.image_key === "marine-debris" ? tr("Marine debris on Midway Atoll") : campaignTitle(campaign)
           }
         />
       )}
       {photo?.credit && <Text style={s.credit}>{photo.credit}</Text>}
-      <Text style={s.eyebrow}>{campaign.category}</Text>
-      <Text style={s.title}>{campaign.name}</Text>
+      <Text style={s.eyebrow}>{tr(campaign.category)}</Text>
+      <Text style={s.title}>{campaignTitle(campaign)}</Text>
       <Text style={styles.body}>{campaign.organizer}</Text>
       <View style={s.card}>
         <Text style={s.sectionTitle}>{tr("About this campaign")}</Text>
-        <Text style={s.body}>{campaign.description}</Text>
+        <Text style={s.body}>{edition(campaign.description, campaign.description_vi)}</Text>
         {campaign.goal_usd !== null && (
           <Line label={tr("Campaign goal")} value={money(campaign.goal_usd)} />
         )}
@@ -132,11 +134,11 @@ export function CampaignDetail() {
 }
 
 export function PledgeAmountScreen() {
-  const { c } = useLiveData(),
+  const { c, data } = useLiveData(),
     v = c.values;
   return (
     <CampaignPage title={tr("Make a pledge")}>
-      <Text style={s.title}>{v.campaign}</Text>
+      <Text style={s.title}>{savedCampaignTitle(data.campaigns, v.campaign, v.campaignId)}</Text>
       <Text style={s.body}>{tr("Choose an amount in US dollars.")}</Text>
       <Text style={s.sectionTitle}>{tr("Pledge amount")}</Text>
       <View style={s.chips}>
@@ -182,7 +184,7 @@ export function PledgeDetailsScreen() {
   return (
     <CampaignPage title={tr("Pledge details")}>
       <View style={s.card}>
-        <Text style={styles.body}>{v.campaign}</Text>
+        <Text style={styles.body}>{savedCampaignTitle(data.campaigns, v.campaign, v.campaignId)}</Text>
         <Text style={s.amount}>{money(valid || 0)}</Text>
       </View>
       <View style={s.switchRow}>
@@ -241,7 +243,7 @@ export function ReviewPledge() {
   return (
     <CampaignPage title={tr("Review pledge")}>
       <View style={s.card}>
-        <Line label={tr("Campaign")} value={v.campaign} />
+        <Line label={tr("Campaign")} value={savedCampaignTitle(data.campaigns, v.campaign, v.campaignId)} />
         <Line label={tr("Organizer")} value={campaign?.organizer || "—"} />
         <Line
           label={tr("Pledged amount")}
@@ -296,7 +298,7 @@ export function PledgeSuccess() {
       <Text style={s.title}>{tr("Thank you for your pledge")}</Text>
       <View style={s.card}>
         <Text style={s.amount}>{money(Number(p.amount))}</Text>
-        <Text style={s.value}>{p.campaign}</Text>
+        <Text style={s.value}>{savedCampaignTitle(data.campaigns, p.campaign, p.campaign_id)}</Text>
       </View>
       <Button
         label={tr("View acknowledgment")}
@@ -313,7 +315,7 @@ export function PledgeSuccess() {
         label={tr("Share pledge")}
         onPress={() =>
           c.run(async () => {
-            await shareText(acknowledgment(p));
+            await shareText(acknowledgment(p, savedCampaignTitle(data.campaigns, p.campaign, p.campaign_id)));
           })
         }
       />
@@ -388,7 +390,7 @@ export function PledgeHistory() {
       )}
       {rows.map((p) => (
         <View key={p.id} style={s.row}>
-          <Text style={s.value}>{p.campaign}</Text>
+          <Text style={s.value}>{savedCampaignTitle(data.campaigns, p.campaign, p.campaign_id)}</Text>
           <Text style={s.body}>
             {money(Number(p.amount))} ·{" "}
             {new Date(p.created_at).toLocaleDateString(uiLocale())}
@@ -429,6 +431,7 @@ export function PledgeAcknowledgment() {
         <Button label={tr("My pledge history")} onPress={() => c.go("1581:1920")} />
       </CampaignPage>
     );
+  const campaignLabel = savedCampaignTitle(data.campaigns, p.campaign, p.campaign_id);
   const receiptTitle =
     p.status === "confirmed"
       ? tr("Contribution acknowledgment")
@@ -441,7 +444,7 @@ export function PledgeAcknowledgment() {
         <Text style={s.eyebrow}>OCEAN PROJECT</Text>
         <Text style={s.title}>{receiptTitle}</Text>
         <Line label={tr("Supporter")} value={p.donor_name} />
-        <Line label={tr("Campaign")} value={p.campaign} />
+        <Line label={tr("Campaign")} value={campaignLabel} />
         <Line
           label={
             p.status === "confirmed" ? tr("Confirmed amount") : tr("Pledged amount")
@@ -457,7 +460,7 @@ export function PledgeAcknowledgment() {
         onPress={() =>
           c.run(() =>
             exportReport("PDF", "Ocean Project · " + receiptTitle, [
-              [date, p.campaign, amount],
+              [date, campaignLabel, amount],
               ["", tr("Supporter"), p.donor_name],
               ["", tr("Reference"), p.id],
             ]),
@@ -469,7 +472,7 @@ export function PledgeAcknowledgment() {
         label={tr("Share")}
         onPress={() =>
           c.run(async () => {
-            await shareText(acknowledgment(p));
+            await shareText(acknowledgment(p, campaignLabel));
           })
         }
       />

@@ -1,3 +1,4 @@
+import { topics } from './communityView';
 import { tr } from '../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
@@ -8,12 +9,6 @@ const interests = [
   ['666:4404', 'Zero waste'],
   ['666:4406', 'Education'],
   ['666:4408', 'Recycling'],
-] as const;
-const topics = [
-  ['115:473', 'Beach cleanup'],
-  ['115:475', 'Wildlife'],
-  ['115:477', 'Zero waste'],
-  ['115:479', 'Education'],
 ] as const;
 
 function Chip({

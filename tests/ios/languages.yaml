@@ -17,6 +17,16 @@ appId: host.exp.Exponent
 - takeScreenshot: event-filters-vi
 - tapOn: "Áp dụng.*"
 - assertVisible: "Không có sự kiện phù hợp"
+- openLink: "exp://127.0.0.1:8081/--/frame/1581-1359"
+- extendedWaitUntil:
+    visible: "Cam kết dọn rác ven biển"
+    timeout: 30000
+- tapOn: "Cam kết dọn rác ven biển"
+- tapOn: "Cập nhật chiến dịch"
+- extendedWaitUntil:
+    visible: "Đã mở bảng cam kết"
+    timeout: 20000
+- takeScreenshot: pledge-update-vi
 - stopApp: host.exp.Exponent
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - extendedWaitUntil:

@@ -1,3 +1,4 @@
+import { edition, tr } from '../../i18n/messages';
 import { shareText } from './share';
 import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
@@ -8,7 +9,14 @@ import { Interaction } from './components';
 import { result, type Controller } from './workflow';
 import type { CommunityItem, Profile } from './data';
 
-type Group = { id: string; name: string; category: string; description: string; image_key: string | null };
+type Group = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  description_vi: string | null;
+  image_key: string | null;
+};
 type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
@@ -65,7 +73,7 @@ export function CommunityProvider({
       const [groups, members, profiles, follows] = await Promise.all([
         supabase
           .from('community_groups')
-          .select('id,name,category,description,image_key')
+          .select('id,name,category,description,description_vi,image_key')
           .order('id')
           .then(result),
         supabase
@@ -155,14 +163,14 @@ export function CommunityProvider({
     : bindings.replacements;
   const labels = {
     ...bindings.labels,
-    '119:3054': group?.name || 'Community',
-    '119:3055': group?.description || '',
-    '666:3380': group?.name || 'Community',
-    '666:3381': groupSize + (groupSize === 1 ? ' member' : ' members') + ' · Public group',
+    '119:3054': group?.name || tr('Community'),
+    '119:3055': group ? edition(group.description, group.description_vi) : '',
+    '666:3380': group?.name || tr('Community'),
+    '666:3381': tr(groupSize === 1 ? '{count} member · Public group' : '{count} members · Public group', { count: groupSize }),
   };
   const invite = () =>
     controller.run(async () => {
-      if (group) await shareText('Join ' + group.name + ' in Ocean Project.');
+      if (group) await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
     });
   const actions = { ...bindings.actions, '666:3382': invite, '666:3383': invite };
   return (

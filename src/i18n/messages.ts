@@ -23,6 +23,11 @@ export function uiLocale() {
   return current === 'vi' ? 'vi-VN' : 'en-US';
 }
 
+/** Select a published edition. Records without an edition retain their original wording. */
+export function edition(original: string, vietnamese?: string | null) {
+  return current === 'vi' && vietnamese ? vietnamese : original;
+}
+
 /** Pass app-authored copy here. Names, member posts and other record values are interpolation arguments. */
 export function tr(source: string, values?: Readonly<Record<string, string | number>>) {
   const message = catalogs[current][source] ?? source;

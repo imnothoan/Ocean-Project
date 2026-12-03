@@ -1,3 +1,4 @@
+import { campaignTitle } from './donations';
 import { tr } from '../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DetailPage as CampaignPage } from './DetailPage';
@@ -34,7 +35,7 @@ export function EventCampaignOptions({
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={tr('Pledge campaign')} style={s.copy}>
       {option('', tr('No campaign'))}
-      {data.campaigns.map((campaign) => option(campaign.id, campaign.name, campaign.organizer))}
+      {data.campaigns.map((campaign) => option(campaign.id, campaignTitle(campaign), campaign.organizer))}
       {loading && <Text style={styles.body}>{tr('Loading campaigns…')}</Text>}
       {!loading && !!value && !data.campaigns.some((campaign) => campaign.id === value) && (
         <Text style={styles.body}>

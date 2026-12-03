@@ -1,4 +1,4 @@
-import { uiLocale } from '../../i18n/messages';
+import { edition, uiLocale } from '../../i18n/messages';
 import { randomUUID } from "expo-crypto";
 import { createDonation } from "../../lib/supabase";
 import {
@@ -13,6 +13,7 @@ export type Pledge = {
   id: string;
   amount: number;
   campaign: string;
+  campaign_id?: string | null;
   donor_name: string;
   note: string | null;
   status: string;
@@ -21,6 +22,17 @@ export type Pledge = {
 
 export const money = (amount: number) =>
   new Intl.NumberFormat(uiLocale(), { style: 'currency', currency: 'USD' }).format(amount);
+
+type CampaignName = { id: string; name: string; name_vi?: string | null };
+
+export function campaignTitle(campaign: CampaignName) {
+  return edition(campaign.name, campaign.name_vi);
+}
+
+export function savedCampaignTitle(campaigns: CampaignName[], original: string, id?: string | null) {
+  const live = campaigns.find((campaign) => (id ? campaign.id === id : campaign.name === original));
+  return live ? campaignTitle(live) : original;
+}
 
 export function pledgeAmount(value: string | undefined) {
   const input = (value ?? "").trim().replace(",", ".");

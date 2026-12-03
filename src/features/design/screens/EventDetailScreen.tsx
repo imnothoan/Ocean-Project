@@ -1,3 +1,4 @@
+import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
@@ -125,7 +126,7 @@ export function EventDetailScreen() {
             {campaign && (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={tr('View pledge campaign {name}', { name: campaign.name })}
+                accessibilityLabel={tr('View pledge campaign {name}', { name: campaignTitle(campaign) })}
                 style={styles.row}
                 onPress={() => {
                   c.setValue('campaignId', campaign.id);
@@ -134,7 +135,7 @@ export function EventDetailScreen() {
                 }}
               >
                 <Text style={s.body}>{tr('Pledge campaign')}</Text>
-                <Text style={s.link}>{campaign.name} ›</Text>
+                <Text style={s.link}>{campaignTitle(campaign)} ›</Text>
               </Pressable>
             )}
             {!!name && (

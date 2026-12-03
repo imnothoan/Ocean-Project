@@ -26,12 +26,18 @@ export type Post = {
   mention: string;
   photo_paths?: string[];
 };
-export type Comment = { id: string; body: string; author_id: string | null; created_at: string };
+export type Comment = { id: string; body: string; body_vi?: string | null; author_id: string | null; created_at: string };
 export type CommunityItem = {
   post: Post;
   profile: Profile | null;
   publisher?: { id: string; name: string; image_key: string | null };
-  article?: { source_name: string; source_url: string; image_key: string };
+  article?: {
+    source_name: string;
+    source_url: string;
+    image_key: string;
+    title_vi?: string | null;
+    body_vi?: string | null;
+  };
   likes: number;
   liked: boolean;
   comments: Comment[];
@@ -83,6 +89,8 @@ async function fetchMemberPosts(session: Session | null) {
 
 type NoteRow = {
   id: string;
+  title_vi: string | null;
+  body_vi: string | null;
   title: string;
   body: string;
   created_at: string;
@@ -96,15 +104,23 @@ type NoteRow = {
 
 async function fetchGroupNotes(userId?: string): Promise<CommunityItem[]> {
   const { data, error } = await supabase.from('community_field_notes')
-    .select('id,title,body,created_at,source_name,source_url,image_key,publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,author_id,created_at),reactions:field_note_likes(user_id)')
+    .select('id,title,body,title_vi,body_vi,created_at,source_name,source_url,image_key,' +
+      'publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,body_vi,author_id,created_at),' +
+      'reactions:field_note_likes(user_id)')
     .order('created_at', { ascending: false })
     .order('created_at', { referencedTable: 'replies', ascending: false })
     .limit(30);
   if (error) throw error;
   return ((data ?? []) as unknown as NoteRow[]).map(note => ({
-    post: { id: note.id, author_id: null, body: note.body, topic: note.title, created_at: note.created_at, location: '', mention: '' },
+    post: {
+      id: note.id, author_id: null, body: note.body, topic: note.title,
+      created_at: note.created_at, location: '', mention: '',
+    },
     publisher: note.publisher,
-    article: { source_name: note.source_name, source_url: note.source_url, image_key: note.image_key },
+    article: {
+      source_name: note.source_name, source_url: note.source_url, image_key: note.image_key,
+      title_vi: note.title_vi, body_vi: note.body_vi,
+    },
     profile: null,
     likes: note.reactions.length,
     liked: note.reactions.some(reaction => reaction.user_id === userId),

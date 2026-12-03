@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { deviceLanguage, setMessageLanguage, tr, uiLocale } from '../src/i18n/messages';
 import { languagePreferences } from '../src/i18n/preferences';
 import { notificationBody } from '../src/features/design/notificationCopy';
+import { postBody, postTitle } from '../src/features/design/communityView';
+import type { CommunityItem } from '../src/features/design/data';
 import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
 import vi from '../src/i18n/vi.json';
 import en from '../src/i18n/en.json';
@@ -38,6 +40,19 @@ describe('phone language settings', () => {
     expect(reportCsv([['2026-01-01', 'Map', '1 kg']])).toContain('"Ngày","Hoạt động","Kết quả"');
     expect(reportHtml('Cam kết', [['', '<Map>', '10']])).toContain('&lt;Map&gt;');
     expect(reportHtml('Cam kết', [])).toContain('<th>Hoạt động</th>');
+  });
+
+  it('uses a published edition and keeps free text on member posts', () => {
+    const item: CommunityItem = {
+      post: { id: 'post', author_id: 'member', body: 'Map', topic: 'Map', created_at: '', location: '', mention: '' },
+      profile: null, likes: 0, liked: false, comments: [],
+    };
+    setMessageLanguage('vi');
+    expect([postTitle(item), postBody(item)]).toEqual(['Map', 'Map']);
+    item.article = { image_key: 'coast', source_name: 'Source', source_url: '', title_vi: 'Bờ biển', body_vi: null };
+    expect([postTitle(item), postBody(item)]).toEqual(['Bờ biển', 'Map']);
+    setMessageLanguage('en');
+    expect(postTitle(item)).toBe('Map');
   });
 
   it('keeps a newer tap when storage finishes restoring, and saves taps in order', async () => {

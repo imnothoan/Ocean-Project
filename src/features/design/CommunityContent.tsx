@@ -1,4 +1,4 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { edition, tr, uiLocale } from '../../i18n/messages';
 import { shareText } from './share';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -10,7 +10,7 @@ import { useCommunity } from './CommunityContext';
 import type { CommunityItem } from './data';
 import type { Photo } from './media';
 import { communityPhoto } from './communityPhotos';
-import { commentBody, initials, matchesQuery, postTags } from './communityView';
+import { commentBody, initials, matchesQuery, postBody, postTags, postTitle } from './communityView';
 
 const assets = {
   avatar: require('../../../assets/figma/mobile/e61d5.svg'),
@@ -118,7 +118,7 @@ function PostCard({
 }) {
   const { controller: c } = useCommunity();
   const routes = useRoutes();
-  const name = item.publisher?.name || item.profile?.display_name || 'Community member';
+  const name = item.publisher?.name || item.profile?.display_name || tr('Community member');
   const article = item.article;
   const picture = communityPhoto(article?.image_key);
   const likeTable = item.publisher ? 'field_note_likes' : 'post_likes';
@@ -163,16 +163,16 @@ function PostCard({
         disabled={detail}
         onPress={() => routes.post(post.id)}
       >
-        <Text style={s.title}>{tr(post.topic)}</Text>
+        <Text style={s.title}>{postTitle(item)}</Text>
         <Text style={s.body} numberOfLines={detail ? undefined : 3}>
-          {post.body}
+          {postBody(item)}
         </Text>
         {!detail && <Text style={s.pillText}>{tr('Read full post ›')}</Text>}
         {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
         {picture && (
           <Image
             source={picture.source}
-            accessibilityLabel={tr(post.topic)}
+            accessibilityLabel={postTitle(item)}
             contentFit="cover"
             style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
           />
@@ -300,7 +300,7 @@ export function PostDetail() {
       </Text>
       {item.comments.map((comment) => {
         const name =
-          (comment.author_id ? profiles.find((p) => p.id === comment.author_id)?.display_name : item.publisher?.name) || 'Community member';
+          (comment.author_id ? profiles.find((p) => p.id === comment.author_id)?.display_name : item.publisher?.name) || tr('Community member');
         return (
           <View key={comment.id} style={s.comment}>
             <Pressable
@@ -316,7 +316,7 @@ export function PostDetail() {
             </Pressable>
             <View style={s.flex}>
               <Text style={s.title}>{name}</Text>
-              <Text style={s.body}>{comment.body}</Text>
+              <Text style={s.body}>{edition(comment.body, comment.author_id ? undefined : comment.body_vi)}</Text>
             </View>
             <Text style={s.meta}>{date(comment.created_at)}</Text>
           </View>
@@ -384,7 +384,7 @@ export function SearchDirectory() {
   const query = c.values.search || '';
   const tab = c.values.searchTab || 'All';
   const posts = items.filter((i) =>
-    matchesQuery(query, i.post.body, i.post.topic, i.post.location, i.publisher?.name || i.profile?.display_name),
+    matchesQuery(query, i.post.body, i.article?.body_vi, i.post.topic, postTitle(i), i.article?.title_vi, i.post.location, i.publisher?.name || i.profile?.display_name),
   );
   const tags = [...new Set(items.flatMap(postTags))].filter((tag) => matchesQuery(query, tag));
   const sections = [
@@ -393,7 +393,7 @@ export function SearchDirectory() {
       rows: posts.map((i) => (
         <Row
           key={i.post.id}
-          title={i.post.body}
+          title={postBody(i)}
           detail={i.publisher?.name || i.profile?.display_name}
           onPress={() => routes.post(i.post.id)}
         />
@@ -402,7 +402,7 @@ export function SearchDirectory() {
     {
       name: 'Groups',
       rows: groups
-        .filter((g) => matchesQuery(query, g.name, g.category, g.description))
+        .filter((g) => matchesQuery(query, g.name, g.category, tr(g.category), g.description, g.description_vi))
         .map((g) => (
           <Row key={g.id} title={g.name} detail={tr(g.category)} onPress={() => routes.group(g.id)} />
         )),
@@ -465,7 +465,7 @@ export function GroupDirectory() {
   const routes = useRoutes();
   const visible = groups.filter(
     (g) =>
-      matchesQuery(c.values.groupSearch || '', g.name, g.description) &&
+      matchesQuery(c.values.groupSearch || '', g.name, g.description, g.description_vi) &&
       (!c.values.groupCategory ||
         c.values.groupCategory === 'All' ||
         c.values.groupCategory === g.category),
@@ -484,7 +484,7 @@ export function GroupDirectory() {
               {picture ? <Image source={picture.source} accessible={false} contentFit={g.image_key === 'ocean-waves' ? 'contain' : 'cover'} style={s.groupPhoto} /> : <Avatar name={g.name} size={48} />}
               <View style={s.flex}>
                 <Text style={s.title}>{g.name}</Text>
-                <Text style={s.body}>{g.description}</Text>
+                <Text style={s.body}>{edition(g.description, g.description_vi)}</Text>
               </View>
             </Pressable>
             <View style={s.actions}>
@@ -537,13 +537,13 @@ export function GroupDetail() {
           label={tr('Invite friends')}
           onPress={() =>
             c.run(async () => {
-              await shareText('Join ' + group.name + ' in the Ocean Project community.');
+              await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
             })
           }
         />
       </View>
       <Text style={s.heading}>{tr('About')}</Text>
-      <Text style={s.body}>{group.description}</Text>
+      <Text style={s.body}>{edition(group.description, group.description_vi)}</Text>
       {items
         .filter((item) => item.publisher?.id === group.id)
         .map((item) => (
@@ -572,7 +572,7 @@ export function GroupMembers() {
     .filter(({ profile }) =>
       matchesQuery(
         c.values.memberSearch || '',
-        profile?.display_name || 'Community member',
+        profile?.display_name || tr('Community member'),
         profile?.handle,
       ),
     );
@@ -587,7 +587,7 @@ export function GroupMembers() {
             style={[s.author, s.flex]}
             onPress={() => routes.profile(m.user_id)}
           >
-            <Avatar name={p?.display_name || 'Community member'} />
+            <Avatar name={p?.display_name || tr('Community member')} />
             <Text style={s.title}>{p?.display_name || tr('Community member')}</Text>
           </Pressable>
           {m.user_id !== c.user?.id && (
@@ -608,7 +608,7 @@ export function PublicProfile() {
   const { controller: c, profiles, items, followed, follow } = useCommunity();
   const id = c.values.publicUserId;
   const person = profiles.find((p) => p.id === id);
-  const name = person?.display_name || 'Community member';
+  const name = person?.display_name || tr('Community member');
   const posts = items.filter((i) => i.post.author_id === id);
   if (!id) return <Text style={s.meta}>{tr('Select a community member.')}</Text>;
   return (

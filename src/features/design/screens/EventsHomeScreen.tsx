@@ -1,3 +1,4 @@
+import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { useRef, type ComponentRef } from 'react';
@@ -159,7 +160,7 @@ export function EventsHomeScreen() {
       {data.campaigns.slice(0, 2).map((campaign) => (
         <Pressable
           key={campaign.id}
-          accessibilityLabel={campaign.name}
+          accessibilityLabel={campaignTitle(campaign)}
           accessibilityRole="button"
           style={s.campaign}
           onPress={() => {
@@ -168,7 +169,7 @@ export function EventsHomeScreen() {
             c.go('1581:1458');
           }}
         >
-          <Text style={s.name}>{campaign.name}</Text>
+          <Text style={s.name}>{campaignTitle(campaign)}</Text>
           <Text style={s.detail}>{campaign.organizer}</Text>
         </Pressable>
       ))}

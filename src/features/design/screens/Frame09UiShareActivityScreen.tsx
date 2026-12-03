@@ -1,3 +1,4 @@
+import { postBody, postTitle } from '../communityView';
 import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -37,7 +38,7 @@ export function Frame09UiShareActivityScreen() {
   const source = item?.article?.source_url;
   const message = [
     caption.trim(),
-    item?.post.body,
+    item && postBody(item),
     includeAuthor && author,
     includeLocation && location,
     source,
@@ -48,12 +49,12 @@ export function Frame09UiShareActivityScreen() {
     if (!item) return;
     c.setValue(
       'postBody',
-      [caption.trim(), item.post.body, includeAuthor && author, source].filter(Boolean).join('\n'),
+      [caption.trim(), postBody(item), includeAuthor && author, source].filter(Boolean).join('\n'),
     );
     c.setValue('postPhotos', '[]');
     c.setValue('postLocation', includeLocation ? location : '');
     c.setValue('mention', '');
-    c.setValue('topic', item.post.topic);
+    c.setValue('topic', item.article ? postTitle(item) : item.post.topic);
     c.go('115:422');
   }
   function select(destination: string) {
@@ -106,11 +107,11 @@ export function Frame09UiShareActivityScreen() {
               )}
               {image && <View style={s.shade} />}
               <View style={s.byline}>
-                <Text style={s.tag}>{tr(item.post.topic || 'Community')}</Text>
+                <Text style={s.tag}>{postTitle(item) || tr('Community')}</Text>
                 {includeAuthor && <Text style={s.author}>{author}</Text>}
               </View>
               <Text style={s.excerpt} numberOfLines={4}>
-                {item.post.body}
+                {postBody(item)}
               </Text>
               {includeLocation && <Text style={s.light}>{location}</Text>}
               <View style={s.stats}>

@@ -1,5 +1,6 @@
 """Verify the phone's language setting with a real account and the isolated Supabase guide catalog."""
 import argparse
+import re
 import secrets
 from urllib.parse import urlsplit
 
@@ -48,6 +49,43 @@ def check(browser, base, width):
     page.get_by_test_id('frame-666:4366').wait_for()
     profile().wait_for()
     select('vi', 'Đóng')
+    page.goto(base + '/?frame=666-2965', wait_until='domcontentloaded')
+    lookup = page.get_by_test_id('666:2990')
+    lookup.fill('rac bien')
+    page.get_by_role('button', name=re.compile(r'^Nắp chai')).click()
+    expect(page.get_by_text('Những gì được xem là rác biển?', exact=True)).to_be_visible()
+    expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()
+    expect(page.get_by_text(re.compile(r'^Ghi chép thực địa: Số món rác'))).to_be_visible()
+    comment = 'Map · ' + secrets.token_hex(5)
+    page.get_by_label('Viết bình luận', exact=True).fill(comment)
+    button('Gửi bình luận').click()
+    expect(page.get_by_text(comment, exact=True)).to_be_visible()
+    page.goto(base + '/?frame=1581-1359', wait_until='domcontentloaded')
+    board = 'Cam kết dọn rác ven biển'
+    button(board).click()
+    button('Cập nhật chiến dịch').click()
+    expect(page.get_by_text('Đã mở bảng cam kết', exact=True)).to_be_visible()
+    page.goto(base + '/?frame=1581-1359', wait_until='domcontentloaded')
+    button(board).click()
+    button('Cam kết ủng hộ').click()
+    page.get_by_test_id('pledge-amount').fill('2,50')
+    button('Tiếp tục').click()
+    page.get_by_label('Tên người ủng hộ').fill('Map')
+    button('Xem lại cam kết').click()
+    button('Lưu cam kết').click()
+    button('Xem giấy ghi nhận').click()
+    expect(page.get_by_text('Giấy ghi nhận cam kết', exact=True)).to_be_visible()
+    expect(page.get_by_text(board, exact=True)).to_be_visible()
+    expect(page.get_by_text('Map', exact=True)).to_be_visible()
+    reference = page.get_by_text(re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$', re.I)).inner_text()
+    profile().wait_for()
+    select('en', 'Close')
+    page.goto(base + '/?frame=1581-1920', wait_until='domcontentloaded')
+    button('View acknowledgment').click()
+    expect(page.get_by_text('Coastal cleanup pledge board', exact=True)).to_be_visible()
+    expect(page.get_by_text(reference, exact=True)).to_be_visible()
+    profile().wait_for()
+    select('vi', 'Đóng')
     page.goto(base + '/?frame=292-3681', wait_until='domcontentloaded')
     search = page.get_by_test_id('292:3688')
     search.fill('Map')
@@ -74,7 +112,7 @@ def check(browser, base, width):
     expect(page.get_by_role('heading', name='Map', exact=True)).to_be_visible()
     assert not errors, errors
     context.close()
-    print(f'{width}pt · language switching, original input, persisted preference, editable profile, event filtering and bilingual species lookup passed.', flush=True)
+    print(f'{width}pt · language switching, original input, persisted preference, editable profile, event filtering, bilingual field notes and pledges, and species lookup passed.', flush=True)
 
 
 if __name__ == '__main__':
