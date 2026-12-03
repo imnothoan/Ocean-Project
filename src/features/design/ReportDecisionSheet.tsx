@@ -15,7 +15,7 @@ const reasonIcons = {
 };
 
 export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
-  const { c, data, loading } = useLiveData();
+  const { c, data, loading, applyReportStatus } = useLiveData();
   const report = data.reports.find((row) => row.id === c.values.reportId);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
@@ -30,10 +30,11 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
       setSaving(true);
       setSaveError('');
       try {
+        const next = reject ? 'rejected' : resolve ? 'resolved' : 'reviewing';
         const { error } = await supabase.rpc('review_report', {
           target: report.id,
           expected_status: report.status,
-          next_status: reject ? 'rejected' : resolve ? 'resolved' : 'reviewing',
+          next_status: next,
           reason: reject ? reason : '',
         });
         if (error) {
@@ -42,7 +43,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
           if (stale) c.refresh();
           return;
         }
-        c.refresh();
+        applyReportStatus(report, next);
         c.go('292:4022');
       } catch {
         setSaveError('Could not save the decision. Try again.');

@@ -1,11 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { Controller } from './workflow';
-import type { ProjectData } from './useProjectData';
+import type { ApplyReportStatus, ProjectData } from './useProjectData';
 
-export const LiveData = createContext<{ c: Controller; data: ProjectData; loading: boolean } | null>(
-  null,
-);
+export const LiveData = createContext<{
+  c: Controller;
+  data: ProjectData;
+  loading: boolean;
+  applyReportStatus: ApplyReportStatus;
+} | null>(null);
 export function useLiveData() {
   const state = useContext(LiveData);
   if (!state) throw new Error('Missing project data');

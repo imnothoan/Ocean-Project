@@ -33,6 +33,7 @@ export type Campaign = {
   cover_url: string | null;
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
+export type ApplyReportStatus = (report: Pick<OceanReport, 'id' | 'status'>, next: OceanReport['status']) => void;
 export type ProjectData = {
   sharedPins: SharedPin[];
   observations: CoastalObservation[];
@@ -239,15 +240,32 @@ export function useProjectData(
   }>({ data: empty, error: '' });
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
-  const refresh = useCallback(() => setReload((r) => r + 1), []);
+  const readVersion = useRef(0);
+  const refresh = useCallback(() => {
+    readVersion.current++;
+    setReload((r) => r + 1);
+  }, []);
+  const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
+    // The write has been acknowledged. Keep that decision visible while the queue reloads.
+    setSnapshot((old) => {
+      if (old.uid !== uid) return old;
+      const reports = old.data.reports.map((row) =>
+        row.id === report.id && row.status === report.status ? { ...row, status: next } : row,
+      );
+      return { ...old, data: { ...old.data, reports } };
+    });
+    refresh();
+  }, [uid, refresh]);
   useEffect(() => {
     if (!ready) return;
     let active = true;
+    const version = readVersion.current;
+    const current = () => active && readVersion.current === version;
     loadedFullFor.current = full ? identity : '';
     setLoading(true);
     readProject(session, full)
       .then(({ values, error }) => {
-        if (!active) return;
+        if (!current()) return;
         setSnapshot((old) => {
           const previous = old.uid === uid ? old.data : empty;
           return {
@@ -258,7 +276,7 @@ export function useProjectData(
         });
       })
       .catch((e) => {
-        if (active)
+        if (current())
           setSnapshot((old) => ({
             uid,
             data: old.uid === uid ? old.data : empty,
@@ -266,7 +284,7 @@ export function useProjectData(
           }));
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (current()) setLoading(false);
       });
     return () => {
       active = false;
@@ -274,5 +292,5 @@ export function useProjectData(
   }, [uid, reload, full, ready]);
   const own = snapshot.uid === uid;
   const data = own ? snapshot.data : empty;
-  return { data, error: own ? snapshot.error : '', refresh, loading };
+  return { data, error: own ? snapshot.error : '', refresh, loading, applyReportStatus };
 }

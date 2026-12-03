@@ -30,7 +30,8 @@ appId: host.exp.Exponent
     visible:
       id: "frame-292:4022"
     timeout: 20000
-- tapOn: ".*Shoreline field observation.*"
+- assertVisible: ".*Shoreline field observation.*đang duyệt.*"
+- tapOn: ".*Shoreline field observation.*đang duyệt.*"
 - tapOn:
     id: "692:912"
 - tapOn:

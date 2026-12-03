@@ -94,10 +94,24 @@ def check(browser, url, width):
             expect(sheet.get_by_text("Đang lưu…", exact=True)).to_be_visible()
             expect(sheet.get_by_role("button", name="Hủy", exact=True)).to_be_disabled()
             assert len(held) == 1
-            with admin.expect_response(
-                lambda r: urlsplit(r.url).path == "/rest/v1/rpc/review_report"
-            ) as ack:
-                held[0].continue_()
+            # Reopening the queue must reflect the server's decision while the list reload is pending.
+            list_reads = []
+
+            def hold_report_list(route):
+                if route.request.method == "GET":
+                    list_reads.append(route)
+                else:
+                    route.continue_()
+
+            listing = "**/rest/v1/reports?*"
+            admin.route(listing, hold_report_list)
+            with admin.expect_request(
+                lambda r: r.method == "GET" and urlsplit(r.url).path == "/rest/v1/reports"
+            ):
+                with admin.expect_response(
+                    lambda r: urlsplit(r.url).path == "/rest/v1/rpc/review_report"
+                ) as ack:
+                    held[0].continue_()
             admin.unroute(rpc, wait_for_server)
             response = ack.value
             actual = response.request.post_data_json
@@ -106,13 +120,22 @@ def check(browser, url, width):
                 actual["expected_status"],
                 response.json().get("message"),
             )
-            assert sheet_heading == heading
+            assert sheet_heading == heading, (previous, sheet_heading, heading)
             assert (
                 actual["target"] == ids[title]
                 and actual["expected_status"] == previous
                 and actual["next_status"] == next_status
             )
-            expect(admin.get_by_test_id("frame-292:4022")).to_be_visible()
+            queue = admin.get_by_test_id("frame-292:4022")
+            expect(queue).to_be_visible()
+            row = queue.get_by_role("button", name=re.compile(re.escape(title)))
+            if next_status == "reviewing":
+                expect(row).to_contain_text("đang duyệt")
+            else:
+                expect(row).to_have_count(0)
+            for read in list_reads:
+                read.continue_()
+            admin.unroute(listing, hold_report_list)
 
         page = login(member, credentials)
         for locale, reason, resolved in [
