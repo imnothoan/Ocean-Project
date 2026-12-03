@@ -162,6 +162,7 @@ function PostCard({
         <Text style={s.body} numberOfLines={detail ? undefined : 3}>
           {post.body}
         </Text>
+        {!detail && <Text style={s.pillText}>Read full post ›</Text>}
         {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
         {picture && <Image source={picture.source} accessibilityLabel={post.topic} contentFit="cover"
           style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]} />}

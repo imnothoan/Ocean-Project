@@ -12,7 +12,7 @@ export function Q21Screen() {
       <Copy node="403:2989" box={[22, 59, 146, 43]} text={"BlueCitizen"} runs={[[0,4,"#0186a8"],[4,11,"#144957"]]} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":32,"lineHeight":38.4,"color":"#0186a8","textAlign":"left","letterSpacing":0.5}} />
       <Surface node="403:2990" box={[340, 64.5, 32, 32]} fill={"#ffffff"} radius={16} stroke={[2,"#2b2b2b"]} />
       <Artwork node="403:2991" box={[346, 70.5, 20, 20]} source={require('../../../../assets/figma/mobile/ddf08.svg')} />
-      <Link node="403:2983" box={[253, 114, 116, 28]} to="403:2759" label={"Q - 20"} />
+      <Link node="403:2983" box={[253, 114, 116, 28]} to="403:2759" label="Map view" />
       <MapList/>
     </Frame>
   );

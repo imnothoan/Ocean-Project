@@ -1,9 +1,77 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useLiveData } from '../live';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+
+function ReviewActions() {
+  const { c, data } = useLiveData();
+  const report = data.reports.find((row) => row.id === c.values.reportId);
+  if (!report || !['submitted', 'reviewing'].includes(report.status)) {
+    return (
+      <View style={s.actions}>
+        <Pressable accessibilityRole="button" style={s.secondary} onPress={() => c.go('292:4022')}>
+          <Text style={s.label}>Review queue</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  return (
+    <View style={s.actions}>
+      <Pressable
+        testID="692:915"
+        accessibilityRole="button"
+        style={s.secondary}
+        onPress={() => c.go('689:426')}
+      >
+        <Text style={s.label}>Reject</Text>
+      </Pressable>
+      <Pressable
+        testID="692:912"
+        accessibilityRole="button"
+        style={s.primary}
+        onPress={() => c.go('689:327')}
+      >
+        <Text style={s.primaryLabel}>{report.status === 'reviewing' ? 'Resolve' : 'Accept'}</Text>
+      </Pressable>
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+    backgroundColor: '#fff',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: '#c9d5de',
+  },
+  primary: {
+    flex: 1,
+    minHeight: 44,
+    padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: '#43c4d6',
+  },
+  secondary: {
+    flex: 1,
+    minHeight: 44,
+    padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#0186a8',
+  },
+  label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, color: '#08728a' },
+  primaryLabel: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, color: '#083744' },
+});
 
 // Figma 692:816 · Q - 26
 export function Q26Screen() {
   return (
-    <Frame id="692:816" width={393.0} height={1638} background={"#ffffff"}>
+    <Frame id="692:816" width={393.0} height={1638} background="#ffffff" bottomControls={<ReviewActions />}>
       <Surface node="692:817" box={[20, 66, 353, 1572]} fill={"#ffffff"} radius={24} />
       <Surface node="692:819" box={[20, 1312, 347, 208]} fill={"#ffffff"} radius={12} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
       <Copy node="692:821" box={[42.88, 1324, 105, 25]} text={"Internal Notes"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#222222e5","textAlign":"left"}} />
@@ -63,14 +131,7 @@ export function Q26Screen() {
       <Artwork node="692:903" box={[21, 67, 43, 43]} source={require('../../../../assets/figma/mobile/ac3a3.svg')} />
       <Surface node="692:907" box={[95, 66, 200, 43]} fill={"#a5e0f2"} radius={20} />
       <Copy node="692:908" box={[125, 73, 152, 27]} text={"\rReport Details\r"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Surface node="692:911" box={[0, 753, 393, 99]} fill={"#ffffff"} />
-      <Surface node="692:913" box={[204.07, 773, 168.93, 38]} fill={"#43c4d6"} radius={10} />
-      <Copy node="692:914" box={[245, 777, 89.56, 26]} text={"Accept"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":22.8,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="692:916" box={[23, 773, 168.93, 38]} fill={"#ffffff"} radius={10} stroke={[1,"#0186a8"]} />
-      <Copy node="692:917" box={[87, 779, 40, 26]} text={"Reject"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":22.8,"color":"#0186a8","textAlign":"left"}} />
       <Link node="692:903" box={[21, 67, 43, 43]} to="722:6967" label={"Q - 37"} />
-      <Link node="692:912" box={[204, 773, 169, 38]} to="689:327" label={"Q - 27"} />
-      <Link node="692:915" box={[23, 773, 169, 38]} to="689:426" label={"Q - 28"} />
     </Frame>
   );
 }

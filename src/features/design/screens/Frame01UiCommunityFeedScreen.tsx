@@ -31,9 +31,9 @@ export function Frame01UiCommunityFeedScreen() {
       <Copy node="701:497" box={[60, 82.54, 134, 15]} text={"Search posts, groups or people"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":11,"lineHeight":13.2,"color":"#7b92a1","textAlign":"left"}} />
       <Artwork node="701:496" box={[35.33, 81.32, 14.1, 14.1]} source={require('../../../../assets/figma/mobile/82886.svg')} />
       <Artwork node="701:499" box={[345.41, 80.74, 13.27, 14.61]} source={require('../../../../assets/figma/mobile/cb7a4.svg')} />
-      <Link node="755:459" box={[219, 274, 95, 33]} to="115:2686" label={"05_UI_Groups_Organizations"} />
+      <Link node="755:459" box={[219, 274, 95, 33]} to="115:2686" label="Browse groups" />
       <Link node="101:2793" box={[62, 326, 250, 19]} to="115:422" label={"03_UI_Create_Post"} />
-      <Link node="701:495" box={[12, 67, 370, 42]} to="666:2965" label={"04_UI_Search_Results"} />
+      <Link node="701:495" box={[12, 67, 370, 42]} to="666:2965" label="Search community" />
       <CommunitySection top={373} padding={12}><CommunityFeed /></CommunitySection>
       <Footer top={751} />
     </Frame>

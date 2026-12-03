@@ -1,5 +1,6 @@
 """Publish an event linked to a real pledge campaign, then remove the optional link."""
 import argparse
+import re
 from datetime import date, timedelta
 import os
 import secrets
@@ -14,7 +15,7 @@ def check(browser, url, width):
     screen = lambda frame: expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
     button = lambda label: page.get_by_role('button', name=label, exact=True)
     campaign = 'Coastal cleanup pledge board'
-    title = 'Shoreline field day ' + secrets.token_hex(4)
+    title = 'Volunteer shoreline survey and restored dune measurements ' + secrets.token_hex(4)
     def open_event():
         page.goto(url + '/?frame=258-426', wait_until='domcontentloaded')
         page.get_by_role('textbox', name='Search events', exact=True).fill(title)
@@ -83,9 +84,14 @@ def check(browser, url, width):
         expect(page.get_by_text('—', exact=True).first).to_be_visible()
         guest = browser.new_page(viewport={'width': width, 'height': 896 if width == 414 else 690})
         try:
-            guest.goto(url + '/?frame=311-1159', wait_until='domcontentloaded')
-            guest.get_by_test_id('311:1166').click()
-            guest.get_by_role('button', name=title, exact=True).click()
+            guest.goto(url + '/?frame=311-488', wait_until='domcontentloaded')
+            card = guest.get_by_role('button', name='Open recap for ' + title)
+            expect(card).to_be_visible()
+            heading = card.get_by_text(title, exact=True).bounding_box()
+            date_box = card.get_by_text(re.compile(r'\d{1,2}/\d{1,2}/\d{4}')).bounding_box()
+            assert heading['y'] + heading['height'] <= date_box['y'] + 1 or heading['x'] + heading['width'] <= date_box['x'] + 1
+            card.click()
+            expect(guest.get_by_test_id('frame-311:1159')).to_be_visible()
             expect(guest.get_by_text('We surveyed the restored dunes without a scale.', exact=True)).to_be_visible()
             expect(guest.get_by_text('12.5 m²', exact=True)).to_be_visible()
             expect(guest.get_by_text('0', exact=True)).to_be_visible()

@@ -1,23 +1,10 @@
+import { RecentEventRecaps } from '../RecentEventRecaps';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 311:488 · Frame 2 - Community Dashboard
 export function Frame2CommunityDashboardScreen() {
   return (
     <Frame id="311:488" width={393.0} height={865.62} background={"#ffffff"}>
-      <Surface node="311:4457" box={[23, 794, 349, 71.62]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Surface node="311:4458" box={[33, 802.19, 56, 56]} fill={"#a5e0f2"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="311:4459" box={[96, 802.19, 108, 20]} text={"Yeu Bien Da Nang"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="311:4460" box={[305, 802.19, 56, 20]} text={"5 hrs ago"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"right"}} />
-      <Copy node="311:4461" box={[96, 826.19, 112, 16]} text={"Can Gio Beach cleanup"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="311:4462" box={[96, 840.19, 121, 16]} text={"Collected 150kg of waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="311:4463" box={[45, 813.19, 32, 32]} fit="cover" source={require('../../../../assets/figma/mobile/5fd0e.png')} />
-      <Surface node="311:4424" box={[22, 712, 349, 71.62]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Surface node="311:4425" box={[32, 720.19, 56, 56]} fill={"#a5e0f2"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="311:4427" box={[95, 720.19, 81, 20]} text={"Xanh Sai Gon"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="311:4428" box={[304, 720.19, 56, 20]} text={"2 hrs ago"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#3f596b","textAlign":"right"}} />
-      <Copy node="311:4429" box={[95, 744.19, 112, 16]} text={"Can Gio Beach cleanup"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="311:4445" box={[95, 758.19, 121, 16]} text={"Collected 150kg of waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="311:4439" box={[44, 731.19, 32, 32]} fit="cover" source={require('../../../../assets/figma/mobile/5fd0e.png')} />
       <Copy node="311:501" box={[22, 675, 127, 27]} text={"Lasted Activities"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#091727","textAlign":"left"}} />
       <Artwork node="311:4374" box={[23, 310, 350, 345]} radius={10} imageBox={[-0.03915, 0.03578, 350.32261, 345]} source={require('../../../../assets/figma/mobile/ed729.png')} />
       <Artwork node="311:4394" box={[130, 340, 49, 49]} source={require('../../../../assets/figma/mobile/8eca4.svg')} />
@@ -47,12 +34,12 @@ export function Frame2CommunityDashboardScreen() {
       <Surface node="1593:2083" box={[106, 69, 182, 43]} fill={"#a5e0f2"} radius={20} />
       <Artwork node="1593:2084" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/3496f.svg')} />
       <Copy node="1593:2087" box={[123, 77, 149, 26]} text={"Network Overview"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":20,"lineHeight":25.4,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="311:4423" box={[22, 712, 349, 72]} to="311:1159" label={"Frame 9 - Campaign Impact Stats"} />
       <Copy node="networkMapLink" box={[23,284,130,24]} text={"Open activity map"} typeStyle={{fontFamily:"AfacadFlux_600SemiBold", fontSize:16, color:"#0186a8"}} />
       <Copy node="networkTrends" box={[155,284,86,24]} text={"Trends"} typeStyle={{fontFamily:"AfacadFlux_600SemiBold",fontSize:15,color:"#0186a8",textAlign:"center"}} />
       <Link node="311:4496" box={[23, 310, 350, 345]} to="311:1093" label={"Frame 8 - Heatmap Data Overview"} />
       <Link node="311:556" box={[292, 284, 81, 20]} to="311:579" label={"Frame 3 - Area Rankings"} />
       <Link node="1593:2084" box={[23, 69, 43, 43]} to="666:3592" label={"10_UI_My_Profile_Eco_Impact"} />
+      <RecentEventRecaps />
     </Frame>
   );
 }

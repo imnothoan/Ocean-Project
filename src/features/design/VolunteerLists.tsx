@@ -7,9 +7,10 @@ import { result } from './workflow';
 
 export function ApplicationQueue() {
   const { c, data, loading } = useLiveData();
+  const status = c.values.applicationStatus || 'pending';
   const filtered = data.applications.filter(
     (a) =>
-      a.status === (c.values.applicationStatus || 'pending') &&
+      (status === 'all' || a.status === status) &&
       matchesQuery(c.values.applicationSearch || '', a.full_name, a.location),
   );
   return (

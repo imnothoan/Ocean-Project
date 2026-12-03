@@ -64,7 +64,7 @@ export function controlGeometry(
   fields: Set<string>,
 ) {
   const inputs: Record<string, Box> = {};
-  const backgrounds: { node: string; content: ControlLayer }[] = [];
+  const backgrounds: { node: string; box: Box; content: ControlLayer }[] = [];
   const targets = layers.filter(
     (layer) => layer.role === 'link' || fields.has(layer.node) || actions[layer.node],
   );
@@ -87,7 +87,7 @@ export function controlGeometry(
       continue;
     const inside = targets.filter((layer) => contains(shape.box, layer.box));
     if (inside.length === 1 && !fields.has(inside[0].node))
-      backgrounds.push({ node: shape.node, content: inside[0] });
+      backgrounds.push({ node: shape.node, box: shape.box, content: inside[0] });
   }
   const sharedActions: { plate: string; copy: ControlLayer }[] = [];
   for (const copy of targets) {

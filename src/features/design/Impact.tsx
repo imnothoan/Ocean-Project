@@ -383,30 +383,6 @@ export function impactBindings(c: Controller, data: ProjectData) {
     action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
     action(c, ['311:4345','311:4369','311:4347','311:4348'], () => c.go('311:579'));
     action(c, ['networkMapLink'], () => c.go('311:1093'));
-    const recent = data.recaps.slice(0, 2);
-    [
-      ['311:4427', '311:4428', '311:4429', '311:4445'],
-      ['311:4459', '311:4460', '311:4461', '311:4462'],
-    ].forEach(([a, b1, d, e], i) => {
-      const r = recent[i],
-        event = data.events.find((e) => e.id === r?.event_id);
-      Object.assign(b.labels, {
-        [a]: event?.title || (!i ? 'No recaps yet' : ''),
-        [b1]: r ? new Date(r.created_at).toLocaleDateString() : '',
-        [d]: event?.location || '',
-        [e]: r?.total_kg != null ? r.total_kg + ' kg recorded' : '',
-      });
-    });
-    ['311:4423', '311:4457'].forEach((n, i) => {
-      if (!recent[i]) {
-        if (i === 1) for (const empty of ['311:4457', '311:4458', '311:4463']) b.hidden.add(empty);
-        return;
-      }
-      action(c, [n], () => {
-        c.setValue('eventId', recent[i].event_id);
-        c.go('311:1159');
-      });
-    });
   }
   if (id === '311:1280') {
     const own = data.reports.filter((r) => r.owner_id === c.user?.id);
@@ -433,16 +409,15 @@ export function impactBindings(c: Controller, data: ProjectData) {
   if (id === '722:6967') {
     b.labels['722:7083'] = data.profile.display_name || 'Moderator';
     b.labels['722:7085'] = 'Administrator';
-    action(c, ['727:460', '727:461'], () => {
-      c.setValue('applicationStatus', 'approved');
-      c.go('605:523');
-    });
-    action(c, ['727:455', '727:456'], () => {
-      c.setValue('applicationStatus', 'pending');
-      c.go('605:523');
-    });
+    for (const [node, status] of [['727:455', 'pending'], ['727:460', 'approved'], ['727:475', 'all']]) {
+      action(c, [node], () => {
+        c.setValue('applicationStatus', status);
+        c.setValue('applicationSearch', '');
+        c.go('605:523');
+      });
+    }
     b.labels['727:465'] = 'Community profiles';
-    action(c, ['727:465'], () => c.go('666:2965'));
+    b.labels['727:475'] = 'Application history';
   }
 
 }

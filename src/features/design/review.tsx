@@ -1,3 +1,5 @@
+import * as Clipboard from 'expo-clipboard';
+import { formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { observationLabel } from './observationDate';
 import { Text } from 'react-native';
 import type { OceanReport } from '../../lib/supabase';
@@ -41,6 +43,8 @@ export function review(c: Controller, rows: OceanReport[]) {
       c.setValue('evidenceIndex', String(Math.min(evidence.length - 1, index + 1))),
     );
     if (admin) {
+      const point = parseReportCoordinates(report?.location || '');
+      const coordinates = point ? formatCoordinates(point) : '';
       Object.assign(b.labels, {
         '692:839': report?.title || 'Select a report',
         '692:837': '',
@@ -49,11 +53,12 @@ export function review(c: Controller, rows: OceanReport[]) {
         '692:851': report?.category || '',
         '692:852': report?.status || '',
         '692:855': report?.id || '',
-        '692:860': '',
+        '692:860': coordinates || 'No coordinates recorded',
         '692:861': '',
-        '692:871': report?.location || '',
-        '692:872': '',
-        '692:873': '',
+        '692:867': v.copiedLocation === coordinates && coordinates ? 'Copied' : 'Copy',
+        '692:871': 'Field note',
+        '692:872': report?.details?.severity || '',
+        '692:873': report?.details?.observation || report?.title || '',
         '692:878': evidence.length + ' photos',
         '692:881': 'Submission details',
         '692:883': 'Observed at',
@@ -61,14 +66,22 @@ export function review(c: Controller, rows: OceanReport[]) {
         '692:886': '—',
         '692:889': '—',
         '692:898': report ? new Date(report.created_at).toLocaleString() : '',
-        '692:914': report?.status === 'reviewing' ? 'Resolve' : 'Accept',
         '692:821': 'Reporter updates',
         '692:822': 'Latest follow-up',
         '692:825': 'Visible to reporter and reviewers',
         '692:829': report?.report_followups?.[0]?.note || 'No follow-up yet.',
       });
       b.replacements['692:833'] = <ReportLocationMap location={report?.location || ''} />;
-      for (const n of ['692:835', '692:836', '692:867', '692:862']) b.hidden.add(n);
+      for (const n of ['692:835', '692:836', '692:862']) b.hidden.add(n);
+      if (coordinates) {
+        action(c, ['692:866', '692:867'], () => c.run(async () => {
+          if (!(await Clipboard.setStringAsync(coordinates))) throw new Error('Could not copy the coordinates.');
+          c.setValue('copiedLocation', coordinates);
+        }));
+      } else {
+        b.hidden.add('692:866');
+        b.hidden.add('692:867');
+      }
       action(c, ['692:841'], () => { c.setValue('mapKind', 'report'); c.go('403:3026'); });
     } else {
       Object.assign(b.labels, {

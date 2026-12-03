@@ -33,6 +33,10 @@ def check(browser, url, width):
     page.get_by_role('radio',name='Published observations').click()
     expect(page.get_by_text('13 mapped locations',exact=True)).to_be_visible()
     page.get_by_test_id('403:2819').click()
+    button('Last 30 days').click()
+    assert button('Last 30 days').get_attribute('aria-selected') == 'true'
+    button('All dates').click()
+    assert button('All dates').get_attribute('aria-selected') == 'true'
     button('Cleaned up').click()
     swipe_grip(page,'down')
     expect(page.get_by_test_id('frame-292:3312')).to_have_count(0)

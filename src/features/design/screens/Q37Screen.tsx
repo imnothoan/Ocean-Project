@@ -57,11 +57,14 @@ export function Q37Screen() {
       <Artwork node="727:467" box={[340, 786.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
       <Artwork node="727:468" box={[41, 755.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
       <Copy node="727:469" box={[23, 578, 51, 23]} text={"People"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Link node="727:416" box={[40, 223, 305, 44]} to="692:477" label={"Q - 36"} />
-      <Link node="727:420" box={[40, 293, 305, 44]} to="292:4198" label={"Q - 14"} />
-      <Link node="727:425" box={[40, 363, 305, 44]} to="292:4283" label={"Q - 15"} />
-      <Link node="727:434" box={[41, 501, 305, 44]} to="292:4022" label={"Q - 10"} />
-      <Link node="727:455" box={[41, 629, 305, 44]} to="605:523" label={"Q - 34"} />
+      <Link node="727:416" box={[40, 223, 305, 44]} to="692:477" label="Overview" />
+      <Link node="727:420" box={[40, 293, 305, 44]} to="292:4198" label="Analytics and reports" />
+      <Link node="727:425" box={[40, 363, 305, 44]} to="292:4283" label="Fund and transparency" />
+      <Link node="727:434" box={[41, 501, 305, 44]} to="292:4022" label="Report moderation" />
+      <Link node="727:455" box={[41, 629, 305, 44]} to="605:523" label="Pending applications" />
+      <Link node="727:460" box={[41, 699, 305, 44]} to="605:523" label="Approved volunteers" />
+      <Link node="727:465" box={[41, 769, 305, 44]} to="666:2965" label="Community profiles" />
+      <Link node="727:475" box={[40, 914, 305, 44]} to="605:523" label="Application history" />
     </Frame>
   );
 }

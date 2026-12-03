@@ -82,6 +82,7 @@ export function volunteer(c: Controller, data: ProjectData) {
     );
   }
   if (id === '605:523') {
+    b.labels['605:602'] = v.applicationStatus === 'all' ? 'Application history' : 'Applications';
     field(c, '606:651', 'applicationSearch', 'Search applications');
     choices(c, 'applicationStatus', {
       '606:626': 'pending',

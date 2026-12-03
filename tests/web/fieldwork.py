@@ -100,6 +100,17 @@ def fieldwork(browser, url, width, capture=None):
         report_row = page.get_by_role('button', name=re.compile(re.escape(title)))
         report_row.click()
         screen('692:816')
+        decision = page.get_by_test_id('692:915')
+        footer_y = decision.bounding_box()['y']
+        coordinates = page.get_by_text('16.06000, 108.24000', exact=True).first
+        coordinates.scroll_into_view_if_needed()
+        assert abs(decision.bounding_box()['y'] - footer_y) < 2
+        gps = coordinates.bounding_box()
+        assert gps['y'] + gps['height'] <= footer_y
+        page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+        button('Copy').click()
+        expect(button('Copied')).to_be_visible()
+        assert page.evaluate('navigator.clipboard.readText()') == '16.06000, 108.24000'
         tap('692:915')
         screen('689:426')
         page.get_by_role('radio', name='Unclear photo').click()

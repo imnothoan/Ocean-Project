@@ -53,6 +53,7 @@ const Geometry = createContext({
   fontScale: 1,
   inputs: {} as Record<string, Box>,
   texts: {} as Record<string, Box>,
+  buttons: {} as Record<string, Box>,
   logo: false,
 });
 function usePlacement([x, y, w, h]: Box) {
@@ -192,7 +193,7 @@ export function Copy({
   lines?: number;
 }) {
   const binding = useContext(Interaction);
-  const { scale, fontScale, inputs, texts, logo } = useContext(Geometry);
+  const { scale, fontScale, inputs, texts, buttons, logo } = useContext(Geometry);
   const font = typeStyle.fontSize || 14;
   const originalLine = typeStyle.lineHeight || font * 1.2;
   const slot = texts[node] ?? box;
@@ -207,6 +208,7 @@ export function Copy({
 
   const plate = inputs[node];
   const editPosition = usePlacement(plate || box);
+  const buttonPosition = usePlacement(buttons[node] ?? box);
   if (binding.hidden?.has(node)) return null;
   const style: TextStyle = {
     ...typeStyle,
@@ -262,9 +264,20 @@ export function Copy({
       accessibilityLabel={label}
       onPress={action}
       hitSlop={5}
-      style={[position, { overflow: 'hidden' }]}
+      style={buttons[node] ? buttonPosition : [position, { overflow: 'hidden' }]}
     >
-      {content}
+      {buttons[node] ? (
+        <View
+          pointerEvents="none"
+          style={[position, {
+            left: position.left - buttonPosition.left,
+            top: position.top - buttonPosition.top,
+            overflow: 'hidden',
+          }]}
+        >
+          {content}
+        </View>
+      ) : content}
     </Pressable>
   ) : (
     <View pointerEvents="none" style={[position, { overflow: 'hidden' }]}>
@@ -273,7 +286,8 @@ export function Copy({
   );
 }
 export function Link({ node, box, to, label }: Layer & { to: string; label: string }) {
-  const style = usePlacement(box);
+  const { buttons } = useContext(Geometry);
+  const style = usePlacement(buttons[node] ?? box);
   const binding = useContext(Interaction);
   if (binding.hidden?.has(node) || binding.fields?.[node]) return null;
   return (
@@ -369,12 +383,14 @@ export function Frame({
   width,
   height,
   background,
+  bottomControls,
   children,
 }: {
   id: string;
   width: number;
   height: number;
   background: string;
+  bottomControls?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { clearance } = useTabLayout();
@@ -425,7 +441,14 @@ export function Frame({
   );
   const actions = { ...binding.actions };
   const labels = { ...binding.labels };
-  for (const { node, content: control } of geometry.backgrounds) {
+  const buttons: Record<string, Box> = {};
+  for (const { node, box, content: control } of geometry.backgrounds) {
+    if (control.role === 'copy' || control.role === 'link') {
+      // The visible label or prototype link owns its whole button and its accessibility focus.
+      const previous = buttons[control.node];
+      if (!previous || box[2] * box[3] > previous[2] * previous[3]) buttons[control.node] = box;
+      continue;
+    }
     actions[node] = actions[control.node] || (() => navigate(control.target!, control.node));
     labels[node] = labels[control.node] || control.text || 'Open';
   }
@@ -472,12 +495,17 @@ export function Frame({
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
           <Geometry.Provider
-            value={{ scale, fontScale: window.fontScale, offset, inputs: geometry.inputs, texts, logo }}
+            value={{ scale, fontScale: window.fontScale, offset, inputs: geometry.inputs, texts, buttons, logo }}
           >
             {content}
           </Geometry.Provider>
         </Interaction.Provider>
       </ScrollView>
+      {bottomControls && (
+        <View style={{ width: width * scale, paddingBottom: keyboardOpen ? 0 : insets.bottom }}>
+          {bottomControls}
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
