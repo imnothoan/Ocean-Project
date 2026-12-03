@@ -1,10 +1,10 @@
-"""Extract the five visible Figma logo states from the actual simulator recording."""
+"""Extract the five Figma logo states from frames actually encoded by the iOS recorder."""
 import statistics
 import subprocess
 import sys
 from pathlib import Path
 
-width, height, fps = 104, 224, 30
+width, height = 104, 224
 ids = ('949-246', '949-253', '949-260', '949-267', '949-276')
 # Interior regions of the ellipse, raised logo, centered logo, left logo and wordmark.
 regions = ((26, 121, 77, 129), (43, 69, 63, 88), (46, 107, 60, 118),
@@ -32,29 +32,39 @@ def state(frame):
     return None
 
 
-def capture(video,directory):
-    directory.mkdir(parents=True,exist_ok=True)
-    base=['ffmpeg','-loglevel','error','-threads','2','-i',str(video)]
-    candidates=[[] for _ in ids]
-    last=-1
-    with subprocess.Popen(base+['-vf',f'fps={fps},scale={width}:{height}', '-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as process:
-        for index in range(180*fps):
-            frame=process.stdout.read(width*height*3)
-            if len(frame)!=width*height*3: break
-            kind=state(frame)
-            if kind is not None and kind>=last:
+def capture(video, directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    # simctl records variable frame intervals. Constant-fps resampling can drop an
+    # entire pose, even though it is present in the source recording.
+    timestamps = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+        'frame=best_effort_timestamp_time', '-of', 'csv=p=0', str(video),
+    ], text=True).splitlines()
+    base = ['ffmpeg', '-loglevel', 'error', '-threads', '2', '-i', str(video)]
+    candidates = [[] for _ in ids]
+    last = -1
+    command = base + ['-vf', f'scale={width}:{height}', '-fps_mode', 'passthrough',
+                      '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        for index, stamp in enumerate(timestamps):
+            if float(stamp.split(',')[0]) > 180: break
+            frame = process.stdout.read(width * height * 3)
+            if len(frame) != width * height * 3: break
+            kind = state(frame)
+            if kind is not None and kind >= last:
                 candidates[kind].append(index)
-                last=kind
-            if len(candidates[-1])>=7: break
+                last = kind
+            if last == 4 and kind is None: break
         process.terminate()
-    for name,frames in zip(ids,candidates):
-        if not frames: continue
-        chosen=int(statistics.median_low(frames))
-        subprocess.run(base+['-vf',f"fps={fps},select=eq(n\\,{chosen})",'-frames:v','1','-y',str(directory/(name+'.png'))],check=True)
-        print(f'{name} visible at {chosen/fps:.2f} seconds')
-    missing=[name for name,frames in zip(ids,candidates) if not frames]
-    if missing:raise SystemExit('Logo states without video evidence: '+', '.join(missing))
+    for name, indices in zip(ids, candidates):
+        if not indices: continue
+        chosen = statistics.median_low(indices)
+        subprocess.run(base + ['-vf', f'select=eq(n\\,{chosen})', '-fps_mode', 'passthrough',
+                               '-frames:v', '1', '-y', str(directory/(name+'.png'))], check=True)
+        print(f'{name} visible at {float(timestamps[chosen].split(",")[0]):.2f} seconds')
+    missing = [name for name, indices in zip(ids, candidates) if not indices]
+    if missing: raise SystemExit('Logo states without video evidence: ' + ', '.join(missing))
 
 
-if __name__=='__main__':
-    capture(Path(sys.argv[1]),Path(sys.argv[2]))
+if __name__ == '__main__':
+    capture(Path(sys.argv[1]), Path(sys.argv[2]))

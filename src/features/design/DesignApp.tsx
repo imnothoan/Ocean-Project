@@ -25,7 +25,7 @@ import { supabase } from '../../lib/supabase';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
 import { BodyFontsReady, ReportFonts } from './DesignFonts';
-import { StartupPaint } from './StartupMark';
+import { FinishOpening, openingFrames } from './OpeningLogo';
 import { Frame, Interaction } from './components';
 import { community } from './community';
 import { CommunityProvider } from './CommunityContext';
@@ -103,7 +103,7 @@ const receipts = new Set([
   '1253:517',
   '670:5193',
 ]);
-const intro: FrameId[] = ['949:246', '949:253', '949:260', '949:267', '949:276'];
+const intro: readonly FrameId[] = openingFrames;
 const interReports = new Set<FrameId>(['1249:216', '1253:343', '1253:427']);
 const fonts = {
   AfacadFlux_400Regular,
@@ -121,7 +121,6 @@ function sheetBase(id: FrameId): FrameId | undefined {
 function Navigation() {
   useAppLanguage();
   const [bodyFontsReady] = useFonts(fonts);
-  const [paintedLogo, setPaintedLogo] = useState('');
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
   const route = stack[stack.length - 1];
   const base = sheetBase(route);
@@ -191,6 +190,7 @@ function Navigation() {
       }
       if (old[old.length - 1] === to) return old;
       if (tabs.has(to)) return [to];
+      if (intro.includes(old[old.length - 1]) && !intro.includes(to)) return ['403:2759', to];
       const index = old.lastIndexOf(to);
       return index >= 0 ? old.slice(0, index + 1) : [...old, to];
     });
@@ -272,24 +272,9 @@ function Navigation() {
     };
   }, []);
   const introIndex = intro.indexOf(id);
-  useEffect(() => {
-    if (introIndex < 0 || auth) return;
-    const advance = () =>
-      setStack((old) => (old[old.length - 1] === id ? [intro[introIndex + 1] || '403:2759'] : old));
-    if (introIndex > 0 && paintedLogo !== id) {
-      // Offline artwork must never keep a member on the opening screen.
-      const fallback = setTimeout(advance, 1800);
-      return () => clearTimeout(fallback);
-    }
-    let timer: ReturnType<typeof setTimeout>;
-    const frame = requestAnimationFrame(() => {
-      timer = setTimeout(advance, introIndex === 4 ? 450 : 180);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-    };
-  }, [introIndex, paintedLogo, auth, id]);
+  const finishOpening = useCallback(() => {
+    setStack((old) => intro.includes(old[old.length - 1]) ? ['403:2759'] : old);
+  }, []);
 
   function go(to: string) {
     if (currentUser.current !== uid) return;
@@ -476,11 +461,9 @@ function Navigation() {
         go('258:735');
       }}
     />
-  ) : (
-    <StartupPaint.Provider value={setPaintedLogo}>
-      <Screen />
-    </StartupPaint.Provider>
-  );
+  ) : introIndex >= 0 ? (
+    <FinishOpening.Provider value={finishOpening}><Screen /></FinishOpening.Provider>
+  ) : <Screen />;
   const isTab = tabs.has(id);
   return (
     <View style={styles.app}>

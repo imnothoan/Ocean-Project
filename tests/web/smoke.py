@@ -40,6 +40,29 @@ def check_viewport(browser, url, width, height):
         context.close()
 
 
+def check_opening_controls(browser, url):
+    for reduced in (False, True):
+        context = browser.new_context(viewport={'width': 414, 'height': 896},
+                                      reduced_motion='reduce' if reduced else 'no-preference')
+        page = context.new_page()
+        try:
+            page.add_init_script("""
+                window.openingPoses = new Set();
+                new MutationObserver(() => {
+                  const pose = document.querySelector('[data-testid^="frame-949:"]')?.dataset.testid;
+                  if (pose) window.openingPoses.add(pose);
+                }).observe(document, {subtree:true, childList:true, attributes:true, attributeFilter:['data-testid']});
+            """)
+            page.goto(url, wait_until='domcontentloaded')
+            if not reduced:
+                page.get_by_role('button', name='Open map', exact=True).click(timeout=4000)
+            expect(page.get_by_test_id(HOME)).to_be_visible(timeout=8000)
+            assert page.evaluate('window.openingPoses.size') <= 2, 'Map access waited for the full logo sequence'
+            expect(page.get_by_test_id('open-map-now')).to_have_count(0)
+        finally:
+            context.close()
+
+
 def check_retry(browser, url):
     page = browser.new_page()
     pattern = "**/rest/v1/coastal_observations?*"
@@ -75,6 +98,8 @@ def main():
             for width, height in SIZES:
                 check_viewport(browser, args.url, width, height)
                 print(f"Passed startup, navigation and text input at {width} × {height}", flush=True)
+            check_opening_controls(browser, args.url)
+            print("Passed skipping the intro and opening with Reduce Motion", flush=True)
             check_retry(browser, args.url)
             print("Passed API error and recovery", flush=True)
         finally:
