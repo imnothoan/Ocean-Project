@@ -1,6 +1,12 @@
 name: iPhone 11 Expo Go
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Phone flows to exercise
+        type: choice
+        options: [full, map]
+        default: full
   push:
     paths:
       - '.github/workflows/iphone.yml'
@@ -37,6 +43,8 @@ jobs:
       - name: Prepare the simulator meeting and reviewed report
         run: python3 tests/ios/backend/scenarios.py
       - run: tests/ios/run.sh
+        env:
+          NATIVE_MAP_ONLY: ${{ inputs.suite == 'map' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

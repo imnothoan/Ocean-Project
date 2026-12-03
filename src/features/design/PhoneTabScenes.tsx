@@ -1,5 +1,6 @@
-import { memo, useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { HomeMapCamera, type SavedMapCamera } from './homeMapCamera';
 import { tabMotion } from './tabMotion';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -9,12 +10,15 @@ const TabContent = memo(
   (_previous, next) => !next.active,
 );
 
+const mapTab = '403:2759';
+
 type Transition = NonNullable<ReturnType<typeof tabMotion>> & { from: string; value: Animated.Value };
 type History = { tab?: string; visited: string[]; transition?: Transition };
 
 export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactNode }) {
   const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
+  const mapCamera = useRef<SavedMapCamera | null>(null);
   const [history, setHistory] = useState<History>(() => ({ tab, visited: tab ? [tab] : [] }));
   const [rest] = useState(() => ({ x: new Animated.Value(0), opacity: new Animated.Value(1) }));
   const { transition } = history;
@@ -23,9 +27,14 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
   if (history.tab !== tab) {
     const from = history.tab;
     const spec = from && tab && reduced === false ? tabMotion(from, tab) : undefined;
+    // Keep MapKit alive between tabs. A pushed detail replaces its native host, so mount
+    // a fresh map at the saved camera when the member returns from that screen.
+    const visited = Platform.OS === 'ios' && !tab
+      ? history.visited.filter((key) => key !== mapTab)
+      : history.visited;
     setHistory({
       tab,
-      visited: tab && !history.visited.includes(tab) ? [...history.visited, tab] : history.visited,
+      visited: tab && !visited.includes(tab) ? [...visited, tab] : visited,
       transition: spec && from ? { ...spec, from, value: new Animated.Value(0) } : undefined,
     });
   }
@@ -54,7 +63,7 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
         const active = key === tab;
         const outgoing = key === transition?.from;
         // A zero-sized MapKit viewport drops its annotations while the tab is hidden.
-        const hidden = Platform.OS === 'ios' && key === '403:2759' ? styles.hiddenMap : styles.gone;
+        const hidden = Platform.OS === 'ios' && key === mapTab ? styles.hiddenMap : styles.gone;
         // Keep both properties bound when a cached scene returns from a detail page.
         // The iOS native driver otherwise retains the last off-screen translation.
         let x: Animated.Value | Animated.AnimatedInterpolation<number> = rest.x;
@@ -83,7 +92,9 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
             ]}
           >
             <Animated.View style={[styles.scene, { opacity, transform: [{ translateX: x }] }]}>
-              <TabContent active={active} content={content} />
+              <HomeMapCamera.Provider value={key === mapTab ? mapCamera : null}>
+                <TabContent active={active} content={content} />
+              </HomeMapCamera.Provider>
             </Animated.View>
           </View>
         );
@@ -95,8 +106,8 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
 const styles = StyleSheet.create({
   viewport: { flex: 1, overflow: 'hidden' },
   scene: { flex: 1 },
-  front: { zIndex: 2 },
-  leaving: { zIndex: 1 },
+  front: { zIndex: 2, opacity: 1 },
+  leaving: { zIndex: 1, opacity: 1 },
   gone: { display: 'none' },
   hiddenMap: { opacity: 0 },
 });

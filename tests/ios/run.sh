@@ -119,6 +119,16 @@ native_flow tabs --test-output-dir "$artifacts" "$repo/tests/ios/tabs.yaml" || s
 stop_video
 python3 "$repo/tests/ios/tab_video.py" "$artifacts/tab-switches.mp4" || status=1
 native_flow community --test-output-dir "$artifacts" "$repo/tests/ios/community.yaml" || status=1
+for name in startup-map tab-map returned-map-from-share; do
+  capture=$(find "$artifacts" -name "$name.png" -print -quit)
+  if [[ -z "$capture" ]]; then
+    echo "Missing native map screenshot: $name" >&2
+    status=1
+  else
+    node "$repo/tests/mapPinCapture.cjs" "$capture" || status=1
+  fi
+done
+if [[ "${NATIVE_MAP_ONLY:-false}" == true ]]; then exit "$status"; fi
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
@@ -156,10 +166,6 @@ fi
 xcrun simctl ui "$device" content_size accessibility-medium
 native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
 if [[ -f "$artifacts/screens.xml" ]]; then
-  for name in startup-map tab-map returned-map-from-share; do
-    capture=$(find "$artifacts" -name "$name.png" -print -quit)
-    node "$repo/tests/mapPinCapture.cjs" "$capture" || status=1
-  done
   python3 "$repo/tests/ios/coverage.py" "$artifacts" || status=1
   python3 "$repo/tests/ios/density_capture.py" "$artifacts" || status=1
 fi

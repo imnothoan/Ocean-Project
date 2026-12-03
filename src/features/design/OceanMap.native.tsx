@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import { Image } from 'expo-image';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { HomeMapCamera } from './homeMapCamera';
 import { pinArtwork } from './pinArtwork';
 import { clusterPlaces, neighborhoodRegion } from './mapClusters';
 import type { MapViewProps } from './mapViewTypes';
@@ -16,13 +17,15 @@ export default function OceanMap({
 }: MapViewProps) {
   const ref = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
-  const region = useRef({
+  const homeCamera = useContext(HomeMapCamera);
+  const restoredCamera = useRef(homeCamera?.current);
+  const region = useRef(restoredCamera.current?.region ?? {
     latitude: 16.06,
     longitude: 108.24,
     latitudeDelta: 0.13,
     longitudeDelta: 0.11,
   });
-  const [span, setSpan] = useState(0.11);
+  const [span, setSpan] = useState(region.current.longitudeDelta);
   const groups =
     onCluster || density
       ? clusterPlaces(places, span)
@@ -38,6 +41,10 @@ export default function OceanMap({
       return;
     }
     const points = latest.current.map((p) => p.coordinate);
+    if (!points.length) return;
+    const previous = restoredCamera.current;
+    restoredCamera.current = null;
+    if (previous?.places === signature) return;
     const neighborhood = neighborhoodRegion(points);
     if (neighborhood) ref.current?.animateToRegion(neighborhood, 200);
     else if (points.length > 1)
@@ -64,7 +71,9 @@ export default function OceanMap({
         onMapReady={() => setReady(true)}
         initialRegion={region.current}
         onRegionChangeComplete={(r) => {
+          if (r.latitudeDelta <= 0 || r.longitudeDelta <= 0) return;
           region.current = r;
+          if (homeCamera && signature) homeCamera.current = { region: r, places: signature };
           setSpan(r.longitudeDelta);
         }}
         zoomControlEnabled={false}
