@@ -4,6 +4,22 @@ const { PNG } = require('pngjs');
 
 const file = process.argv[2];
 const { data, width, height } = PNG.sync.read(readFileSync(file));
+if (process.argv.includes('--require-basemap')) {
+  // The Da Nang overview spans the city and sea. Google can draw the markers before its tiles.
+  let samples = 0, water = 0, land = 0;
+  for (let y = Math.round(height * 0.30); y < height * 0.50; y += 4) {
+    for (let x = Math.round(width * 0.10); x < width * 0.82; x += 4) {
+      const i = 4 * (y * width + x);
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      samples++;
+      if (g > 155 && g < 241 && b >= g - 4 && r + 25 < Math.min(g, b)) water++;
+      if (r > 205 && g > 230 && b > 225) land++;
+    }
+  }
+  if (Math.min(water, land) < samples * 0.06) {
+    throw new Error('Waiting for the coastal water and land tiles in the Da Nang overview.');
+  }
+}
 const blue = new Uint8Array(width * height);
 for (let y = Math.round(height * 0.18); y < height * 0.58; y++) {
   for (let x = Math.round(width * 0.055); x < width * 0.94; x++) {

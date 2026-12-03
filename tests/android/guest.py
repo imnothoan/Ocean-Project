@@ -164,7 +164,10 @@ def run(apk, directory):
             deadline = time.monotonic() + 30
             while True:
                 capture(directory, 'map')
-                result = subprocess.run(['node', 'tests/mapPinCapture.cjs', str(directory / 'map.png')], capture_output=True)
+                result = subprocess.run(
+                    ['node', 'tests/mapPinCapture.cjs', str(directory / 'map.png'), '--require-basemap'],
+                    capture_output=True,
+                )
                 if result.returncode == 0:
                     print(result.stdout.decode().strip(), flush=True)
                     break
