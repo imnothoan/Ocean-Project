@@ -40,6 +40,8 @@ Giá trị `sdkVersion` của bản này là `58.0.0`. Chỉ cần chạy lại 
 
 Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng `iOS Bundled` còn chạy, Metro đang chuẩn bị ứng dụng. Nếu quét xong mà terminal vẫn không hiện yêu cầu iOS, kiểm tra hai máy cùng Wi-Fi và bật quyền **Mạng cục bộ** cho Expo Go trong Cài đặt của iPhone.
 
+Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. Nếu điện thoại bật **Giảm chuyển động**, ứng dụng bỏ qua hoạt ảnh mở đầu.
+
 ## Mã nguồn hiện tại
 
 - `App.tsx` mở `src/features/design/DesignApp.tsx`.

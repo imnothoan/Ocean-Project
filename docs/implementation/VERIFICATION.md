@@ -54,13 +54,25 @@ Bản đồ mở trong lúc Expo tải bốn kiểu chữ Afacad Flux và Supaba
 
 [Kiểm tra lúc mở app](../../tests/web/phone_startup.py)
 
-Đã đo `npm run phone` trên bản `d85a143` với cùng một máy, sau khi cài dependencies. Thời gian từ lúc chạy lệnh đến dòng `iOS bundle ready` là 21,6 giây khi Metro dùng thư mục cache mới, và 4,01 giây khi dùng lại cache. Gói iOS dài 5.652.529 byte. Bốn lần tải lại từ cùng máy mất 0,21–0,46 giây. Đường truyền Wi-Fi và thời gian Expo Go mở trên iPhone của người dùng cần đo riêng.
+Trên bản `9a478ac`, thời gian từ lúc chạy `npm run phone` đến khi hiện `iOS bundle ready` là 14,02 giây với thư mục cache mới và 3,01 giây khi dùng lại cache. Dependencies đã được cài trước hai phép đo. Gói iOS dài 5.661.220 byte. Bốn lần tải lại trên cùng máy mất 0,13–0,28 giây. Thời gian từ khi quét QR đến lúc mở bản đồ trên Wi-Fi của người dùng cần đo trên điện thoại cầm tay.
+
+### Logo và nút mở bản đồ
+
+Ở ảnh iPhone trước khi sửa, phần chữ tối của BlueCitizen kết thúc tại điểm 347 khi quy về khung 393 × 852. Trong Figma, mép chữ dừng ở điểm 330. Ứng dụng dùng nét chữ hai màu xuất từ riêng lớp logo gốc. Trên khổ 393 và 414 điểm, cả hai phần chữ nằm đúng vị trí khi chủ động làm lỗi các yêu cầu tải font. Người dùng có thể chạm **Mở bản đồ** ngay trong hoạt ảnh. Khi bật **Giảm chuyển động**, ứng dụng mở bản đồ trực tiếp.
+
+[Chữ gốc trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=949-283) · [Đo nét chữ trong video iPhone](../../tests/ios/startup_frames.py) · [Thử bỏ qua hoạt ảnh](../../tests/web/smoke.py)
 
 ### Hai ngôn ngữ trên điện thoại
 
 Trên giao diện ở chiều rộng 320 và 414 điểm, bài thử chuyển ngôn ngữ trên hồ sơ và màn đăng nhập, sửa hồ sơ, tìm kiếm tiếng Việt có dấu, lọc sự kiện, đọc ghi chép cộng đồng rồi mở lại cam kết. Văn bản thành viên nhập, loài đã chọn và mã tham chiếu cam kết giữ nguyên qua lần đổi ngôn ngữ. API công khai của project lớp có bản dịch cho 16 mục kiến thức, mô tả của 7 nhóm, 3 ghi chép biên tập và 1 cập nhật chiến dịch. Khi thử giữ yêu cầu làm mới phiên, ứng dụng mở bản đồ trước rồi tự vào đúng hồ sơ từ liên kết ban đầu khi máy chủ cấp lại phiên.
 
 [Kiểm thử ngôn ngữ](../../tests/web/languages.py) · [Kiểm thử mở ứng dụng](../../tests/web/phone_startup.py)
+
+### Duyệt báo cáo trên điện thoại
+
+Hai tài khoản riêng đã gửi và duyệt báo cáo ở chiều rộng 320 và 414 điểm. Người duyệt tiếp nhận một báo cáo rồi đánh dấu đã xử lý. Với báo cáo thứ hai, người duyệt chọn **Ảnh không rõ**, gặp lỗi mạng rồi gửi lại được với đúng lý do đã chọn. Khi máy chủ xác nhận, danh sách phản ánh quyết định ngay cả khi lần tải lại dữ liệu còn đang chờ. Tài khoản gửi đọc được lý do trong thông báo và trang theo dõi bằng cả tiếng Việt và tiếng Anh.
+
+[Hai tài khoản và các tình huống mạng](../../tests/web/review_language.py) · [Luồng duyệt trên iPhone](../../tests/ios/report-review-vi.yaml)
 
 ### Kết nối và bản dựng
 

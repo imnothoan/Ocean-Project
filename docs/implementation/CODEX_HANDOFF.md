@@ -6,6 +6,8 @@ Entry point là `App.tsx` → `src/features/design/DesignApp.tsx`. Expo Go dùng
 
 Ứng dụng lưu ngôn ngữ đã chọn trên điện thoại. Thư viện, ghi chép cộng đồng và chiến dịch có bản tiếng Việt trong Supabase. Người dùng có thể tìm loài bằng tên khoa học ngay trong luồng báo cáo. Liên kết đến màn thành viên được giữ khi ứng dụng đang khôi phục phiên.
 
+Hoạt ảnh mở đầu dùng năm tư thế Figma và nét chữ gốc của BlueCitizen. Duyệt báo cáo có trạng thái đang lưu, giữ lý do khi thử lại và cập nhật danh sách sau khi Supabase xác nhận.
+
 [Bằng chứng hiện tại và các thao tác còn cần thiết bị cầm tay](VERIFICATION.md) · [Danh mục frame Figma](FIGMA_SCREEN_INVENTORY.md)
 
 ## Trạng thái ngày 27 tháng 11 năm 2026
