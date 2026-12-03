@@ -111,7 +111,12 @@ export function Q31Screen() {
                 ))}
             </View>
             <Text style={styles.body}>
-              {report ? periodLabel(observedDate(report.details,report.created_at)) : shared && periodLabel(shared.observed_on)}
+              {report ? location : tr('Approximate area · {location}', { location })}
+            </Text>
+            <Text style={styles.body}>
+              {report
+                ? periodLabel(observedDate(report.details, report.created_at))
+                : shared && periodLabel(shared.observed_on)}
             </Text>
             {!!report?.details?.observation && (
               <Text style={styles.body}>{report.details.observation}</Text>

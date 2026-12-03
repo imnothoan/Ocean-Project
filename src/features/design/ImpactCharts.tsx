@@ -151,7 +151,9 @@ export function Trends() {
           )}
           {bins.map(
             (b, i) =>
-              (i === 0 || i === bins.length - 1 || (i % (bins.length <= 6 ? 2 : 3) === 0 && i < bins.length - 2)) && (
+              (i === 0 ||
+                i === bins.length - 1 ||
+                (i % (bins.length <= 6 ? 2 : 3) === 0 && i < bins.length - 2)) && (
                 <SvgText key={b.title} x={x(i)} y={186} textAnchor="middle" fontSize={13} fill="#3f596b">
                   {b.label}
                 </SvgText>
@@ -171,6 +173,10 @@ export function Trends() {
         </Text>
       </View>
       <View style={s.stats}>
+        <Stat
+          label={tr('Period total')}
+          value={empty && !report ? '—' : weightText(total) + ' ' + unit}
+        />
         <Stat
           label={selected.title}
           value={
@@ -213,9 +219,10 @@ export function WasteComposition() {
   const [menu, setMenu] = useState<'region' | 'period' | null>(null);
   const [selected, setSelected] = useState('');
   const local = regionalWeighIns(data.recaps, data.events);
-  const areas = [...new Set(local.map(row => row.location))].sort();
-  const rows = (region ? local.filter(row => row.location === region) : data.metrics)
-    .filter(row => inImpactPeriod(row.metric_date, period));
+  const areas = [...new Set(local.map((row) => row.location))].sort();
+  const rows = (region ? local.filter((row) => row.location === region) : data.metrics).filter((row) =>
+    inImpactPeriod(row.metric_date, period),
+  );
   const { categories, total } = wasteBreakdown(rows);
   const current = categories.find((item) => item.name === selected);
   const sum = categories.reduce((n, c) => n + c.kg, 0);

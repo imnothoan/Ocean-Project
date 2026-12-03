@@ -86,14 +86,14 @@ export function CampaignDetail() {
   const cover =
     photo?.source ?? (campaign.cover_url ? { uri: campaign.cover_url } : null);
   return (
-    <CampaignPage title={tr('Campaign details')}>
+    <CampaignPage title={tr("Campaign details")}>
       {cover && (
         <Image
           source={cover}
           contentFit="cover"
           style={s.cover}
           accessibilityLabel={
-            campaign.image_key === 'marine-debris' ? tr('Marine debris on Midway Atoll') : campaign.name
+            campaign.image_key === "marine-debris" ? tr("Marine debris on Midway Atoll") : campaign.name
           }
         />
       )}
@@ -102,23 +102,31 @@ export function CampaignDetail() {
       <Text style={s.title}>{campaign.name}</Text>
       <Text style={styles.body}>{campaign.organizer}</Text>
       <View style={s.card}>
-        <Text style={s.sectionTitle}>{tr('About this campaign')}</Text>
+        <Text style={s.sectionTitle}>{tr("About this campaign")}</Text>
         <Text style={s.body}>{campaign.description}</Text>
         {campaign.goal_usd !== null && (
-          <Line label={tr('Campaign goal')} value={money(campaign.goal_usd)} />
+          <Line label={tr("Campaign goal")} value={money(campaign.goal_usd)} />
         )}
       </View>
       <Button
-        label={tr('Make a pledge')}
+        label={tr("Make a pledge")}
         id="1581:1459"
         onPress={() => {
           c.setValue("pledgeName", data.profile.display_name || "");
           newPledge(c);
         }}
       />
-      <Button secondary label={tr('Campaign updates')} onPress={() => c.go('1581:1806')} />
-      <Button secondary label={tr('Impact report')} onPress={() => c.go('1581:1860')} />
-      <Button secondary label={tr('Supporters')} onPress={() => c.go('1581:1516')} />
+      <Button
+        secondary
+        label={tr("Campaign updates")}
+        onPress={() => c.go("1581:1806")}
+      />
+      <Button
+        secondary
+        label={tr("Impact report")}
+        onPress={() => c.go("1581:1860")}
+      />
+      <Button secondary label={tr("Supporters")} onPress={() => c.go("1581:1516")} />
     </CampaignPage>
   );
 }
@@ -127,10 +135,10 @@ export function PledgeAmountScreen() {
   const { c } = useLiveData(),
     v = c.values;
   return (
-    <CampaignPage title={tr('Make a pledge')}>
+    <CampaignPage title={tr("Make a pledge")}>
       <Text style={s.title}>{v.campaign}</Text>
-      <Text style={s.body}>{tr('Choose an amount in US dollars.')}</Text>
-      <Text style={s.sectionTitle}>{tr('Pledge amount')}</Text>
+      <Text style={s.body}>{tr("Choose an amount in US dollars.")}</Text>
+      <Text style={s.sectionTitle}>{tr("Pledge amount")}</Text>
       <View style={s.chips}>
         {["2", "5", "10", "20"].map((a) => (
           <Pressable
@@ -146,10 +154,10 @@ export function PledgeAmountScreen() {
           </Pressable>
         ))}
       </View>
-      <Text style={s.label}>{tr('Custom amount (USD)')}</Text>
+      <Text style={s.label}>{tr("Custom amount (USD)")}</Text>
       <TextInput
         testID="pledge-amount"
-        accessibilityLabel={tr('Custom pledge amount')}
+        accessibilityLabel={tr("Custom pledge amount")}
         placeholder="0.00"
         keyboardType="decimal-pad"
         maxLength={14}
@@ -157,7 +165,11 @@ export function PledgeAmountScreen() {
         onChangeText={(t) => c.setValue("amount", t)}
         style={s.input}
       />
-      <Button label={tr('Continue')} id="1581:1626" onPress={c.binding.actions['1581:1626']} />
+      <Button
+        label={tr("Continue")}
+        id="1581:1626"
+        onPress={c.binding.actions["1581:1626"]}
+      />
     </CampaignPage>
   );
 }
@@ -168,48 +180,48 @@ export function PledgeDetailsScreen() {
   const anon = v.anonymous === "yes",
     valid = Number((v.amount || "").replace(",", "."));
   return (
-    <CampaignPage title={tr('Pledge details')}>
+    <CampaignPage title={tr("Pledge details")}>
       <View style={s.card}>
         <Text style={styles.body}>{v.campaign}</Text>
         <Text style={s.amount}>{money(valid || 0)}</Text>
       </View>
       <View style={s.switchRow}>
         <View style={s.flex}>
-          <Text style={s.sectionTitle}>{tr('Use “Anonymous”')}</Text>
-          <Text style={styles.body}>{tr('Choose the name on your acknowledgment.')}</Text>
+          <Text style={s.sectionTitle}>{tr("Use “Anonymous”")}</Text>
+          <Text style={styles.body}>{tr("Choose the name on your acknowledgment.")}</Text>
         </View>
         <Switch
-          accessibilityLabel={tr('Use Anonymous')}
+          accessibilityLabel={tr("Use Anonymous")}
           value={anon}
           onValueChange={(yes) => c.setValue("anonymous", yes ? "yes" : "no")}
         />
       </View>
       {!anon && (
         <>
-          <Text style={s.label}>{tr('Supporter name')}</Text>
+          <Text style={s.label}>{tr("Supporter name")}</Text>
           <TextInput
-            accessibilityLabel={tr('Supporter name')}
+            accessibilityLabel={tr("Supporter name")}
             maxLength={80}
-            value={v.pledgeName ?? data.profile.display_name ?? ''}
-            placeholder={tr('Ocean Project supporter')}
-            onChangeText={(t) => c.setValue('pledgeName', t)}
+            value={v.pledgeName ?? data.profile.display_name ?? ""}
+            placeholder={tr("Ocean Project supporter")}
+            onChangeText={(t) => c.setValue("pledgeName", t)}
             style={s.input}
           />
         </>
       )}
-      <Text style={s.label}>{tr('Personal note (optional)')}</Text>
+      <Text style={s.label}>{tr("Personal note (optional)")}</Text>
       <TextInput
-        accessibilityLabel={tr('Personal note')}
+        accessibilityLabel={tr("Personal note")}
         multiline
         maxLength={500}
-        placeholder={tr('What brings you to this campaign?')}
-        value={v.donationNote || ''}
-        onChangeText={(t) => c.setValue('donationNote', t)}
+        placeholder={tr("What brings you to this campaign?")}
+        value={v.donationNote || ""}
+        onChangeText={(t) => c.setValue("donationNote", t)}
         style={[s.input, s.note]}
       />
-      <Text style={styles.body}>{tr('Your pledge and note are saved in your personal history.')}</Text>
+      <Text style={styles.body}>{tr("Your pledge and note are saved in your personal history.")}</Text>
       <Button
-        label={tr('Review pledge')}
+        label={tr("Review pledge")}
         id="1581:1682"
         onPress={() =>
           c.run(async () => {
@@ -227,22 +239,39 @@ export function ReviewPledge() {
     v = c.values;
   const campaign = data.campaigns.find((row) => row.id === v.campaignId);
   return (
-    <CampaignPage title={tr('Review pledge')}>
+    <CampaignPage title={tr("Review pledge")}>
       <View style={s.card}>
-        <Line label={tr('Campaign')} value={v.campaign} />
-        <Line label={tr('Organizer')} value={campaign?.organizer || '—'} />
+        <Line label={tr("Campaign")} value={v.campaign} />
+        <Line label={tr("Organizer")} value={campaign?.organizer || "—"} />
         <Line
-          label={tr('Pledged amount')}
-          value={money(Number((v.amount || '').replace(',', '.')) || 0)}
+          label={tr("Pledged amount")}
+          value={money(Number((v.amount || "").replace(",", ".")) || 0)}
         />
-        <Line label={tr('Supporter')} value={pledgeName(v, data.profile.display_name)} />
-        {!!v.donationNote?.trim() && <Line label={tr('Personal note')} value={v.donationNote.trim()} />}
+        <Line
+          label={tr("Supporter")}
+          value={pledgeName(v, data.profile.display_name)}
+        />
+        {!!v.donationNote?.trim() && (
+          <Line label={tr("Personal note")} value={v.donationNote.trim()} />
+        )}
       </View>
-      <Text style={s.body}>{tr('Saving records your intention to support this campaign.')}</Text>
-      <Button label={tr('Save pledge')} id="1581:1733" onPress={c.binding.actions['1581:1733']} />
+      <Text style={s.body}>{tr("Saving records your intention to support this campaign.")}</Text>
+      <Button
+        label={tr("Save pledge")}
+        id="1581:1733"
+        onPress={c.binding.actions["1581:1733"]}
+      />
       <View style={s.chips}>
-        <Button secondary label={tr('Edit amount')} onPress={() => c.go('1581:1601')} />
-        <Button secondary label={tr('Edit details')} onPress={() => c.go('1581:1655')} />
+        <Button
+          secondary
+          label={tr("Edit amount")}
+          onPress={() => c.go("1581:1601")}
+        />
+        <Button
+          secondary
+          label={tr("Edit details")}
+          onPress={() => c.go("1581:1655")}
+        />
       </View>
     </CampaignPage>
   );
@@ -253,32 +282,46 @@ export function PledgeSuccess() {
   const p = selectedPledge(c.values, data.pledges);
   if (!p)
     return (
-      <CampaignPage title={tr('Your pledge')}>
-        <Button label={tr('My pledge history')} onPress={() => c.go('1581:1920')} />
+      <CampaignPage title={tr("Your pledge")}>
+        <Button label={tr("My pledge history")} onPress={() => c.go("1581:1920")} />
       </CampaignPage>
     );
   return (
-    <CampaignPage title={tr('Pledge recorded')}>
+    <CampaignPage title={tr("Pledge recorded")}>
       <Image
         source={require("../../../assets/figma/mobile/456fb.svg")}
         contentFit="contain"
         style={s.seal}
       />
-      <Text style={s.title}>{tr('Thank you for your pledge')}</Text>
+      <Text style={s.title}>{tr("Thank you for your pledge")}</Text>
       <View style={s.card}>
         <Text style={s.amount}>{money(Number(p.amount))}</Text>
         <Text style={s.value}>{p.campaign}</Text>
       </View>
       <Button
+        label={tr("View acknowledgment")}
+        id="1581:1773"
+        onPress={() => c.go("1581:1986")}
+      />
+      <Button
         secondary
-        label={tr('Share pledge')}
+        label={tr("My pledge history")}
+        onPress={() => c.go("1581:1920")}
+      />
+      <Button
+        secondary
+        label={tr("Share pledge")}
         onPress={() =>
           c.run(async () => {
             await shareText(acknowledgment(p));
           })
         }
       />
-      <Button secondary label={tr('Back to Events')} onPress={() => c.go('258:426')} />
+      <Button
+        secondary
+        label={tr("Back to Events")}
+        onPress={() => c.go("258:426")}
+      />
     </CampaignPage>
   );
 }
@@ -304,12 +347,14 @@ export function PledgeHistory() {
     (p) => p.status === "pledged" || p.status === "pending",
   );
   return (
-    <CampaignPage title={tr('Pledge history')}>
+    <CampaignPage title={tr("Pledge history")}>
       <View style={s.card}>
-        <Text style={styles.body}>{tr('Total pledged in this period')}</Text>
-        <Text style={s.amount}>{money(pledged.reduce((t, p) => t + Number(p.amount), 0))}</Text>
+        <Text style={styles.body}>{tr("Total pledged in this period")}</Text>
+        <Text style={s.amount}>
+          {money(pledged.reduce((t, p) => t + Number(p.amount), 0))}
+        </Text>
         <Text style={s.body}>
-          {pledged.length} {pledged.length === 1 ? tr('pledge') : tr('pledges')}
+          {pledged.length} {pledged.length === 1 ? tr("pledge") : tr("pledges")}
         </Text>
       </View>
       <View style={s.chips}>
@@ -333,7 +378,7 @@ export function PledgeHistory() {
       </View>
       {period === "date" && (
         <TextInput
-          accessibilityLabel={tr('Pledge date')}
+          accessibilityLabel={tr("Pledge date")}
           placeholder="YYYY-MM-DD"
           maxLength={10}
           value={date}
@@ -345,13 +390,14 @@ export function PledgeHistory() {
         <View key={p.id} style={s.row}>
           <Text style={s.value}>{p.campaign}</Text>
           <Text style={s.body}>
-            {money(Number(p.amount))} · {new Date(p.created_at).toLocaleDateString(uiLocale())}
+            {money(Number(p.amount))} ·{" "}
+            {new Date(p.created_at).toLocaleDateString(uiLocale())}
           </Text>
           <Text style={s.eyebrow}>{pledgeStatus(p.status)}</Text>
           {p.status !== "failed" && (
             <Button
               secondary
-              label={tr('View acknowledgment')}
+              label={tr("View acknowledgment")}
               onPress={() => {
                 c.setValue("pledgeId", p.id);
                 c.go("1581:1986");
@@ -362,14 +408,14 @@ export function PledgeHistory() {
       ))}
       {!rows.length && (
         <Text style={s.body}>
-          {loading
-            ? tr('Loading pledges…')
-            : period === 'date' && !date
-              ? tr('Enter a date to see your pledges.')
-              : tr('No pledges in this period.')}
+          {loading ? tr("Loading pledges…") : period === "date" && !date ? tr("Enter a date to see your pledges.") : tr("No pledges in this period.")}
         </Text>
       )}
-      <Button secondary label={tr('Browse campaigns')} onPress={() => c.go('1581:1359')} />
+      <Button
+        secondary
+        label={tr("Browse campaigns")}
+        onPress={() => c.go("1581:1359")}
+      />
     </CampaignPage>
   );
 }
@@ -379,8 +425,8 @@ export function PledgeAcknowledgment() {
   const p = selectedPledge(c.values, data.pledges);
   if (!p || p.status === "failed")
     return (
-      <CampaignPage title={tr('Acknowledgment')}>
-        <Button label={tr('My pledge history')} onPress={() => c.go('1581:1920')} />
+      <CampaignPage title={tr("Acknowledgment")}>
+        <Button label={tr("My pledge history")} onPress={() => c.go("1581:1920")} />
       </CampaignPage>
     );
   const receiptTitle =
@@ -390,21 +436,23 @@ export function PledgeAcknowledgment() {
   const date = new Date(p.created_at).toLocaleDateString(uiLocale()),
     amount = money(Number(p.amount));
   return (
-    <CampaignPage title={tr('Acknowledgment')}>
+    <CampaignPage title={tr("Acknowledgment")}>
       <View style={s.document}>
         <Text style={s.eyebrow}>OCEAN PROJECT</Text>
         <Text style={s.title}>{receiptTitle}</Text>
-        <Line label={tr('Supporter')} value={p.donor_name} />
-        <Line label={tr('Campaign')} value={p.campaign} />
+        <Line label={tr("Supporter")} value={p.donor_name} />
+        <Line label={tr("Campaign")} value={p.campaign} />
         <Line
-          label={p.status === 'confirmed' ? tr('Confirmed amount') : tr('Pledged amount')}
+          label={
+            p.status === "confirmed" ? tr("Confirmed amount") : tr("Pledged amount")
+          }
           value={amount}
         />
-        <Line label={tr('Date')} value={date} />
-        <Line label={tr('Reference')} value={p.id} />
+        <Line label={tr("Date")} value={date} />
+        <Line label={tr("Reference")} value={p.id} />
       </View>
       <Button
-        label={tr('Save PDF')}
+        label={tr("Save PDF")}
         id="1581:2005"
         onPress={() =>
           c.run(() =>
@@ -418,14 +466,18 @@ export function PledgeAcknowledgment() {
       />
       <Button
         secondary
-        label={tr('Share')}
+        label={tr("Share")}
         onPress={() =>
           c.run(async () => {
             await shareText(acknowledgment(p));
           })
         }
       />
-      <Button secondary label={tr('My pledge history')} onPress={() => c.go('1581:1920')} />
+      <Button
+        secondary
+        label={tr("My pledge history")}
+        onPress={() => c.go("1581:1920")}
+      />
     </CampaignPage>
   );
 }
