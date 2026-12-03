@@ -63,17 +63,16 @@ async def check(args):
 
             await page.route('**/auth/v1/token*', hold_refresh)
             try:
-                await page.goto(args.url,wait_until='domcontentloaded')
+                await page.goto(args.url+'/?frame=666-4366',wait_until='domcontentloaded')
                 await asyncio.wait_for(refreshing.wait(), timeout=12)
                 await expect(page.get_by_test_id('frame-403:2759')).to_be_visible(timeout=8000)
                 await expect(page.get_by_test_id('auth-email')).to_have_count(0)
             finally:
                 release.set()
-            await page.goto(args.url+'/?frame=666-4366',wait_until='domcontentloaded')
             await expect(page.get_by_test_id('frame-666:4366')).to_be_visible(timeout=18000)
             await context.close()
         await browser.close()
-        print('The map opened with a failed typeface and during a held session refresh. Protected report text loaded its two Inter faces on demand.')
+        print('The map opened with a failed typeface and during a held session refresh. The same launch then opened the requested member profile. Report text loaded its two Inter faces on demand.')
 
 
 if __name__ == '__main__':

@@ -129,7 +129,6 @@ for name in startup-map tab-map returned-map-from-share; do
   fi
 done
 if [[ "${NATIVE_MAP_ONLY:-false}" == true ]]; then exit "$status"; fi
-native_flow languages --test-output-dir "$artifacts" "$repo/tests/ios/languages.yaml" || status=1
 native_flow guest --test-output-dir "$artifacts" "$repo/tests/ios/guest.yaml" || status=1
 
 if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
@@ -171,6 +170,9 @@ fi
 # Verify wrapping and hit targets with the system accessibility text size enabled.
 xcrun simctl ui "$device" content_size accessibility-medium
 native_flow guides --test-output-dir "$artifacts" "$repo/tests/ios/guides.yaml" || status=1
+# Exercise the saved language on its own, after the English screen and accessibility checks.
+xcrun simctl ui "$device" content_size large
+native_flow languages --test-output-dir "$artifacts" "$repo/tests/ios/languages.yaml" || status=1
 if [[ -f "$artifacts/screens.xml" ]]; then
   python3 "$repo/tests/ios/coverage.py" "$artifacts" || status=1
   python3 "$repo/tests/ios/density_capture.py" "$artifacts" || status=1

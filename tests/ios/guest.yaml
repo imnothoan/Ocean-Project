@@ -76,7 +76,8 @@ appId: host.exp.Exponent
     id: "frame-666:3592"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Welcome back"
-- tapOn: "New here.*Sign up"
+- tapOn:
+    id: "auth-to-signup"
 - assertVisible: "Create an account"
 - assertNotVisible: "Confirmation link or code"
 - tapOn:

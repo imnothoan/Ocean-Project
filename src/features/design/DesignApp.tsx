@@ -131,6 +131,7 @@ function Navigation() {
   const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
+  const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
   const [auth, setAuth] = useState(false);
   const [saved, setSaved] = useState(false);
   const pending = useRef<FrameId | null>(null);
@@ -341,23 +342,34 @@ function Navigation() {
     }
   }, [uid, session]);
   useEffect(() => {
-    if (!restored) return;
+    let active = true;
+    let receivedLiveLink = false;
     function handle(url: string | null | undefined) {
       const m = url?.match(/(?:frame\/|[?&]frame=)(\d+)[-:](\d+)/);
-      if (!m) return;
+      if (!m) return false;
       const to = m[1] + ':' + m[2];
-      if (!receipts.has(to)) navigateRef.current(to);
+      if (!isFrame(to) || receipts.has(to)) return false;
+      setLinkedFrame(to);
+      return true;
     }
-    let active = true;
-    Linking.getInitialURL().then((url) => {
-      if (active) handle(url);
+    // Expo can deliver a second URL while GoTrue is still restoring the session.
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      if (handle(url)) receivedLiveLink = true;
     });
-    const sub = Linking.addEventListener('url', (e) => handle(e.url));
+    void Linking.getInitialURL().then(url => {
+      if (active && !receivedLiveLink) handle(url);
+    }, () => undefined);
     return () => {
       active = false;
       sub.remove();
     };
-  }, [restored]);
+  }, []);
+  useEffect(() => {
+    if (restored && linkedFrame) {
+      setLinkedFrame(null);
+      navigateRef.current(linkedFrame);
+    }
+  }, [restored, linkedFrame]);
   function run(task: () => Promise<void>, needsUser = false) {
     if (lock.current || currentUser.current !== uid) return;
     if (needsUser && !session) {

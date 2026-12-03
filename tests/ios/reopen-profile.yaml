@@ -1,0 +1,15 @@
+appId: host.exp.Exponent
+---
+# Restart the process while preserving the member session and language preference.
+# SpringBoard may time out opening exp:// from a stopped Expo Go even after delivering it.
+- stopApp: host.exp.Exponent
+- launchApp:
+    stopApp: false
+- retry:
+    maxRetries: 2
+    commands:
+      - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+      - extendedWaitUntil:
+          visible:
+            id: "^(auth-email|frame-666:4366)$"
+          timeout: 45000

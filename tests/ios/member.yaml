@@ -55,8 +55,7 @@ appId: host.exp.Exponent
     timeout: 40000
 # A system Save Password sheet may appear after the request. Reopen the
 # guarded route in a fresh process to verify that the real session persisted.
-- stopApp: host.exp.Exponent
-- openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+- runFlow: reopen-profile.yaml
 - extendedWaitUntil:
     visible:
       id: "frame-666:4366"

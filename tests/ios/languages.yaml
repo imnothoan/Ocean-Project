@@ -1,6 +1,20 @@
 appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:3592"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Sign out"
+    commands:
+      - tapOn: "Sign out"
+      - extendedWaitUntil:
+          visible:
+            id: "frame-403:2759"
+          timeout: 30000
+      - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
 - tapOn:
     id: "language-settings"
 - tapOn:
@@ -27,8 +41,7 @@ appId: host.exp.Exponent
     visible: "Đã mở bảng cam kết"
     timeout: 20000
 - takeScreenshot: pledge-update-vi
-- stopApp: host.exp.Exponent
-- openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
+- runFlow: reopen-profile.yaml
 - extendedWaitUntil:
     visible: "Chào mừng trở lại"
     timeout: 75000
