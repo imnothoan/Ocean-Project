@@ -22,6 +22,12 @@ Trong cùng đợt kiểm thử ở 320 và 414 điểm, tài khoản thành vi�
 
 [Báo cáo, duyệt và điểm danh](../../tests/web/fieldwork.py) · [Sự kiện và cam kết](../../tests/web/event_campaign.py)
 
+### Chọn loài và gửi báo cáo sinh vật
+
+Ô tìm kiếm trong frame chọn loài nhận cả tên thường và tên khoa học. Ở chiều rộng 320 và 414 điểm, bài thử tìm đồi mồi bằng “Eretmochelys”, xóa tìm kiếm, mở thư viện, rồi chọn cá voi xanh bằng “Balaenoptera musculus”. Tài khoản gửi đọc lại được loài, ghi chú, thời gian và tọa độ đã lưu từ Supabase kiểm thử. Khi thành viên giữ tắt công tắc chia sẻ vị trí, danh sách ghim công khai không có báo cáo đó.
+
+[Frame chọn loài trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=230-2029) · [Kiểm thử gửi và đọc lại báo cáo](../../tests/web/fieldwork.py)
+
 ### Đội tham gia và trò chuyện tại sự kiện
 
 Hai tài khoản trong Supabase kiểm thử đã gửi và nhận tin ngay khi cả hai đang mở cuộc trò chuyện. Ở chiều rộng 320 và 414 điểm, ô soạn giữ nguyên vị trí khi đọc tin từ ngày trước. Bài thử tạo 42 tin, gồm 40 tin trùng thời điểm, để kiểm tra việc mở thêm lịch sử. Từ nút ba chấm, người tham gia mở được chi tiết sự kiện, tìm người tổ chức bằng tên tiếng Việt và nhắc tên họ trong nhóm mà vẫn giữ nội dung đang soạn. Danh sách chung hiển thị tên hồ sơ và vai trò. Tên khai trong đơn, email và số điện thoại được giữ trong hồ sơ đăng ký riêng.
@@ -42,12 +48,20 @@ Bản đồ mở trong lúc Expo tải bốn kiểu chữ Afacad Flux và Supaba
 
 [Kiểm tra lúc mở app](../../tests/web/phone_startup.py)
 
+Trên bản song ngữ `d0436b6`, lệnh `npm run phone` báo `iOS bundle ready` sau 7,3 giây. Gói iOS dài 5.657.977 byte. Hai lần lấy lại gói đã có trong cache trên cùng máy mất 0,57 và 0,23 giây. Phép đo này bắt đầu từ Metro và chưa bao gồm đường truyền Wi-Fi đến điện thoại.
+
+### Hai ngôn ngữ trên điện thoại
+
+Trên giao diện ở chiều rộng 320 và 414 điểm, bài thử chuyển ngôn ngữ trên hồ sơ và màn đăng nhập, sửa hồ sơ, tìm kiếm tiếng Việt có dấu, lọc sự kiện, đọc ghi chép cộng đồng rồi mở lại cam kết. Văn bản thành viên nhập, loài đã chọn và mã tham chiếu cam kết giữ nguyên qua lần đổi ngôn ngữ. API công khai của project lớp có bản dịch cho 16 mục kiến thức, mô tả của 7 nhóm, 3 ghi chép biên tập và 1 cập nhật chiến dịch. Khi thử giữ yêu cầu làm mới phiên, ứng dụng mở bản đồ trước rồi tự vào đúng hồ sơ từ liên kết ban đầu khi máy chủ cấp lại phiên.
+
+[Kiểm thử ngôn ngữ](../../tests/web/languages.py) · [Kiểm thử mở ứng dụng](../../tests/web/phone_startup.py)
+
 ### Kết nối và bản dựng
 
 - Supabase lớp bật đăng ký bằng mật khẩu và tự xác nhận email. GoTrue ở môi trường kiểm thử cấp phiên ngay, chấp nhận đăng nhập lại và không gửi thư xác nhận. Các thao tác ghi dùng database riêng cho lượt thử.
 - Trên project lớp, public API trả về 13 quan trắc ven biển, 16 mục kiến thức và một bảng cam kết. Tại thời điểm kiểm tra chưa có sự kiện công khai hoặc số cân rác được xác minh. Các bộ lọc và biểu đồ đọc kết quả này trực tiếp.
-- 35 migration trong repo khớp lịch sử project theo phiên bản và tên. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
-- TypeScript đạt, Vitest có 42 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android. Sau khi cập nhật SDK 58.1.1, lần chuẩn bị bundle iOS trên máy kiểm thử mất 22,1 giây. Hai lần tải lại gói 5,46 MB từ bộ nhớ đệm mất 0,19 và 0,16 giây trên cùng máy. Thời gian này đo trên máy chạy Metro. Thời gian Wi-Fi và khởi động trên iPhone cầm tay phụ thuộc thiết bị và mạng.
+- 37 migration trong repo khớp lịch sử project theo phiên bản và tên. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
+- TypeScript đạt, Vitest có 48 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android. Sau khi cập nhật SDK 58.1.1, lần chuẩn bị bundle iOS trên máy kiểm thử mất 22,1 giây. Hai lần tải lại gói 5,46 MB từ bộ nhớ đệm mất 0,19 và 0,16 giây trên cùng máy. Thời gian này đo trên máy chạy Metro. Thời gian Wi-Fi và khởi động trên iPhone cầm tay phụ thuộc thiết bị và mạng.
 
 [Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../tests/ios/run.sh) · [Quy trình Android](../../tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
 

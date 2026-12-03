@@ -2,7 +2,9 @@
 
 Ứng dụng React Native cho bài tập UX/UI, chuyển từ thiết kế BlueCitizen của tác giả trong Figma. Nhánh hiện tại dùng Expo SDK 58 và có 116 bố cục màn hình riêng cùng 5 trạng thái logo.
 
-Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 mô phỏng và Android. Bảng kiểm thử ghi cách mở từng frame và liên kết tới ảnh gốc. Camera, GPS ngoài thực địa và tốc độ Wi-Fi trên máy thật cần nghiệm thu riêng. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
+Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 mô phỏng và Android. Bảng kiểm thử ghi cách mở từng frame và liên kết tới ảnh gốc. Camera, GPS ngoài thực địa và tốc độ Wi-Fi trên máy thật cần nghiệm thu riêng.
+
+Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc tên khoa học trong thư viện, kiểm tra lại ảnh và chọn có chia sẻ vị trí gần đúng sau khi duyệt hay không. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
 [Xem 116 màn trên iPhone 11 và mở từng frame Figma](docs/implementation/PHONE_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
 
