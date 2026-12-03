@@ -33,7 +33,7 @@ appId: host.exp.Exponent
     direction: DOWN
 - takeScreenshot: flow-230-2121
 - tapOn: "Review sighting"
-- assertVisible: "Blue whale"
+- assertVisible: "Edit Species, Blue whale"
 - takeScreenshot: flow-230-2098
 - scrollUntilVisible:
     element:

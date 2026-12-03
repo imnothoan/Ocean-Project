@@ -226,7 +226,7 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
             <Pressable
               key={label}
               accessibilityRole="button"
-              accessibilityLabel={'Edit ' + label}
+              accessibilityLabel={'Edit ' + label + ', ' + (value || 'Add details')}
               onPress={() => c.go(frame!)}
               style={s.line}
             >

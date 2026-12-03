@@ -42,6 +42,7 @@ def submit_private_sighting(page, snap):
     page.get_by_role('button', name='Review sighting', exact=True).click()
     review = page.get_by_test_id('frame-230:2098')
     expect(review.get_by_text('Blue whale', exact=True)).to_be_visible()
+    expect(review.get_by_role('button', name='Edit Species, Blue whale', exact=True)).to_be_visible()
     expect(review.get_by_text(note, exact=True)).to_be_visible()
     snap('sighting-review')
     with page.expect_response(lambda response: urlsplit(response.url).path == '/rest/v1/reports'
