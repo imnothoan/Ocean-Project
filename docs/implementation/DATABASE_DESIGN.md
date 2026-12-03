@@ -1,5 +1,7 @@
 # Database design
 
+> This document describes the original prototype. The class project now uses 34 versioned migrations. See the [current database setup](../../supabase/README.md) and the [verified migration and access checks](VERIFICATION.md).
+
 Verified tables in Supabase REST after running `supabase/schema.sql`:
 
 - `reports`

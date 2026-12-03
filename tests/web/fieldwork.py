@@ -137,6 +137,10 @@ def fieldwork(browser, url, width, capture=None):
         urls = [urlsplit(photo.get_attribute('src')).path for photo in photos.all()]
         assert len(set(urls)) == 2
         snap('reviewed-impact')
+        button('Report another issue').click()
+        screen('230:1093')
+        tap('230:2160')
+        expect(button('Choose first photo')).to_be_visible()
 
         goto('258:906')
         expect(page.get_by_text('Coast survey practice', exact=True)).to_be_visible()

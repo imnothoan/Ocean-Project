@@ -1,12 +1,10 @@
 # Ocean Project
 
-Dev by: ChatGPT, Gemini, Copilot,....
-
 Ứng dụng React Native cho bài tập UX/UI, chuyển từ thiết kế BlueCitizen của tác giả trong Figma. Nhánh hiện tại dùng Expo SDK 58 và có 116 bố cục màn hình riêng cùng 5 trạng thái logo.
 
-Đã có ảnh đối chiếu Figma và kịch bản chạy trên web cho 116 màn hình và 5 trạng thái logo. Việc nghiệm thu bằng Expo Go trên điện thoại thật còn đang chờ. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
+Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 mô phỏng và Android. Bảng kiểm thử ghi cách mở từng frame và liên kết tới ảnh gốc. Camera, GPS ngoài thực địa và tốc độ Wi-Fi trên máy thật cần nghiệm thu riêng. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
-[Xem ảnh giao diện và mở từng frame Figma](docs/implementation/VISUAL_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
+[Xem 116 màn trên iPhone 11 và mở từng frame Figma](docs/implementation/PHONE_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
 
 ## Chạy bằng Expo Go SDK 58
 
@@ -48,7 +46,7 @@ Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng
 
 Bản dành cho lớp học đã cấu hình URL và publishable key của project. Để dùng project riêng, cung cấp cả `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`.
 
-Ngày 27/11/2026, 21 migration của project `eennwumflulpfhcfzupe` đã được đối chiếu với repo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
+Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 34 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
 
 Service-role key và mật khẩu database thuộc cấu hình phía server. Các biến `EXPO_PUBLIC_*` được đóng gói vào ứng dụng và chỉ dùng cho thông tin được phép công khai.
 

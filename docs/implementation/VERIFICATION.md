@@ -1,6 +1,47 @@
-# Kiểm thử Ocean Project ngày 27/11/2026
+# Kiểm thử Ocean Project trên điện thoại
 
-Ứng dụng mở từ `App.tsx` qua `DesignApp.tsx`, dùng Expo SDK 58 và Supabase. Có 116 màn hình sản phẩm cùng 5 trạng thái logo từ trang High-Fidelity trong Figma. Cả 121 frame đã có ảnh Expo Web để đối chiếu và đều xuất hiện trong ít nhất một kịch bản chạy qua giao diện. Nghiệm thu trên iPhone và Android vẫn đang chờ.
+## Đợt kiểm thử ngày 03/12/2026
+
+Ứng dụng mở qua `App.tsx` và `DesignApp.tsx`. Thiết kế High-Fidelity có 116 màn hình sản phẩm và 5 trạng thái logo. Bài nộp dùng Expo Go SDK 58. Cam kết ủng hộ được ghi dưới tài khoản thành viên, có lịch sử riêng và giấy ghi nhận PDF.
+
+### iPhone 11 trên Expo Go
+
+Ảnh trong album được chụp trên iOS 18.5 ở 414 × 896 điểm. Bộ kiểm thử mở được 109 route và xác nhận đúng màn. Bảy màn kết quả được mở sau khi hoàn tất thao tác tương ứng, gồm cam kết và giấy ghi nhận, báo cáo, điểm danh, chứng nhận đóng góp, tác động của báo cáo đã duyệt và tiến độ cấp độ. Cả năm trạng thái logo xuất hiện theo thứ tự trong video. Có 26 ảnh chụp trong luồng thao tác, 90 ảnh mở qua route và 5 ảnh trích từ video. Mỗi ảnh có kích thước 828 × 1792 pixel.
+
+Video đổi qua năm tab ghi nhận khoảng cách dưới thanh điều hướng là 40 điểm và giữ được nội dung trong các mẫu video ở 12 khung hình mỗi giây. Màn đăng ký đã tạo được tài khoản mới, vào thẳng trang sửa hồ sơ. Luồng báo cáo chọn ảnh qua bộ chọn của iOS và đọc lại được tệp đã tải từ Storage bằng chính tài khoản gửi. Các luồng cam kết, điểm danh, tra cứu kiến thức cỡ chữ lớn, biểu đồ và so sánh hai khu vực đều chạy trong cùng lượt kiểm thử.
+
+[Xem album iPhone 11](PHONE_REVIEW.pdf) · [Tải ảnh gốc, video và CSV từ GitHub Actions](https://github.com/imnothoan/Ocean-Project/actions/runs/46927818734) · [Mã nguồn đã chạy](https://github.com/imnothoan/Ocean-Project/commit/6072a7d05199ff57359f202623866067bf91fe27)
+
+### Android và bố cục màn hình nhỏ
+
+Android Expo Go đã mở bản đồ, điểm quan trắc có nguồn, màn chỉ đường, bộ lọc sự kiện, hướng dẫn phân loại rác và mục loài có nguồn GBIF. Artifact đính kèm có 7 ảnh và cây giao diện Android. [Kết quả Android](https://github.com/imnothoan/Ocean-Project/actions/runs/46927821658)
+
+Ở chiều rộng 320, 375 và 414 điểm trên Chromium, bài thử chuyển qua năm tab hai lần. Cùng một thanh điều hướng được giữ trên màn hình và bản đồ vẫn dùng cùng một view khi quay lại. Ở 320 và 414 điểm, tài khoản khách hiện dòng “100 XP to Sprout” cỡ 15, thanh XP ở 0 và các phần hành trình cùng phần thưởng xếp đúng thứ tự. Bài thử lọc Cleanup và mở được huy hiệu Report Guardian. Với cài đặt Giảm chuyển động, nội dung đổi tab trực tiếp. Khi bật chuyển động, tọa độ màn Sự kiện trên khổ 414 điểm dịch từ 414 về 0.
+
+Trong cùng đợt kiểm thử ở 320 và 414 điểm, tài khoản thành viên đính kèm rồi bỏ ảnh, gửi báo cáo với ảnh riêng và bổ sung bằng chứng. Tài khoản có quyền xét duyệt cập nhật trạng thái, thành viên mở được thông báo, ảnh kết quả và chứng nhận điểm danh. Người tổ chức còn tạo sự kiện gắn với chiến dịch, mở chiến dịch từ sự kiện và bỏ liên kết thành công. Các thao tác này dùng GoTrue, PostgREST, Storage và PostgreSQL kiểm thử trên máy.
+
+[Báo cáo, duyệt và điểm danh](../../tests/web/fieldwork.py) · [Sự kiện và cam kết](../../tests/web/event_campaign.py)
+
+### Prototype, cỡ chữ và dữ liệu nhập
+
+Đã đọc 121 frame trong trang High-Fidelity bằng Figma Plugin API. Các frame có tổng cộng 233 hành động chuyển đến node và 72 hành động quay lại, tạo 207 cặp màn khác nhau. Trong Figma, nút “Report another issue” trỏ vào section “Main”. Trong ứng dụng, nút này mở màn chọn loại báo cáo. [Nút trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=1253-557) · [Luồng sau khi xử lý báo cáo](../../src/features/design/ReportUpdates.tsx)
+
+Đã đo khung chữ trên 109 màn mở trực tiếp ở chiều rộng 320 và 414 điểm. Sau khi sửa nhãn cân rác trên trang quản trị, các nhãn và giá trị được kiểm tra nằm trong khung ở cả hai chiều rộng. Bài đăng dài có phần xem trước, chạm vào bài để đọc toàn văn.
+
+Trên database kiểm thử riêng, thành viên mới lưu hai sở thích, mở lại hồ sơ và phát hành bài với chủ đề đã chọn. Chính tài khoản đó đọc được hai sở thích và chủ đề qua PostgREST. Cũng ở hai chiều rộng trên, bài thử hoàn thành đăng ký, lưu cam kết, đăng xuất, đăng nhập lại và mở giấy ghi nhận cũ. Luồng tình nguyện viên có người xét duyệt riêng, ba bài học và kết quả bài kiểm tra được lưu. [Kiểm tra lựa chọn đã lưu](../../tests/ios/backend/member_choices.py) · [Cam kết ủng hộ](../../tests/web/pledges.py) · [Tập huấn](../../tests/web/volunteer_training.py)
+
+### Kết nối và bản dựng
+
+- Supabase lớp bật đăng ký bằng mật khẩu và tự xác nhận email. GoTrue ở môi trường kiểm thử cấp phiên ngay, chấp nhận đăng nhập lại và không gửi thư xác nhận. Các thao tác ghi dùng database riêng cho lượt thử.
+- Trên project lớp, public API trả về 13 quan trắc ven biển, 16 mục kiến thức và một bảng cam kết. Tại thời điểm kiểm tra chưa có sự kiện công khai hoặc số cân rác được xác minh. Các bộ lọc và biểu đồ đọc kết quả này trực tiếp.
+- 34 migration trong repo khớp lịch sử project theo phiên bản và tên. Cả 12 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
+- TypeScript đạt, Vitest có 42 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android. Sau khi cập nhật SDK 58.1.1, lần chuẩn bị bundle iOS trên máy kiểm thử mất 22,1 giây. Hai lần tải lại gói 5,46 MB từ bộ nhớ đệm mất 0,19 và 0,16 giây trên cùng máy. Thời gian này đo trên máy chạy Metro. Thời gian Wi-Fi và khởi động trên iPhone cầm tay phụ thuộc thiết bị và mạng.
+
+[Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../tests/ios/run.sh) · [Quy trình Android](../../tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
+
+## Đợt kiểm thử trên trình duyệt ngày 27/11/2026
+
+Ứng dụng mở từ `App.tsx` qua `DesignApp.tsx`, dùng Expo SDK 58 và Supabase. Có 116 màn hình sản phẩm cùng 5 trạng thái logo từ trang High-Fidelity trong Figma. Cả 121 frame đã có ảnh Expo Web để đối chiếu và đều xuất hiện trong ít nhất một kịch bản chạy qua giao diện. Ở thời điểm 27/11, đợt kiểm thử này dùng Chromium.
 
 [Mã nguồn ứng dụng đã kiểm tra · 48206f6](https://github.com/imnothoan/Ocean-Project/commit/48206f6b093d1d40da76afe42c86396d00f7a5a8) · [Xem 50 trang ảnh giao diện](VISUAL_REVIEW.pdf) · [Tra cứu bằng Figma node ID hoặc tên component](SCREEN_CHECKS.csv) · [Mở trang High-Fidelity](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=101-2721)
 
@@ -19,7 +60,7 @@ Trên giao diện ở chiều rộng 414 và 320 điểm, một tài khoản m�
 ## Cách xem và chạy
 
 - Tải PDF rồi bấm vào ảnh để mở đúng frame Figma. Phụ lục có ảnh khi gửi báo cáo kèm hai ảnh, bình luận, điểm danh, ghi tổng kết và dùng app ở bốn chiều rộng.
-- Trong thư mục repo, chạy `npm ci` và `npx expo start --go --lan`. Điện thoại dùng Expo Go tương thích SDK 58 và cùng Wi-Fi với máy tính. Quét QR do terminal tạo. Để thử trên trình duyệt, dùng `npm run web`.
+- Trong thư mục repo, chạy `npm ci` và `npm run phone`. Điện thoại dùng Expo Go tương thích SDK 58 và cùng Wi-Fi với máy tính. Quét QR do terminal tạo. Để thử trên trình duyệt, dùng `npm run web`.
 - Từ bản đồ, nút dấu cộng mở báo cáo. Tab Community mở bài viết. Tab lịch mở sự kiện. Tab hồ sơ cho phép đăng ký hoặc đăng nhập, xem điểm, bài đã lưu và lịch sử cá nhân.
 - Chủ sự kiện xem đăng ký và mở mã điểm danh trong phần quản lý sự kiện. Thành viên được duyệt có thể nhập mã. Trang quản trị chỉ mở với tài khoản đã được cấp `app_metadata.role = admin` ở phía máy chủ. Bài thử dùng ba tài khoản riêng cho thành viên, người tổ chức và quản trị.
 - App khôi phục mật khẩu bằng liên kết đặt lại hoặc mã Supabase gửi qua email. Luồng đăng ký, xác nhận và khôi phục đã được thử với GoTrue và hộp thư Mailpit của môi trường kiểm thử riêng.
@@ -77,7 +118,7 @@ python tests/web/smoke.py http://localhost:8081
 
 ## Phần cần nghiệm thu tiếp
 
-- Chạy trên Expo Go bằng iPhone và Android để đối chiếu font, màn hình khuyết, bàn phím, thư viện ảnh, hộp xin quyền GPS, camera quét QR và chia sẻ tệp. GPS và quyền từ chối đã được thử trên trình duyệt. Kiểm thử điểm danh bằng mã đã thành công.
+- Dùng máy cầm tay để nghiệm thu bàn phím của người dùng, camera quét QR ngoài hiện trường, vị trí GPS thật và bảng chia sẻ tệp của hệ điều hành.
 - Đối chiếu trên thiết bị các màn có chênh lệch lớn ở danh sách sự kiện cá nhân, tổng kết sự kiện, bản đồ và phân tích. Những màn này thay hình và số mẫu bằng dữ liệu của tài khoản.
 - 29 ảnh mẫu từng được giữ lại ở bước xét duyệt công khai. Những vị trí đã có nguồn dữ liệu dùng ảnh tải lên theo quyền. Các vị trí chưa có ảnh hiển thị trạng thái trống hoặc chữ cái đại diện. Một số trường thông tin thiết bị và bằng chứng chưa có nguồn đo. Danh sách node gốc được giữ trong hồ sơ bàn giao.
 

@@ -2,7 +2,7 @@
 
 The page contains 116 visible product screens, five logo states and one hidden personal dashboard. The frame embedded inside the map is a child layer. The earlier catalog included standalone share and rectangle assets, and omitted actual community screens.
 
-The Expo Web comparison and a scenario for each of the 121 frames are in [SCREEN_CHECKS.csv](SCREEN_CHECKS.csv) and [the screenshot album](VISUAL_REVIEW.pdf). The device column below tracks physical Expo Go acceptance.
+The [iPhone 11 review](PHONE_REVIEW.pdf) links the 116 product screens and five recorded logo states to their Figma frames. [SCREEN_CHECKS.csv](SCREEN_CHECKS.csv) records the capture path, route or interaction and [Expo Go simulator run](https://github.com/imnothoan/Ocean-Project/actions/runs/46927818734). The device column below tracks physical handset acceptance. The [earlier web comparison](VISUAL_REVIEW.pdf) remains available.
 
 The node link opens the source frame. The component link opens its native composition. Layer counts cover rendered text, imagery and surfaces. Navigation counts cover the authored tap targets captured in the implementation. Business data and system chrome can change the rendered state.
 

@@ -1,5 +1,11 @@
 # Bàn giao tiếp tục Ocean Project
 
+## Bản điện thoại ngày 3 tháng 12 năm 2026
+
+Entry point là `App.tsx` → `src/features/design/DesignApp.tsx`. Expo Go dùng SDK 58. Project lớp có 34 migration, đăng ký cấp phiên ngay và Donate lưu cam kết riêng tư bằng USD. Các số liệu cân rác truy về phép đo cộng đồng hoặc tổng kết của người tổ chức. Quy trình iPhone 11 tạo tài khoản riêng cho mỗi lượt chạy và giữ ảnh thử trong Supabase tạm thời.
+
+[Bằng chứng hiện tại và các thao tác còn cần thiết bị cầm tay](VERIFICATION.md) · [Danh mục frame Figma](FIGMA_SCREEN_INVENTORY.md)
+
 ## Trạng thái ngày 27 tháng 11 năm 2026
 
 Nhánh `main` dùng Expo SDK 58, đã xuất iOS, Android và web. Đã nối tài khoản, cộng đồng, báo cáo, sự kiện, tập huấn, phân tích và hồ sơ với Supabase, và đối chiếu 21 migration với project của lớp. Donate dùng cam kết ủng hộ theo phạm vi bài nộp. Có bằng chứng giao diện web cho 116 màn hình và 5 trạng thái logo. Kiểm thử nghiệm thu Expo Go trên thiết bị thật đang chờ.
