@@ -8,6 +8,8 @@ from playwright.sync_api import expect, sync_playwright
 
 def swipe_grip(page, direction, grip_id='sheet-grip'):
     grip = page.get_by_test_id(grip_id)
+    # CDP uses screen coordinates. Wait for the sheet's opening animation to settle.
+    grip.scroll_into_view_if_needed()
     box = grip.bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     target = max(2, y - 155) if direction == 'up' else min(page.viewport_size['height'] - 2, y + 155)

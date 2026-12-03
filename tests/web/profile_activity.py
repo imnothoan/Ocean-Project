@@ -136,6 +136,11 @@ def check(browser, url, width):
         expect(page.get_by_text('No activity matches these filters.')).to_be_visible()
         tap('311:1482', '666:3592')
         tap('721:240', '311:488')
+        for node in ('networkMapLink', 'networkTrends', '311:556'):
+            assert page.get_by_test_id(node).bounding_box()['height'] >= 44
+        tap('networkTrends', '311:716')
+        expect(page.get_by_text('Published pollution reports', exact=True)).to_be_visible()
+        tap('311:747', '311:488')
         tap('networkMapLink', '311:1093')
         btn('All time').click()
         btn('Urgent').click()

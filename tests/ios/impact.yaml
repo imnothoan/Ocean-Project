@@ -1,7 +1,13 @@
 appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/311-488"
-- tapOn: "Trends"
+- assertVisible:
+    id: "frame-311:488"
+- takeScreenshot: flow-311-488
+- tapOn:
+    id: "networkTrends"
+- assertVisible:
+    id: "frame-311:716"
 - assertVisible: "Published pollution reports"
 - tapOn: "6M"
 - tapOn: "Weight .*"

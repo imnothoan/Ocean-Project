@@ -13,6 +13,7 @@ import type { ProjectData } from './useProjectData';
 import { levelFor } from './activity';
 import { matchesQuery } from './communityView';
 import OceanMap from './OceanMap';
+import type { Place } from './mapViewTypes';
 
 function totals(data: ProjectData) {
   return data.metrics.reduce(
@@ -25,12 +26,22 @@ function totals(data: ProjectData) {
     { total: 0, plastic: 0, organic: 0, other: 0 },
   );
 }
-function AreaMap({ areas }: { areas?: CoastlineArea[] }) {
+export function AreaMap({ areas }: { areas?: CoastlineArea[] }) {
   const { c, data } = useLiveData();
-  const places = (areas ?? coastlineAreas(data)).flatMap((a) => {
+  const places = (areas ?? coastlineAreas(data)).flatMap<Place>((a) => {
     const coordinate = a.coordinate;
     if (!coordinate) return [];
-    return [{ id: a.location, title: a.location + ' · ' + a.reports + ' reports', coordinate }];
+    const researchOnly = a.references.length > 0 && !a.reports && !a.events && !a.measured;
+    const summary = researchOnly
+      ? tr('Published observations') + ' · ' + a.references.length
+      : tr('Reports') + ' · ' + a.reports + ' / ' + tr('Events') + ' · ' + a.events;
+    return [{
+      id: a.location,
+      title: a.location + ' · ' + summary,
+      coordinate,
+      color: researchOnly ? '#356c98' : '#087f96',
+      pin: researchOnly ? 'observation' : undefined,
+    }];
   });
   return (
     <View style={{ flex: 1, overflow: 'hidden', borderRadius: 10 }}>
@@ -388,29 +399,10 @@ export function impactBindings(c: Controller, data: ProjectData) {
       '311:4348': String(areas.length),
       '311:4353': data.metrics.length ? weightText(total.total) + ' kg' : '—',
       '311:4358': String(data.events.length),
-      '311:501': tr('Latest activities'),
     });
-    b.replacements['311:4374'] = <AreaMap />;
-    for (const n of [
-      '311:4394',
-      '311:4395',
-      '311:4419',
-      '311:4399',
-      '311:4403',
-      '311:4407',
-      '311:4411',
-      '311:4415',
-      '1683:645',
-      '1683:646',
-      '311:4496',
-    ])
-      b.hidden.add(n);
-    b.labels['311:556'] = tr('Coastlines');
-    action(c, ['networkTrends'], () => c.go('311:716'));
     action(c, ['311:4350','311:4351','311:4352','311:4353'], () => { c.setValue('impactArea',''); c.go('311:771'); });
     action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
     action(c, ['311:4345','311:4369','311:4347','311:4348'], () => c.go('311:579'));
-    action(c, ['networkMapLink'], () => c.go('311:1093'));
   }
   if (id === '311:1280') {
     const own = data.reports.filter((r) => r.owner_id === c.user?.id);

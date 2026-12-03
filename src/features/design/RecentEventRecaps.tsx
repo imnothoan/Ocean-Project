@@ -1,7 +1,7 @@
 import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { FlowSection, useLiveData } from './live';
+import { useLiveData } from './live';
 import type { EventRecap } from '../../lib/supabase';
 import { weightText } from './impactMeasurements';
 
@@ -17,7 +17,7 @@ export function RecentEventRecaps() {
     if (recent.length === 2) break;
   }
   return (
-    <FlowSection top={710} padding={22}>
+    <View style={s.list}>
       {!recent.length && (
         <Text style={s.body}>{loading ? tr('Loading activities…') : tr('No recaps yet.')}</Text>
       )}
@@ -54,10 +54,11 @@ export function RecentEventRecaps() {
           </Pressable>
         );
       })}
-    </FlowSection>
+    </View>
   );
 }
 const s = StyleSheet.create({
+  list: { gap: 8 },
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
