@@ -34,3 +34,21 @@ Lỗi tìm thấy và đã sửa:
 - Màn quên mật khẩu còn nói "email"/"liên kết" dù chỉ dùng mã 6 số; đổi chữ thành "mã khôi phục".
 
 Sau khi thử, database được `db:reset` về dữ liệu mẫu.
+
+## Kiểm tra trên emulator Android (04/12)
+
+Expo Go SDK 58 trên emulator API 35, app gọi server qua `adb reverse tcp:4000 tcp:4000`, tài khoản mới đăng ký trên máy:
+
+- Báo cáo ô nhiễm kèm ảnh từ thư viện, bổ sung cập nhật; admin duyệt qua API → app hiện lịch sử 3 bước và 2 thông báo khi mở lại app.
+- Sự kiện: đăng ký → người tổ chức duyệt → chat 2 chiều (không lặp tin) → check-in bằng mã. Điểm, chuỗi ngày, huy hiệu cập nhật.
+- Cộng đồng: like, bình luận, đăng bài kèm ảnh; sửa hồ sơ và ảnh đại diện.
+- Cam kết ủng hộ $5; lưu bài học; quiz (+10 XP); đổi quà (thiếu điểm bị chặn, đủ điểm nhận mã); đăng ký tình nguyện viên.
+- Đăng xuất, sai mật khẩu báo đúng, quên mật khẩu bằng mã 6 số → đăng nhập bằng mật khẩu mới.
+
+Lỗi tìm thấy và đã sửa:
+- Vừa đăng nhập xong app vẫn coi là khách ("You must be signed in") vì phiên đọc lần đầu bị giữ lại; thêm test `apiSession.test.ts`.
+- Thông báo mã quà luôn hiện tiếng Việt; ô bình luận và hồ sơ ghi "Guest" cho thành viên chưa đặt tên.
+
+Chưa kiểm được: bản đồ Google trên emulator chỉ hiện nền trống (không lỗi trong log, component bản đồ không đổi khi chuyển server). Cần xem trên điện thoại thật.
+
+Kiểm tra cuối: backend typecheck + 56/56, FE typecheck + 47/47. Database `db:reset` về dữ liệu mẫu.
