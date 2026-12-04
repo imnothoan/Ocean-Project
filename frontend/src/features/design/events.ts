@@ -1,0 +1,402 @@
+import { tr, uiLocale } from '../../i18n/messages';
+import { recordReference, shareText } from './share';
+import {
+  createEvent,
+  updateEvent,
+  recordEventCheckIn,
+  submitEventFeedback,
+  createEventRecap,
+  type OceanEvent,
+} from '../../lib/services';
+import { action, choices, field, required, result, type Controller } from './workflow';
+import { api } from '../../lib/api';
+import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
+import { eventStart, localDateKey, localTime } from './eventDates';
+import { pickPhoto, type Photo } from './media';
+import { withEventPhoto } from './eventPhotos';
+import type { Attendance } from './useProjectData';
+
+export type Registration = {
+  id: string;
+  event_id: string;
+  owner_id: string;
+  status: string;
+  participant_name: string;
+  volunteer_role: string;
+};
+const eventDate = (e?: OceanEvent) => (e ? new Date(e.event_date).toLocaleString(uiLocale()) : '');
+const draftKeys = [
+  'eventName',
+  'eventDescription',
+  'eventPlace',
+  'eventPoint',
+  'eventDifficultyDraft',
+  'eventDate',
+  'eventTime',
+  'activityType',
+  'duration',
+  'capacity',
+  'safety',
+  'eventPhoto',
+  'eventCampaign',
+  'bring',
+];
+const defaultItems = ['Reusable gloves', 'Reusable water bottle', 'Hat / sunscreen'];
+
+function recapNumber(value: string | undefined, label: string, integer = false) {
+  const input = value?.trim().replace(',', '.');
+  if (!input) return null;
+  const number = Number(input);
+  if (!/^\d+(?:\.\d+)?$/.test(input) || !Number.isFinite(number) ||
+    (integer && (!Number.isInteger(number) || number > 2147483647))) {
+    throw new Error(integer ? 'Nhập số người tham gia bằng số nguyên không âm.' : 'Kiểm tra số đo ' + label + '.');
+  }
+  return number;
+}
+
+export function events(
+  c: Controller,
+  events: OceanEvent[],
+  registrations: Registration[],
+  checkins: Attendance[] = [],
+) {
+  const { id, values: v, binding: b } = c;
+  const selected = events.find((e) => e.id === v.eventId);
+  const eid = () => required(selected?.id, 'Chọn một sự kiện từ danh sách.');
+  const attendees = registrations.filter((r) => r.event_id === selected?.id);
+  const mine = attendees.find((r) => r.owner_id === c.user?.id);
+  const checked = checkins.find((r) => r.event_id === selected?.id);
+  const owner = !!selected && !!c.user && selected.owner_id === c.user.id;
+  const open = (e: OceanEvent | undefined, to: string) =>
+    c.run(async () => {
+      if (!e) throw new Error('Chưa có sự kiện ở mục này.');
+      c.setValue('eventId', e.id);
+      c.go(to);
+    });
+  const pick = (key: string) =>
+    c.run(async () => {
+      const p = await pickPhoto(false);
+      if (p) c.setValue(key, JSON.stringify(p));
+    }, true);
+  const getPhoto = (key: string): Photo | undefined => (v[key] ? JSON.parse(v[key]) : undefined);
+  if (id === '564:290') action(c, ['organizerBack'], c.back);
+  if (id === '258:735') {
+    const closed = !!selected && (!!selected.ended_at || Date.parse(selected.event_date) <= Date.now());
+    b.labels['258:752'] = owner
+      ? tr('Manage event')
+      : checked
+        ? tr('View certificate')
+        : mine
+          ? tr('My registration')
+          : closed
+            ? tr('View recap')
+            : tr('Register for event');
+    action(c, ['258:751', '258:752'], () =>
+      open(
+        selected,
+        owner ? '258:1389' : checked ? '258:1450' : mine ? '258:906' : closed ? '1356:3049' : '258:792',
+      ),
+    );
+  }
+  if (id === '258:792') {
+    b.labels['258:795'] = selected?.title || tr('Select an event');
+    b.labels['258:796'] = eventDate(selected);
+    field(c, '258:800', 'participantName', tr('Full name'));
+    field(c, '258:803', 'participantEmail', tr('Email address'), {
+      value: v.participantEmail ?? c.user?.email ?? '',
+      keyboardType: 'email-address',
+    });
+    field(c, '258:806', 'participantPhone', tr('Phone (optional)'));
+    choices(c, 'role', {
+      '258:809': 'Collect waste',
+      '258:811': 'Sort recyclables',
+      '258:813': 'Take photos',
+    });
+    action(c, ['258:814', '258:815'], () =>
+      c.run(async () => {
+        const target = eid();
+        const name = required(v.participantName, 'Nhập họ tên.');
+        const email = required(v.participantEmail ?? c.user?.email, 'Nhập email.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email chưa hợp lệ.');
+        if (!mine) {
+          const request = await api.post(`/api/events/${target}/registrations`, {
+            participant_name: name,
+            participant_email: email,
+            phone: v.participantPhone || '',
+            volunteer_role: v.role || 'Collect waste',
+          });
+          if (request.error?.code === '23505') throw new Error('Email này đã đăng ký cho sự kiện.');
+          result(request);
+        }
+        c.refresh();
+        c.go('258:906');
+      }, true),
+    );
+  }
+  if (id === '258:1226') {
+    field(c, '258:1235', 'eventName', tr('Event name'));
+    field(c, '258:1254', 'eventDescription', tr('Goals and activity details…'), { multiline: true });
+    choices(c, 'activityType', {
+      '258:1239': 'Cleanup',
+      '258:1241': 'Education',
+      '258:1243': 'Rescues',
+    });
+    action(c, ['258:1237', '258:1256'], () => pick('eventPhoto'));
+    const photo = getPhoto('eventPhoto');
+    if (photo) b.images['258:1256'] = photo.uri;
+    action(c, ['258:1245', '258:1246'], () =>
+      c.run(async () => {
+        required(v.eventName, 'Nhập tên sự kiện.');
+        c.go('258:1279');
+      }, true),
+    );
+  }
+  if (id === '258:1279') {
+    field(c, '258:1288', 'eventPlace', tr('Location'));
+    field(c, '258:1291', 'eventDate', 'YYYY-MM-DD');
+    field(c, '258:1294', 'eventTime', 'HH:mm');
+    field(c, '258:1297', 'duration', tr('Duration in minutes'), { keyboardType: 'numeric' });
+    action(c, ['258:1298', '258:1299'], () =>
+      c.run(async () => {
+        required(v.eventPlace, 'Nhập địa điểm.');
+        const start = eventStart(v.eventDate || '', v.eventTime || '');
+        if (start.getTime() <= Date.now()) throw new Error('Chọn một thời điểm trong tương lai.');
+        if (
+          v.duration &&
+          (!Number.isInteger(Number(v.duration)) || Number(v.duration) < 1 || Number(v.duration) > 10080)
+        )
+          throw new Error('Nhập thời lượng từ 1 đến 10.080 phút.');
+        c.go('708:684');
+      }),
+    );
+  }
+  if (id === '700:264') {
+    field(c, '700:273', 'capacity', tr('Maximum participants'), { keyboardType: 'numeric' });
+    field(c, '700:301', 'safety', tr('Safety notes'), { multiline: true });
+    const bring = (v.bring ?? defaultItems.join('|')).split('|').filter(Boolean);
+    for (const [i, node] of ['700:276', '700:279', '700:282'].entries()) {
+      const item = defaultItems[i];
+      b.labels[node] = (bring.includes(item) ? '✓ ' : '') + item;
+      action(c, [node], () =>
+        c.setValue(
+          'bring',
+          (bring.includes(item) ? bring.filter((s) => s !== item) : [...bring, item]).join('|'),
+        ),
+      );
+    }
+    field(c, '700:294', 'extraItem', tr('Add an item'));
+    b.labels['700:285'] = tr('Publish event');
+    action(c, ['700:284', '700:285'], () =>
+      c.run(async () => {
+        const capacity = Number(v.capacity || 0);
+        if (!Number.isSafeInteger(capacity) || capacity < 0)
+          throw new Error('Số chỗ cần là số nguyên từ 0 trở lên.');
+        const start = eventStart(v.eventDate || '', v.eventTime || '');
+        if (start.getTime() <= Date.now()) throw new Error('Chọn thời điểm trong tương lai.');
+        const point = parseReportCoordinates(v.eventPoint || v.eventPlace || '');
+        const created = await withEventPhoto(c.user!.id, getPhoto('eventPhoto'), async (path) =>
+          result(
+            await createEvent({
+              title: required(v.eventName, 'Nhập tên sự kiện.'),
+              latitude: point?.latitude ?? null, longitude: point?.longitude ?? null, difficulty: v.eventDifficultyDraft || null,
+              location: required(v.eventPlace, 'Nhập địa điểm.'),
+              description: v.eventDescription || '',
+              category: v.activityType || 'Cleanup',
+              duration_minutes: v.duration ? Number(v.duration) : null,
+              safety: v.safety || '',
+              preparation: [...new Set([...bring, ...(v.extraItem?.trim() ? [v.extraItem.trim()] : [])])],
+              cover_path: path,
+              pledge_campaign_id: v.eventCampaign || null,
+              event_date: start.toISOString(),
+              capacity,
+            }),
+          ),
+        );
+        if (!created) throw new Error('Chưa tạo được sự kiện.');
+        for (const key of [...draftKeys, 'extraItem']) c.setValue(key, '');
+        c.setValue('eventId', created.id);
+        c.refresh();
+        c.go('258:1389');
+      }, true),
+    );
+  }
+  if (id === '258:1389') {
+    Object.assign(b.labels, {
+      '258:1391': selected?.title || tr('Your event'),
+      '258:1392': eventDate(selected),
+      '258:1394': String(attendees.length),
+      '258:1397': String(attendees.filter((r) => r.status === 'approved').length),
+      '258:1400': String(attendees.filter((r) => r.status === 'pending').length),
+      '258:1416': tr('Show QR or share code'),
+      '258:1418': selected?.ended_at
+        ? tr('Event ended')
+        : v.endConfirm === selected?.id
+          ? tr('Confirm end event')
+          : tr('End event'),
+    });
+    action(c, ['258:1394', '258:1397', '258:1399'], () => c.go('1356:347'));
+    action(c, ['258:1415', '258:1416'], () =>
+      c.run(async () => {
+        const code = result(await api.get<{ code: string }>(`/api/events/${eid()}/checkin-code`))?.code;
+        c.setValue('code:' + eid(), String(code));
+        c.setValue('codeOpen', 'yes');
+      }, true),
+    );
+    action(c, ['258:1418'], () =>
+      c.run(async () => {
+        if (!owner || selected!.ended_at) return;
+        if (v.endConfirm !== selected!.id) {
+          c.setValue('endConfirm', selected!.id);
+          return;
+        }
+        result(await updateEvent(eid(), { ended_at: new Date().toISOString() }));
+        c.setValue('endConfirm', '');
+        c.refresh();
+        c.go('564:290');
+      }, true),
+    );
+    action(c, ['1356:2950'], () => {
+      if (!selected) return;
+      const date = new Date(selected.event_date);
+      for (const [key, value] of Object.entries({
+        editName: selected.title,
+        editDate: localDateKey(date),
+        editTime: localTime(date),
+        editPlace: selected.location,
+        editPoint: eventCoordinates(selected) ? formatCoordinates(eventCoordinates(selected)!) : '',
+        editDifficulty: selected.difficulty || '',
+        editCampaign: selected.pledge_campaign_id || '',
+        editCapacity: String(selected.capacity),
+      }))
+        c.setValue(key, value);
+      c.go('564:441');
+    });
+  }
+  if (id === '564:441' && selected) {
+    const date = new Date(selected.event_date);
+    action(c, ['564:454', '564:456'], () =>
+      c.run(async () => {
+        const capacity = Number(v.editCapacity ?? selected.capacity);
+        if (!Number.isInteger(capacity) || capacity < 0) throw new Error('Số chỗ không hợp lệ.');
+        const coordinate = v.editPoint === undefined ? eventCoordinates(selected) : parseReportCoordinates(v.editPoint);
+        result(
+          await updateEvent(eid(), {
+            latitude: coordinate?.latitude ?? null, longitude: coordinate?.longitude ?? null,
+            difficulty: (v.editDifficulty ?? selected.difficulty) || null,
+            pledge_campaign_id: (v.editCampaign ?? selected.pledge_campaign_id) || null,
+            title: required(v.editName ?? selected.title, 'Nhập tên sự kiện.'),
+            event_date: eventStart(
+              v.editDate ?? localDateKey(date),
+              v.editTime ?? localTime(date),
+            ).toISOString(),
+            location: required(v.editPlace ?? selected.location, 'Nhập địa điểm.'),
+            capacity,
+          }),
+        );
+        c.refresh();
+        c.go('258:1389');
+      }, true),
+    );
+  }
+  if (id === '258:1135') {
+    b.labels['258:1137'] = selected?.title || tr('Select an event');
+    b.labels['258:1138'] = eventDate(selected);
+    field(c, '258:1146', 'checkinCode', tr('Enter the check-in code'));
+    action(c, ['258:1139', '258:1140'], () =>
+      c.run(async () => {
+        const target = eid();
+        const attendance = result(
+          await recordEventCheckIn(target, required(v.checkinCode, 'Nhập mã do người tổ chức cung cấp.')),
+        );
+        c.setValue('checkedEvent', target);
+        c.setValue('attendanceId', String(attendance));
+        c.setValue('checkinCode', '');
+        c.refresh();
+        c.go('258:1177');
+      }, true),
+    );
+  }
+  if (id === '258:1177' || id === '258:1450') {
+    const certificate = checked?.id || (v.checkedEvent === v.eventId ? v.attendanceId : '') || '';
+    Object.assign(b.labels, {
+      '258:1184': selected?.title || '',
+      '258:1185': checked
+        ? new Date(checked.created_at).toLocaleString(uiLocale())
+        : tr('Attendance recorded'),
+      '258:1460': mine?.participant_name || tr('Participant'),
+      '258:1462': selected?.title || '',
+      '258:1463': eventDate(selected),
+      '258:1467': tr('Event organizer'),
+      '258:1470': tr('View my events'),
+    });
+    recordReference(c, '258:1188', certificate);
+    recordReference(c, '258:1468', certificate, 'Certificate ID: ');
+    action(c, ['258:1470'], () => c.go('258:906'));
+    action(c, ['258:1472'], () =>
+      c.run(async () => {
+        await shareText(
+          [mine?.participant_name, selected?.title, eventDate(selected), certificate]
+            .filter(Boolean)
+            .join('\n'),
+        );
+      }),
+    );
+  }
+  if (id === '258:1500') {
+    choices(c, 'enjoyed', { '258:1506': 'Organization', '258:1508': 'Teamwork', '258:1510': 'Impact' });
+    choices(c, 'again', { '258:1516': 'Definitely', '258:1518': 'Maybe', '258:1520': 'Next time' });
+    field(c, '258:1513', 'feedback', tr('What made this event memorable?'), { multiline: true });
+    action(c, ['258:1522'], () =>
+      c.run(async () => {
+        const rating = Number(v.rating);
+        if (!rating) throw new Error('Chọn số sao trước khi gửi.');
+        result(await submitEventFeedback(eid(), rating, v.feedback || '', v.enjoyed || '', v.again || ''));
+        c.go('1356:3049');
+      }, true),
+    );
+  }
+  if (id === '1356:310') {
+    const k = 'recap:' + v.eventId + ':';
+    field(c, '1356:3014', k + 'body', tr('Write your recap'), { multiline: true });
+    field(c, '1356:3038', k + 'kg', tr('Waste collected (kg)'), { keyboardType: 'numeric' });
+    field(c, '1356:3041', k + 'recycled', tr('Recyclable waste (kg)'), { keyboardType: 'numeric' });
+    field(c, 'recap-participants', k + 'people', tr('Participants counted'), {
+      keyboardType: 'numeric',
+    });
+    field(c, 'recap-area', k + 'area', tr('Area restored (m²)'), { keyboardType: 'numeric' });
+    b.labels['1356:2958'] = selected?.title || tr('Select an event');
+    b.labels['1356:2959'] = eventDate(selected);
+    b.labels['1356:3045'] = selected?.duration_minutes ? String(selected.duration_minutes / 60) : '—';
+    b.labels['1356:3016'] = (v[k + 'body'] || '').length + ' / 1000';
+    action(c, ['1356:3009', '1356:3010'], () => pick(k + 'photo'));
+    const photo = getPhoto(k + 'photo');
+    if (photo) b.images['1356:3009'] = photo.uri;
+    action(c, ['1356:344', '1356:345'], () =>
+      c.run(async () => {
+        const body = required(v[k + 'body'], 'Nhập nội dung tổng kết.');
+        if (body.length < 3 || body.length > 1000) throw new Error('Nhập từ 3 đến 1.000 ký tự cho bài tổng kết.');
+        const kg = recapNumber(v[k + 'kg'], 'khối lượng rác');
+        const recycled = recapNumber(v[k + 'recycled'], 'khối lượng tái chế');
+        const people = recapNumber(v[k + 'people'], 'người tham gia', true);
+        const area = recapNumber(v[k + 'area'], 'diện tích');
+        if (recycled !== null && (kg === null || recycled > kg))
+          throw new Error('Kiểm tra khối lượng tổng và tái chế.');
+        await withEventPhoto(c.user!.id, photo, async (path) =>
+          result(
+            await createEventRecap(eid(), body, {
+              total_kg: kg,
+              recyclable_kg: recycled,
+              participant_count: people,
+              restored_area_m2: area,
+              photo_path: path,
+            }),
+          ),
+        );
+        for (const f of ['body', 'kg', 'recycled', 'people', 'area', 'photo']) c.setValue(k + f, '');
+        c.refresh();
+        c.go('1356:3049');
+      }, true),
+    );
+  }
+
+}

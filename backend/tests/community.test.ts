@@ -1,0 +1,75 @@
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+import { pool } from '../src/db/pool.js';
+import { ids, signIn } from './helpers.js';
+
+const app = createApp();
+let demo: Record<string, string>, linh: Record<string, string>;
+beforeAll(async () => {
+  demo = await signIn(app, 'demo@ocean.local');
+  linh = await signIn(app, 'linh@ocean.local');
+});
+afterAll(() => pool.end());
+
+describe('community', () => {
+  let postId = '';
+
+  it('publishes a post and shows it first in the feed with its author', async () => {
+    const created = await request(app).post('/api/community/posts').set(demo).send({ body: 'Dọn biển sáng nay vui quá', topic: 'Beach cleanup' });
+    expect(created.status).toBe(201);
+    postId = created.body.id;
+    const feed = await request(app).get('/api/community/feed');
+    expect(feed.body[0].post.id).toBe(postId);
+    expect(feed.body[0].profile.display_name).toBe('Demo Member');
+    expect(feed.body.some((i: { publisher?: object }) => i.publisher)).toBe(true);
+    await request(app).post('/api/community/posts').send({ body: 'Guest post' }).expect(401);
+  });
+
+  it('likes once per member, comments and counts daily support', async () => {
+    await request(app).put(`/api/community/posts/${postId}/like`).set(linh).expect(204);
+    await request(app).put(`/api/community/posts/${postId}/like`).set(linh).expect(204);
+    await request(app).post(`/api/community/posts/${postId}/comments`).set(linh).send({ body: 'Tuyệt!' }).expect(201);
+    const feed = await request(app).get('/api/community/feed').set(linh);
+    const item = feed.body.find((i: { post: { id: string } }) => i.post.id === postId);
+    expect(item).toMatchObject({ likes: 1, liked: true });
+    expect(item.comments[0].body).toBe('Tuyệt!');
+    const since = new Date(Date.now() - 3600_000).toISOString();
+    const supported = await request(app).get(`/api/community/supported?since=${encodeURIComponent(since)}`).set(linh);
+    expect(supported.body.count).toBe(1);
+    await request(app).delete(`/api/community/posts/${postId}/like`).set(linh).expect(204);
+    const count = await request(app).get('/api/community/posts/mine/count').set(demo);
+    expect(count.body.count).toBeGreaterThanOrEqual(2);
+  });
+
+  it('likes and replies to partner field notes', async () => {
+    const feed = await request(app).get('/api/community/feed');
+    const note = feed.body.find((i: { publisher?: object }) => i.publisher);
+    await request(app).put(`/api/community/notes/${note.post.id}/like`).set(demo).expect(204);
+    await request(app).post(`/api/community/notes/${note.post.id}/comments`).set(demo).send({ body: 'Cảm ơn nhóm' }).expect(201);
+    await request(app).put(`/api/community/other/${note.post.id}/like`).set(demo).expect(400);
+  });
+
+  it('follows members and joins groups', async () => {
+    await request(app).put(`/api/community/follows/${ids.linh}`).set(demo).expect(204);
+    const dir = await request(app).get('/api/community/directory').set(demo);
+    expect(dir.body.followed).toContain(ids.linh);
+    const group = dir.body.groups[0].id;
+    await request(app).put(`/api/community/groups/${group}/membership`).set(demo).expect(204);
+    const after = await request(app).get('/api/community/directory').set(demo);
+    expect(after.body.members.some((m: { group_id: string; user_id: string }) => m.group_id === group && m.user_id === ids.demo)).toBe(true);
+    await request(app).delete(`/api/community/groups/${group}/membership`).set(demo).expect(204);
+    await request(app).delete(`/api/community/follows/${ids.linh}`).set(demo).expect(204);
+  });
+
+  it('edits the own profile and keeps handles unique', async () => {
+    const saved = await request(app).put('/api/profiles/me').set(demo).send({ display_name: 'Demo', handle: 'demo_member', bio: 'Hi' });
+    expect(saved.body.display_name).toBe('Demo');
+    const taken = await request(app).put('/api/profiles/me').set(linh).send({ display_name: 'Linh', handle: 'demo_member' });
+    expect(taken.status).toBe(409);
+    const ranking = await request(app).put('/api/profiles/me/ranking').set(demo).send({ public_ranking: false });
+    expect(ranking.body.public_ranking).toBe(false);
+    await request(app).put('/api/profiles/me').set(demo).send({ display_name: 'Demo Member', handle: 'demo_member', bio: 'Thích dọn biển cuối tuần.' });
+    await request(app).put('/api/profiles/me/ranking').set(demo).send({ public_ranking: true });
+  });
+});

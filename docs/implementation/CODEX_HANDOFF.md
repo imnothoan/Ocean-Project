@@ -1,5 +1,9 @@
 # Bàn giao tiếp tục Ocean Project
 
+## Bản điện thoại ngày 4 tháng 12 năm 2026
+
+Entry point là `frontend/App.tsx`. Chạy `npm run phone` ở thư mục gốc. Laptop phục vụ Expo và API Express cho điện thoại trên cùng Wi-Fi. Mặc định Express sử dụng Auth, dữ liệu và file của dự án Supabase `eennwumflulpfhcfzupe`. Lịch sử migration chính ở `supabase/migrations`. Cấu hình PostgreSQL độc lập của PR phục vụ kiểm thử. [Cách chạy và kiểm tra](../../README.md)
+
 ## Bản điện thoại ngày 3 tháng 12 năm 2026
 
 Entry point là `App.tsx` → `src/features/design/DesignApp.tsx`. Expo Go dùng SDK 58. Project lớp có 37 migration, đăng ký cấp phiên ngay và Donate lưu cam kết riêng tư bằng USD. Các số liệu cân rác truy về phép đo cộng đồng hoặc tổng kết của người tổ chức. Quy trình iPhone 11 tạo tài khoản riêng cho mỗi lượt chạy và giữ ảnh thử trong Supabase tạm thời.

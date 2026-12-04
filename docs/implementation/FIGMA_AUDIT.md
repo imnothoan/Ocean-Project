@@ -25,4 +25,4 @@ Prototype view was opened. Figma displayed a “Sign up for Figma” dialog befo
 
 ## Visual system evidence
 
-The Mood Board shows an ocean palette built around deep navy, turquoise/aqua, white surfaces, coral accents and photography of water/coastlines. The first implementation of these tokens is in [`src/theme/tokens.ts`](../../src/theme/tokens.ts). Exact font family and per-frame measurements remain NOT_INSPECTED because Dev Mode/design context access is unavailable in the anonymous session.
+The Mood Board shows an ocean palette built around deep navy, turquoise/aqua, white surfaces, coral accents and photography of water/coastlines. The first implementation of these tokens is in [`src/theme/tokens.ts`](../../frontend/src/theme/tokens.ts). Exact font family and per-frame measurements remain NOT_INSPECTED because Dev Mode/design context access is unavailable in the anonymous session.

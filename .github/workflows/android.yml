@@ -5,6 +5,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: frontend
+
 jobs:
   public-phone-flows:
     runs-on: ubuntu-24.04
@@ -15,7 +19,17 @@ jobs:
         with:
           node-version: '26'
           cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
       - run: npm ci
+      - run: npm ci --prefix ../backend
+      - name: Start Express with the public BlueCitizen Supabase project
+        working-directory: backend
+        run: |
+          node node_modules/tsx/dist/cli.mjs src/server.ts > "$RUNNER_TEMP/ocean-api.log" 2>&1 &
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:4000/api/health | jq -e '.provider == "supabase"'
+          echo 'EXPO_PUBLIC_API_URL=http://127.0.0.1:4000' >> "$GITHUB_ENV"
       - name: Prepare the Android SDK 58 client
         run: |
           curl --retry 3 -fsSL https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.6/Expo-Go-58.0.6.apk -o "$RUNNER_TEMP/expo-go.apk"
@@ -33,13 +47,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 tests/android/guest.py "$RUNNER_TEMP/expo-go.apk" .expo/android-phone
+          script: cd frontend && python3 tests/android/guest.py "$RUNNER_TEMP/expo-go.apk" .expo/android-phone
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-expo-go
           include-hidden-files: true
           path: |
-            .expo/android-phone/*.png
-            .expo/android-phone/*.xml
-            .expo/android-phone/metro.log
+            frontend/.expo/android-phone/*.png
+            frontend/.expo/android-phone/*.xml
+            frontend/.expo/android-phone/metro.log

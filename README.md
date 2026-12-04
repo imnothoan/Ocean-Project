@@ -25,44 +25,48 @@ git clone https://github.com/imnothoan/Ocean-Project.git
 cd Ocean-Project
 ```
 
-Trong thư mục dự án, chạy
+Trong thư mục gốc của repo, chạy
 
 ```bash
-npm ci
 npm run phone
 ```
 
-Cài Expo Go tương thích SDK 58 trên điện thoại. Điện thoại và máy tính cần cùng mạng Wi-Fi. Quét QR mới từ terminal. Trong lúc em mở camera, lệnh trên chuẩn bị sẵn gói iOS. Dòng `iOS bundle ready` cho biết máy tính đã chuẩn bị xong gói để gửi sang điện thoại. Nếu Expo Go còn báo SDK 54, dừng Metro cũ và kiểm tra đang mở đúng thư mục đã cập nhật từ `main`.
+Laptop chạy Express và Expo. API đọc dữ liệu từ dự án Supabase `eennwumflulpfhcfzupe` qua HTTPS bằng quyền của người đang đăng nhập. Tài khoản, bài viết, XP và ảnh tiếp tục lưu trong dự án này. Lần đầu lệnh cài dependencies. Những lần sau lệnh dùng lại dependencies và bộ nhớ đệm Metro.
 
-```bash
-npx expo config --type public
-```
+Kết nối iPhone và laptop cùng Wi-Fi có internet, mở Expo Go SDK 58 rồi quét QR từ terminal. Dòng `API ready` cho biết API đã đọc được database. Dòng `iOS bundle ready` cho biết laptop đã chuẩn bị gói ứng dụng. Giữ terminal mở trong lúc trình bài.
 
-Giá trị `sdkVersion` của bản này là `58.0.0`. Chỉ cần chạy lại `npm ci` khi dependencies thay đổi. Những lần mở sau, chạy `npm run phone`. Lệnh này giữ bộ nhớ đệm và gửi gói JavaScript rút gọn khi trình diễn trên điện thoại. Khi sửa code và cần Fast Refresh, dùng `npm start`.
-
-Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng `iOS Bundled` còn chạy, Metro đang chuẩn bị ứng dụng. Nếu quét xong mà terminal vẫn không hiện yêu cầu iOS, kiểm tra hai máy cùng Wi-Fi và bật quyền **Mạng cục bộ** cho Expo Go trong Cài đặt của iPhone.
+Nếu iPhone chưa tải được, bật quyền **Mạng cục bộ** của Expo Go. Trên mạng riêng của laptop, cho phép Node.js nhận kết nối ở cổng 8081 (Expo) và 4000 (API). Nếu QR mở được mà phần dữ liệu báo lỗi, trên Safari của iPhone mở `http://<IP Wi-Fi của laptop>:4000/api/health`. Trường `origin` hiển thị địa chỉ Supabase của lớp. Có thể đổi cổng API trong `backend/.env` và chạy lại lệnh trên.
 
 Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. Nếu điện thoại bật **Giảm chuyển động**, ứng dụng bỏ qua hoạt ảnh mở đầu.
 
+## Cấu trúc thư mục
+
+- `frontend/`: ứng dụng Expo (mã nguồn, assets, test giao diện).
+- `backend/`: API Express nối tới Supabase. Thư mục `supabase/` ở gốc chứa lịch sử migration của dự án thật.
+- `docs/`, `visual-evidence/`, `.github/`: tài liệu, ảnh đối chiếu và CI.
+
 ## Mã nguồn hiện tại
 
-- `App.tsx` mở `src/features/design/DesignApp.tsx`.
-- `src/features/design/screens` chứa bố cục native theo từng Figma node.
-- `src/features/design/components.tsx` cung cấp các thành phần chữ, hình, trường nhập liệu, liên kết và vùng cuộn.
+- `frontend/App.tsx` mở `frontend/src/features/design/DesignApp.tsx`.
+- `frontend/src/features/design/screens` chứa bố cục native theo từng Figma node.
+- `frontend/src/features/design/components.tsx` cung cấp các thành phần chữ, hình, trường nhập liệu, liên kết và vùng cuộn.
 - Các module `community`, `reports`, `events`, `donations` và `interactions` nối giao diện với hành động và dữ liệu.
 - [Danh mục Figma](docs/implementation/FIGMA_SCREEN_INVENTORY.md) liên kết từng màn với component tương ứng và ghi trạng thái nghiệm thu.
 
-## Supabase
+## Chạy cả server và app
 
-Bản dành cho lớp học đã cấu hình URL và publishable key của project. Để dùng project riêng, cung cấp cả `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`.
+Lệnh ở thư mục gốc tự mở cả hai tiến trình. Để phát triển bằng hai terminal, chạy `npm ci && npm start` trong `backend/`, sau đó chạy `npm ci && npm run phone` trong `frontend/`. Lúc sửa giao diện và cần Fast Refresh, chạy `npm start` trong `frontend/`.
 
-Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 37 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
-
-Service-role key và mật khẩu database thuộc cấu hình phía server. Các biến `EXPO_PUBLIC_*` được đóng gói vào ứng dụng và chỉ dùng cho thông tin được phép công khai.
+Cấu hình mặc định dùng Supabase Auth, PostgreSQL với RLS và Supabase Storage của dự án. Đăng ký và đăng nhập dùng email cùng mật khẩu. Khôi phục mật khẩu dùng email của tài khoản. Phần Donate chỉ ghi cam kết. PostgreSQL qua Docker trong PR dành cho việc phát triển độc lập và kiểm thử riêng, xem [hướng dẫn backend](backend/README.md) và [danh sách API](docs/backend/API.md).
 
 ## Kiểm tra
 
 ```bash
+cd backend
+npm run typecheck
+npm test                  # cần database Docker đang chạy
+cd ..
+cd frontend
 npm run typecheck
 npm test
 npx expo-doctor

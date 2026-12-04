@@ -3,5 +3,5 @@ node_modules
 .env.local
 .expo
 supabase/.temp/
-assets/figma/native-cache/
+frontend/assets/figma/native-cache/
 __pycache__/
