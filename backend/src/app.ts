@@ -8,6 +8,9 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { readUser } from './middleware/auth.js';
 import { fileRoutes, storageRoutes } from './modules/storage/storage.routes.js';
+import { reportRoutes } from './modules/reports/reports.routes.js';
+import { notificationRoutes } from './modules/notifications/notifications.routes.js';
+import { mapRoutes } from './modules/map/map.routes.js';
 
 export function createApp() {
   const app = express();
@@ -22,6 +25,9 @@ export function createApp() {
   app.use('/api', readUser);
   app.use('/api/storage', storageRoutes);
   app.use('/files', fileRoutes);
+  app.use('/api/reports', reportRoutes);
+  app.use('/api/notifications', notificationRoutes);
+  app.use('/api/map', mapRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

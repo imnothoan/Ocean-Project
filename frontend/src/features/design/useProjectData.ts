@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Session } from '../../lib/api';
+import { api, type Session } from '../../lib/api';
 import { readAllById } from '../../lib/orderedRows';
 import {
   supabase,
@@ -101,16 +101,8 @@ async function readProject(session: Session | null, full: boolean) {
   const now = new Date().toISOString();
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
   const mapQueries = {
-    observations: readAllById<CoastalObservation>(() =>
-      supabase
-        .from('coastal_observations')
-        .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url'),
-    ).then((rows) => rows.sort((a, b) => b.observed_period.localeCompare(a.observed_period))),
-    sharedPins: readAllById<SharedPin>(() =>
-      supabase
-        .from('published_map_reports')
-        .select('id,category,status,latitude,longitude,observed_on,severity,waste'),
-    ).then((rows) => rows.sort((a, b) => b.observed_on.localeCompare(a.observed_on))),
+    observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
+    sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
     events: readAllById<OceanEvent>(() => {
       const query = supabase.from('events').select(
         'id,title,description,event_date,location,latitude,longitude,difficulty,capacity,owner_id,category,duration_minutes,preparation,safety,cover_path,ended_at,pledge_campaign_id',

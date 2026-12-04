@@ -15,8 +15,9 @@ describe('database as a member', () => {
   });
 
   it('keeps each member to their own reports', async () => {
-    const own = await asUser(demo, db => db.query('select id from public.reports'));
-    expect(own.rowCount).toBe(2);
+    const own = await asUser(demo, db => db.query('select owner_id from public.reports'));
+    expect(own.rowCount).toBeGreaterThanOrEqual(2);
+    expect(own.rows.every(r => r.owner_id === demo.id)).toBe(true);
     const other = await asUser(linh, db => db.query('select id from public.reports'));
     expect(other.rowCount).toBe(0);
   });

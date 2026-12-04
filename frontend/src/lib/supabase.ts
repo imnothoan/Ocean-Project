@@ -4,6 +4,7 @@ import { randomUUID } from 'expo-crypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { storage } from './storage';
+import { api, auth } from './api';
 import { type ReportDraft } from '../features/reports/reportValidation';
 import { submitReport, type ReportSubmissionDeps } from '../features/reports/reportSubmission';
 
@@ -165,54 +166,18 @@ export async function loadCommunityPosts() {
 }
 
 export async function createReport(report: Pick<OceanReport, 'category' | 'title' | 'location'>) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured.') };
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return { data: null, error: userError ?? new Error('You must be signed in to submit a report.') };
-  }
-
-  return supabase
-    .from('reports')
-    .insert({ ...report, owner_id: userData.user.id })
-    .select()
-    .single();
+  return api.post<OceanReport>('/api/reports', report);
 }
 
 export async function updateOwnReport(
   reportId: string,
   input: Pick<OceanReport, 'title' | 'location' | 'details'>,
 ) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to edit a report.') };
-  return supabase
-    .from('reports')
-    .update(input)
-    .eq('id', reportId)
-    .eq('owner_id', userData.user.id)
-    .eq('status', 'submitted')
-    .select()
-    .single();
+  return api.patch<OceanReport>(`/api/reports/${reportId}`, input);
 }
 
 export async function loadReports() {
-  if (!isSupabaseConfigured) {
-    return { data: [] as OceanReport[], error: null };
-  }
-
-  return supabase
-    .from('reports')
-    .select(
-      'id, owner_id, category, title, location, status, details, share_map_pin, created_at, report_evidence(storage_path, created_at), report_status_history(status, created_at, note), report_followups(note, evidence_path, created_at)',
-    )
-    .order('created_at', { ascending: false })
-    .order('created_at', { referencedTable: 'report_evidence', ascending: true })
-    .order('created_at', { referencedTable: 'report_followups', ascending: false })
-    .returns<OceanReport[]>();
+  return api.get<OceanReport[]>('/api/reports');
 }
 
 export async function loadEvents() {
@@ -249,41 +214,18 @@ export async function loadImpactMetrics() {
 }
 
 export async function loadReportStatusHistory(reportId: string) {
-  if (!isSupabaseConfigured) {
-    return { data: [] as ReportStatusHistory[], error: null };
-  }
-
-  return supabase
-    .from('report_status_history')
-    .select('id, report_id, status, note, created_at, actor_id')
-    .eq('report_id', reportId)
-    .order('created_at', { ascending: true });
+  return api.get<ReportStatusHistory[]>(`/api/reports/${reportId}/history`);
 }
 
 export async function loadNotifications() {
-  if (!isSupabaseConfigured) {
-    return { data: [] as OceanNotification[], error: null };
-  }
-
-  return supabase
-    .from('notifications')
-    .select('id, user_id, title, body, report_id, read_at, created_at')
-    .order('created_at', { ascending: false })
-    .limit(50);
+  return api.get<OceanNotification[]>('/api/notifications');
 }
 
 export async function submitReportWithEvidence(draft: ReportDraft) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+  const { data: userData, error: userError } = await auth.getUser();
   const deps: ReportSubmissionDeps = {
     getUser: async () => ({ user: userData.user ? { id: userData.user.id } : null, error: userError }),
-    createReport: async (record) =>
-      supabase
-        .from('reports')
-        .insert(record)
-        .select('id, owner_id, category, title, location, status, created_at')
-        .single(),
+    createReport: async (record) => api.post('/api/reports', record),
     readEvidence: async (uri, mime) => {
       try {
         const file = Platform.OS === 'web' ? null : new File(uri);
@@ -307,19 +249,14 @@ export async function submitReportWithEvidence(draft: ReportDraft) {
           .upload(path, image.payload, { contentType: image.type, upsert: false })
       ).error;
     },
-    saveEvidence: async (record) => (await supabase.from('report_evidence').insert(record)).error,
+    saveEvidence: async ({ report_id, ...record }) =>
+      (await api.post(`/api/reports/${report_id}/evidence`, record)).error,
     removeEvidence: async (path) => {
       const { error } = await storage.from('report-evidence').remove([path]);
       if (error) throw error;
     },
-    deleteReport: async (id, ownerId) => {
-      const { error } = await supabase
-        .from('reports')
-        .delete()
-        .eq('id', id)
-        .eq('owner_id', ownerId)
-        .select('id')
-        .single();
+    deleteReport: async (id) => {
+      const { error } = await api.delete(`/api/reports/${id}`);
       if (error) throw error;
     },
     createId: randomUUID,
@@ -328,16 +265,7 @@ export async function submitReportWithEvidence(draft: ReportDraft) {
 }
 
 export async function markNotificationRead(notificationId: string) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured.') };
-  }
-
-  return supabase
-    .from('notifications')
-    .update({ read_at: new Date().toISOString() })
-    .eq('id', notificationId)
-    .select()
-    .single();
+  return api.post<OceanNotification>(`/api/notifications/${notificationId}/read`);
 }
 
 export async function registerForEvent(

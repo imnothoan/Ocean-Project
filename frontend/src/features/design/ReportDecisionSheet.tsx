@@ -2,7 +2,7 @@ import { tr } from '../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { SlidingSheet } from './SlidingSheet';
 import { styles, useLiveData } from './live';
 import { reviewReasons } from './notificationCopy';
@@ -31,8 +31,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
       setSaveError('');
       try {
         const next = reject ? 'rejected' : resolve ? 'resolved' : 'reviewing';
-        const { error } = await supabase.rpc('review_report', {
-          target: report.id,
+        const { error } = await api.post(`/api/reports/${report.id}/review`, {
           expected_status: report.status,
           next_status: next,
           reason: reject ? reason : '',

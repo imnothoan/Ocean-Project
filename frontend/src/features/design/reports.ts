@@ -1,6 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
 import {
-  supabase,
   updateOwnReport,
   type OceanReport,
 } from '../../lib/supabase';
@@ -10,6 +9,7 @@ import { action, choices, field, required, result, type Controller } from './wor
 import { randomUUID } from 'expo-crypto';
 import { fileBytes, pickPhoto } from './media';
 import { storage } from '../../lib/storage';
+import { api } from '../../lib/api';
 
 export function reports(c: Controller, rows: OceanReport[]) {
   const { id, values: v, binding: b } = c;
@@ -97,9 +97,7 @@ export function reports(c: Controller, rows: OceanReport[]) {
             await storage.from('report-evidence').upload(path, bytes, { contentType: mime }),
           );
         }
-        const inserted = await supabase
-          .from('report_followups')
-          .insert({ report_id: report.id, note: body, evidence_path: path });
+        const inserted = await api.post(`/api/reports/${report.id}/followups`, { note: body, evidence_path: path });
         if (inserted.error) {
           if (path) result(await storage.from('report-evidence').remove([path]));
           throw inserted.error;

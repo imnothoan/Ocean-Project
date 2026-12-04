@@ -1,7 +1,7 @@
 import { tr } from '../../../i18n/messages';
 import { observedDate } from '../observationDate';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
-import { supabase } from '../../../lib/supabase';
+import { api } from '../../../lib/api';
 import { Frame } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { formatCoordinates, parseReportCoordinates } from '../reportLocation';
@@ -134,7 +134,7 @@ export function Q31Screen() {
                   value={!!report.share_map_pin}
                   onValueChange={(visible) =>
                     c.run(async () => {
-                      result(await supabase.rpc('set_my_map_pin', { target: report.id, visible }));
+                      result(await api.post(`/api/reports/${report.id}/map-pin`, { visible }));
                       c.refresh();
                     }, true)
                   }
