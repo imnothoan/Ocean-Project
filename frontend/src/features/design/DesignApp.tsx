@@ -502,7 +502,9 @@ function Navigation() {
           </Text>
         </Pressable>
       )}
-      <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)} />
+      <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)}
+        profileInHistory={stack.includes('666:4125')} profileVisible={id === '666:4125'}
+        memberId={values.publicUserId} />
       {(isTab || id === '564:290') && !keyboardOpen && <OceanTabBar screen={id} navigate={go} />}
       {Overlay && withData(<Overlay key={route} />)}
       {loading && !busy && introIndex < 0 && (

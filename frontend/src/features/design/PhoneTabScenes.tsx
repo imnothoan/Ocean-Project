@@ -1,8 +1,10 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { HomeMapCamera, type SavedMapCamera } from './homeMapCamera';
 import { tabMotion } from './tabMotion';
 import { useReducedMotion } from './useReducedMotion';
+
+export const SceneActive = createContext(true);
 
 // Hidden routes retain their own providers, map camera and scroll position.
 const TabContent = memo(
@@ -18,7 +20,13 @@ type Transition = NonNullable<ReturnType<typeof tabMotion>> & {
 };
 type History = { tab?: string; visited: string[]; page: number; transition?: Transition; laidOut?: boolean };
 
-export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactNode }) {
+export function PhoneTabScenes({ tab, content, profileInHistory, profileVisible, memberId }: {
+  tab?: string;
+  content: ReactNode;
+  profileInHistory: boolean;
+  profileVisible: boolean;
+  memberId?: string;
+}) {
   const { width } = useWindowDimensions();
   const reduced = useReducedMotion();
   const mapCamera = useRef<SavedMapCamera | null>(null);
@@ -120,7 +128,16 @@ export function PhoneTabScenes({ tab, content }: { tab?: string; content: ReactN
           );
         })}
       </Animated.View>
-      {!tab && <View style={StyleSheet.absoluteFill}>{content}</View>}
+      {profileInHistory && (
+        <View key={memberId ?? 'directory'} pointerEvents={profileVisible ? 'auto' : 'none'}
+          accessibilityElementsHidden={!profileVisible} importantForAccessibility={profileVisible ? 'auto' : 'no-hide-descendants'}
+          aria-hidden={!profileVisible} style={[StyleSheet.absoluteFill, !profileVisible && styles.hiddenDetail]}>
+          <SceneActive.Provider value={profileVisible}>
+            <TabContent active={profileVisible} content={content} />
+          </SceneActive.Provider>
+        </View>
+      )}
+      {!tab && !profileVisible && <View style={StyleSheet.absoluteFill}>{content}</View>}
     </View>
   );
 }
@@ -132,5 +149,6 @@ const styles = StyleSheet.create({
   leaving: { zIndex: 1 },
   gone: { display: 'none' },
   hiddenMap: { opacity: 0 },
+  hiddenDetail: Platform.OS === 'web' ? { display: 'none' } : { opacity: 0 },
   layoutProbe: { position: 'absolute', top: 0, left: 0, width: 1, height: 1 },
 });

@@ -1,0 +1,51 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/666-2965"
+- extendedWaitUntil:
+    visible:
+      id: "666:2990"
+    timeout: 30000
+- tapOn:
+    text: "^People$"
+    index: 0
+- tapOn:
+    id: "666:2990"
+- eraseText: 100
+- inputText: "Coastal archive surveyor"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "View profile of Coastal archive surveyor"
+    timeout: 30000
+- tapOn: "View profile of Coastal archive surveyor"
+- extendedWaitUntil:
+    visible:
+      id: "public-member-name"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Show earlier posts"
+    direction: DOWN
+- tapOn: "Show earlier posts"
+- scrollUntilVisible:
+    element:
+      id: "open-post-${QA_ARCHIVE_POST}"
+    direction: DOWN
+    visibilityPercentage: 100
+- assertVisible:
+    id: "666:4128"
+- takeScreenshot: public-archive-before
+- tapOn:
+    id: "open-post-${QA_ARCHIVE_POST}"
+- extendedWaitUntil:
+    visible:
+      id: "post-detail-body"
+      text: "First shoreline survey from the archive"
+    timeout: 30000
+- tapOn:
+    id: "105:2898"
+- extendedWaitUntil:
+    visible:
+      id: "open-post-${QA_ARCHIVE_POST}"
+    timeout: 10000
+- assertVisible:
+    id: "666:4128"
+- takeScreenshot: public-archive-returned

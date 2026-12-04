@@ -61,9 +61,11 @@ function Button({
     </Pressable>
   );
 }
-function Row({ title, detail, onPress }: { title: string; detail?: string; onPress: () => void }) {
+function Row({ title, detail, accessibilityLabel, onPress }: {
+  title: string; detail?: string; accessibilityLabel?: string; onPress: () => void;
+}) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={s.row}>
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={s.row}>
       <View style={s.flex}>
         <Text style={s.title}>{title}</Text>
         {!!detail && <Text style={s.meta}>{detail}</Text>}
@@ -428,6 +430,7 @@ export function SearchDirectory() {
             key={p.id}
             title={p.display_name || tr('Community member')}
             detail={p.handle ?? undefined}
+            accessibilityLabel={tr('View profile of {name}', { name: p.display_name || p.handle || tr('Community member') })}
             onPress={() => routes.profile(p.id)}
           />
         )),

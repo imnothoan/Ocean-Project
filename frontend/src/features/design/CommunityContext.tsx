@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
 import { communityPhoto } from './communityPhotos';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
+import { SceneActive } from './PhoneTabScenes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { Interaction } from './components';
@@ -52,9 +53,10 @@ export function CommunityProvider({
   profile,
   children,
 }: Props & { children: ReactNode }) {
-  const active = communityFrames.has(controller.id);
+  const focused = useContext(SceneActive);
+  const active = focused && communityFrames.has(controller.id);
   const userId = controller.user?.id;
-  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, controller.id === '666:4125');
+  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, focused && controller.id === '666:4125');
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;

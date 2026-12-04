@@ -193,6 +193,11 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     fi
     python3 "$repo/tests/ios/sweep.py" "$scratch/screens"
     native_flow sweep --format junit --output "$artifacts/screens.xml" --test-output-dir "$artifacts" "$scratch/screens" || status=1
+    if archive_post=$(python3 "$repo/tests/ios/backend/profile_archive.py"); then
+      native_flow public-archive -e QA_ARCHIVE_POST="$archive_post" --test-output-dir "$artifacts" "$repo/tests/ios/public-archive.yaml" || status=1
+    else
+      status=1
+    fi
   else
     status=1
   fi
