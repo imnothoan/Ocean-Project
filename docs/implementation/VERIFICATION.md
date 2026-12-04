@@ -1,5 +1,11 @@
 # Kiểm thử Ocean Project trên điện thoại
 
+## Hồ sơ và đăng ký ngày 04/12/2026
+
+Trong Chromium ở chiều rộng 320, 375 và 414 điểm, một thành viên điểm danh tại sự kiện của người tổ chức trên Supabase kiểm thử. Khi người tổ chức lưu số cân bằng 0 rồi đính chính thành 12,5 kg, biểu đồ tháng hiển thị lần lượt 0 kg và 12,5 kg. Chuyển sang XP cho thấy 160 XP của thành viên. Mục kg dẫn tới lịch sử điểm danh, mục XP mở lịch sử điểm. Tài khoản mới hiển thị thông báo khi chưa có phép cân. [Ảnh biểu đồ trên khổ 414 điểm](visual-evidence/profile-cleanup-weight-414.png) · [Bài kiểm thử](../../frontend/tests/web/mobile_feedback.py)
+
+Màn đăng ký báo lỗi ngay dưới ô nhập và bỏ thông báo khi người dùng sửa ô đó. Nút gửi cao 50 điểm, chữ trắng trên nền xanh đậm có tỷ lệ tương phản 6,02∶1. Trong lượt thử bằng tiếng Việt và tiếng Anh, người dùng có thể sửa email, mật khẩu rồi tạo tài khoản trong Supabase kiểm thử. [Ảnh tiếng Việt ở 320 điểm](visual-evidence/signup-validation-vi-320.png) · [Bài kiểm thử hai ngôn ngữ](../../frontend/tests/web/languages.py)
+
 ## Đợt kiểm thử ngày 03/12/2026
 
 Ứng dụng mở qua `App.tsx` và `DesignApp.tsx`. Thiết kế High-Fidelity có 116 màn hình sản phẩm và 5 trạng thái logo. Bài nộp dùng Expo Go SDK 58. Cam kết ủng hộ được ghi dưới tài khoản thành viên, có lịch sử riêng và giấy ghi nhận PDF.
