@@ -1,4 +1,4 @@
-import { submitReportWithEvidence } from '../../lib/supabase';
+import { submitReportWithEvidence } from '../../lib/services';
 import type { Photo } from './media';
 import { localDateKey, localTime } from './eventDates';
 import { observationInstant } from './observationDate';

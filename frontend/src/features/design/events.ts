@@ -7,7 +7,7 @@ import {
   submitEventFeedback,
   createEventRecap,
   type OceanEvent,
-} from '../../lib/supabase';
+} from '../../lib/services';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import { api } from '../../lib/api';
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';

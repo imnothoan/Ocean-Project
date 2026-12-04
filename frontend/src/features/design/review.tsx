@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { observationLabel } from './observationDate';
 import { Text } from 'react-native';
-import type { OceanReport } from '../../lib/supabase';
+import type { OceanReport } from '../../lib/services';
 import { ReportEvidence } from './ReportEvidence';
 import ReportLocationMap from './ReportLocationMap';
 import { action, choices, field, type Controller } from './workflow';

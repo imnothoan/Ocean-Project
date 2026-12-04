@@ -2,7 +2,7 @@ import { tr } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { type OceanEvent } from '../../../lib/supabase';
+import { type OceanEvent } from '../../../lib/services';
 import { api } from '../../../lib/api';
 import { result } from '../workflow';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';

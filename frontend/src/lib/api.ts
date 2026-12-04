@@ -1,7 +1,7 @@
 // Client for the Ocean Project Express API (../backend).
 //
 // Every helper resolves to `{ data, error }`, the same shape the screens used
-// with Supabase, so a failed request never throws inside a screen.
+// before the API existed, so a failed request never throws inside a screen.
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';

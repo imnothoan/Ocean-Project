@@ -41,7 +41,7 @@ function errorMessage(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
   switch (code) {
     case 'email_address_invalid':
-      return 'Supabase không chấp nhận địa chỉ này. Kiểm tra chính tả và dùng hộp thư có thể nhận email.';
+      return 'Máy chủ không chấp nhận địa chỉ này. Kiểm tra chính tả và dùng hộp thư có thể nhận email.';
     case 'email_address_not_authorized':
       return 'Dịch vụ email của dự án chưa cho phép gửi tới địa chỉ này. Quản trị viên cần cấu hình email gửi đi.';
     case 'signup_disabled':
@@ -55,7 +55,7 @@ function errorMessage(error: unknown) {
     case 'same_password':
       return 'Hãy chọn mật khẩu khác mật khẩu cũ.';
     case 'over_email_send_rate_limit':
-      return 'Supabase đã giới hạn gửi email. Hãy kiểm tra hộp thư và thư rác. Nếu chưa nhận được thư, vui lòng thử lại sau.';
+      return 'Máy chủ đã giới hạn gửi email. Hãy kiểm tra hộp thư và thư rác. Nếu chưa nhận được thư, vui lòng thử lại sau.';
     case 'over_request_rate_limit':
       return 'Bạn đã gửi yêu cầu gần đây. Vui lòng chờ rồi thử lại.';
     default:

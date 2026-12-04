@@ -3,7 +3,7 @@ import { useContext, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { OceanEvent } from '../../../lib/supabase';
+import type { OceanEvent } from '../../../lib/services';
 import { Interaction } from '../components';
 import { calendarMonth } from '../eventDates';
 

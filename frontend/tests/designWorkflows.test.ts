@@ -8,8 +8,8 @@ vi.mock('react-native',()=>({Share:{share:vi.fn()}}));
 vi.mock('expo-location',()=>({}));
 vi.mock('expo-crypto',()=>({randomUUID:vi.fn()}));
 vi.mock('../src/features/design/media',()=>({}));
-const services=vi.hoisted(()=>({createDonation:vi.fn(),submitReportWithEvidence:vi.fn(),recordEventCheckIn:vi.fn(),supabase:{from:vi.fn()}}));
-vi.mock('../src/lib/supabase',()=>services);
+const services=vi.hoisted(()=>({createDonation:vi.fn(),submitReportWithEvidence:vi.fn(),recordEventCheckIn:vi.fn()}));
+vi.mock('../src/lib/services',()=>services);
 vi.mock('../src/lib/api',()=>({api:{},auth:{},request:vi.fn(),qs:()=>''}));
 vi.mock('../src/lib/storage',()=>({storage:{from:vi.fn()}}));
 function harness(id:string,values:Record<string,string>={}){

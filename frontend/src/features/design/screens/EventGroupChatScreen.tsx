@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { sendEventMessage, type OceanEvent } from '../../../lib/supabase';
+import { sendEventMessage, type OceanEvent } from '../../../lib/services';
 import { initials } from '../communityView';
 import { useKeyboardOpen } from '../components';
 import { styles as type, useLiveData } from '../live';

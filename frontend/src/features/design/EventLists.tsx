@@ -3,7 +3,7 @@ import { eventPhotoUrl } from './eventPhotos';
 import { Image } from 'expo-image';
 import { Text, TextInput, View } from 'react-native';
 import { useLiveData, FlowSection, ListRow, SmallButton, styles } from './live';
-import { supabase, moderateEventParticipant, type OceanEvent } from '../../lib/supabase';
+import { moderateEventParticipant, type OceanEvent } from '../../lib/services';
 import { useState } from 'react';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';

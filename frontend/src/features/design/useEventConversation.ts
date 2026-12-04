@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { type EventMessage } from '../../lib/supabase';
+import { type EventMessage } from '../../lib/services';
 import { api, qs } from '../../lib/api';
 import { result } from './workflow';
 

@@ -6,7 +6,7 @@ import {
   monthlyTrends,
   wasteBreakdown,
 } from '../src/features/design/impactMeasurements';
-import type { EventRecap, ImpactMetric, OceanEvent, OceanReport } from '../src/lib/supabase';
+import type { EventRecap, ImpactMetric, OceanEvent, OceanReport } from '../src/lib/services';
 import type { CoastalObservation, SharedPin } from '../src/features/design/mapResults';
 
 const day = (metric_date: string, total_kg: number): ImpactMetric => ({

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { loadNotifications, loadReports, loadReportStatusHistory, markNotificationRead, type OceanNotification, type OceanReport, type ReportStatusHistory } from '../../lib/supabase';
+import { loadNotifications, loadReports, loadReportStatusHistory, markNotificationRead, type OceanNotification, type OceanReport, type ReportStatusHistory } from '../../lib/services';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 
 type Props = { onBack: () => void };

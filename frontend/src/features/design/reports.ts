@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../i18n/messages';
 import {
   updateOwnReport,
   type OceanReport,
-} from '../../lib/supabase';
+} from '../../lib/services';
 import { recordReference } from './share';
 import { reportDraft } from './reportDraft';
 import { action, choices, field, required, result, type Controller } from './workflow';

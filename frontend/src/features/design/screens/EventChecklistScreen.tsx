@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
-import { type OceanEvent } from '../../../lib/supabase';
+import { type OceanEvent } from '../../../lib/services';
 import { api } from '../../../lib/api';
 import { result } from '../workflow';
 

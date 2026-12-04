@@ -9,7 +9,7 @@ import {
   TextInput,
   View
 } from 'react-native';
-import { submitReportWithEvidence, type ReportCategory } from '../../lib/supabase';
+import { submitReportWithEvidence, type ReportCategory } from '../../lib/services';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 
 

@@ -7,7 +7,7 @@ import { dayStreak, levelFor } from '../src/features/design/activity';
 import { mapItems } from '../src/features/design/mapResults';
 import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
 import { recoveryProof } from '../src/features/auth/recovery';
-import type { OceanReport, OceanEvent } from '../src/lib/supabase';
+import type { OceanReport, OceanEvent } from '../src/lib/services';
 
 describe('screen data', () => {
   it('accepts real civil dates and applies the adult cutoff on a leap day in UTC', () => {

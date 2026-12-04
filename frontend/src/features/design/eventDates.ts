@@ -1,4 +1,4 @@
-import type { OceanEvent } from '../../lib/supabase';
+import type { OceanEvent } from '../../lib/services';
 
 export function localDateKey(date: Date) {
   return [

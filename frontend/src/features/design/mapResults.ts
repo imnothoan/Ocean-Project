@@ -1,7 +1,7 @@
 import { uiLocale } from '../../i18n/messages';
 import type { Place } from './mapViewTypes';
 import { observedDate } from './observationDate';
-import type { OceanEvent, OceanReport } from '../../lib/supabase';
+import type { OceanEvent, OceanReport } from '../../lib/services';
 import { matchesQuery } from './communityView';
 import { distanceKm, eventCoordinates, parseReportCoordinates, type Coordinates } from './reportLocation';
 import type { Values } from './workflow';

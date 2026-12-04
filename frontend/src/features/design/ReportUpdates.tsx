@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../i18n/messages';
 import { notificationBody } from './notificationCopy';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { OceanReport } from '../../lib/supabase';
+import type { OceanReport } from '../../lib/services';
 import { DetailPage } from './DetailPage';
 import { ReportEvidence } from './ReportEvidence';
 import { styles, useLiveData } from './live';

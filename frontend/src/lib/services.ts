@@ -1,52 +1,11 @@
+// Data helpers shared by the screens. Every call goes to the Ocean Project Express API (../../backend).
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient } from '@supabase/supabase-js';
 import { storage } from './storage';
 import { api, auth } from './api';
 import { type ReportDraft } from '../features/reports/reportValidation';
 import { submitReport, type ReportSubmissionDeps } from '../features/reports/reportSubmission';
-
-// Public Expo client configuration. A different project must supply its own key.
-const projectUrl = 'https://eennwumflulpfhcfzupe.supabase.co';
-const projectKey = 'sb_publishable_9FXGr60lua0RY2HtfJ5aEg_NoQwiMy7';
-export const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || projectUrl;
-const configuredKey =
-  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-const supabaseAnonKey =
-  configuredKey && configuredKey !== 'your-anon-key'
-    ? configuredKey
-    : supabaseUrl === projectUrl
-      ? projectKey
-      : undefined;
-
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-
-export const supabase = createClient(
-  supabaseUrl ?? 'https://placeholder.supabase.co',
-  supabaseAnonKey ?? 'placeholder-anon-key',
-  {
-    auth: {
-      storage: AsyncStorage,
-      autoRefreshToken: true,
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  },
-);
-
-// A recovery challenge must never replace the active application session.
-export function createRecoveryAuth() {
-  return createClient(supabaseUrl, supabaseAnonKey ?? 'placeholder-anon-key', {
-    auth: {
-      storageKey: 'ocean-password-recovery',
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-    },
-  }).auth;
-}
 
 export type ReportCategory = 'pollution' | 'animal' | 'recycle';
 

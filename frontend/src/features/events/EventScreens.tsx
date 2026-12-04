@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createEvent, createEventRecap, loadEventMessages, loadEventParticipants, loadEventRecaps, loadEvents, moderateEventParticipant, recordEventCheckIn, registerForEvent, sendEventMessage, submitEventFeedback, updateEvent } from '../../lib/supabase';
+import { createEvent, createEventRecap, loadEventMessages, loadEventParticipants, loadEventRecaps, loadEvents, moderateEventParticipant, recordEventCheckIn, registerForEvent, sendEventMessage, submitEventFeedback, updateEvent } from '../../lib/services';
 import { colors, radii, spacing } from '../../theme/tokens';
 
 const eventImage = require('../../../assets/events/my-khe-beach.png');

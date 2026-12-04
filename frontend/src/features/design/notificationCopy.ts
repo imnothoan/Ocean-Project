@@ -1,5 +1,5 @@
 import { tr } from '../../i18n/messages';
-import type { OceanNotification } from '../../lib/supabase';
+import type { OceanNotification } from '../../lib/services';
 
 export const reviewReasons = [
   'Incorrect location',

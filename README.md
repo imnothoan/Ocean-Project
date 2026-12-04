@@ -25,7 +25,7 @@ git clone https://github.com/imnothoan/Ocean-Project.git
 cd Ocean-Project
 ```
 
-Trong thư mục dự án, chạy
+Trong thư mục dự án, bật server trước (xem mục **Chạy cả server và app** bên dưới), rồi chạy
 
 ```bash
 cd frontend
@@ -48,7 +48,7 @@ Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. 
 ## Cấu trúc thư mục
 
 - `frontend/`: ứng dụng Expo (mã nguồn, assets, test giao diện).
-- `backend/`: server Node.js Express + PostgreSQL (đang xây, xem [kế hoạch](docs/backend/PLAN.md) và [tiến trình](docs/backend/PROGRESS.md)). `backend/supabase/` giữ schema Supabase cũ để chuyển sang.
+- `backend/`: server Node.js Express + PostgreSQL. `backend/supabase/` giữ schema Supabase cũ để tham khảo.
 - `docs/`, `visual-evidence/`, `.github/`: tài liệu, ảnh đối chiếu và CI.
 
 ## Mã nguồn hiện tại
@@ -59,17 +59,34 @@ Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. 
 - Các module `community`, `reports`, `events`, `donations` và `interactions` nối giao diện với hành động và dữ liệu.
 - [Danh mục Figma](docs/implementation/FIGMA_SCREEN_INVENTORY.md) liên kết từng màn với component tương ứng và ghi trạng thái nghiệm thu.
 
-## Supabase
+## Chạy cả server và app
 
-Bản dành cho lớp học đã cấu hình URL và publishable key của project. Để dùng project riêng, cung cấp cả `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`.
+App lấy dữ liệu từ server Express trong `backend/` (PostgreSQL chạy bằng Docker). Cần Docker Desktop đang bật.
 
-Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 37 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](backend/supabase/README.md).
+```bash
+cd backend
+npm install
+cp .env.example .env      # PowerShell: Copy-Item .env.example .env
+npm run db:up             # PostgreSQL 16, cổng 5433
+npm run db:migrate        # tạo bảng + dữ liệu mẫu
+npm run dev               # API ở http://localhost:4000
+```
 
-Service-role key và mật khẩu database thuộc cấu hình phía server. Các biến `EXPO_PUBLIC_*` được đóng gói vào ứng dụng và chỉ dùng cho thông tin được phép công khai.
+Mở terminal thứ hai cho app: `cd frontend`, `npm ci`, rồi `npm run phone` (điện thoại) hoặc `npx expo start --web` (trình duyệt).
+
+App tự tìm server: trên web dùng cùng máy với trang, trên Expo Go dùng địa chỉ LAN của máy chạy Metro, cổng 4000. Muốn chỉ định khác, đặt `EXPO_PUBLIC_API_URL` trong `frontend/.env.local`. Trên điện thoại thật, nếu app báo không kết nối được máy chủ, cho phép Node.js qua Windows Firewall (mạng Private) hoặc mở cổng 4000.
+
+Tài khoản mẫu, mật khẩu `Ocean@123`: `admin@ocean.local` (quản trị, duyệt báo cáo), `demo@ocean.local`, `linh@ocean.local`, `minh@ocean.local`. Quên mật khẩu: mã 6 số in ở terminal đang chạy `npm run dev`. `npm run db:reset` đưa database về dữ liệu mẫu.
+
+Chi tiết: [backend/README.md](backend/README.md), [danh sách API](docs/backend/API.md), [kế hoạch](docs/backend/PLAN.md), [tiến trình](docs/backend/PROGRESS.md).
 
 ## Kiểm tra
 
 ```bash
+cd backend
+npm run typecheck
+npm test                  # cần database Docker đang chạy
+cd ..
 cd frontend
 npm run typecheck
 npm test

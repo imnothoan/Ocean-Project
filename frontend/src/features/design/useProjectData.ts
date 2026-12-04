@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, qs, type Session } from '../../lib/api';
-import { readAllById } from '../../lib/orderedRows';
 import {
   loadReports,
   loadNotifications,
@@ -10,7 +9,7 @@ import {
   type OceanEvent,
   type OceanNotification,
   type ImpactMetric,
-} from '../../lib/supabase';
+} from '../../lib/services';
 import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Profile } from './data';
 import type { VolunteerApplication } from './volunteer';
 import type { Registration } from './events';

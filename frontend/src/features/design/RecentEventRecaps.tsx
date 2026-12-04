@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLiveData } from './live';
-import type { EventRecap } from '../../lib/supabase';
+import type { EventRecap } from '../../lib/services';
 import { weightText } from './impactMeasurements';
 
 const icon = require('../../../assets/figma/mobile/5fd0e.png');

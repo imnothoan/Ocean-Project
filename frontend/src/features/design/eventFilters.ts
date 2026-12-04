@@ -1,4 +1,4 @@
-import type { OceanEvent } from '../../lib/supabase';
+import type { OceanEvent } from '../../lib/services';
 import { matchesQuery } from './communityView';
 import { distanceKm, eventCoordinates, parseReportCoordinates } from './reportLocation';
 import type { Values } from './workflow';

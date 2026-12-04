@@ -1,7 +1,7 @@
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useEffect, useState } from 'react';
 import { colors, spacing } from '../../theme/tokens';
-import { loadNotifications, loadReports, markNotificationRead, type OceanNotification, updateOwnReport } from '../../lib/supabase';
+import { loadNotifications, loadReports, markNotificationRead, type OceanNotification, updateOwnReport } from '../../lib/services';
 
 export function NotificationFlowRoot({ onBack }: { onBack: () => void }) {
   const [selected, setSelected] = useState<OceanNotification | null>(null);

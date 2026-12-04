@@ -5,7 +5,7 @@ import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
-import { markNotificationRead, type OceanReport } from '../../lib/supabase';
+import { markNotificationRead, type OceanReport } from '../../lib/services';
 
 export function ReportHistory({ moderation = false }: { moderation?: boolean }) {
   const { c, data, loading } = useLiveData();

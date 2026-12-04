@@ -1,6 +1,6 @@
 import { edition, uiLocale } from '../../i18n/messages';
 import { randomUUID } from "expo-crypto";
-import { createDonation } from "../../lib/supabase";
+import { createDonation } from "../../lib/services";
 import {
   action,
   required,

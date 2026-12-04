@@ -1,4 +1,4 @@
-// Files kept by the Express API, with the calls the screens used for Supabase Storage.
+// Files kept by the Express API: from(bucket).upload / remove / list / createSignedUrl / getPublicUrl.
 import { api, apiUrl, auth, qs, request, type ApiError } from './api';
 
 type Body = ArrayBuffer | ArrayBufferView | Blob;

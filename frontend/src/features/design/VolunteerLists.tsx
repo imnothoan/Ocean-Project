@@ -3,7 +3,7 @@ import { notificationBody } from './notificationCopy';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
-import { markNotificationRead } from '../../lib/supabase';
+import { markNotificationRead } from '../../lib/services';
 import { api } from '../../lib/api';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';

@@ -7,7 +7,7 @@ import { PhoneTabPage } from '../components';
 import { eventPhotoUrl } from '../eventPhotos';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
 import { useLiveData } from '../live';
-import type { OceanEvent } from '../../../lib/supabase';
+import type { OceanEvent } from '../../../lib/services';
 
 export function EventsHomeScreen() {
   const { c, data, loading } = useLiveData();

@@ -1,5 +1,5 @@
 import { uiLocale } from '../../i18n/messages';
-import type { EventRecap, ImpactMetric, OceanEvent } from '../../lib/supabase';
+import type { EventRecap, ImpactMetric, OceanEvent } from '../../lib/services';
 import type { SharedPin } from './mapResults';
 
 export const periods = ['6M', '1Y', '3Y'] as const;
