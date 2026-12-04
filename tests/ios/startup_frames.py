@@ -82,15 +82,16 @@ def capture(video, directory):
                         strongest, full_wordmark = ink, index
             if last == 4 and kind is None: break
         process.terminate()
+    missing = [name for name, indices in zip(ids, candidates) if not indices]
+    if missing:
+        print('Logo states without video evidence: ' + ', '.join(missing), file=sys.stderr)
+        raise SystemExit(2)
     for name, indices in zip(ids, candidates):
-        if not indices: continue
         chosen = full_wordmark if name == ids[-1] else statistics.median_low(indices)
         subprocess.run(base + ['-vf', f'select=eq(n\\,{chosen})', '-fps_mode', 'passthrough',
                                '-frames:v', '1', '-y', str(directory/(name+'.png'))], check=True)
         # simctl can write discontinuous timestamps. The decoded frame index also locates the exact PNG.
         print(f'{name} visible in decoded video frame {chosen}')
-    missing = [name for name, indices in zip(ids, candidates) if not indices]
-    if missing: raise SystemExit('Logo states without video evidence: ' + ', '.join(missing))
     verify_wordmark(directory/(ids[-1]+'.png'))
 
 

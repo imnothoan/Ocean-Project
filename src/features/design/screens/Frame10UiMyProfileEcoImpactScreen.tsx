@@ -214,6 +214,18 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             contentFit="fill"
             style={StyleSheet.absoluteFill}
           />
+          <Image
+            source={require('../../../../assets/figma/mobile/2d12f.svg')}
+            accessible={false}
+            contentFit="contain"
+            style={s.levelHalo}
+          />
+          <Image
+            source={require('../../../../assets/figma/mobile/73988.svg')}
+            accessible={false}
+            contentFit="contain"
+            style={s.levelSun}
+          />
           <View style={s.levelMedal}>
             <Image
               source={require('../../../../assets/figma/mobile/a2500.svg')}
@@ -394,6 +406,8 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 14,
   },
+  levelHalo: { position: 'absolute', top: -25, right: -20, width: 100, height: 100 },
+  levelSun: { position: 'absolute', top: -1, right: 2, width: 44, height: 44 },
   levelMedal: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   levelMeta: { fontFamily: 'AfacadFlux_500Medium', fontSize: 15, lineHeight: 19, color: '#164353' },
   levelName: { fontFamily: 'AfacadFlux_700Bold', fontSize: 23, lineHeight: 28, color: '#092e3c' },

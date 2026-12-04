@@ -22,6 +22,8 @@ with (root/'coverage.csv').open('w', newline='') as output:
         regular=next((p for p in captures if p.stem==key),None)
         path=flow or regular
         how='phone flow' if flow else 'startup video' if component.startswith('AnimatedLogo') else 'frame navigation'
+        if path and path.parent.name == 'startup-replay-frames':
+            how = 'opening replay video'
         valid=bool(path and path.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',path.read_bytes()[16:24])==(828,1792))
         if frame in receipts:
             valid=valid and bool(flow)

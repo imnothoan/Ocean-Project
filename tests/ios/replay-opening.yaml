@@ -1,0 +1,8 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/949-246"
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 30000
+- assertVisible: "^Filter$"

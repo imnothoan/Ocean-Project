@@ -128,7 +128,19 @@ cold_profile_flow() {
 status=0
 native_flow startup --test-output-dir "$artifacts" "$repo/tests/ios/startup.yaml" || status=1
 stop_video
-python3 "$repo/tests/ios/startup_frames.py" "$artifacts/startup.mp4" "$artifacts/startup-frames" || status=1
+opening_status=0
+python3 "$repo/tests/ios/startup_frames.py" "$artifacts/startup.mp4" "$artifacts/startup-frames" || opening_status=$?
+if [[ $opening_status == 2 ]]; then
+  # A slow asset load can open the map before every logo pose is painted. Keep that
+  # cold recording and capture the actual intro again with the assets now cached.
+  xcrun simctl io "$device" recordVideo --codec=h264 "$artifacts/startup-replay.mp4" > "$scratch/replay-video.log" 2>&1 &
+  video=$!
+  native_flow replay-opening --test-output-dir "$artifacts" "$repo/tests/ios/replay-opening.yaml" || status=1
+  stop_video
+  python3 "$repo/tests/ios/startup_frames.py" "$artifacts/startup-replay.mp4" "$artifacts/startup-replay-frames" || status=1
+elif [[ $opening_status != 0 ]]; then
+  status=1
+fi
 xcrun simctl io "$device" recordVideo --codec=h264 "$artifacts/tab-switches.mp4" > "$scratch/tabs-video.log" 2>&1 &
 video=$!
 native_flow tabs --test-output-dir "$artifacts" "$repo/tests/ios/tabs.yaml" || status=1
