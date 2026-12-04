@@ -8,6 +8,10 @@ Trong database kiểm thử, tài khoản làm nhiệm vụ đi từ 90 lên 100
 
 Dự án Supabase của lớp hiện có 13 điểm quan trắc, 16 mục hướng dẫn, 7 nhóm và 3 bài ghi chép biên tập với 3 bình luận. Các số đếm này được đọc từ project `eennwumflulpfhcfzupe` ngày 04/12/2026. Tài khoản, bài đăng, lượt thích và ảnh dùng để kiểm thử tự động được tạo ở môi trường riêng.
 
+Trên cùng máy chạy Expo, sau khi cài dependencies, `npm run phone` mất 21,2 giây đến dòng `iOS bundle ready` với bộ nhớ đệm Metro mới và 6,1 giây khi chạy lại. Hai lượt đều đi qua API Express của bản `2cb9ab2` và đọc được Supabase của lớp. Sáu lần tải gói iOS nén 817.179 byte qua loopback mất 0,28–0,44 giây. Thời gian quét QR rồi nhìn thấy bản đồ trên iPhone ở lớp phụ thuộc cả Wi-Fi và thiết bị.
+
+Android Expo Go có 9 ảnh chụp, gồm bản đồ, chi tiết điểm quan trắc, chỉ đường, trang sự kiện, bộ lọc bằng hai ngôn ngữ, cài đặt ngôn ngữ, hướng dẫn tái chế và thư viện loài. [Lượt chạy Android](https://github.com/imnothoan/Ocean-Project/actions/runs/47369967573)
+
 ## Hồ sơ và đăng ký ngày 04/12/2026
 
 Trong Chromium ở chiều rộng 320, 375 và 414 điểm, một thành viên điểm danh tại sự kiện của người tổ chức trên Supabase kiểm thử. Khi người tổ chức lưu số cân bằng 0 rồi đính chính thành 12,5 kg, biểu đồ tháng hiển thị lần lượt 0 kg và 12,5 kg. Chuyển sang XP cho thấy 160 XP của thành viên. Mục kg dẫn tới lịch sử điểm danh, mục XP mở lịch sử điểm. Tài khoản mới hiển thị thông báo khi chưa có phép cân. [Ảnh biểu đồ trên khổ 414 điểm](visual-evidence/profile-cleanup-weight-414.png) · [Bài kiểm thử](../../frontend/tests/web/mobile_feedback.py)
