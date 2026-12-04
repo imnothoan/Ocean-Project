@@ -27,6 +27,16 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd:
     timeout: 3500
 - takeScreenshot: tab-map
+# Return through all four cached pages in reverse order while the recording continues.
+- tapOn: "Profile"
+- assertVisible:
+    id: "frame-666:3592"
+- tapOn: "Community"
+- assertVisible:
+    id: "frame-101:2769"
+- tapOn: "Report"
+- assertVisible:
+    id: "frame-230:1093"
 - tapOn: "Events"
 - assertVisible:
     id: "frame-258:426"

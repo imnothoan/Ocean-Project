@@ -12,13 +12,14 @@ appId: host.exp.Exponent
 - takeScreenshot: signup-form
 - tapOn:
     id: "auth-email"
-- eraseText: 160
+- waitForAnimationToEnd
 - inputText: ${QA_NEW_EMAIL}
+- assertVisible: ${QA_NEW_EMAIL}
 - tapOn:
     id: "auth-password-toggle"
 - tapOn:
     id: "auth-password"
-- eraseText: 100
+- waitForAnimationToEnd
 - inputText: ${QA_PASSWORD}
 - tapOn:
     id: "auth-password-toggle"

@@ -34,13 +34,14 @@ appId: host.exp.Exponent
 - assertVisible: "Welcome back"
 - tapOn:
     id: "auth-email"
-- eraseText: 160
+- waitForAnimationToEnd
 - inputText: ${QA_EMAIL}
+- assertVisible: ${QA_EMAIL}
 - tapOn:
     id: "auth-password-toggle"
 - tapOn:
     id: "auth-password"
-- eraseText: 100
+- waitForAnimationToEnd
 - inputText: ${QA_PASSWORD}
 - tapOn:
     id: "auth-password-toggle"
