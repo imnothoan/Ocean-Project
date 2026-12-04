@@ -28,6 +28,7 @@ cd Ocean-Project
 Trong thư mục dự án, chạy
 
 ```bash
+cd frontend
 npm ci
 npm run phone
 ```
@@ -44,11 +45,17 @@ Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng
 
 Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. Nếu điện thoại bật **Giảm chuyển động**, ứng dụng bỏ qua hoạt ảnh mở đầu.
 
+## Cấu trúc thư mục
+
+- `frontend/`: ứng dụng Expo (mã nguồn, assets, test giao diện).
+- `backend/`: server Node.js Express + PostgreSQL (đang xây, xem [kế hoạch](docs/backend/PLAN.md) và [tiến trình](docs/backend/PROGRESS.md)). `backend/supabase/` giữ schema Supabase cũ để chuyển sang.
+- `docs/`, `visual-evidence/`, `.github/`: tài liệu, ảnh đối chiếu và CI.
+
 ## Mã nguồn hiện tại
 
-- `App.tsx` mở `src/features/design/DesignApp.tsx`.
-- `src/features/design/screens` chứa bố cục native theo từng Figma node.
-- `src/features/design/components.tsx` cung cấp các thành phần chữ, hình, trường nhập liệu, liên kết và vùng cuộn.
+- `frontend/App.tsx` mở `frontend/src/features/design/DesignApp.tsx`.
+- `frontend/src/features/design/screens` chứa bố cục native theo từng Figma node.
+- `frontend/src/features/design/components.tsx` cung cấp các thành phần chữ, hình, trường nhập liệu, liên kết và vùng cuộn.
 - Các module `community`, `reports`, `events`, `donations` và `interactions` nối giao diện với hành động và dữ liệu.
 - [Danh mục Figma](docs/implementation/FIGMA_SCREEN_INVENTORY.md) liên kết từng màn với component tương ứng và ghi trạng thái nghiệm thu.
 
@@ -56,13 +63,14 @@ Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. 
 
 Bản dành cho lớp học đã cấu hình URL và publishable key của project. Để dùng project riêng, cung cấp cả `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong `.env.local`.
 
-Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 37 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](supabase/README.md).
+Ngày 03/12/2026, project `eennwumflulpfhcfzupe` và repo có cùng 37 migration. Đăng ký email và mật khẩu cấp phiên ngay. Bản đồ có 13 quan trắc công khai có nguồn, thư viện có 16 mục. Biểu đồ khối lượng đọc số cân đã ghi. Khi chưa có số cân, giao diện hiển thị trạng thái chưa có phép đo. Database Supabase mới dùng `bootstrap.sql` trước khi phát lại lịch sử. [Hướng dẫn database](backend/supabase/README.md).
 
 Service-role key và mật khẩu database thuộc cấu hình phía server. Các biến `EXPO_PUBLIC_*` được đóng gói vào ứng dụng và chỉ dùng cho thông tin được phép công khai.
 
 ## Kiểm tra
 
 ```bash
+cd frontend
 npm run typecheck
 npm test
 npx expo-doctor
