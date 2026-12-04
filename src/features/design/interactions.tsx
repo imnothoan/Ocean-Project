@@ -25,16 +25,10 @@ export function additionalBindings(
     for (const node of ['666:3907', '666:3969']) b.labels[node] = '—';
     for (const node of ['666:3909', '666:3971', '666:3930', '666:3992'])
       b.labels[node] = String(data.registrations.filter((r) => r.status === 'approved').length);
-    b.labels['666:3965'] = c.user && data.profile.public_ranking ? tr('Rankings') : tr('Unranked');
+    b.labels['666:3965'] = tr('Rankings');
     for (const node of ['666:3980', '666:3986']) b.labels[node] = '—';
     action(c, ['666:3901', '666:3963'], () => (c.user ? c.go('666:4366') : setAuth(true)));
   }
-  if (id === '670:5000') {
-    action(c, ['670:5072'], () => c.go('101:2769'));
-    action(c, ['670:5081'], () => c.go('258:426'));
-    action(c, ['670:5058', '670:5059'], () => c.go('263:2582'));
-  }
-
   if (id === '682:5716') {
     const options = {
       '682:5739': 'recycling',
@@ -45,6 +39,7 @@ export function additionalBindings(
     choices(c, 'quizAnswer', options);
     b.labels['682:5728'] = tr('Sorting quiz');
     b.labels['682:5730'] = 'PET';
+    b.labels['682:5759'] = tr('Finish quiz');
     b.labels['682:5756'] = v.quizAnswer
       ? v.quizAnswer === 'recycling'
         ? tr('Correct!')
@@ -58,7 +53,8 @@ export function additionalBindings(
         result(await supabase.rpc('complete_sorting_quiz', { answer: v.quizAnswer }));
         c.setValue('quizAnswer', '');
         c.refresh();
-        c.go('263:2582');
+        c.go(v.quizFromMission === 'yes' ? '670:5000' : '263:2582');
+        c.setValue('quizFromMission', '');
       }, true),
     );
   }

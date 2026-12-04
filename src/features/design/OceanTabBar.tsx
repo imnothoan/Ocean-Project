@@ -3,8 +3,6 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const tabCanvas = '#edfbff';
-
 export function useTabLayout() {
   const scale = Math.min(useWindowDimensions().width, 600) / 393;
   const bottom = Math.max(useSafeAreaInsets().bottom, 12) + 4 * scale;
@@ -100,9 +98,10 @@ export function OceanTabBar({
         testID="ocean-tab-bar"
         style={{ width: 393 * scale, height: 75 * scale }}
       >
-        <View style={[box(22, 25, 350, 49), { backgroundColor: '#a5e0f2', borderRadius: 18 * scale }]} />
+        <View pointerEvents="none" style={[box(22, 25, 350, 49), { backgroundColor: 'rgba(165,224,242,0.92)', borderRadius: 18 * scale }]} />
         {selected.pillWidth > 0 && (
           <View
+            pointerEvents="none"
             style={[
               box(selected.pillX, 25, selected.pillWidth, 49),
               { backgroundColor: '#0186a8', borderRadius: 18 * scale },

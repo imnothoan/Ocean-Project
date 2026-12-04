@@ -102,10 +102,22 @@ export function EventsHomeScreen() {
           <Image source={require('../../../../assets/figma/mobile/0bc17.svg')} style={s.iconArt} />
         </Pressable>
       </View>
-      <View style={s.row}>
-        {link(tr("Calendar"), () => c.go('258:614'))}
-        {link(tr("My events"), () => c.go('258:906'))}
-        {link(tr("Organizer"), () => c.go('564:290'))}
+      <View style={s.shortcuts}>
+        {([
+          ['Calendar', '258:614'],
+          ['My events', '258:906'],
+          ['Organizer', '564:290'],
+        ] as const).map(([label, route]) => (
+          <Pressable
+            key={route}
+            testID={'event-shortcut-' + route}
+            accessibilityRole="button"
+            onPress={() => c.go(route)}
+            style={({ pressed }) => [s.shortcut, pressed && s.shortcutPressed]}
+          >
+            <Text style={s.shortcutLabel}>{tr(label)}</Text>
+          </Pressable>
+        ))}
       </View>
       {events[0] ? (
         card(events[0], true)
@@ -180,6 +192,14 @@ export function EventsHomeScreen() {
   );
 }
 const s = StyleSheet.create({
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  shortcut: {
+    flexGrow: 1, flexBasis: 82, minHeight: 44, paddingHorizontal: 5, paddingVertical: 7,
+    alignItems: 'center', justifyContent: 'center', borderRadius: 16,
+    backgroundColor: '#e9f7fa', borderWidth: 1, borderColor: '#9abfc8',
+  },
+  shortcutPressed: { backgroundColor: '#bce5ec', borderColor: '#377b89' },
+  shortcutLabel: { color: '#164e60', textAlign: 'center', fontSize: 16, lineHeight: 20, fontFamily: 'AfacadFlux_600SemiBold' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   search: {

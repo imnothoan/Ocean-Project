@@ -1,11 +1,11 @@
 import { tr, uiLocale } from '../../i18n/messages';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
-import { action, choices, result, type Controller } from './workflow';
+import { action, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { SlidingSheet } from './SlidingSheet';
-import { activityKinds, dayStreak, levelFor, memberActivity } from './activity';
+import { activityKinds, dayStreak, levelFor, lifetimeXp, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
 import { BadgeMedal, ProgressTrack } from './BadgeCollection';
 import { guideNames } from './account';
@@ -86,74 +86,6 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
     </FlowSection>
   );
 }
-type Ranked = { member_id: string; display_name: string; points: number };
-export function Ranking() {
-  const { c, data } = useLiveData();
-  const [rows, setRows] = useState<Ranked[]>([]);
-  const [error, setError] = useState('');
-  const [version, setVersion] = useState(0);
-  const period = c.values.rankingPeriod || 'all';
-  useEffect(() => {
-    let active = true;
-    setError('');
-    if (!c.user) {
-      setRows([]);
-      return;
-    }
-    supabase.rpc('ocean_ranking', { period }).then(({ data: rows, error }) => {
-      if (active) {
-        setRows(rows || []);
-        setError(error?.message || '');
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [c.user?.id, period, version]);
-  const toggle = () =>
-    c.run(async () => {
-      if (!data.profile.display_name) {
-        c.go('666:4366');
-        return;
-      }
-      result(
-        await supabase
-          .from('ocean_profiles')
-          .update({ public_ranking: !data.profile.public_ranking })
-          .eq('id', c.user!.id)
-          .select('id')
-          .single(),
-      );
-      c.refresh();
-      setVersion((v) => v + 1);
-    }, true);
-  return (
-    <FlowSection top={185}>
-      <Text style={styles.heading}>{tr('Top eco contributors')}</Text>
-      <SmallButton
-        label={data.profile.public_ranking ? tr('Leave public rankings') : tr('Join public rankings')}
-        onPress={toggle}
-      />
-      {error ? (
-        <SmallButton label={tr('Retry rankings')} onPress={() => setVersion((v) => v + 1)} />
-      ) : rows.length ? (
-        rows.map((r, i) => (
-          <ListRow
-            title={i + 1 + '. ' + r.display_name}
-            description={tr('{points} earned points', { points: r.points })}
-            key={r.member_id}
-            onPress={() => {
-              c.setValue('publicUserId', r.member_id);
-              c.go('666:4125');
-            }}
-          />
-        ))
-      ) : (
-        <Text style={styles.body}>{tr('No members ranked for this period.')}</Text>
-      )}
-    </FlowSection>
-  );
-}
 export function MonthlyChart() {
   const { c, data } = useLiveData();
   const year = new Date().getFullYear();
@@ -218,12 +150,10 @@ export function learning(c: Controller, data: ProjectData) {
       }, true),
     );
   }
-  if (id === '238:299')
-    choices(c, 'rankingPeriod', { '238:310': 'week', '238:312': 'month', '238:314': 'all' });
-  if (!['666:3592', '263:2756', '218:2549', '670:4529', '670:5193', '670:5000'].includes(id))
+  if (!['666:3592', '263:2756', '218:2549', '670:4529'].includes(id))
     return;
   const activity = memberActivity(data, user?.id);
-  const xp = data.points + data.claims.reduce((s, x) => s + x.cost, 0),
+  const xp = lifetimeXp(data.earnings),
     level = levelFor(xp);
   const verified = data.reports.filter((r) => r.owner_id === user?.id && r.status === 'resolved');
   const completed = data.checkins.length;
@@ -233,7 +163,7 @@ export function learning(c: Controller, data: ProjectData) {
   const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
   if (id === '666:3592') {
     b.replacements['721:374'] = (
-      <ProgressTrack fraction={level.fraction} track="rgba(255,255,255,0.23)" fill="#fec968" />
+      <ProgressTrack fraction={level.fraction} track="#d2ebee" fill="#16667b" />
     );
     b.hidden.add('721:375');
     for (const n of ['666:3907', '666:3969']) b.labels[n] = tr('{streak} days', { streak });
@@ -309,66 +239,5 @@ export function learning(c: Controller, data: ProjectData) {
         : tr('IN PROGRESS')
       : '…';
     b.replacements['670:4544'] = <BadgeMedal badge={selected} />;
-  }
-  if (id === '670:5193') {
-    b.replacements['670:5219'] = (
-      <ProgressTrack fraction={level.fraction} track="rgba(255,255,255,0.25)" fill="#fec968" />
-    );
-    b.replacements['670:5245'] = (
-      <ProgressTrack fraction={level.fraction} track="rgba(255,255,255,0.25)" fill="#fec968" />
-    );
-    b.hidden.add('670:5220');
-    b.hidden.add('670:5246');
-    action(c, ['670:5228', '670:5229'], () => c.go('670:4692'));
-    action(c, ['670:5234', '670:5235'], () => c.go('218:2549'));
-    action(c, ['670:5240', '670:5241'], () => c.go('244:550'));
-    Object.assign(b.labels, {
-      '670:5202': tr('Your level'),
-      '670:5216': tr('LEVEL'),
-      '670:5217': tr('Level {number}', { number: level.number }),
-      '670:5218': tr(level.name),
-      '670:5228': tr('Rewards'),
-      '670:5229': tr('{length} claimed', { length: data.claims.length }),
-      '670:5234': tr('Badges'),
-      '670:5235': known ? tr('{earned} earned', { earned }) : '…',
-      '670:5240': tr('Guides'),
-      '670:5241': tr('{length} saved', { length: data.saved.length }),
-      '670:5221': xp + ' XP',
-      '670:5222': tr('Earned to date'),
-      '670:5223': tr('Your level progress'),
-      '670:5243': level.next || level.name,
-      '670:5244': tr('{remaining} XP to go', { remaining: level.remaining }),
-    });
-  }
-  if (id === '670:5000') {
-    const date = new Date().toLocaleDateString(uiLocale()),
-      isToday = (d: string) => new Date(d).toLocaleDateString(uiLocale()) === date;
-    const own = data.reports.filter((r) => r.owner_id === user?.id);
-    const supported = data.supportedToday;
-    const done = [
-      own.some((r) => isToday(r.created_at)),
-      data.learning.some((r) => isToday(r.completed_at)),
-      supported >= 3,
-      data.checkins.some((r) => isToday(r.created_at)),
-    ].filter(Boolean).length;
-    b.labels['670:5012'] = tr('{streak} days', { streak });
-    b.labels['670:5013'] = tr('{done} of 4 activities complete', { done });
-    b.labels['670:5044'] = tr('{done} / 4 done', { done });
-    b.labels['670:5069'] = tr('Like or comment · {value} / 3', { value: Math.min(3, supported) });
-    b.labels['670:5053'] = tr('Report');
-    action(c, ['670:5056', '670:5058', '670:5059'], () => c.go('263:2582'));
-    action(c, ['670:5071', '670:5072'], () => c.go('101:2769'));
-    action(c, ['670:5080', '670:5081'], () => c.go('258:426'));
-    action(c, ['670:5053'], () => c.go('230:1093'));
-    Object.assign(b.labels, {
-      '670:5051': tr('+30 pts'),
-      '670:5060': tr('+10 pts'),
-      '670:5070': '',
-      '670:5079': tr('+50 pts'),
-      '670:5089': tr('{completed} events attended', { completed }),
-      '670:5088': tr('Attend a community cleanup'),
-      '670:5083': tr('Your progress'),
-      '670:5093': '',
-    });
   }
 }

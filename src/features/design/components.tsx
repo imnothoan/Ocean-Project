@@ -8,7 +8,7 @@ import {
   type Box,
   type ControlLayer,
 } from './controlGeometry';
-import { tabCanvas, useTabLayout } from './OceanTabBar';
+import { useTabLayout } from './OceanTabBar';
 import { Image } from 'expo-image';
 import {
   Keyboard,
@@ -349,19 +349,20 @@ export function PhoneTabPage({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{
         flex: 1,
-        backgroundColor: tabCanvas,
+        backgroundColor: '#fff',
         alignItems: 'center',
         paddingTop: insets.top,
       }}
     >
       {scroll ? (
         <ScrollView
-          style={{ width, flex: 1, marginBottom: keyboard ? 0 : clearance }}
+          style={{ width, flex: 1 }}
+          scrollIndicatorInsets={{ bottom: keyboard ? 0 : clearance }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingHorizontal: 20,
             paddingTop: 10,
-            paddingBottom: 12,
+            paddingBottom: 12 + (keyboard ? 0 : clearance),
             gap: 14,
           }}
         >
@@ -482,27 +483,26 @@ export function Frame({
   const offset = logo ? 0 : 59;
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
+  const bottomInset = logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom;
   return (
     <KeyboardAvoidingView
       testID={'frame-' + id}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{
         flex: 1,
-        backgroundColor: footer ? tabCanvas : background,
+        backgroundColor: background,
         paddingTop: logo ? 0 : insets.top,
         alignItems: 'center',
       }}
     >
       <ScrollView
         key={id}
-        style={{ width: width * scale, flex: 1, marginBottom: footer && !keyboardOpen ? clearance : 0 }}
+        style={{ width: width * scale, flex: 1 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          minHeight:
-            Math.max(0, (bodyEnd - offset) * scale) +
-            (logo || keyboardOpen || footer ? 0 : insets.bottom),
-          paddingBottom: footer ? 12 : logo || keyboardOpen ? 0 : insets.bottom,
+          minHeight: Math.max(0, (bodyEnd - offset) * scale) + bottomInset,
+          paddingBottom: bottomInset + (footer ? 12 : 0),
         }}
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>

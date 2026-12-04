@@ -19,6 +19,7 @@ import type { BadgeMetrics } from './badges';
 import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
+import { missionDay, type XpEntry } from './activity';
 
 export type Campaign = {
   id: string;
@@ -43,6 +44,7 @@ export type ProjectData = {
   postCount: number;
   supportedToday: number;
   points: number;
+  earnings: XpEntry[] | null;
   saved: string[];
   items: CommunityItem[];
   profile: Profile;
@@ -67,6 +69,7 @@ const empty: ProjectData = {
   postCount: 0,
   supportedToday: 0,
   points: 0,
+  earnings: null,
   saved: [],
   items: [],
   profile: emptyProfile,
@@ -95,8 +98,7 @@ async function readProject(session: Session | null, full: boolean) {
     return signed!.signedUrl + '&v=' + encodeURIComponent(file.updated_at || file.id || '');
   }
   const now = new Date().toISOString();
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
+  const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
   const mapQueries = {
     observations: readAllById<CoastalObservation>(() =>
       supabase
@@ -171,6 +173,7 @@ async function readProject(session: Session | null, full: boolean) {
               .order('created_at', { ascending: false })
               .then(result)
           : [],
+        earnings: uid ? readAllById<XpEntry>(() => supabase.rpc('my_xp_activity')) : [],
         points: uid
           ? supabase
               .rpc('ocean_points')
@@ -245,6 +248,12 @@ export function useProjectData(
     readVersion.current++;
     setReload((r) => r + 1);
   }, []);
+  useEffect(() => {
+    if (!ready || !uid) return;
+    const midnight = Date.parse(missionDay(new Date()) + 'T00:00:00+07:00') + 86400000;
+    const timer = setTimeout(refresh, Math.max(1, midnight - Date.now() + 100));
+    return () => clearTimeout(timer);
+  }, [ready, uid, reload, refresh]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {

@@ -1,72 +1,246 @@
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { tr, uiLocale } from '../../../i18n/messages';
+import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay } from '../activity';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { FlowSection, useLiveData } from '../live';
 
-// Figma 670:5000 · 18_UI_Daily_Mission
+const zone = 'Asia/Ho_Chi_Minh';
+const weekday = (date: Date) =>
+  date.toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: zone });
+
+// Figma 670:5000. Each row reflects the signed-in member's dated activity.
 export function Frame18UiDailyMissionScreen() {
+  const { c, data, loading } = useLiveData();
+  const today = missionDay(new Date());
+  const ready = !c.user || data.earnings !== null;
+  const xp = lifetimeXp(data.earnings);
+  const activity = memberActivity(data, c.user?.id);
+  const dates = new Set(activity.filter((a) => a.points > 0).map((a) => missionDay(new Date(a.date))));
+  const mine = (data.earnings ?? []).filter((e) => missionDay(new Date(e.earned_at)) === today);
+  const earned = (kind: string) => mine.some((e) => e.kind === kind);
+  const pending =
+    !!c.user &&
+    data.reports.some(
+      (r) =>
+        r.owner_id === c.user?.id &&
+        ['submitted', 'reviewing'].includes(r.status) &&
+        missionDay(new Date(r.created_at)) === today,
+    );
+  const weekStart = new Date(today + 'T12:00:00+07:00');
+  weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => new Date(weekStart.getTime() + i * 86400000));
+  const missions = [
+    {
+      id: '670:5053',
+      title: 'Report one waste spot',
+      detail: 'Earn 30 XP when a report is resolved.',
+      amount: 30,
+      image: require('../../../../assets/figma/mobile/0c1a6.svg'),
+      done: earned('report'),
+      pending: pending && !earned('report'),
+      action: earned('report') || pending ? 'My reports' : 'Report',
+      route: earned('report') || pending ? '230:1379' : '230:1093',
+    },
+    {
+      id: '670:5058',
+      title: 'Sorting quiz',
+      detail: 'One correct quiz earns 10 XP each day.',
+      amount: 10,
+      image: require('../../../../assets/figma/mobile/e9c6c.svg'),
+      done: earned('sorting'),
+      action: 'Open quiz',
+      route: '682:5716',
+    },
+    {
+      id: '670:5072',
+      title: 'Support 3 community posts',
+      detail: tr('Like or comment · {value} / 3', {
+        value: earned('support') ? 3 : Math.min(3, data.supportedToday),
+      }),
+      amount: 10,
+      image: require('../../../../assets/figma/mobile/56a35.svg'),
+      done: earned('support'),
+      action: 'Community',
+      route: '101:2769',
+    },
+    {
+      id: '670:5081',
+      title: 'Attend a community cleanup',
+      detail: 'Earn 50 XP when you check in at the event.',
+      amount: 50,
+      image: require('../../../../assets/figma/mobile/2e0f9.svg'),
+      done: earned('checkin'),
+      action: 'Events',
+      route: '258:426',
+    },
+  ];
+  const done = missions.filter((m) => m.done).length;
   return (
-    <Frame id="670:5000" width={393.0} height={855} background={"#ffffff"}>
-      <Surface node="670:5002" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="670:5009" box={[145, 77, 104, 27]} text={"Daily mission"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="670:5003" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
-      <Artwork node="670:5010" box={[20, 132, 353, 168]} source={require('../../../../assets/figma/mobile/d140f.svg')} />
-      <Copy node="670:5011" box={[36, 150.01, 67, 16]} text={"YOUR STREAK"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="670:5012" box={[36, 166.02, 71, 36]} text={"7 days"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":27,"lineHeight":32.4,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="670:5013" box={[36, 202.03, 176, 16]} text={"Keep it going — 2 of 4 missions done"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"left"}} />
-      <Artwork node="1692:669" box={[42, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/aebe0.svg')} />
-      <Artwork node="1692:670" box={[90.2, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/529a1.svg')} />
-      <Artwork node="1692:671" box={[138.4, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/5d8c9.svg')} />
-      <Artwork node="1692:672" box={[186.6, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/cf963.svg')} />
-      <Artwork node="1692:673" box={[234.8, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/10501.svg')} />
-      <Artwork node="1692:674" box={[283, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/3cc39.svg')} />
-      <Artwork node="1692:675" box={[328.2, 238.03, 22, 22]} source={require('../../../../assets/figma/mobile/d148f.svg')} />
-      <Copy node="670:5020" box={[47, 268.04, 9, 16]} text={"M"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5024" box={[96.2, 268.04, 6, 16]} text={"T"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5028" box={[142.9, 268.04, 11, 16]} text={"W"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5032" box={[192.6, 268.04, 6, 16]} text={"T"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5036" box={[241.3, 268.04, 6, 16]} text={"F"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5040" box={[289.5, 268.04, 6, 16]} text={"S"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5042" box={[337.7, 268.04, 6, 16]} text={"S"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="670:5043" box={[17, 320, 110, 23]} text={"Today's missions"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5044" box={[321, 324, 49, 16]} text={"2 / 4 done"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"right"}} />
-      <Artwork node="670:5045" box={[17.5, 352.5, 353, 84]} source={require('../../../../assets/figma/mobile/f0392.svg')} />
-      <Artwork node="1692:681" box={[31, 365, 40, 40]} source={require('../../../../assets/figma/mobile/0c1a6.svg')} />
-      <Copy node="670:5049" box={[81, 365, 123, 19]} text={"Report one waste spot"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5050" box={[81, 387, 149, 16]} text={"Take a photo and send a report"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:5051" box={[81, 408, 36, 16]} text={"+30 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a06b00","textAlign":"left"}} />
-      <Artwork node="670:5052" box={[293, 381, 64, 26]} source={require('../../../../assets/figma/mobile/e315d.svg')} />
-      <Copy node="670:5053" box={[311, 386, 28, 16]} text={"Claim"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="670:5054" box={[17.5, 445.5, 353, 84]} source={require('../../../../assets/figma/mobile/baa72.svg')} />
-      <Artwork node="1692:684" box={[36, 459, 40, 40]} source={require('../../../../assets/figma/mobile/e9c6c.svg')} />
-      <Copy node="670:5058" box={[86, 459, 114, 19]} text={"Read a sorting guide"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5059" box={[86, 481, 138, 16]} text={"Learn what goes in which bin"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:5060" box={[86, 501, 36, 16]} text={"+20 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#178b72","textAlign":"left"}} />
-      <Artwork node="1692:687" box={[317, 475, 26, 26]} source={require('../../../../assets/figma/mobile/0e87c.svg')} />
-      <Artwork node="670:5064" box={[17.5, 538.5, 353, 84]} source={require('../../../../assets/figma/mobile/f0392.svg')} />
-      <Artwork node="1692:692" box={[29, 552, 40, 40]} source={require('../../../../assets/figma/mobile/56a35.svg')} />
-      <Copy node="670:5068" box={[79, 552, 150, 19]} text={"Support 3 community posts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5069" box={[79, 574, 109, 16]} text={"Like or comment · 1 / 3"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:5070" box={[79, 594, 36, 16]} text={"+10 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a06b00","textAlign":"left"}} />
-      <Artwork node="670:5071" box={[291, 568.4, 64, 26]} source={require('../../../../assets/figma/mobile/565a3.svg')} />
-      <Copy node="670:5072" box={[316, 573.4, 14, 16]} text={"Go"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Artwork node="670:5073" box={[17.5, 631.5, 353, 84]} source={require('../../../../assets/figma/mobile/f0392.svg')} />
-      <Artwork node="1692:699" box={[25, 645, 40, 40]} source={require('../../../../assets/figma/mobile/2e0f9.svg')} />
-      <Copy node="670:5077" box={[75, 645, 113, 19]} text={"Join a cleanup event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5078" box={[75, 667, 125, 16]} text={"Sign up for a nearby event"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:5079" box={[75, 687, 36, 16]} text={"+50 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a06b00","textAlign":"left"}} />
-      <Artwork node="670:5080" box={[287, 661.4, 64, 26]} source={require('../../../../assets/figma/mobile/ad85a.svg')} />
-      <Copy node="670:5081" box={[312, 666.4, 14, 16]} text={"Go"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="670:5082" box={[20, 735, 118, 23]} text={"Weekly challenge"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5083" box={[306, 739.5, 67, 16]} text={"Ends in 3 days"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"right"}} />
-      <Artwork node="670:5084" box={[20, 768, 353, 87]} source={require('../../../../assets/figma/mobile/b70ba.svg')} />
-      <Artwork node="1692:705" box={[25, 780, 40, 40]} source={require('../../../../assets/figma/mobile/de46a.svg')} />
-      <Copy node="670:5088" box={[75, 780, 123, 20]} text={"Collect 5 kg of waste"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:5089" box={[75, 803, 90, 16]} text={"3.2 / 5 kg collected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="1692:703" box={[75, 829, 200, 7]} source={require('../../../../assets/figma/mobile/2bc6c.svg')} />
-      <Artwork node="670:5092" box={[291, 780, 62, 24]} source={require('../../../../assets/figma/mobile/22882.svg')} />
-      <Copy node="670:5093" box={[301, 784, 42, 16]} text={"+150 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a06b00","textAlign":"center"}} />
-      <Artwork node="1278:277" box={[287, 129, 82, 73]} source={require('../../../../assets/figma/mobile/705d7.svg')} />
-      <Artwork node="670:5014" box={[304, 153, 48, 48]} source={require('../../../../assets/figma/mobile/1cac4.svg')} />
-      <Artwork node="670:5015" box={[320, 166, 16, 21]} source={require('../../../../assets/figma/mobile/5625d.svg')} />
-      <Link node="670:5003" box={[23, 69, 43, 43]} to="back" label={"Back"} />
+    <Frame id="670:5000" width={393} height={852} background="#fff">
+      <Surface node="670:5002" box={[96, 69, 201, 43]} fill="#a5e0f2" radius={20} />
+      <Copy
+        node="670:5009"
+        box={[98, 77, 197, 27]}
+        text="Daily mission"
+        typeStyle={{
+          fontFamily: 'AfacadFlux_700Bold',
+          fontSize: 20,
+          color: '#294858',
+          textAlign: 'center',
+        }}
+      />
+      <Artwork
+        node="670:5003"
+        box={[23, 69, 43, 43]}
+        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
+      />
+      <Link node="670:5003" box={[23, 69, 43, 43]} to="back" label="Back" />
+      <FlowSection top={132}>
+        <View style={s.hero}>
+          <Image
+            source={require('../../../../assets/figma/mobile/d140f.svg')}
+            accessible={false}
+            contentFit="fill"
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={s.head}>
+            <View style={s.copy}>
+              <Text style={s.body}>{tr('YOUR STREAK')}</Text>
+              <Text style={s.total}>
+                {ready ? tr('{streak} days', { streak: dayStreak(activity) }) : '…'}
+              </Text>
+            </View>
+            <Image
+              source={require('../../../../assets/figma/mobile/1cac4.svg')}
+              accessible={false}
+              style={s.medallion}
+            />
+            <Image
+              source={require('../../../../assets/figma/mobile/5625d.svg')}
+              accessible={false}
+              style={s.fire}
+            />
+          </View>
+          <Text style={s.body}>
+            {ready
+              ? tr('{done} of 4 activities complete', { done })
+              : tr(loading ? 'Loading level…' : 'Level unavailable')}
+          </Text>
+          {ready && (
+            <Pressable
+              accessibilityRole="button"
+              testID="mission-level"
+              onPress={() => c.go('670:5193')}
+              style={s.levelLink}
+            >
+              <Text accessibilityLiveRegion="polite" style={s.credit}>
+                {tr(
+                  c.values.unlockedLevel
+                    ? 'Level {number} unlocked · {points} XP'
+                    : 'Level {number} · {points} XP',
+                  { number: levelFor(xp).number, points: xp.toLocaleString(uiLocale()) },
+                )}{' '}
+                ›
+              </Text>
+            </Pressable>
+          )}
+          <View style={s.days}>
+            {days.map((date) => {
+              const key = missionDay(date);
+              return (
+                <View key={key} style={s.day}>
+                  <View style={[s.dot, dates.has(key) && s.checked, key === today && s.today]}>
+                    <Text style={s.mark}>{dates.has(key) ? '✓' : ''}</Text>
+                  </View>
+                  <Text style={s.dayLabel}>{weekday(date)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+        <Text accessibilityRole="header" style={s.title}>
+          {tr("Today's missions")}
+        </Text>
+        <Text style={s.body}>{tr('Daily missions reset at midnight in Vietnam.')}</Text>
+        {missions.map((m) => (
+          <Pressable
+            key={m.id}
+            testID={m.id}
+            accessibilityRole="button"
+            onPress={() => {
+              if (m.route === '682:5716') c.setValue('quizAnswer', '');
+              c.go(m.route);
+            }}
+            style={({ pressed }) => [s.card, m.done && s.done, pressed && s.pressed]}
+          >
+            <Image source={m.image} accessible={false} contentFit="contain" style={s.icon} />
+            <View style={s.copy}>
+              <Text style={s.name}>{tr(m.title)}</Text>
+              <Text style={s.body}>{tr(m.detail)}</Text>
+              <Text style={s.credit}>
+                {!ready
+                  ? '…'
+                  : m.done
+                    ? tr('Earned · {points} XP', { points: m.amount })
+                    : m.pending
+                      ? tr('Awaiting review')
+                      : tr(m.action) + ' ›'}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+      </FlowSection>
     </Frame>
   );
 }
+const s = StyleSheet.create({
+  hero: { padding: 16, gap: 8, borderRadius: 16, overflow: 'hidden' },
+  head: { flexDirection: 'row', alignItems: 'center' },
+  levelLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: '#fff',
+  },
+  copy: { flex: 1, minWidth: 0, gap: 3 },
+  medallion: { width: 44, height: 44 },
+  fire: { width: 16, height: 21, position: 'absolute', right: 14 },
+  total: { fontSize: 28, fontFamily: 'AfacadFlux_700Bold', color: '#182e3b' },
+  days: { flexDirection: 'row', paddingTop: 5 },
+  day: { flex: 1, alignItems: 'center', gap: 3 },
+  dot: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#6b8690',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checked: { backgroundColor: '#13677b' },
+  today: { borderWidth: 2, borderColor: '#173b48' },
+  mark: { color: '#fff', fontSize: 14, fontWeight: '700' },
+  dayLabel: { fontSize: 13, color: '#193d4b' },
+  title: { marginTop: 6, fontSize: 21, fontFamily: 'AfacadFlux_700Bold', color: '#153647' },
+  card: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+    minHeight: 88,
+    padding: 13,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#c6dce2',
+    backgroundColor: '#f7fbfc',
+  },
+  done: { backgroundColor: '#e3f3ed', borderColor: '#a3cdbb' },
+  pressed: { backgroundColor: '#d6eaef' },
+  icon: { width: 40, height: 40 },
+  name: { fontSize: 18, lineHeight: 22, fontFamily: 'AfacadFlux_700Bold', color: '#193a49' },
+  body: { fontSize: 15, lineHeight: 20, fontFamily: 'AfacadFlux_500Medium', color: '#34505b' },
+  credit: { fontSize: 15, lineHeight: 19, fontFamily: 'AfacadFlux_700Bold', color: '#096278' },
+});

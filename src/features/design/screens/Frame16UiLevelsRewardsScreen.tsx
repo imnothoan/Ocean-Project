@@ -1,7 +1,7 @@
 import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { levelFor, levels } from '../activity';
+import { levelFor, levels, lifetimeXp } from '../activity';
 import { ProgressTrack } from '../BadgeCollection';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { LevelJourney } from '../LevelJourney';
@@ -11,9 +11,9 @@ import { FlowSection, useLiveData } from '../live';
 export function Frame16UiLevelsRewardsScreen() {
   const { c, data, loading } = useLiveData();
   const { width, fontScale } = useWindowDimensions();
-  const xp = data.points + data.claims.reduce((sum, claim) => sum + claim.cost, 0);
+  const xp = lifetimeXp(data.earnings);
   const level = levelFor(xp);
-  const ready = !c.user || data.badgeMetrics !== null;
+  const ready = !c.user || data.earnings !== null;
   const reward = () => c.go('670:4692');
   return (
     <Frame id="240:442" width={393} height={852} background="#ffffff">
@@ -80,8 +80,8 @@ export function Frame16UiLevelsRewardsScreen() {
                 <View style={s.progress}>
                   <ProgressTrack
                     fraction={level.fraction}
-                    track="rgba(255,255,255,0.25)"
-                    fill="#fec968"
+                    track="#d7eff1"
+                    fill="#16667b"
                   />
                 </View>
                 <Text style={s.xp}>
@@ -145,7 +145,6 @@ const s = StyleSheet.create({
     minHeight: 145,
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#43c4d6',
     borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
@@ -157,8 +156,8 @@ const s = StyleSheet.create({
   sun: { position: 'absolute', width: 65, height: 65, top: 0, right: 0 },
   summary: { flex: 1, minWidth: 0, gap: 3 },
   eyebrow: { fontFamily: bold, fontSize: 14, color: '#154d60' },
-  level: { fontFamily: bold, fontSize: 23, color: '#fff' },
-  name: { fontFamily: bold, fontSize: 16, color: '#fff' },
+  level: { fontFamily: bold, fontSize: 23, color: '#093342' },
+  name: { fontFamily: bold, fontSize: 16, color: '#163d4c' },
   xp: { fontFamily: regular, fontSize: 15, color: '#163d4c' },
   progress: { height: 7, marginVertical: 2 },
   row: {
@@ -196,7 +195,6 @@ const s = StyleSheet.create({
   },
   redeem: {
     textAlign: 'center',
-    backgroundColor: '#43c4d6',
     borderRadius: 16,
     paddingVertical: 6,
     fontFamily: bold,

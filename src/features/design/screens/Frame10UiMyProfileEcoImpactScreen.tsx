@@ -3,6 +3,7 @@ import { LanguageSettings } from '../LanguageSettings';
 import { MonthlyChart } from '../Learning';
 import { BadgeMedal } from '../BadgeCollection';
 import { badges, badgeProgress } from '../badges';
+import { latestMeasuredRecaps, weightText } from '../impactMeasurements';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from '../live';
@@ -10,8 +11,14 @@ import { Footer, Frame } from '../components';
 
 // Figma 666:3592 · 10_UI_My_Profile_Eco_Impact
 export function Frame10UiMyProfileEcoImpactScreen() {
-  const { c, data } = useLiveData();
+  const { c, data, loading } = useLiveData();
   const { labels, actions } = c.binding;
+  const attended = new Set(data.checkins.map((row) => row.event_id));
+  const weighed = latestMeasuredRecaps(data.recaps, data.events).filter((r) => attended.has(r.event_id));
+  const teamWeight = weighed.length
+    ? weightText(weighed.reduce((sum, r) => sum + Number(r.total_kg), 0)) + ' kg'
+    : tr('Not weighed');
+  const ready = !c.user || data.earnings !== null;
   const metrics = data.badgeMetrics ?? {};
   const highlights = badges.filter(
     (badge) => badge.title === 'First Cleanup' || badge.title === 'Wildlife Friend',
@@ -163,8 +170,8 @@ export function Frame10UiMyProfileEcoImpactScreen() {
           {(
             [
               [
-                'Waste collected',
-                labels['666:3980'],
+                'Waste at your cleanups',
+                loading && !weighed.length ? '…' : teamWeight,
                 require('../../../../assets/figma/mobile/9ec7f.svg'),
               ],
               [
@@ -175,14 +182,14 @@ export function Frame10UiMyProfileEcoImpactScreen() {
               ['Cleanups', labels['666:3992'], require('../../../../assets/figma/mobile/6c2c9.svg')],
             ] as const
           ).map(([name, value, icon]) => (
-            <View key={name} style={s.metric}>
+            <View key={name} style={s.metric} testID={'impact-' + name}>
               <Image
                 source={icon}
                 contentFit="contain"
                 accessible={false}
                 style={{ width: 21, height: 18 }}
               />
-              <Text style={s.rowTitle}>{value}</Text>
+              <Text style={s.metricValue}>{value}</Text>
               <Text style={s.caption}>{tr(name)}</Text>
             </View>
           ))}
@@ -220,11 +227,15 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             />
           </View>
           <View style={s.copy}>
-            <Text style={s.levelMeta}>{labels['721:371']}</Text>
-            <Text style={s.levelName}>{labels['721:372']}</Text>
-            <Text style={s.levelMeta}>{labels['721:373']}</Text>
-            <View style={{ height: 6, marginVertical: 4 }}>{c.binding.replacements['721:374']}</View>
-            <Text style={s.levelMeta}>{labels['721:376']}</Text>
+            {ready ? <>
+              <Text accessibilityLiveRegion="polite" style={s.levelMeta}>
+                {c.values.unlockedLevel ? tr('Level {number} unlocked', { number: c.values.unlockedLevel }) : labels['721:371']}
+              </Text>
+              <Text style={s.levelName}>{labels['721:372']}</Text>
+              <Text style={s.levelMeta}>{labels['721:373']}</Text>
+              <View style={{ height: 6, marginVertical: 4 }}>{c.binding.replacements['721:374']}</View>
+              <Text style={s.levelMeta}>{labels['721:376']}</Text>
+            </> : <Text style={s.levelMeta}>{tr(loading ? 'Loading level…' : 'Level unavailable')}</Text>}
           </View>
         </Pressable>
         <Pressable
@@ -366,11 +377,14 @@ const s = StyleSheet.create({
     flex: 1,
     minWidth: 78,
     minHeight: 82,
-    padding: 9,
+    padding: 11,
     gap: 3,
-    borderRadius: 10,
-    backgroundColor: '#edfbff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#b9d6df',
+    backgroundColor: '#e8f5f8',
   },
+  metricValue: { color: '#103d50', fontFamily: 'AfacadFlux_700Bold', fontSize: 19, lineHeight: 23 },
   level: {
     minHeight: 115,
     padding: 17,
@@ -379,11 +393,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 14,
-    backgroundColor: '#107991',
   },
   levelMedal: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
-  levelMeta: { fontFamily: 'AfacadFlux_500Medium', fontSize: 14, lineHeight: 17, color: '#fff' },
-  levelName: { fontFamily: 'AfacadFlux_700Bold', fontSize: 22, lineHeight: 26, color: '#fff' },
+  levelMeta: { fontFamily: 'AfacadFlux_500Medium', fontSize: 15, lineHeight: 19, color: '#164353' },
+  levelName: { fontFamily: 'AfacadFlux_700Bold', fontSize: 23, lineHeight: 28, color: '#092e3c' },
   chart: {
     marginVertical: 6,
     gap: 8,

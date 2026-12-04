@@ -1,7 +1,33 @@
 import { tr } from '../../i18n/messages';
 import type { ProjectData } from './useProjectData';
-import { localDateKey } from './eventDates';
-export const activityKinds = ['Event check-ins', 'Verified reports', 'Learning', 'Rewards'] as const;
+export type XpEntry = {
+  id: string;
+  kind: 'report' | 'checkin' | 'learning' | 'sorting' | 'support';
+  source: string;
+  earned_at: string;
+  xp: number;
+};
+const missionCalendar = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+export function missionDay(date: Date) {
+  const parts = missionCalendar.formatToParts(date);
+  return ['year', 'month', 'day'].map((part) => parts.find((p) => p.type === part)!.value).join('-');
+}
+export function lifetimeXp(entries: XpEntry[] | null) {
+  return entries?.reduce((sum, award) => sum + award.xp, 0) ?? 0;
+}
+
+export const activityKinds = [
+  'Event check-ins',
+  'Verified reports',
+  'Learning',
+  'Community support',
+  'Rewards',
+] as const;
 export type Activity = {
   title: string;
   date: string;
@@ -11,26 +37,31 @@ export type Activity = {
 export function memberActivity(data: ProjectData, userId?: string): Activity[] {
   if (!userId) return [];
   return [
-    ...data.checkins.map((c) => ({
-      kind: 'Event check-ins' as const,
-      title: data.events.find((e) => e.id === c.event_id)?.title || tr('Event check-in'),
-      date: c.created_at,
-      points: 50,
-    })),
-    ...data.reports
-      .filter((r) => r.owner_id === userId && r.status === 'resolved')
-      .map((r) => ({
-        kind: 'Verified reports' as const,
-        title: r.title,
-        date: r.report_status_history?.find((h) => h.status === 'resolved')?.created_at || r.created_at,
-        points: 30,
-      })),
-    ...data.learning.map((l) => ({
-      kind: 'Learning' as const,
-      title: tr(l.activity === 'green-guide' ? 'Green living guide' : 'Sorting quiz'),
-      date: l.completed_at,
-      points: 10,
-    })),
+    ...(data.earnings ?? []).map((entry): Activity => {
+      const base = { date: entry.earned_at, points: entry.xp };
+      switch (entry.kind) {
+        case 'report':
+          return {
+            ...base,
+            kind: 'Verified reports',
+            title: data.reports.find((r) => r.id === entry.source)?.title || tr('Verified report'),
+          };
+        case 'checkin':
+          return {
+            ...base,
+            kind: 'Event check-ins',
+            title: data.events.find((e) => e.id === entry.source)?.title || tr('Event check-in'),
+          };
+        case 'support':
+          return { ...base, kind: 'Community support', title: tr('Support 3 community posts') };
+        default:
+          return {
+            ...base,
+            kind: 'Learning',
+            title: tr(entry.kind === 'sorting' ? 'Sorting quiz' : 'Green living guide'),
+          };
+      }
+    }),
     ...data.claims.map((r) => ({
       kind: 'Rewards' as const,
       title: tr('Class reward'),
@@ -65,15 +96,13 @@ export function dayStreak(
   activities: ReadonlyArray<Pick<Activity, 'points' | 'date'>>,
   today = new Date(),
 ) {
-  const days = new Set(
-    activities.filter((x) => x.points > 0).map((x) => localDateKey(new Date(x.date))),
-  );
-  const day = new Date(today);
-  if (!days.has(localDateKey(day))) day.setDate(day.getDate() - 1);
+  const days = new Set(activities.filter((x) => x.points > 0).map((x) => missionDay(new Date(x.date))));
+  const day = new Date(missionDay(today) + 'T12:00:00+07:00');
+  if (!days.has(missionDay(day))) day.setUTCDate(day.getUTCDate() - 1);
   let count = 0;
-  while (days.has(localDateKey(day))) {
+  while (days.has(missionDay(day))) {
     count++;
-    day.setDate(day.getDate() - 1);
+    day.setUTCDate(day.getUTCDate() - 1);
   }
   return count;
 }

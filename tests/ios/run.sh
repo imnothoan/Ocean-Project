@@ -162,6 +162,7 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     native_flow pledge --test-output-dir "$artifacts" "$repo/tests/ios/pledge.yaml" || status=1
     if [[ -n "${QA_EVENT_CODE:-}" ]]; then
       native_flow attendance -e QA_EVENT_CODE="$QA_EVENT_CODE" --test-output-dir "$artifacts" "$repo/tests/ios/attendance.yaml" || status=1
+      native_flow missions --test-output-dir "$artifacts" "$repo/tests/ios/mission-xp.yaml" || status=1
     fi
     if native_flow report --test-output-dir "$artifacts" "$repo/tests/ios/report.yaml"; then
       python3 "$repo/tests/ios/backend/evidence.py" || status=1

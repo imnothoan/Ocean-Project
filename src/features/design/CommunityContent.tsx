@@ -207,6 +207,7 @@ function PostCard({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={item.liked ? tr('Unlike post') : tr('Like post')}
+          testID={detail ? (item.liked ? 'unlike-post' : 'like-post') : undefined}
           accessibilityState={{ selected: item.liked }}
           onPress={toggleLike}
           style={[s.iconButton, item.liked && s.liked]}

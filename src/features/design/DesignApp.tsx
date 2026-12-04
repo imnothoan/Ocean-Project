@@ -34,6 +34,7 @@ import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { useProjectData } from './useProjectData';
+import { levelFor, lifetimeXp } from './activity';
 import { action, type Controller, type Values } from './workflow';
 import { impactBindings } from './Impact';
 import { learning } from './Learning';
@@ -147,6 +148,18 @@ function Navigation() {
     !intro.includes(id) &&
       !['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id),
   );
+  const lastLevel = useRef<{ uid: string; number: number } | null>(null);
+  useEffect(() => {
+    if (!uid || !data.earnings) {
+      lastLevel.current = null;
+      return;
+    }
+    const number = levelFor(lifetimeXp(data.earnings)).number;
+    if (lastLevel.current?.uid === uid && number > lastLevel.current.number) {
+      setValue('unlockedLevel', String(number));
+    }
+    lastLevel.current = { uid, number };
+  }, [uid, data.earnings]);
   useEffect(() => {
     if (
       [
@@ -292,6 +305,7 @@ function Navigation() {
       setNotice('Trang quản trị dành cho tài khoản được cấp quyền.');
       return;
     }
+    if (to === '682:5716') setValue('quizFromMission', id === '670:5000' ? 'yes' : '');
     const v = drafts.current;
     if (to === '1253:517' && !data.reports.some((r) => r.id === v.reportId && r.status === 'resolved')) {
       setNotice('Báo cáo đang chờ người phụ trách xác nhận xử lý.');

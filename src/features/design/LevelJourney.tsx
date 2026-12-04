@@ -68,7 +68,7 @@ export function LevelJourney({ level }: { level: number }) {
               style={{
                 fontFamily: 'AfacadFlux_700Bold',
                 fontSize: 14,
-                color: current ? '#0186a8' : '#7b92a1',
+                color: current ? '#076a80' : '#506879',
               }}
             >
               {current ? tr('Now') : done ? tr('Done') : tr('Next')}

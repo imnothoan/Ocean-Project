@@ -1,0 +1,117 @@
+appId: host.exp.Exponent
+---
+# The member has one resolved report (30 XP) and has just checked in (50 XP).
+- openLink: "exp://127.0.0.1:8081/--/frame/670-5000"
+- extendedWaitUntil:
+    visible: ".*80 XP.*"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "670:5058"
+    direction: DOWN
+- tapOn:
+    id: "670:5058"
+- tapOn: "Recycling bin"
+- scrollUntilVisible:
+    element: "Finish quiz"
+    direction: DOWN
+- tapOn: "Finish quiz"
+- extendedWaitUntil:
+    visible: ".*90 XP.*"
+    timeout: 30000
+- takeScreenshot: flow-670-5000
+- openLink: "exp://127.0.0.1:8081/--/frame/682-5569"
+- scrollUntilVisible:
+    element:
+      id: "682:5623"
+    direction: DOWN
+- tapOn:
+    id: "682:5623"
+- assertVisible:
+    id: "frame-682:5379"
+- openLink: "exp://127.0.0.1:8081/--/frame/670-5193"
+- extendedWaitUntil:
+    visible: "100 XP earned"
+    timeout: 30000
+- assertVisible: "Level 2"
+- assertVisible: "Sprout"
+- takeScreenshot: flow-670-5193-earned
+- openLink: "exp://127.0.0.1:8081/--/frame/238-299"
+- extendedWaitUntil:
+    visible: "Join public rankings"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Public display name"
+    commands:
+      - tapOn: "Public display name"
+      - inputText: "Coast observer"
+      - hideKeyboard
+- tapOn: "Join public rankings"
+- extendedWaitUntil:
+    visible: "Rank .*100 XP"
+    timeout: 30000
+- tapOn: "All time"
+- assertVisible: "Rank .*100 XP"
+- takeScreenshot: flow-238-299
+- tapOn: "Leave public rankings"
+- extendedWaitUntil:
+    visible: "Join public rankings"
+    timeout: 30000
+- openLink: "exp://127.0.0.1:8081/--/frame/101-2769"
+- scrollUntilVisible:
+    element: ".*What counts as marine debris.*"
+    direction: DOWN
+- tapOn: ".*What counts as marine debris.*"
+- scrollUntilVisible:
+    element:
+      id: "like-post"
+    direction: DOWN
+- tapOn:
+    id: "like-post"
+- extendedWaitUntil:
+    visible:
+      id: "unlike-post"
+    timeout: 30000
+- takeScreenshot: field-note-liked
+- tapOn:
+    id: "unlike-post"
+- extendedWaitUntil:
+    visible:
+      id: "like-post"
+    timeout: 30000
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- extendedWaitUntil:
+    visible:
+      id: "impact-Wildlife reports"
+    timeout: 30000
+- takeScreenshot: profile-impact
+- swipe:
+    start: 50%,73%
+    end: 50%,47%
+    duration: 550
+- takeScreenshot: floating-profile
+- scrollUntilVisible:
+    element:
+      id: "profile-volunteer"
+    direction: DOWN
+- tapOn:
+    id: "profile-volunteer"
+- assertVisible:
+    id: "frame-1358:343"
+- openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- takeScreenshot: flow-258-426
+- tapOn:
+    id: "event-shortcut-258:614"
+- assertVisible:
+    id: "frame-258:614"
+- openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- tapOn:
+    id: "event-shortcut-258:906"
+- assertVisible:
+    id: "frame-258:906"
+- openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- tapOn:
+    id: "event-shortcut-564:290"
+- assertVisible:
+    id: "frame-564:290"
