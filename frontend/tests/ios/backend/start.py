@@ -24,7 +24,7 @@ subprocess.run(['pg_ctl', '-D', pg, '-l', work / 'postgres.log', '-w', '-o',
                 f"-h 127.0.0.1 -p {pg_port} -c unix_socket_directories=''", 'start'], check=True)
 connection = ['-h', '127.0.0.1', '-p', str(pg_port), '-U', 'postgres']
 subprocess.run(['createdb', *connection, 'ocean_phone'], check=True)
-env = {**os.environ, 'NODE_ENV': 'test', 'PORT': str(api_port), 'UPLOAD_DIR': str(work / 'uploads'),
+env = {**os.environ, 'NODE_ENV': 'test', 'OCEAN_BACKEND': 'postgres', 'PORT': str(api_port), 'UPLOAD_DIR': str(work / 'uploads'),
        'DATABASE_URL': f'postgres://postgres@127.0.0.1:{pg_port}/ocean_phone',
        'JWT_SECRET': secrets.token_urlsafe(48)}
 env.pop('TEST_DATABASE_URL', None)
@@ -53,5 +53,5 @@ member_id = UUID(member['id'])
 subprocess.run(['psql', *connection, '-d', 'ocean_phone', '-v', 'ON_ERROR_STOP=1', '-c',
                 """UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'::jsonb """
                 f"WHERE id = '{member_id}'"], check=True)
-job_env(EXPO_PUBLIC_API_URL=os.environ['EXPO_PUBLIC_API_URL'], QA_EMAIL=address, QA_PASSWORD=password)
+job_env(EXPO_PUBLIC_AUTH_SCOPE='ocean-api-session', EXPO_PUBLIC_API_URL=os.environ['EXPO_PUBLIC_API_URL'], QA_EMAIL=address, QA_PASSWORD=password)
 print('The isolated phone API and PostgreSQL database are ready.')

@@ -1,4 +1,4 @@
-"""Exercise a password account and a pledge through the Expo UI on a disposable Supabase project."""
+"""Exercise a password account and a pledge through the Expo UI on a disposable phone project."""
 import argparse
 import re
 import secrets
@@ -62,7 +62,7 @@ def check(browser, url, width):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('url', help='Expo UI connected to a disposable Supabase instance')
+    parser.add_argument('url', help='Expo UI connected to a disposable phone API')
     parser.add_argument('--chromium')
     args = parser.parse_args()
     with sync_playwright() as p:

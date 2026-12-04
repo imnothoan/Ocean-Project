@@ -2,35 +2,24 @@
 
 Server Node.js Express + PostgreSQL cho app trong `../frontend`. Kế hoạch và tiến trình: [docs/backend](../docs/backend/PLAN.md).
 
-## Chạy lần đầu
+## Chạy cho điện thoại
 
-Cần Node.js 24 và Docker Desktop đang bật.
+Từ thư mục gốc dùng `npm run phone`. Muốn chạy riêng API, vào `backend`, chạy `npm ci` rồi `npm start`. Mặc định Express dùng URL và publishable key của dự án BlueCitizen. Auth, phân quyền theo người dùng và ảnh do Supabase quản lý. API dùng được với database đang có bằng khóa công khai của ứng dụng. Mở `http://localhost:4000/api/health` để kiểm tra dự án thực sự đang trả dữ liệu.
 
-```bash
-cd backend
-npm install
-cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
-npm run db:up             # PostgreSQL 16 ở cổng 5433
-npm run db:migrate        # tạo bảng + dữ liệu mẫu
-npm run dev               # API ở http://localhost:4000
-```
+## PostgreSQL độc lập cho phát triển
 
-Kiểm tra: mở http://localhost:4000/api/health. Danh sách route: [docs/backend/API.md](../docs/backend/API.md).
+Trong `backend/.env`, chọn `OCEAN_BACKEND=postgres` cho database riêng. Bật Docker Desktop, chạy `npm run db:up` rồi `npm run db:migrate`. Tạo tài khoản người dùng qua app. Chỉ chạy `npm run db:migrate -- --demo` nếu chủ động muốn nạp bộ dữ liệu minh họa vào database dành cho thử nghiệm.
 
-Tài khoản mẫu (mật khẩu `Ocean@123`): `admin@ocean.local` (admin), `demo@ocean.local`, `linh@ocean.local`, `minh@ocean.local`.
-
-Quên mật khẩu không gửi email: mã 6 số in ra terminal đang chạy `npm run dev`. File ảnh tải lên nằm ở `uploads/`.
-
-## Lệnh
-
-| Lệnh | Việc |
+| Lệnh trong backend | Tác dụng |
 |---|---|
-| `npm run dev` | Chạy API, tự khởi động lại khi sửa code |
-| `npm run db:up` / `db:down` | Bật / tắt PostgreSQL trong Docker |
-| `npm run db:migrate` | Chạy migration và seed còn thiếu |
-| `npm run db:reset` | Xóa sạch database rồi tạo lại với dữ liệu mẫu |
-| `npm test` | Test API với database `ocean_test` |
+| `npm run dev` | Mở API và theo dõi thay đổi mã nguồn |
+| `npm run db:up` / `npm run db:down` | Bật / tắt PostgreSQL độc lập trong Docker |
+| `npm run db:migrate` | Áp dụng migration còn thiếu trên database độc lập |
+| `npm run db:reset` | Xóa dữ liệu của database độc lập đang chọn rồi tạo lại |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm test` | Chạy test với `TEST_DATABASE_URL` riêng biệt |
+
+Khi mới tạo Docker volume, tạo database cho bộ kiểm thử bằng `docker compose exec db createdb -U ocean ocean_test`. Đặt `TEST_DATABASE_URL` trong `backend/.env` theo file ví dụ. Bộ kiểm thử dựng lại database này trước mỗi lượt chạy.
 
 ## Cấu trúc
 
@@ -51,6 +40,6 @@ supabase/             schema Supabase cũ, giữ để tham khảo
 
 Mỗi request chạy trong một transaction đặt `role` (`anon`/`authenticated`) và `request.jwt.claims` theo token. Các policy RLS và hàm SQL (`auth.uid()`) có sẵn từ thiết kế cũ vì vậy vẫn áp dụng nguyên vẹn; route chỉ kiểm tra đầu vào bằng zod.
 
-## Lưu ý
+## Kiểm thử tích hợp
 
-Bộ test Python trong `frontend/tests/ios` viết cho stack Supabase cũ và chưa chuyển sang API này.
+iPhone 11 dùng Express và một bộ Supabase Auth, PostgreSQL, PostgREST và Storage tách riêng trong CI. Android dùng các luồng công khai chỉ đọc trên dự án của lớp. Các bài TypeScript cho PostgreSQL độc lập dùng database test riêng.

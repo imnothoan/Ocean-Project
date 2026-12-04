@@ -1,5 +1,7 @@
 # Tiến trình backend
 
+Bản hợp nhất ngày 04/12/2026 dùng Express nói chuyện với Supabase của lớp khi mở app bằng `npm run phone`. Các bước chuyển sang PostgreSQL độc lập dưới đây ghi lại quá trình phát triển nhánh PR. [Cấu hình đang dùng](../../backend/README.md)
+
 Mỗi chặng ghi: ngày, việc đã làm, cách kiểm tra, commit. Để hoàn tác một chặng: `git revert <commit>`.
 
 | Chặng | Trạng thái | Commit | Ghi chú |

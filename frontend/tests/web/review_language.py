@@ -6,40 +6,20 @@ import re
 import secrets
 from urllib.parse import urlsplit
 
+from fixtures import call, signup
 from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, url, width):
-    gateway = "http://127.0.0.1:55321"
-    key = os.environ["EXPO_PUBLIC_SUPABASE_ANON_KEY"]
     member = browser.new_context(viewport={"width": width, "height": 896}, locale="vi-VN")
     reviewer = browser.new_context(viewport={"width": width, "height": 896}, locale="vi-VN")
     tag = secrets.token_hex(5)
     credentials = {"email": f"coast-{tag}@example.com", "password": secrets.token_urlsafe(22)}
-    signup = member.request.post(gateway + "/auth/v1/signup", headers={"apikey": key}, data=credentials)
-    assert signup.ok
-    session = signup.json()
-    auth = {
-        "apikey": key,
-        "Authorization": "Bearer " + session["access_token"],
-        "Prefer": "return=representation",
-    }
+    session = signup(credentials)
     titles = ["Bờ biển · A " + tag, "Bờ biển · B " + tag]
-    reports = member.request.post(
-        gateway + "/rest/v1/reports",
-        headers=auth,
-        data=[
-            {
-                "owner_id": session["user"]["id"],
-                "category": "pollution",
-                "location": "Sơn Trà",
-                "title": title,
-            }
-            for title in titles
-        ],
-    )
-    assert reports.ok
-    ids = {row["title"]: row["id"] for row in reports.json()}
+    ids = {title: call("POST", "/api/reports", session["access_token"], {
+        "category": "pollution", "location": "Sơn Trà", "title": title,
+    })["id"] for title in titles}
 
     def login(ctx, who):
         page = ctx.new_page()
@@ -70,7 +50,8 @@ def check(browser, url, width):
                 sheet.get_by_role("radio", name="Ảnh không rõ").click()
             sheet_heading = sheet.get_by_role("heading").inner_text()
             submit = sheet.get_by_test_id("689:475" if rejecting else "689:379")
-            rpc = "**/rest/v1/rpc/review_report"
+            review_path = "/api/reports/" + ids[title] + "/review"
+            rpc = "**" + review_path
             if rejecting:
                 # A network interruption must leave the selected reason available for retry.
                 def disconnect(route):
@@ -103,13 +84,13 @@ def check(browser, url, width):
                 else:
                     route.continue_()
 
-            listing = "**/rest/v1/reports?*"
+            listing = "**/api/reports"
             admin.route(listing, hold_report_list)
             with admin.expect_request(
-                lambda r: r.method == "GET" and urlsplit(r.url).path == "/rest/v1/reports"
+                lambda r: r.method == "GET" and urlsplit(r.url).path == "/api/reports"
             ):
                 with admin.expect_response(
-                    lambda r: urlsplit(r.url).path == "/rest/v1/rpc/review_report"
+                    lambda r: urlsplit(r.url).path == review_path
                 ) as ack:
                     held[0].continue_()
             admin.unroute(rpc, wait_for_server)
@@ -122,7 +103,7 @@ def check(browser, url, width):
             )
             assert sheet_heading == heading, (previous, sheet_heading, heading)
             assert (
-                actual["target"] == ids[title]
+                urlsplit(response.url).path == review_path
                 and actual["expected_status"] == previous
                 and actual["next_status"] == next_status
             )

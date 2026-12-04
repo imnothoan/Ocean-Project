@@ -1,11 +1,11 @@
-"""Exercise the phone feedback against the disposable PostgREST and Auth services."""
+"""Exercise the phone feedback against the disposable Express and PostgreSQL services."""
 import argparse
-import os
 import re
 import secrets
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from fixtures import call, login, resolved_report, signup
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -13,17 +13,6 @@ def verify(browser, url, capture):
     ctx = browser.new_context(viewport={'width': 414, 'height': 896}, has_touch=True, reduced_motion='reduce')
     page = ctx.new_page()
     page.set_default_timeout(20000)
-    api = os.environ['EXPO_PUBLIC_SUPABASE_URL']
-    assert urlsplit(api).hostname in ('127.0.0.1', 'localhost')
-    key = os.environ['EXPO_PUBLIC_SUPABASE_ANON_KEY']
-
-    def call(method, path, token=key, body=None):
-        response = ctx.request.fetch(api + path, method=method, data=body, headers={
-            'apikey': key, 'Authorization': 'Bearer ' + token, 'Prefer': 'return=representation',
-        })
-        assert response.ok, (path.split('?')[0], response.status)
-        return response.json() if response.body() else None
-
     def goto(frame):
         page.goto(url + '/?frame=' + frame.replace(':', '-'), wait_until='domcontentloaded')
         expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
@@ -34,18 +23,11 @@ def verify(browser, url, capture):
 
     email = 'mobile-' + secrets.token_hex(6) + '@example.com'
     password = secrets.token_urlsafe(20)
-    member = call('POST', '/auth/v1/signup', body={'email': email, 'password': password})
+    member = signup({'email': email, 'password': password})
     token = member['access_token']
-    reviewer = call('POST', '/auth/v1/token?grant_type=password', body={
-        'email': os.environ['QA_EMAIL'], 'password': os.environ['QA_PASSWORD'],
-    })['access_token']
-    # Prepare the 90-XP boundary with three real reviewed reports in this test database.
+    reviewer = login()['access_token']
     for i in range(3):
-        row, = call('POST', '/rest/v1/reports', token, {
-            'owner_id': member['user']['id'], 'category': 'pollution', 'status': 'submitted',
-            'title': 'Phone review ' + str(i + 1), 'location': 'Class field station',
-        })
-        call('POST', '/rest/v1/rpc/moderate_report', reviewer, {'target': row['id'], 'next_status': 'resolved'})
+        resolved_report(token, reviewer, 'Phone review ' + str(i + 1), 'Class field station')
 
     page.goto(url + '/?frame=666-4366', wait_until='domcontentloaded')
     page.get_by_test_id('auth-email').fill(email)
@@ -86,28 +68,30 @@ def verify(browser, url, capture):
     btn('Leave public rankings').click()
     expect(btn('Join public rankings')).to_be_visible()
 
-    notes = call('GET', '/rest/v1/community_field_notes?select=id,title&order=id&limit=3')
+    notes = [item for item in call('GET', '/api/community/feed') if item.get('article')][:3]
     assert len(notes) == 3
     for i, note in enumerate(notes):
+        post = note['post']
+        like_path = '/api/community/notes/' + post['id'] + '/like'
         goto('101:2769')
-        page.get_by_text(note['title'], exact=True).first.click()
+        page.get_by_text(post['topic'], exact=True).first.click()
         like = page.get_by_test_id('like-post')
         expect(like).to_be_visible()
         if i == 0:
             # Acknowledged writes must update the heart before the feed's next GET finishes.
             count = int(like.inner_text().split()[0])
             held = []
-            reads = '**/rest/v1/community_field_notes?*'
+            reads = '**/api/community/feed'
             def hold_read(route):
                 held.append(route)
             page.route(reads, hold_read)
             try:
-                with page.expect_response(lambda r: '/rest/v1/field_note_likes' in r.url and r.request.method == 'POST') as added:
+                with page.expect_response(lambda r: urlsplit(r.url).path == like_path and r.request.method == 'PUT') as added:
                     like.click()
-                assert added.value.ok and added.value.request.post_data_json == {'post_id': note['id']}
+                assert added.value.ok
                 undo = page.get_by_test_id('unlike-post')
                 expect(undo).to_have_text('1 like' if count == 0 else f'{count + 1} likes')
-                with page.expect_response(lambda r: '/rest/v1/field_note_likes' in r.url and r.request.method == 'DELETE') as removed:
+                with page.expect_response(lambda r: urlsplit(r.url).path == like_path and r.request.method == 'DELETE') as removed:
                     undo.click()
                 assert removed.value.ok
                 expect(like).to_have_text('1 like' if count == 1 else f'{count} likes')
@@ -120,15 +104,16 @@ def verify(browser, url, capture):
         expect(page.get_by_test_id('unlike-post')).to_be_visible()
         if i == 0:
             goto('101:2769')
-            page.get_by_text(note['title'], exact=True).first.click()
+            page.get_by_text(post['topic'], exact=True).first.click()
             expect(page.get_by_test_id('unlike-post')).to_be_visible()
             page.get_by_test_id('unlike-post').click()
             expect(page.get_by_test_id('like-post')).to_be_visible()
             page.get_by_test_id('like-post').click()
             expect(page.get_by_test_id('unlike-post')).to_be_visible()
             snap('field-note-liked')
-        assert call('GET', '/rest/v1/field_note_likes?select=post_id&post_id=eq.' + note['id'] +
-                    '&user_id=eq.' + member['user']['id'], reviewer) == [{'post_id': note['id']}]
+        saved = next(item for item in call('GET', '/api/community/feed', token) if item['post']['id'] == post['id'])
+        public = next(item for item in call('GET', '/api/community/feed', reviewer) if item['post']['id'] == post['id'])
+        assert saved['liked'] and public['likes'] == note['likes'] + 1
     goto('670:5000')
     expect(page.get_by_test_id('mission-level')).to_contain_text('110 XP')
     expect(page.get_by_test_id('670:5072')).to_contain_text('Earned · 10 XP')

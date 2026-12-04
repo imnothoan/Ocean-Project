@@ -13,6 +13,6 @@ These are the shared tokens extracted from the accessible Mood Board and the rec
 | Divider | `#DDEBEF` |
 | Coral accent | `#FF7A68` |
 
-Implementation: [`src/theme/tokens.ts`](../../src/theme/tokens.ts).
+Implementation: [`src/theme/tokens.ts`](../../frontend/src/theme/tokens.ts).
 
 Typography currently uses the platform sans-serif fallback for Expo Go reliability. The exact Figma font family must be confirmed through Figma Dev Mode before loading a custom font.

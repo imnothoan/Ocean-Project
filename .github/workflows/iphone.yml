@@ -45,8 +45,9 @@ jobs:
           command -v ffmpeg >/dev/null || brew install ffmpeg
           if ! test -x "$(brew --prefix postgresql@17)/bin/postgres"; then brew install postgresql@17; fi
           echo "$(brew --prefix postgresql@17)/bin" >> "$GITHUB_PATH"
-      - name: Start PostgreSQL and the Express API
-        run: python3 tests/ios/backend/start.py "$RUNNER_TEMP/ocean-data"
+          tests/ios/backend/install.sh "$RUNNER_TEMP/ocean-services"
+      - name: Start Express and isolated Supabase services
+        run: python3 tests/ios/backend/hosted.py "$RUNNER_TEMP/ocean-data" "$RUNNER_TEMP/ocean-services"
       - name: Prepare the simulator meeting and reviewed report
         run: python3 tests/ios/backend/scenarios.py
       - run: tests/ios/run.sh

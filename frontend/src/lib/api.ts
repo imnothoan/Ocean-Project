@@ -25,7 +25,7 @@ export type Session = {
 };
 export type AuthChangeEvent = 'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED';
 
-const API_PORT = 4000;
+const API_PORT = process.env.EXPO_PUBLIC_API_PORT || '4000';
 
 /**
  * EXPO_PUBLIC_API_URL wins. Otherwise a phone in Expo Go talks to the computer
@@ -38,8 +38,12 @@ function resolveApiUrl() {
   if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.hostname) {
     return `${window.location.protocol}//${window.location.hostname}:${API_PORT}`;
   }
-  const host = Constants.expoConfig?.hostUri?.split(':')[0];
-  if (host) return `http://${host}:${API_PORT}`;
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    try {
+      return `http://${new URL('http://' + hostUri).hostname}:${API_PORT}`;
+    } catch { /* Standalone clients use the platform fallback. */ }
+  }
   return Platform.OS === 'android' ? `http://10.0.2.2:${API_PORT}` : `http://localhost:${API_PORT}`;
 }
 
@@ -52,7 +56,8 @@ function apiError(message: string, status?: number, code?: string): ApiError {
 // ---------------------------------------------------------------------------
 // Session
 
-const STORAGE_KEY = 'ocean-api-session';
+// Retain the existing hosted Supabase session across the API migration.
+const STORAGE_KEY = process.env.EXPO_PUBLIC_AUTH_SCOPE || 'sb-eennwumflulpfhcfzupe-auth-token';
 let current: Session | null = null;
 let loaded: Promise<Session | null> | null = null;
 let refreshing: Promise<Session | null> | null = null;
@@ -108,6 +113,10 @@ async function refreshSession(notify = true): Promise<Session | null> {
     if (res.error) {
       // A network failure keeps the session for the next attempt; a rejected token ends it.
       if (res.error.status === 401) await store(null, 'SIGNED_OUT');
+      else if (autoRefresh) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => void refreshSession(), 30_000);
+      }
       return current;
     }
     current = res.data.session;
@@ -229,16 +238,16 @@ export const auth = {
   },
   async signOut() {
     await load();
-    const token = current?.refresh_token;
+    const previous = current;
     await store(null, 'SIGNED_OUT');
-    if (token) await send('POST', '/api/auth/logout', { refresh_token: token }, null);
+    if (previous) await send('POST', '/api/auth/logout', { refresh_token: previous.refresh_token }, previous.access_token);
     return { error: null };
   },
-  async resend(_input: { type: 'signup'; email: string }) {
-    const res = await send('POST', '/api/auth/resend', {}, null);
+  async resend(input: { type: 'signup'; email: string }) {
+    const res = await send('POST', '/api/auth/resend', input, null);
     return { data: null, error: res.error };
   },
-  /** Asks the server for a six digit code; in development it is printed in the server console. */
+  /** Request a recovery email from the configured authentication provider. */
   async resetPasswordForEmail(email: string) {
     const res = await send('POST', '/api/auth/recover', { email }, null);
     return { data: null, error: res.error };

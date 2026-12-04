@@ -25,30 +25,24 @@ git clone https://github.com/imnothoan/Ocean-Project.git
 cd Ocean-Project
 ```
 
-Trong thư mục dự án, bật server trước (xem mục **Chạy cả server và app** bên dưới), rồi chạy
+Trong thư mục gốc của repo, chạy
 
 ```bash
-cd frontend
-npm ci
 npm run phone
 ```
 
-Cài Expo Go tương thích SDK 58 trên điện thoại. Điện thoại và máy tính cần cùng mạng Wi-Fi. Quét QR mới từ terminal. Trong lúc em mở camera, lệnh trên chuẩn bị sẵn gói iOS. Dòng `iOS bundle ready` cho biết máy tính đã chuẩn bị xong gói để gửi sang điện thoại. Nếu Expo Go còn báo SDK 54, dừng Metro cũ và kiểm tra đang mở đúng thư mục đã cập nhật từ `main`.
+Laptop chạy Express và Expo. API đọc dữ liệu từ dự án Supabase `eennwumflulpfhcfzupe` qua HTTPS bằng quyền của người đang đăng nhập. Tài khoản, bài viết, XP và ảnh tiếp tục lưu trong dự án này. Lần đầu lệnh cài dependencies. Những lần sau lệnh dùng lại dependencies và bộ nhớ đệm Metro.
 
-```bash
-npx expo config --type public
-```
+Kết nối iPhone và laptop cùng Wi-Fi có internet, mở Expo Go SDK 58 rồi quét QR từ terminal. Dòng `API ready` cho biết API đã đọc được database. Dòng `iOS bundle ready` cho biết laptop đã chuẩn bị gói ứng dụng. Giữ terminal mở trong lúc trình bài.
 
-Giá trị `sdkVersion` của bản này là `58.0.0`. Chỉ cần chạy lại `npm ci` khi dependencies thay đổi. Những lần mở sau, chạy `npm run phone`. Lệnh này giữ bộ nhớ đệm và gửi gói JavaScript rút gọn khi trình diễn trên điện thoại. Khi sửa code và cần Fast Refresh, dùng `npm start`.
-
-Nếu quét QR rồi phải chờ lâu, xem terminal trên máy tính. Khi dòng `iOS Bundled` còn chạy, Metro đang chuẩn bị ứng dụng. Nếu quét xong mà terminal vẫn không hiện yêu cầu iOS, kiểm tra hai máy cùng Wi-Fi và bật quyền **Mạng cục bộ** cho Expo Go trong Cài đặt của iPhone.
+Nếu iPhone chưa tải được, bật quyền **Mạng cục bộ** của Expo Go. Trên mạng riêng của laptop, cho phép Node.js nhận kết nối ở cổng 8081 (Expo) và 4000 (API). Nếu QR mở được mà phần dữ liệu báo lỗi, trên Safari của iPhone mở `http://<IP Wi-Fi của laptop>:4000/api/health`. Trường `origin` hiển thị địa chỉ Supabase của lớp. Có thể đổi cổng API trong `backend/.env` và chạy lại lệnh trên.
 
 Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. Nếu điện thoại bật **Giảm chuyển động**, ứng dụng bỏ qua hoạt ảnh mở đầu.
 
 ## Cấu trúc thư mục
 
 - `frontend/`: ứng dụng Expo (mã nguồn, assets, test giao diện).
-- `backend/`: server Node.js Express + PostgreSQL. `backend/supabase/` giữ schema Supabase cũ để tham khảo.
+- `backend/`: API Express nối tới Supabase. Thư mục `supabase/` ở gốc chứa lịch sử migration của dự án thật.
 - `docs/`, `visual-evidence/`, `.github/`: tài liệu, ảnh đối chiếu và CI.
 
 ## Mã nguồn hiện tại
@@ -61,24 +55,9 @@ Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. 
 
 ## Chạy cả server và app
 
-App lấy dữ liệu từ server Express trong `backend/` (PostgreSQL chạy bằng Docker). Cần Docker Desktop đang bật.
+Lệnh ở thư mục gốc tự mở cả hai tiến trình. Để phát triển bằng hai terminal, chạy `npm ci && npm start` trong `backend/`, sau đó chạy `npm ci && npm run phone` trong `frontend/`. Lúc sửa giao diện và cần Fast Refresh, chạy `npm start` trong `frontend/`.
 
-```bash
-cd backend
-npm install
-cp .env.example .env      # PowerShell: Copy-Item .env.example .env
-npm run db:up             # PostgreSQL 16, cổng 5433
-npm run db:migrate        # tạo bảng + dữ liệu mẫu
-npm run dev               # API ở http://localhost:4000
-```
-
-Mở terminal thứ hai cho app: `cd frontend`, `npm ci`, rồi `npm run phone` (điện thoại) hoặc `npx expo start --web` (trình duyệt).
-
-App tự tìm server: trên web dùng cùng máy với trang, trên Expo Go dùng địa chỉ LAN của máy chạy Metro, cổng 4000. Muốn chỉ định khác, đặt `EXPO_PUBLIC_API_URL` trong `frontend/.env.local`. Trên điện thoại thật, nếu app báo không kết nối được máy chủ, cho phép Node.js qua Windows Firewall (mạng Private) hoặc mở cổng 4000.
-
-Tài khoản mẫu, mật khẩu `Ocean@123`: `admin@ocean.local` (quản trị, duyệt báo cáo), `demo@ocean.local`, `linh@ocean.local`, `minh@ocean.local`. Quên mật khẩu: mã 6 số in ở terminal đang chạy `npm run dev`. `npm run db:reset` đưa database về dữ liệu mẫu.
-
-Chi tiết: [backend/README.md](backend/README.md), [danh sách API](docs/backend/API.md), [kế hoạch](docs/backend/PLAN.md), [tiến trình](docs/backend/PROGRESS.md).
+Cấu hình mặc định dùng Supabase Auth, PostgreSQL với RLS và Supabase Storage của dự án. Đăng ký và đăng nhập dùng email cùng mật khẩu. Khôi phục mật khẩu dùng email của tài khoản. Phần Donate chỉ ghi cam kết. PostgreSQL qua Docker trong PR dành cho việc phát triển độc lập và kiểm thử riêng, xem [hướng dẫn backend](backend/README.md) và [danh sách API](docs/backend/API.md).
 
 ## Kiểm tra
 

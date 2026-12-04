@@ -1,61 +1,23 @@
 """Go from Profile to a real volunteer application, review and training on the isolated phone services."""
 
 import argparse
-import json
 import os
 import re
 import secrets
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from fixtures import login, signup, resolved_report
 
 from playwright.sync_api import expect, sync_playwright
 
 
 def eligible_applicant():
-    api = os.environ['EXPO_PUBLIC_SUPABASE_URL'].rstrip('/')
-    if urlsplit(api).hostname != '127.0.0.1':
-        raise ValueError('Use the disposable Supabase phone services.')
-    key = os.environ['EXPO_PUBLIC_SUPABASE_ANON_KEY']
-
-    def post(path, credentials, body):
-        request = Request(
-            api + path,
-            data=json.dumps(body).encode(),
-            headers={
-                'apikey': key,
-                'Authorization': 'Bearer ' + credentials,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation',
-            },
-        )
-        with urlopen(request, timeout=20) as response:
-            raw = response.read()
-            return json.loads(raw) if raw else None
-
-    email = 'volunteer-' + secrets.token_hex(6) + '@example.com'
+    email = 'volunteer-' + secrets.token_hex(6) + '@example.invalid'
     password = secrets.token_urlsafe(22)
-    member = post('/auth/v1/signup', key, {'email': email, 'password': password})
-    reviewer = post(
-        '/auth/v1/token?grant_type=password',
-        key,
-        {'email': os.environ['QA_EMAIL'], 'password': os.environ['QA_PASSWORD']},
-    )
+    member = signup({'email': email, 'password': password})
+    reviewer = login()
     for index in range(3):
-        (report,) = post(
-            '/rest/v1/reports',
-            member['access_token'],
-            {
-                'owner_id': member['user']['id'],
-                'category': 'pollution',
-                'title': f'Volunteer practice observation {index + 1}',
-                'location': '16.06, 108.24',
-            },
-        )
-        post(
-            '/rest/v1/rpc/moderate_report',
-            reviewer['access_token'],
-            {'target': report['id'], 'next_status': 'resolved'},
-        )
+        resolved_report(member['access_token'], reviewer['access_token'],
+                        f'Volunteer practice observation {index + 1}', '16.06, 108.24')
     return email, password
 
 

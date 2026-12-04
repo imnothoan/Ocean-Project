@@ -46,22 +46,20 @@ async def check(args):
             await page.wait_for_function('["Inter_700Bold", "Inter_400Regular"].every(name => [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded"))')
             assert {'Inter_400Regular','Inter_700Bold'}.issubset(requested), requested
             # Use the real saved refresh token. Expire only the locally cached expiry time.
-            await page.evaluate('''() => {
-              const key = Object.keys(localStorage).find(k => k.endsWith('-auth-token'));
+            await page.evaluate('''key => {
               const session = JSON.parse(localStorage.getItem(key));
               if (!session.refresh_token) throw Error('Missing authenticated test session');
               session.expires_at = Math.floor(Date.now()/1000) - 60;
               localStorage.setItem(key, JSON.stringify(session));
-            }''')
+            }''', os.environ.get('EXPO_PUBLIC_AUTH_SCOPE', 'sb-eennwumflulpfhcfzupe-auth-token'))
             refreshing, release = asyncio.Event(), asyncio.Event()
 
             async def hold_refresh(route):
-                if parse_qs(urlsplit(route.request.url).query).get('grant_type') == ['refresh_token']:
-                    refreshing.set()
-                    await release.wait()
+                refreshing.set()
+                await release.wait()
                 await route.continue_()
 
-            await page.route('**/auth/v1/token*', hold_refresh)
+            await page.route('**/api/auth/refresh', hold_refresh)
             try:
                 await page.goto(args.url+'/?frame=666-4366',wait_until='domcontentloaded')
                 await asyncio.wait_for(refreshing.wait(), timeout=12)

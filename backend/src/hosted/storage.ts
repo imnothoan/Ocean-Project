@@ -1,0 +1,89 @@
+import express, { Router } from 'express';
+import { z } from 'zod';
+import { client, route, url, value } from './client.js';
+import { HttpError } from '../middleware/errors.js';
+
+export const files = Router();
+const buckets = z.enum(['profile-photos', 'event-photos', 'community-photos', 'report-evidence']);
+const name = z
+  .string()
+  .min(1)
+  .refine((s) => s.split('/').every((part) => part && part !== '.' && part !== '..'));
+files.post(
+  '/api/storage/:bucket/object',
+  express.raw({ type: () => true, limit: '10mb' }),
+  route(
+    async (db, req) => {
+      const bucket = buckets.parse(req.params.bucket);
+      if (!Buffer.isBuffer(req.body)) throw new HttpError(400, 'Choose an image to upload.');
+      return value(
+        await db.storage.from(bucket).upload(name.parse(req.query.path), req.body, {
+          contentType: req.get('Content-Type')?.split(';')[0],
+          upsert: req.query.upsert === 'true',
+        }),
+      );
+    },
+    'member',
+    201,
+  ),
+);
+files.delete(
+  '/api/storage/:bucket/object',
+  route(async (db, req) =>
+    value(
+      await db.storage
+        .from(buckets.parse(req.params.bucket))
+        .remove(z.array(name).min(1).max(100).parse(req.body.paths)),
+    ),
+  ),
+);
+files.get(
+  '/api/storage/:bucket/list',
+  route(
+    async (db, req) =>
+      value(
+        await db.storage
+          .from(buckets.parse(req.params.bucket))
+          .list(String(req.query.prefix ?? '').replace(/\/+$/, ''), {
+            search: String(req.query.search ?? ''),
+          }),
+      ),
+    'public',
+  ),
+);
+files.post(
+  '/api/storage/:bucket/sign',
+  route(async (db, req) => {
+    const body = z.object({ path: name, expiresIn: z.number().int().min(1).max(604800) }).parse(req.body);
+    const data = value(
+      await db.storage.from(buckets.parse(req.params.bucket)).createSignedUrl(body.path, body.expiresIn),
+    );
+    if (!data) throw new HttpError(404, 'Photo not found.');
+    // Keep the laptop origin for the phone even when testing against a loopback Storage server.
+    const signed = new URL(data.signedUrl);
+    const prefix = '/storage/v1/object/sign/';
+    if (signed.origin !== new URL(url).origin || !signed.pathname.startsWith(prefix))
+      throw new HttpError(502, 'Unexpected photo link.');
+    return { signedUrl: '/files/signed/' + signed.pathname.slice(prefix.length) + signed.search };
+  }, 'public'),
+);
+files.get('/files/signed/:bucket/*name', async (req, res) => {
+  const bucket = buckets.parse(req.params.bucket);
+  const path = name.parse([req.params.name].flat().join('/')).split('/').map(encodeURIComponent).join('/');
+  const target = new URL(url + '/storage/v1/object/sign/' + bucket + '/' + path);
+  target.searchParams.set('token', z.string().min(1).parse(req.query.token));
+  await serveFile(target.href, res, true);
+});
+files.get('/files/:bucket/*name', async (req, res) => {
+  const bucket = z.enum(['community-photos', 'profile-photos', 'event-photos']).parse(req.params.bucket);
+  const path = name.parse([req.params.name].flat().join('/'));
+  await serveFile(client().storage.from(bucket).getPublicUrl(path).data.publicUrl, res, false);
+});
+async function serveFile(target: string, res: express.Response, signed: boolean) {
+  const image = await fetch(target, { signal: AbortSignal.timeout(20000) });
+  if (!image.ok || !image.body) throw new HttpError(image.status || 502, 'Photo unavailable.');
+  res.setHeader('Content-Type', image.headers.get('content-type') || 'application/octet-stream');
+  res.setHeader('Cache-Control', signed ? 'private, no-store' : 'public, max-age=300');
+  const { pipeline } = await import('node:stream/promises');
+  await pipeline(image.body.values(), res);
+}

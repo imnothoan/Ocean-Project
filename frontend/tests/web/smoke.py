@@ -65,13 +65,13 @@ def check_opening_controls(browser, url):
 
 def check_retry(browser, url):
     page = browser.new_page()
-    pattern = "**/rest/v1/coastal_observations?*"
+    pattern = "**/api/map/observations"
 
     def unavailable(route: Route):
         route.fulfill(
             status=503,
             headers={"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"},
-            body='{"message":"Test connection interrupted"}',
+            body='{"error":{"message":"Test connection interrupted"}}',
         )
 
     try:
@@ -80,7 +80,7 @@ def check_retry(browser, url):
         retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Retry"))
         expect(retry).to_be_visible(timeout=60000)
         page.unroute(pattern, unavailable)
-        with page.expect_response(lambda r: "/rest/v1/coastal_observations?" in r.url and r.ok):
+        with page.expect_response(lambda r: "/api/map/observations" in r.url and r.ok):
             retry.click()
         expect(retry).to_have_count(0, timeout=20000)
     finally:

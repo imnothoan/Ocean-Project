@@ -1,45 +1,34 @@
 """Exercise a real team directory, conversation, and message history with two isolated accounts."""
 import argparse
 from datetime import datetime, timedelta, timezone
-import json
-import os
 import secrets
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from fixtures import call, signup
 
 from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, url, width):
-    gateway = 'http://127.0.0.1:55321'
-    key = os.environ['EXPO_PUBLIC_SUPABASE_ANON_KEY']
-    def api(path, token, data, method='POST'):
-        request = Request(gateway + path, method=method, data=json.dumps(data).encode(), headers={
-            'apikey':key, 'Authorization':'Bearer ' + token, 'Content-Type':'application/json',
-            'Prefer':'return=representation,resolution=merge-duplicates' if path.endswith('ocean_profiles') else 'return=representation'})
-        with urlopen(request, timeout=15) as reply:
-            return json.load(reply)
-
     tag = secrets.token_hex(4)
     host_credentials = {'email':'host-' + tag + '@example.com','password':secrets.token_urlsafe(24)}
     member_credentials = {'email':'observer-' + tag + '@example.com','password':secrets.token_urlsafe(24)}
-    host = api('/auth/v1/signup', key, host_credentials)
-    member = api('/auth/v1/signup', key, member_credentials)
+    host = signup(host_credentials)
+    member = signup(member_credentials)
     host_token, member_token = host['access_token'], member['access_token']
     host_name, member_name = 'Nhóm bảo tồn biển miền Trung', 'Coastal observer'
     for account, name in [(host, host_name), (member, member_name)]:
-        api('/rest/v1/ocean_profiles', account['access_token'], {'id':account['user']['id'], 'display_name':name})
+        call('PUT', '/api/profiles/me', account['access_token'], {'display_name': name})
     title = 'Shoreline observation and coastal cleanup team – ' + tag
     now = datetime.now(timezone.utc)
-    event, = api('/rest/v1/events', host_token, dict(owner_id=host['user']['id'], title=title,
-        location='Mỹ Khê', event_date=(now+timedelta(days=1)).isoformat(), capacity=7))
-    registration, = api('/rest/v1/event_registrations', member_token, dict(owner_id=member['user']['id'],
-        event_id=event['id'], participant_name='Private registration name', participant_email=member_credentials['email']))
-    api('/rest/v1/event_registrations?id=eq.'+registration['id'], host_token, {'status':'approved'}, 'PATCH')
-    def history(body, days):
-        return dict(event_id=event['id'], user_id=host['user']['id'], body=body, created_at=(now-timedelta(days=days)).isoformat())
-    api('/rest/v1/event_messages', host_token, [history('Earlier shore access briefing', 2)] +
-        [history('Sampling record '+str(i), 1) for i in range(40)] + [history('Latest safety briefing', 0)])
+    event = call('POST', '/api/events', host_token, {
+        'title': title, 'location': 'Mỹ Khê', 'event_date': (now + timedelta(days=2)).isoformat(), 'capacity': 7})
+    path = '/api/events/' + event['id']
+    registration = call('POST', path + '/registrations', member_token, {
+        'participant_name': 'Private registration name', 'participant_email': member_credentials['email']})
+    call('PATCH', '/api/events/registrations/' + registration['id'], host_token, {'status': 'approved'})
+    messages = ['Earlier shore access briefing'] + ['Sampling record ' + str(i) for i in range(40)] + ['Latest safety briefing']
+    for message in messages:
+        call('POST', path + '/messages', host_token, {'body': message})
     height = 896 if width == 414 else 690
     reader = browser.new_page(viewport={'width':width,'height':height},has_touch=True)
     writer = browser.new_page(viewport={'width':width,'height':height},has_touch=True)
@@ -53,6 +42,8 @@ def check(browser, url, width):
         screen(page, route)
     try:
         login(reader, '258:906', member_credentials)
+        # Keep animation clocks running. Only the calendar date changes when testing the day separator.
+        reader.evaluate("offset => { const NativeDate = Date; window.Date = class extends NativeDate { constructor(...args) { if (args.length) super(...args); else super(NativeDate.now() + offset); } }; }", 86400000)
         reader.get_by_text(title,exact=True).locator('..').get_by_role('button',name='Group chat',exact=True).click()
         screen(reader,'258:1078')
         expect(reader.get_by_text('Latest safety briefing',exact=True)).to_be_in_viewport()

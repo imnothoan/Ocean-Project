@@ -45,7 +45,7 @@ def submit_private_sighting(page, snap):
     expect(review.get_by_role('button', name='Edit Species, Blue whale', exact=True)).to_be_visible()
     expect(review.get_by_text(note, exact=True)).to_be_visible()
     snap('sighting-review')
-    with page.expect_response(lambda response: urlsplit(response.url).path == '/rest/v1/reports'
+    with page.expect_response(lambda response: urlsplit(response.url).path == '/api/reports'
                               and response.request.method == 'POST') as inserted:
         page.get_by_test_id('255:944').click()
     expect(page.get_by_test_id('frame-230:1402')).to_be_visible()
@@ -54,19 +54,16 @@ def submit_private_sighting(page, snap):
     report_id = response.json()['id']
     root = urlsplit(response.url)
     assert root.hostname in ('localhost', '127.0.0.1', '::1')
-    api = root._replace(path='/rest/v1/', query='', fragment='').geturl()
+    api = root._replace(path='/api/', query='', fragment='').geturl()
     headers = response.request.all_headers()
-    member = {k: headers[k] for k in ('apikey', 'authorization')}
-    rows = page.request.get(api + 'reports', headers=member, params={
-        'id': 'eq.' + report_id, 'select': 'category,title,location,details,share_map_pin,status'})
+    rows = page.request.get(api + 'reports', headers={'authorization': headers['authorization']})
     assert rows.ok
-    saved, = rows.json()
+    saved, = [row for row in rows.json() if row['id'] == report_id]
     assert saved['category'] == 'animal' and saved['title'] == saved['details']['species'] == 'Blue whale'
     assert saved['location'] == coordinates and saved['share_map_pin'] is False
     assert saved['details']['observation'] == note and saved['details']['observedAt']
-    public = page.request.get(api + 'published_map_reports', params={'id': 'eq.' + report_id},
-                              headers={'apikey': member['apikey'], 'authorization': 'Bearer ' + member['apikey']})
-    assert public.ok and public.json() == []
+    public = page.request.get(api + 'map/pins')
+    assert public.ok and all(row['id'] != report_id for row in public.json())
 
 
 def fieldwork(browser, url, width, capture=None):
@@ -141,7 +138,7 @@ def fieldwork(browser, url, width, capture=None):
                 list_reads.append(route)
             else:
                 route.continue_()
-        page.route('**/rest/v1/reports?*', hold_refresh)
+        page.route('**/api/reports', hold_refresh)
         tap('1253:3038')
         screen('230:1402')
         expect(page.get_by_text(title, exact=True)).to_be_visible()
@@ -150,11 +147,11 @@ def fieldwork(browser, url, width, capture=None):
         track = page.get_by_test_id('250:437')
         initial_y = track.bounding_box()['y']
         assert list_reads, 'The receipt was not checked during a pending refresh'
-        with page.expect_response(lambda response: urlsplit(response.url).path == '/rest/v1/reports'
+        with page.expect_response(lambda response: urlsplit(response.url).path == '/api/reports'
                                   and response.request.method == 'GET'):
             for pending in list_reads:
                 pending.continue_()
-            page.unroute('**/rest/v1/reports?*', hold_refresh)
+            page.unroute('**/api/reports', hold_refresh)
         page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
         assert abs(track.bounding_box()['y'] - initial_y) <= 1
         tap('250:437')

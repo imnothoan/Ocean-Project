@@ -24,12 +24,12 @@ jobs:
             backend/package-lock.json
       - run: npm ci
       - run: npm ci --prefix ../backend
-      - name: Locate PostgreSQL server tools
+      - name: Start Express with the public BlueCitizen Supabase project
+        working-directory: backend
         run: |
-          if ! test -x "$(pg_config --bindir)/initdb"; then sudo apt-get update -qq && sudo apt-get install -y postgresql; fi
-          echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
-      - name: Start PostgreSQL and the Express API
-        run: python3 tests/ios/backend/start.py "$RUNNER_TEMP/ocean-data"
+          node node_modules/tsx/dist/cli.mjs src/server.ts > "$RUNNER_TEMP/ocean-api.log" 2>&1 &
+          curl --retry 20 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:4000/api/health | jq -e '.provider == "supabase"'
+          echo 'EXPO_PUBLIC_API_URL=http://127.0.0.1:4000' >> "$GITHUB_ENV"
       - name: Prepare the Android SDK 58 client
         run: |
           curl --retry 3 -fsSL https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.6/Expo-Go-58.0.6.apk -o "$RUNNER_TEMP/expo-go.apk"

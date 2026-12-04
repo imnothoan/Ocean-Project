@@ -20,39 +20,39 @@ Android Expo Go đã mở bản đồ, điểm quan trắc có nguồn, màn ch�
 
 Trong cùng đợt kiểm thử ở 320 và 414 điểm, tài khoản thành viên đính kèm rồi bỏ ảnh, gửi báo cáo với ảnh riêng và bổ sung bằng chứng. Tài khoản có quyền xét duyệt cập nhật trạng thái, thành viên mở được thông báo, ảnh kết quả và chứng nhận điểm danh. Người tổ chức còn tạo sự kiện gắn với chiến dịch, mở chiến dịch từ sự kiện và bỏ liên kết thành công. Các thao tác này dùng GoTrue, PostgREST, Storage và PostgreSQL kiểm thử trên máy.
 
-[Báo cáo, duyệt và điểm danh](../../tests/web/fieldwork.py) · [Sự kiện và cam kết](../../tests/web/event_campaign.py)
+[Báo cáo, duyệt và điểm danh](../../frontend/tests/web/fieldwork.py) · [Sự kiện và cam kết](../../frontend/tests/web/event_campaign.py)
 
 ### Bảng tổng quan cộng đồng
 
 Ở bản trước, ba vùng chạm phía trên bản đồ chỉ cao 16–25 điểm ở các chiều rộng đã đo. Một lượt Expo Go vẫn đứng ở trang tổng quan sau khi chạm **Trends**. Bản `d85a143` đặt các nút **Mở bản đồ**, **Xu hướng** và **Bờ biển** trong một hàng có vùng chạm tối thiểu 44 × 44 điểm. Bài thử chạm từng nút và xác nhận màn đích trên khổ 320, 375 và 414 điểm. Bản đồ và mục hoạt động phía dưới có thể dịch xuống khi nhãn cần thêm chỗ. Ghim xanh cho biết khu vực chỉ có quan trắc đã công bố, với số lượng lấy từ Supabase.
 
-[Thiết kế bảng tổng quan](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=311-488) · [Kiểm thử từ hồ sơ đến biểu đồ](../../tests/web/profile_activity.py)
+[Thiết kế bảng tổng quan](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=311-488) · [Kiểm thử từ hồ sơ đến biểu đồ](../../frontend/tests/web/profile_activity.py)
 
 ### Chọn loài và gửi báo cáo sinh vật
 
 Ô tìm kiếm trong frame chọn loài nhận cả tên thường và tên khoa học. Ở chiều rộng 320 và 414 điểm, bài thử tìm đồi mồi bằng “Eretmochelys”, xóa tìm kiếm, mở thư viện, rồi chọn cá voi xanh bằng “Balaenoptera musculus”. Tài khoản gửi đọc lại được loài, ghi chú, thời gian và tọa độ đã lưu từ Supabase kiểm thử. Khi thành viên giữ tắt công tắc chia sẻ vị trí, danh sách ghim công khai không có báo cáo đó.
 
-[Frame chọn loài trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=230-2029) · [Kiểm thử gửi và đọc lại báo cáo](../../tests/web/fieldwork.py)
+[Frame chọn loài trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=230-2029) · [Kiểm thử gửi và đọc lại báo cáo](../../frontend/tests/web/fieldwork.py)
 
 ### Đội tham gia và trò chuyện tại sự kiện
 
 Hai tài khoản trong Supabase kiểm thử đã gửi và nhận tin ngay khi cả hai đang mở cuộc trò chuyện. Ở chiều rộng 320 và 414 điểm, ô soạn giữ nguyên vị trí khi đọc tin từ ngày trước. Bài thử tạo 42 tin, gồm 40 tin trùng thời điểm, để kiểm tra việc mở thêm lịch sử. Từ nút ba chấm, người tham gia mở được chi tiết sự kiện, tìm người tổ chức bằng tên tiếng Việt và nhắc tên họ trong nhóm mà vẫn giữ nội dung đang soạn. Danh sách chung hiển thị tên hồ sơ và vai trò. Tên khai trong đơn, email và số điện thoại được giữ trong hồ sơ đăng ký riêng.
 
-[Kiểm thử với hai tài khoản](../../tests/web/event_chat.py) · [Phân quyền danh sách thành viên](../../tests/sql/event_team.sql) · [Kiểm tra cỡ chữ trên 109 màn](../../tests/web/phone_typography.py)
+[Kiểm thử với hai tài khoản](../../frontend/tests/web/event_chat.py) · [Phân quyền danh sách thành viên](../../backend/tests/sql/event_team.sql) · [Kiểm tra cỡ chữ trên 109 màn](../../frontend/tests/web/phone_typography.py)
 
 ### Prototype, cỡ chữ và dữ liệu nhập
 
-Đã đọc 121 frame trong trang High-Fidelity bằng Figma Plugin API. Các frame có tổng cộng 233 hành động chuyển đến node và 72 hành động quay lại, tạo 207 cặp màn khác nhau. Trong Figma, nút “Report another issue” trỏ vào section “Main”. Trong ứng dụng, nút này mở màn chọn loại báo cáo. [Nút trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=1253-557) · [Luồng sau khi xử lý báo cáo](../../src/features/design/ReportUpdates.tsx)
+Đã đọc 121 frame trong trang High-Fidelity bằng Figma Plugin API. Các frame có tổng cộng 233 hành động chuyển đến node và 72 hành động quay lại, tạo 207 cặp màn khác nhau. Trong Figma, nút “Report another issue” trỏ vào section “Main”. Trong ứng dụng, nút này mở màn chọn loại báo cáo. [Nút trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=1253-557) · [Luồng sau khi xử lý báo cáo](../../frontend/src/features/design/ReportUpdates.tsx)
 
 Đã đo khung chữ trên 109 màn mở trực tiếp ở chiều rộng 320 và 414 điểm, bằng tiếng Anh và tiếng Việt (436 lượt kiểm tra). Sau khi sửa nhãn cân rác trên trang quản trị, các nhãn và giá trị được kiểm tra nằm trong khung ở cả hai chiều rộng. Bài đăng dài có phần xem trước, chạm vào bài để đọc toàn văn.
 
-Trên database kiểm thử riêng, thành viên mới lưu hai sở thích, mở lại hồ sơ và phát hành bài với chủ đề đã chọn. Chính tài khoản đó đọc được hai sở thích và chủ đề qua PostgREST. Cũng ở hai chiều rộng trên, bài thử hoàn thành đăng ký, lưu cam kết, đăng xuất, đăng nhập lại và mở giấy ghi nhận cũ. Luồng tình nguyện viên có người xét duyệt riêng, ba bài học và kết quả bài kiểm tra được lưu. [Kiểm tra lựa chọn đã lưu](../../tests/ios/backend/member_choices.py) · [Cam kết ủng hộ](../../tests/web/pledges.py) · [Tập huấn](../../tests/web/volunteer_training.py)
+Trên database kiểm thử riêng, thành viên mới lưu hai sở thích, mở lại hồ sơ và phát hành bài với chủ đề đã chọn. Chính tài khoản đó đọc được hai sở thích và chủ đề qua PostgREST. Cũng ở hai chiều rộng trên, bài thử hoàn thành đăng ký, lưu cam kết, đăng xuất, đăng nhập lại và mở giấy ghi nhận cũ. Luồng tình nguyện viên có người xét duyệt riêng, ba bài học và kết quả bài kiểm tra được lưu. [Kiểm tra lựa chọn đã lưu](../../frontend/tests/ios/backend/member_choices.py) · [Cam kết ủng hộ](../../frontend/tests/web/pledges.py) · [Tập huấn](../../frontend/tests/web/volunteer_training.py)
 
 ### Khởi động khi mạng chậm
 
 Bản đồ mở trong lúc Expo tải bốn kiểu chữ Afacad Flux và Supabase khôi phục phiên. Ba màn theo dõi, chỉnh sửa và bổ sung báo cáo mới yêu cầu hai kiểu chữ Inter. Lần mở bản đồ đầu tiên bớt tải ba tệp font với tổng dung lượng gốc 898.592 byte. Trên Chromium cùng cấu hình điện thoại, khi chủ động làm chậm các font phụ 5 giây, bản trước hiện bản đồ sau 7,34 giây và bản mới sau 2,46 giây. Khi một font chính tải lỗi, bản mới vẫn mở được bộ lọc bản đồ. Bài thử cũng giữ yêu cầu làm mới phiên của một tài khoản thật, mở bản đồ rồi thả yêu cầu và xác nhận tài khoản vẫn vào được hồ sơ. Thời gian từ lúc quét QR trên Wi-Fi của iPhone cầm tay cần đo trên thiết bị đó.
 
-[Kiểm tra lúc mở app](../../tests/web/phone_startup.py)
+[Kiểm tra lúc mở app](../../frontend/tests/web/phone_startup.py)
 
 Trên bản `9a478ac`, thời gian từ lúc chạy `npm run phone` đến khi hiện `iOS bundle ready` là 14,02 giây với thư mục cache mới và 3,01 giây khi dùng lại cache. Dependencies đã được cài trước hai phép đo. Gói iOS dài 5.661.220 byte. Bốn lần tải lại trên cùng máy mất 0,13–0,28 giây. Thời gian từ khi quét QR đến lúc mở bản đồ trên Wi-Fi của người dùng cần đo trên điện thoại cầm tay.
 
@@ -60,19 +60,19 @@ Trên bản `9a478ac`, thời gian từ lúc chạy `npm run phone` đến khi h
 
 Ở ảnh iPhone trước khi sửa, phần chữ tối của BlueCitizen kết thúc tại điểm 347 khi quy về khung 393 × 852. Trong Figma, mép chữ dừng ở điểm 330. Ứng dụng dùng nét chữ hai màu xuất từ riêng lớp logo gốc. Trên khổ 393 và 414 điểm, cả hai phần chữ nằm đúng vị trí khi chủ động làm lỗi các yêu cầu tải font. Người dùng có thể chạm **Mở bản đồ** ngay trong hoạt ảnh. Khi bật **Giảm chuyển động**, ứng dụng mở bản đồ trực tiếp.
 
-[Chữ gốc trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=949-283) · [Đo nét chữ trong video iPhone](../../tests/ios/startup_frames.py) · [Thử bỏ qua hoạt ảnh](../../tests/web/smoke.py)
+[Chữ gốc trong Figma](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/?node-id=949-283) · [Đo nét chữ trong video iPhone](../../frontend/tests/ios/startup_frames.py) · [Thử bỏ qua hoạt ảnh](../../frontend/tests/web/smoke.py)
 
 ### Hai ngôn ngữ trên điện thoại
 
 Trên giao diện ở chiều rộng 320 và 414 điểm, bài thử chuyển ngôn ngữ trên hồ sơ và màn đăng nhập, sửa hồ sơ, tìm kiếm tiếng Việt có dấu, lọc sự kiện, đọc ghi chép cộng đồng rồi mở lại cam kết. Văn bản thành viên nhập, loài đã chọn và mã tham chiếu cam kết giữ nguyên qua lần đổi ngôn ngữ. API công khai của project lớp có bản dịch cho 16 mục kiến thức, mô tả của 7 nhóm, 3 ghi chép biên tập và 1 cập nhật chiến dịch. Khi thử giữ yêu cầu làm mới phiên, ứng dụng mở bản đồ trước rồi tự vào đúng hồ sơ từ liên kết ban đầu khi máy chủ cấp lại phiên.
 
-[Kiểm thử ngôn ngữ](../../tests/web/languages.py) · [Kiểm thử mở ứng dụng](../../tests/web/phone_startup.py)
+[Kiểm thử ngôn ngữ](../../frontend/tests/web/languages.py) · [Kiểm thử mở ứng dụng](../../frontend/tests/web/phone_startup.py)
 
 ### Duyệt báo cáo trên điện thoại
 
 Hai tài khoản riêng đã gửi và duyệt báo cáo ở chiều rộng 320 và 414 điểm. Người duyệt tiếp nhận một báo cáo rồi đánh dấu đã xử lý. Với báo cáo thứ hai, người duyệt chọn **Ảnh không rõ**, gặp lỗi mạng rồi gửi lại được với đúng lý do đã chọn. Khi máy chủ xác nhận, danh sách phản ánh quyết định ngay cả khi lần tải lại dữ liệu còn đang chờ. Tài khoản gửi đọc được lý do trong thông báo và trang theo dõi bằng cả tiếng Việt và tiếng Anh.
 
-[Hai tài khoản và các tình huống mạng](../../tests/web/review_language.py) · [Luồng duyệt trên iPhone](../../tests/ios/report-review-vi.yaml)
+[Hai tài khoản và các tình huống mạng](../../frontend/tests/web/review_language.py) · [Luồng duyệt trên iPhone](../../frontend/tests/ios/report-review-vi.yaml)
 
 ### Kết nối và bản dựng
 
@@ -81,7 +81,7 @@ Hai tài khoản riêng đã gửi và duyệt báo cáo ở chiều rộng 320 
 - Đã đối chiếu toàn bộ 37 migration giữa repo và lịch sử của project lớp. Phiên bản, tên và nội dung SQL đều khớp sau khi chuẩn hóa khoảng trắng và dấu chấm phẩy cuối tệp. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
 - TypeScript đạt, Vitest có 48 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android.
 
-[Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../tests/ios/run.sh) · [Quy trình Android](../../tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
+[Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../frontend/tests/ios/run.sh) · [Quy trình Android](../../frontend/tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
 
 ## Đợt kiểm thử trên trình duyệt ngày 27/11/2026
 
@@ -93,13 +93,13 @@ Hai tài khoản riêng đã gửi và duyệt báo cáo ở chiều rộng 320 
 
 Ở 320 và 414 điểm, bài thử dùng thao tác chạm và vuốt lên tay nắm của bảng Sự kiện, vuốt xuống trên bảng Bản đồ và xác nhận lựa chọn nháp được bỏ. Áp dụng và xóa bộ lọc thay đổi danh sách. Sau khi cấp quyền vị trí, danh sách xếp đủ 13 quan trắc nghiên cứu ở Đà Nẵng theo khoảng cách và mở được màn chỉ đường. Phép thử này chạy trên Chromium di động với dịch vụ Supabase riêng.
 
-[Kiểm thử thao tác và khoảng cách](../../tests/web/map_events.py)
+[Kiểm thử thao tác và khoảng cách](../../frontend/tests/web/map_events.py)
 
 ## Luồng cam kết của bài nộp
 
 Trên giao diện ở chiều rộng 414 và 320 điểm, một tài khoản mới đăng ký bằng mật khẩu, lưu một cam kết có tên và lời nhắn, lọc lịch sử theo ngày, đăng xuất rồi đăng nhập lại. Cả hai lần thử đều mở đúng mã cam kết sau khi đăng nhập lại. Các lần ghi dùng GoTrue, PostgREST và PostgreSQL thật của môi trường kiểm thử riêng. Kiểm tra quyền trên project của lớp xác nhận thành viên khác không đọc được cam kết riêng, và thành viên không thể tự đánh dấu đã thanh toán. Các tác vụ thử quyền được hoàn tác.
 
-[Kiểm thử giao diện cam kết](../../tests/web/pledges.py) · [Kiểm thử quyền trong database](../../tests/sql/campaign_pledges.sql)
+[Kiểm thử giao diện cam kết](../../frontend/tests/web/pledges.py) · [Kiểm thử quyền trong database](../../backend/tests/sql/campaign_pledges.sql)
 
 ## Cách xem và chạy
 
@@ -158,7 +158,7 @@ python -m playwright install chromium
 python tests/web/smoke.py http://localhost:8081
 ```
 
-[Mã kiểm thử trình duyệt](../../tests/web/smoke.py)
+[Mã kiểm thử trình duyệt](../../frontend/tests/web/smoke.py)
 
 ## Phần cần nghiệm thu tiếp
 

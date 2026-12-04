@@ -1,8 +1,4 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
-import { env } from './config/env.js';
+import { baseApp } from './baseApp.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -21,13 +17,7 @@ import { donationRoutes } from './modules/donations/donations.routes.js';
 import { impactRoutes } from './modules/impact/impact.routes.js';
 
 export function createApp() {
-  const app = express();
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: env.CORS_ORIGIN === '*' ? true : env.CORS_ORIGIN.split(',') }));
-  app.use(express.json({ limit: '1mb' }));
-  if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
-
-  app.get('/', (_req, res) => res.json({ name: 'Ocean Project API', docs: '/api/health' }));
+  const app = baseApp();
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api', readUser);

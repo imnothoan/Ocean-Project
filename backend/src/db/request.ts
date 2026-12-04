@@ -16,7 +16,7 @@ export function one<T>(rows: T[], message = 'Not found'): T {
 /** Call a SQL function with named arguments, e.g. rpc(db, 'review_report', { target }) */
 export async function rpc<T = unknown>(db: Queryable, name: string, args: Record<string, unknown> = {}) {
   const keys = Object.keys(args);
-  if (!/^[a-z_]+$/.test(name) || keys.some(k => !/^[a-z_]+$/.test(k))) throw new Error('Invalid function call');
+  if (!/^[a-z_]+$/.test(name) || keys.some(k => !/^[a-z_][a-z0-9_]*$/.test(k))) throw new Error('Invalid function call');
   const list = keys.map((k, i) => `${k} => $${i + 1}`).join(', ');
   const { rows } = await db.query(`select * from public.${name}(${list})`, keys.map(k => args[k]));
   return rows as T[];
@@ -44,5 +44,5 @@ export function updateSql(table: string, data: Record<string, unknown>, where: s
 }
 
 function checkIdentifiers(table: string, keys: string[]) {
-  if (!/^[a-z_.]+$/.test(table) || keys.some(k => !/^[a-z_]+$/.test(k))) throw new Error('Invalid identifier');
+  if (!/^[a-z_.]+$/.test(table) || keys.some(k => !/^[a-z_][a-z0-9_]*$/.test(k))) throw new Error('Invalid identifier');
 }
