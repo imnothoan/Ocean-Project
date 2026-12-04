@@ -67,7 +67,11 @@ def verify(browser, url, capture):
     page.get_by_text('Recycling bin', exact=True).click()
     page.get_by_text('Finish quiz', exact=True).click()
     expect(page.get_by_test_id('mission-level')).to_contain_text('100 XP')
-    goto('238:299')
+    goto('240:442')
+    expect(page.get_by_text('0 / 400 XP this level', exact=True)).to_be_visible()
+    expect(page.get_by_role('progressbar').first).to_have_attribute('aria-valuenow', '0')
+    page.get_by_test_id('levels-ranking-link').click()
+    expect(page.get_by_test_id('frame-238:299')).to_be_visible()
     page.get_by_label('Public display name').fill('Coast observer')
     btn = lambda name: page.get_by_role('button', name=name, exact=True)
     btn('Join public rankings').click()
@@ -128,6 +132,9 @@ def verify(browser, url, capture):
     goto('670:5000')
     expect(page.get_by_test_id('mission-level')).to_contain_text('110 XP')
     expect(page.get_by_test_id('670:5072')).to_contain_text('Earned · 10 XP')
+    goto('240:442')
+    expect(page.get_by_text('10 / 400 XP this level', exact=True)).to_be_visible()
+    expect(page.get_by_text('390 XP to Green Friend', exact=True)).to_be_visible()
 
     for width in [320, 375, 414]:
         page.set_viewport_size({'width': width, 'height': 896 if width == 414 else 690})

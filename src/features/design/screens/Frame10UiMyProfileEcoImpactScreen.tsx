@@ -388,7 +388,7 @@ const s = StyleSheet.create({
   level: {
     minHeight: 115,
     padding: 17,
-    borderRadius: 12,
+    borderRadius: 16,
     overflow: 'hidden',
     alignItems: 'center',
     flexDirection: 'row',

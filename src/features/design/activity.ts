@@ -80,13 +80,15 @@ export const levels = [
 ] as const;
 export function levelFor(xp: number) {
   const index = levels.reduce((last, level, i) => (xp >= level[1] ? i : last), 0);
+  const start = levels[index][1];
   const next = levels[index + 1];
   return {
     number: index + 1,
     fraction: next
-      ? Math.max(0, Math.min(1, (xp - levels[index][1]) / (next[1] - levels[index][1])))
+      ? Math.max(0, Math.min(1, (xp - start) / (next[1] - start)))
       : 1,
     name: levels[index][0],
+    start,
     next: next?.[0],
     target: next?.[1],
     remaining: next ? Math.max(0, next[1] - xp) : 0,

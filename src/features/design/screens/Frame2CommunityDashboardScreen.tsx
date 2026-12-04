@@ -58,9 +58,13 @@ export function Frame2CommunityDashboardScreen() {
 }
 
 const s = StyleSheet.create({
-  mapLinks: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
-  link: { minHeight: 44, minWidth: 44, flexShrink: 1, justifyContent: 'center', paddingHorizontal: 2 },
-  linkText: { color: '#066c82', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, lineHeight: 20 },
+  mapLinks: { flexDirection: 'row', gap: 6 },
+  link: {
+    flex: 1, minHeight: 44, paddingHorizontal: 4, paddingVertical: 7,
+    alignItems: 'center', justifyContent: 'center', borderRadius: 13,
+    backgroundColor: '#edf8fb', borderWidth: 1, borderColor: '#7296a0',
+  },
+  linkText: { color: '#124e60', textAlign: 'center', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, lineHeight: 20 },
   map: { width: '100%', aspectRatio: 350 / 345, borderRadius: 10, overflow: 'hidden' },
   heading: { marginTop: 8, color: '#091727', fontFamily: 'AfacadFlux_700Bold', fontSize: 20, lineHeight: 24 },
 });

@@ -6,8 +6,10 @@ appId: host.exp.Exponent
 - takeScreenshot: flow-311-488
 - tapOn:
     id: "networkTrends"
-- assertVisible:
-    id: "frame-311:716"
+- extendedWaitUntil:
+    visible:
+      id: "frame-311:716"
+    timeout: 20000
 - assertVisible: "Published pollution reports"
 - tapOn: "6M"
 - tapOn: "Weight .*"

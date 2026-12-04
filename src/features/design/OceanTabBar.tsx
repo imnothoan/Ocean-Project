@@ -98,32 +98,39 @@ export function OceanTabBar({
         testID="ocean-tab-bar"
         style={{ width: 393 * scale, height: 75 * scale }}
       >
-        <View pointerEvents="none" style={[box(22, 25, 350, 49), { backgroundColor: 'rgba(165,224,242,0.92)', borderRadius: 18 * scale }]} />
-        {selected.pillWidth > 0 && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <View
-            pointerEvents="none"
-            style={[
-              box(selected.pillX, 25, selected.pillWidth, 49),
-              { backgroundColor: '#0186a8', borderRadius: 18 * scale },
-            ]}
+            style={[box(22, 25, 350, 49), {
+              backgroundColor: 'rgba(123,209,236,0.68)',
+              borderRadius: 18 * scale,
+            }]}
           />
-        )}
-        <Image
-          accessible={false}
-          source={require('../../../assets/figma/mobile/db901.svg')}
-          contentFit="fill"
-          style={box(159, 0, 75, 75)}
-        />
-        <Image
-          accessible={false}
-          source={
-            selected === tabs[2]
-              ? require('../../../assets/figma/mobile/38ce1.svg')
-              : require('../../../assets/figma/mobile/19ec0.svg')
-          }
-          contentFit="fill"
-          style={box(164, 6, 65, 65)}
-        />
+          {selected.pillWidth > 0 && (
+            <View
+              style={[
+                box(selected.pillX, 25, selected.pillWidth, 49),
+                { backgroundColor: '#0186a8', borderRadius: 18 * scale },
+              ]}
+            />
+          )}
+          <View
+            style={[box(159, 0, 75, 75), {
+              borderRadius: 38 * scale,
+              borderWidth: 5 * scale,
+              borderColor: 'rgba(255,255,255,0.52)',
+            }]}
+          />
+          <Image
+            accessible={false}
+            source={
+              selected === tabs[2]
+                ? require('../../../assets/figma/mobile/38ce1.svg')
+                : require('../../../assets/figma/mobile/19ec0.svg')
+            }
+            contentFit="fill"
+            style={box(164, 6, 65, 65)}
+          />
+        </View>
         {tabs.map((tab, i) => {
           const center = i === 2;
           const id = figmaIds[screen]?.[i] ?? 'tab-' + tab.label;

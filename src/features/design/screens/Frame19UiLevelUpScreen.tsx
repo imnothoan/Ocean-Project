@@ -214,7 +214,7 @@ export function Frame19UiLevelUpScreen() {
 const s = StyleSheet.create({
   hero: {
     minHeight: 270,
-    borderRadius: 17,
+    borderRadius: 28,
     overflow: 'hidden',
     padding: 17,
     alignItems: 'center',

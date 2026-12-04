@@ -118,6 +118,7 @@ describe('screen data', () => {
     expect(levelFor(0).fraction).toBe(0);
     expect(levelFor(50).fraction).toBe(0.5);
     expect(levelFor(100).fraction).toBe(0);
+    expect(levelFor(110)).toMatchObject({ start: 100, target: 500, fraction: 0.025, remaining: 390 });
     expect(levelFor(7000).fraction).toBe(1);
     expect(new Set(badges.map(b => b.title)).size).toBe(24);
     expect(new Set(badges.map(b => b.art)).size).toBe(badges.length);

@@ -5,21 +5,22 @@ appId: host.exp.Exponent
     id: "230:2160"
 - tapOn:
     id: "242:4625"
-- extendedWaitUntil:
-    visible: "Photos"
-    timeout: 20000
+# Photos can display the album in a separate system view whose tab title is
+# absent from XCTest. The fixture is the first image, below any privacy banner.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: ".*Private Access to Photos.*"
+    commands:
+      - tapOn:
+          point: "16%,25%"
 - runFlow:
     when:
       visible: ".*Private Access to Photos.*"
     commands:
       - tapOn:
           point: "16%,44%"
-- runFlow:
-    when:
-      visible: "^Photos$"
-    commands:
-      - tapOn:
-          point: "16%,25%"
 - tapOn:
     text: "Add"
     optional: true

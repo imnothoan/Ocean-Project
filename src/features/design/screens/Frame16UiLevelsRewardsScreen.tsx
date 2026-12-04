@@ -74,8 +74,12 @@ export function Frame16UiLevelsRewardsScreen() {
               <>
                 <Text style={s.name}>{tr(level.name)}</Text>
                 <Text style={s.xp}>
-                  {xp.toLocaleString(uiLocale())}
-                  {level.target ? ' / ' + level.target.toLocaleString(uiLocale()) : ''} XP
+                  {level.target
+                    ? tr('{earned} / {needed} XP this level', {
+                        earned: (xp - level.start).toLocaleString(uiLocale()),
+                        needed: (level.target - level.start).toLocaleString(uiLocale()),
+                      })
+                    : tr('{points} XP earned', { points: xp.toLocaleString(uiLocale()) })}
                 </Text>
                 <View style={s.progress}>
                   <ProgressTrack
@@ -110,6 +114,14 @@ export function Frame16UiLevelsRewardsScreen() {
           </Text>
         </View>
         {ready && <LevelJourney level={level.number} />}
+        <Pressable
+          testID="levels-ranking-link"
+          accessibilityRole="button"
+          onPress={() => c.go('238:299')}
+          style={s.rankingLink}
+        >
+          <Text style={s.link}>{tr('View public rankings')}</Text>
+        </Pressable>
         <View style={s.divider} />
         <View style={s.row}>
           <Text style={s.heading}>{tr('Available rewards')}</Text>
@@ -145,7 +157,7 @@ const s = StyleSheet.create({
     minHeight: 145,
     position: 'relative',
     overflow: 'hidden',
-    borderRadius: 16,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 18,
@@ -170,7 +182,8 @@ const s = StyleSheet.create({
   heading: { fontFamily: bold, fontSize: 18, color: '#091727', flexShrink: 1 },
   secondary: { fontFamily: regular, fontSize: 14, color: '#516a7a' },
   divider: { height: 1, backgroundColor: '#d8e5ec', marginVertical: 4 },
-  link: { fontFamily: bold, fontSize: 15, color: '#0186a8' },
+  rankingLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  link: { fontFamily: bold, fontSize: 15, color: '#086c84' },
   reward: {
     width: '49%',
     minWidth: 132,

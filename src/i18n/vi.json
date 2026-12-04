@@ -1746,6 +1746,7 @@
   "Level unlocked": "Đã mở khóa cấp mới",
   "Your current level": "Cấp độ hiện tại",
   "{points} XP earned": "Đã tích lũy {points} XP",
+  "{earned} / {needed} XP this level": "{earned} / {needed} XP ở cấp này",
   "Next level · {name}": "Cấp tiếp theo · {name}",
   "All levels unlocked": "Đã mở khóa tất cả các cấp",
   "Finish quiz": "Hoàn thành bài",

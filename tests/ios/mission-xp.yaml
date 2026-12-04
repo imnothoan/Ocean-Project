@@ -29,14 +29,29 @@ appId: host.exp.Exponent
     id: "682:5623"
 - assertVisible:
     id: "frame-682:5379"
-- openLink: "exp://127.0.0.1:8081/--/frame/670-5193"
+- openLink: "exp://127.0.0.1:8081/--/frame/670-5000"
+- extendedWaitUntil:
+    visible: ".*100 XP.*"
+    timeout: 30000
+- tapOn:
+    id: "mission-level"
 - extendedWaitUntil:
     visible: "100 XP earned"
     timeout: 30000
 - assertVisible: "Level 2"
 - assertVisible: "Sprout"
 - takeScreenshot: flow-670-5193-earned
-- openLink: "exp://127.0.0.1:8081/--/frame/238-299"
+- openLink: "exp://127.0.0.1:8081/--/frame/240-442"
+- extendedWaitUntil:
+    visible: "0 / 400 XP this level"
+    timeout: 30000
+- takeScreenshot: level-interval-earned
+- scrollUntilVisible:
+    element:
+      id: "levels-ranking-link"
+    direction: DOWN
+- tapOn:
+    id: "levels-ranking-link"
 - extendedWaitUntil:
     visible: "Join public rankings"
     timeout: 30000
