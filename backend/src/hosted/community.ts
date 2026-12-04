@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { feedFilters } from '../modules/community/community.service.js';
 import { z } from 'zod';
 import { allPages, fields, route, value } from './client.js';
 
@@ -58,23 +59,24 @@ const postFields = 'id,author_id,body,topic,created_at,location,mention,photo_pa
 const comments = 'id,body,author_id,created_at';
 community.get(
   '/community/feed',
-  route(async (db, _, uid) => {
+  route(async (db, req, uid) => {
+    const filter = feedFilters.parse(req.query);
+    let postsQuery = db.from('community_posts')
+      .select(`${postFields},reactions:post_likes(user_id),replies:post_comments(${comments})`);
+    let notesQuery = db.from('community_field_notes').select(
+      'id,title,body,title_vi,body_vi,created_at,source_name,source_url,image_key,' +
+      'publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,body_vi,author_id,created_at),reactions:field_note_likes(user_id)',
+    );
+    if (filter.author) postsQuery = postsQuery.eq('author_id', filter.author);
+    if (filter.post) {
+      postsQuery = postsQuery.eq('id', filter.post);
+      notesQuery = notesQuery.eq('id', filter.post);
+    }
     const [posts, notes] = await Promise.all([
-      db
-        .from('community_posts')
-        .select(`${postFields},reactions:post_likes(user_id),replies:post_comments(${comments})`)
-        .order('created_at', { ascending: false })
-        .order('created_at', { referencedTable: 'replies', ascending: false })
-        .limit(30),
-      db
-        .from('community_field_notes')
-        .select(
-          'id,title,body,title_vi,body_vi,created_at,source_name,source_url,image_key,' +
-            'publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,body_vi,author_id,created_at),reactions:field_note_likes(user_id)',
-        )
-        .order('created_at', { ascending: false })
-        .order('created_at', { referencedTable: 'replies', ascending: false })
-        .limit(30),
+      postsQuery.order('created_at', { ascending: false }).order('id')
+        .order('created_at', { referencedTable: 'replies', ascending: false }).limit(30),
+      filter.author ? null : notesQuery.order('created_at', { ascending: false }).order('id')
+        .order('created_at', { referencedTable: 'replies', ascending: false }).limit(30),
     ]);
     const members = value(posts) || [];
     // The columns above belong to two distinct foreign-key joins.
@@ -92,7 +94,7 @@ community.get(
       replies: unknown[];
       reactions: { user_id: string }[];
     };
-    const published = (value(notes) ?? []) as unknown as Note[];
+    const published = (notes ? value(notes) ?? [] : []) as unknown as Note[];
     const authors = [...new Set(members.map((p) => p.author_id))];
     const profiles = authors.length
       ? value(await db.from('ocean_profiles').select(profile).in('id', authors)) || []

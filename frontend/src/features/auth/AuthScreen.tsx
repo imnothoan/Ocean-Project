@@ -74,6 +74,7 @@ export function AuthScreen({
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const latestPassword = useRef('');
   const [visiblePassword, setVisiblePassword] = useState(false);
   const [proof, setProof] = useState('');
   const [busy, setBusy] = useState(false);
@@ -104,11 +105,16 @@ export function AuthScreen({
     };
   }, []);
 
+  function updatePassword(text: string) {
+    latestPassword.current = text;
+    setPassword(text);
+  }
+
   function changeMode(next: Mode, message = '') {
     Keyboard.dismiss();
     setMode(next);
     setVisiblePassword(false);
-    setPassword('');
+    updatePassword('');
     setProof('');
     setNotice(message);
     setFieldError(undefined);
@@ -117,7 +123,7 @@ export function AuthScreen({
 
   const showEmail = ['signIn', 'signUp', 'reset'].includes(mode);
   const showPassword = ['signIn', 'signUp', 'password'].includes(mode);
-  async function submit(resend = false, enteredPassword = password) {
+  async function submit(resend = false, enteredPassword = latestPassword.current) {
     if (lock.current) return;
     const address = normalizeEmail(email);
     if (resend && Date.now() < resendAt) return;
@@ -286,10 +292,10 @@ export function AuthScreen({
                     }
                     value={password}
                     onChangeText={(text) => {
-                      setPassword(text);
+                      updatePassword(text);
                       if (fieldError?.field === 'password') setFieldError(undefined);
                     }}
-                    onSubmitEditing={e => void submit(false, e.nativeEvent.text)}
+                    onSubmitEditing={e => void submit(false, e.nativeEvent.text || latestPassword.current)}
                     returnKeyType="go"
                     style={styles.passwordInput}
                   />

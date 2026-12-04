@@ -21,7 +21,7 @@ import { AfacadFlux_500Medium } from '@expo-google-fonts/afacad-flux/500Medium';
 import { AfacadFlux_600SemiBold } from '@expo-google-fonts/afacad-flux/600SemiBold';
 import { AfacadFlux_700Bold } from '@expo-google-fonts/afacad-flux/700Bold';
 import type { Session } from '../../lib/api';
-import { auth as accountAuth } from '../../lib/api';
+import { auth as accountAuth, qs } from '../../lib/api';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
 import { BodyFontsReady, ReportFonts } from './DesignFonts';
@@ -142,11 +142,14 @@ function Navigation() {
   const drafts = useRef<Values>({});
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
-  const { data, error, refresh, loading, applyReportStatus, applyPostLike } = useProjectData(
+  const feedQuery = id === '666:4125' ? qs({ author: values.publicUserId })
+    : id === '105:2895' || id === '666:3173' ? qs({ post: values.postId }) : '';
+  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike } = useProjectData(
     session,
     restored,
     !intro.includes(id) &&
       !['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id),
+    feedQuery,
   );
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
@@ -453,7 +456,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, loading, applyReportStatus, applyPostLike }}>
+      <LiveData.Provider value={{ c, data, loading, feedStatus, applyReportStatus, applyPostLike }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
           <BodyFontsReady.Provider value={bodyFontsReady}>
             {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}

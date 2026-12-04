@@ -50,4 +50,6 @@ Bucket: `report-evidence` (riêng tư), `profile-photos`, `community-photos`, `e
 | Tác động | `/api/impact/waste-by-day` |
 | Khác | `GET /api/health` |
 
+`GET /api/community/feed?author=<uuid>` lấy 30 bài công khai mới nhất của chính tác giả. `GET /api/community/feed?post=<uuid>` lấy bài viết hoặc ghi chép được chọn cùng bình luận và trạng thái thích của người đang xem. Cả hai truy vấn áp dụng quyền đọc của phiên hiện tại.
+
 Code từng nhóm: `backend/src/modules/<nhóm>/*.routes.ts`. Test minh họa cách gọi: `backend/tests/*.test.ts`.

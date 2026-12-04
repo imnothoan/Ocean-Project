@@ -15,6 +15,30 @@ afterAll(() => pool.end());
 describe('community', () => {
   let postId = '';
 
+  it('opens a public author and their post beyond the global feed window', async () => {
+    const old = await pool.query(
+      "insert into public.community_posts(author_id, body, created_at) values ($1, 'Coastal survey archive', '2001-01-01') returning id",
+      [ids.linh],
+    );
+    const id = old.rows[0].id;
+    const recent = await pool.query(
+      "insert into public.community_posts(author_id, body) select $1, 'Shore count ' || n from generate_series(1,30) n returning id",
+      [ids.demo],
+    );
+    try {
+      const all = await request(app).get('/api/community/feed').expect(200);
+      expect(all.body.some((item: { post: { id: string } }) => item.post.id === id)).toBe(false);
+      const author = await request(app).get('/api/community/feed').query({ author: ids.linh }).expect(200);
+      expect(author.body.every((item: { post: { author_id: string } }) => item.post.author_id === ids.linh)).toBe(true);
+      expect(author.body).toContainEqual(expect.objectContaining({ post: expect.objectContaining({ id }) }));
+      const detail = await request(app).get('/api/community/feed').query({ post: id }).expect(200);
+      expect(detail.body.map((item: { post: { id: string } }) => item.post.id)).toEqual([id]);
+      await request(app).get('/api/community/feed').query({ author: 'unknown' }).expect(400);
+    } finally {
+      await pool.query('delete from public.community_posts where id = any($1::uuid[])', [[id, ...recent.rows.map(r => r.id)]]);
+    }
+  });
+
   it('publishes a post and shows it first in the feed with its author', async () => {
     const created = await request(app).post('/api/community/posts').set(demo).send({ body: 'Dọn biển sáng nay vui quá', topic: 'Beach cleanup' });
     expect(created.status).toBe(201);

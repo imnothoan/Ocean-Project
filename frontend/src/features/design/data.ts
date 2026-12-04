@@ -49,8 +49,8 @@ export async function fetchProfile(session: Session | null) {
 }
 
 /** Member posts and partner field notes, newest first, built by the API. */
-export async function fetchFeed(_session: Session | null): Promise<CommunityItem[]> {
-  const { data, error } = await api.get<CommunityItem[]>('/api/community/feed');
+export async function fetchFeed(_session: Session | null, query = ''): Promise<CommunityItem[]> {
+  const { data, error } = await api.get<CommunityItem[]>('/api/community/feed' + query);
   if (error) throw error;
   return data;
 }

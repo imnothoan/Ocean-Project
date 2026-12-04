@@ -49,6 +49,7 @@ function Podium({ leaders, open }: { leaders: Standing[]; open: (row: Standing) 
           return (
             <Pressable
               key={row.member_id}
+              testID={'podium-member-' + row.member_id}
               accessibilityRole="button"
               accessibilityLabel={
                 row.display_name +

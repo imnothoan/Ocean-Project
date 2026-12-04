@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { forRequest, one } from '../../db/request.js';
 import { requireUser } from '../../middleware/auth.js';
-import { feed } from './community.service.js';
+import { feed, feedFilters } from './community.service.js';
 
 export const communityRoutes = Router();
 
@@ -11,7 +11,8 @@ const kinds = { posts: { likes: 'public.post_likes', comments: 'public.post_comm
 const kind = (value: string) => kinds[z.enum(['posts', 'notes']).parse(value)];
 
 communityRoutes.get('/feed', async (req, res) => {
-  res.json(await forRequest(req, db => feed(db, req.user?.id ?? null)));
+  const filter = feedFilters.parse(req.query);
+  res.json(await forRequest(req, db => feed(db, req.user?.id ?? null, filter)));
 });
 
 communityRoutes.get('/posts', async (req, res) => {

@@ -52,15 +52,7 @@ appId: host.exp.Exponent
 - assertVisible: "No matching events"
 - tapOn: "Clear filters"
 - tapOn: "Profile"
-- scrollUntilVisible:
-    element:
-      id: "profile-volunteer"
-    direction: DOWN
-    centerElement: true
-- tapOn:
-    id: "profile-volunteer"
-- assertVisible:
-    id: "frame-1358:343"
+- runFlow: open-volunteering.yaml
 - tapOn: ".*Become a volunteer.*"
 - assertVisible:
     id: "frame-1335:4001"

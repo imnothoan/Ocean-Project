@@ -1,11 +1,14 @@
+import { z } from 'zod';
 import type { Queryable } from '../../db/pool.js';
+
+export const feedFilters = z.object({ author: z.string().uuid().optional(), post: z.string().uuid().optional() });
 
 /**
  * The community feed: the latest member posts with their author, likes and
  * comments, merged with the latest field notes published by partner groups.
  * Each item has the shape the app's feed cards expect.
  */
-export async function feed(db: Queryable, userId: string | null) {
+export async function feed(db: Queryable, userId: string | null, filter: z.infer<typeof feedFilters> = {}) {
   const posts = await db.query(
     `select p.id, p.author_id, p.body, p.topic, p.created_at, p.location, p.mention, p.photo_paths,
        (select row_to_json(x) from (select display_name, handle, bio, location, interests
@@ -15,11 +18,12 @@ export async function feed(db: Queryable, userId: string | null) {
        coalesce((select json_agg(json_build_object('id', c.id, 'body', c.body, 'author_id', c.author_id, 'created_at', c.created_at)
                  order by c.created_at desc) from public.post_comments c where c.post_id = p.id), '[]') as comments
      from public.community_posts p
-     order by p.created_at desc
+     where ($2::uuid is null or p.author_id = $2) and ($3::uuid is null or p.id = $3)
+     order by p.created_at desc, p.id
      limit 30`,
-    [userId],
+    [userId, filter.author ?? null, filter.post ?? null],
   );
-  const notes = await db.query(
+  const notes = filter.author ? { rows: [] } : await db.query(
     `select n.id, n.title, n.body, n.title_vi, n.body_vi, n.created_at, n.source_name, n.source_url, n.image_key,
        json_build_object('id', g.id, 'name', g.name, 'image_key', g.image_key) as publisher,
        (select count(*)::int from public.field_note_likes l where l.post_id = n.id) as likes,
@@ -28,9 +32,10 @@ export async function feed(db: Queryable, userId: string | null) {
                  order by c.created_at desc) from public.field_note_comments c where c.post_id = n.id), '[]') as comments
      from public.community_field_notes n
      join public.community_groups g on g.id = n.group_id
-     order by n.created_at desc
+     where ($2::uuid is null or n.id = $2)
+     order by n.created_at desc, n.id
      limit 30`,
-    [userId],
+    [userId, filter.post ?? null],
   );
   const items = [
     ...posts.rows.map(p => ({

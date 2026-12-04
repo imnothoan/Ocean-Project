@@ -32,7 +32,8 @@ def verify(browser, url, capture):
 
     # The podium must accommodate three actual contributors, tied scores and a long display name.
     peers = []
-    for display in ('Nhóm bảo tồn biển miền Trung', 'Beach volunteers'):
+    member_name = 'Nhóm bảo tồn biển miền Trung ' + secrets.token_hex(2)
+    for display in (member_name, 'Beach volunteers'):
         peer = signup({'email': 'rank-' + secrets.token_hex(8) + '@example.invalid', 'password': password})['access_token']
         resolved_report(peer, reviewer, 'Verified peer observation', 'Class field station')
         call('PUT', '/api/profiles/me/ranking', peer, {'display_name': display, 'public_ranking': True})
@@ -84,6 +85,29 @@ def verify(browser, url, capture):
         assert boxes[1]['x'] + boxes[1]['width'] <= boxes[2]['x'] + 1
         snap('ranking-' + str(width))
     snap('ranking')
+    note = 'The survey team recorded living coral along the coast.'
+    call('PUT', '/api/profiles/me', peers[0], {'display_name': member_name, 'interests': ['Zero waste']})
+    call('PUT', '/api/community/groups/ocean-guardians/membership', peers[0])
+    call('POST', '/api/community/posts', peers[0], {'body': note})
+    page.get_by_test_id('rank-podium').get_by_role('button', name=re.compile(member_name)).click()
+    expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    expect(page.get_by_text('Zero waste', exact=True)).to_be_visible()
+    page.get_by_role('button', name=re.compile('Ocean Guardians')).click()
+    expect(page.get_by_test_id('frame-119:3037')).to_be_visible()
+    page.get_by_test_id('119:3040').click()
+    expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    btn('Follow').click()
+    expect(btn('Unfollow')).to_be_visible()
+    btn('Unfollow').click()
+    expect(btn('Follow')).to_be_visible()
+    page.get_by_text(note, exact=True).click()
+    expect(page.get_by_test_id('frame-105:2895')).to_be_visible()
+    expect(page.get_by_text(note, exact=True)).to_be_visible()
+    page.get_by_test_id('105:2898').click()
+    expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    snap('public-member')
+    page.get_by_test_id('666:4128').click()
+    expect(page.get_by_test_id('rank-podium')).to_be_visible()
     for peer in peers:
         call('PUT', '/api/profiles/me/ranking', peer, {'public_ranking': False})
     btn('Leave public rankings').click()
@@ -212,6 +236,13 @@ def verify(browser, url, capture):
     expect(chart.get_by_text('160 XP', exact=True)).to_be_visible()
     chart.get_by_test_id('721:275').click()
     expect(page.get_by_test_id('frame-263:2756')).to_be_visible()
+    # A fresh profile link opens the people directory when a member hasn't been selected.
+    goto('666:4125')
+    btn('Find people').click()
+    expect(page.get_by_test_id('frame-666:2965')).to_be_visible()
+    page.get_by_test_id('666:2990').fill(member_name)
+    page.get_by_role('button', name=re.compile(member_name)).click()
+    expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
     ctx.close()
     print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
 

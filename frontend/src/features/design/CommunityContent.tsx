@@ -76,7 +76,7 @@ function DirectoryStatus() {
   if (error)
     return (
       <Pressable accessibilityRole="button" onPress={retry}>
-        <Text style={s.body}>{error}</Text>
+        <Text style={s.body}>{tr(error)}</Text>
       </Pressable>
     );
   return loading ? (
@@ -275,12 +275,18 @@ export function CommunityFeed() {
     </>
   );
 }
+function PostStatus({ empty }: { empty: string }) {
+  const { c, feedStatus } = useLiveData();
+  if (feedStatus === 'error') return <Button label={tr('Retry loading posts')} onPress={c.refresh} />;
+  return <Text accessibilityLiveRegion="polite" style={s.body}>{tr(feedStatus === 'loading' ? 'Loading…' : empty)}</Text>;
+}
+
 export function PostDetail() {
   const { controller: c, items, profiles, profile } = useCommunity();
   const item = items.find((i) => i.post.id === c.values.postId);
   const routes = useRoutes();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-  if (!item) return <Text style={s.body}>{tr('This post is unavailable.')}</Text>;
+  if (!item) return <PostStatus empty="This post is unavailable." />;
   const draft = 'comment:' + item.post.id;
   const send = () =>
     c.run(async () => {
@@ -603,33 +609,69 @@ export function GroupMembers() {
 }
 
 export function PublicProfile() {
-  const { controller: c, profiles, items, followed, follow } = useCommunity();
+  const { controller: c, profiles, items, groups, members, followed, follow, loading, error } = useCommunity();
+  const { feedStatus } = useLiveData();
+  const routes = useRoutes();
   const id = c.values.publicUserId;
-  const person = profiles.find((p) => p.id === id);
+  const posts = items.filter((item) => item.post.author_id === id);
+  const person = profiles.find((profile) => profile.id === id) ?? posts[0]?.profile;
   const name = person?.display_name || tr('Community member');
-  const posts = items.filter((i) => i.post.author_id === id);
-  if (!id) return <Text style={s.meta}>{tr('Select a community member.')}</Text>;
+  const memberGroups = new Set(members.filter(m => m.user_id === id).map(m => m.group_id));
+  const publicGroups = groups.filter(group => memberGroups.has(group.id));
+  function findPeople() {
+    c.setValue('search', '');
+    c.setValue('searchTab', 'People');
+    c.go('666:2965');
+  }
+  if (!id || (!person && !posts.length)) {
+    return (
+      <View style={s.memberPrompt}>
+        <Text accessibilityRole="header" style={s.title}>{tr('Community members')}</Text>
+        {!id ? <Text style={s.body}>{tr('Select a community member.')}</Text>
+          : error || loading ? <DirectoryStatus /> : <PostStatus empty="This member has no shared profile yet." />}
+        <Pressable accessibilityRole="button" onPress={findPeople} style={s.profileAction}>
+          <Text style={s.profileActionText}>{tr('Find people')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <>
       <View style={s.profile}>
         <Avatar name={name} size={88} />
-        <Text style={s.heading}>{name}</Text>
+        <Text accessibilityRole="header" testID="public-member-name" style={s.profileName}>{name}</Text>
         {!!person?.handle && <Text style={s.meta}>@{person.handle}</Text>}
         {!!person?.location && <Text style={s.body}>{person.location}</Text>}
         {!!person?.bio && <Text style={s.body}>{person.bio}</Text>}
         {id !== c.user?.id && (
-          <Button
-            label={followed.includes(id) ? tr('Following') : tr('Follow')}
-            selected={followed.includes(id)}
-            onPress={() => follow(id)}
-          />
+          <Pressable accessibilityRole="button" accessibilityState={{ selected: followed.includes(id) }}
+            onPress={() => follow(id)} style={[s.profileAction, followed.includes(id) && s.following]}>
+            <Text style={[s.profileActionText, followed.includes(id) && s.followingText]}>
+              {tr(followed.includes(id) ? 'Unfollow' : 'Follow')}
+            </Text>
+          </Pressable>
         )}
       </View>
-      <Text style={s.heading}>{tr('Recent posts')}</Text>
+      {!!person?.interests?.length && (
+        <View style={s.profileSection}>
+          <Text accessibilityRole="header" style={s.title}>{tr('Interests')}</Text>
+          <View style={s.tabs}>
+            {person.interests.map(interest => <Text key={interest} style={s.interest}>{tr(interest)}</Text>)}
+          </View>
+        </View>
+      )}
+      {!!publicGroups.length && (
+        <View style={s.profileSection}>
+          <Text accessibilityRole="header" style={s.title}>{tr('Groups')}</Text>
+          {publicGroups.map(group => <Row key={group.id} title={group.name} detail={tr(group.category)}
+            onPress={() => routes.group(group.id)} />)}
+        </View>
+      )}
+      <Text accessibilityRole="header" style={s.heading}>{tr('Recent posts')}</Text>
       {posts.map((item) => (
         <PostCard item={item} key={item.post.id} />
       ))}
-      {!posts.length && <Text style={s.meta}>{tr('No recent posts.')}</Text>}
+      {(!posts.length || feedStatus === 'error') && <PostStatus empty="No recent posts." />}
     </>
   );
 }
@@ -639,7 +681,17 @@ const s = StyleSheet.create({
   groupPhoto: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#e8f6f8' },
   publisherAvatar: { width: 36, height: 36, borderRadius: 18 },
   sources: { gap: 6, alignItems: 'flex-start', paddingVertical: 6 },
-  profile: { alignItems: 'center', gap: 7 },
+  profile: { alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 14 },
+  profileSection: { gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line },
+  interest: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 14, color: '#245263',
+    backgroundColor: '#e6f4f8', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' },
+  profileName: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 22, textAlign: 'center' },
+  profileAction: { minHeight: 44, minWidth: 100, borderRadius: 22, backgroundColor: '#17677f',
+    justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 8 },
+  profileActionText: { color: '#fff', fontFamily: 'AfacadFlux_700Bold', fontSize: 16 },
+  following: { backgroundColor: '#dff0f6' },
+  followingText: { color: '#245263' },
+  memberPrompt: { alignItems: 'flex-start', gap: 12, borderRadius: 16, padding: 18, backgroundColor: '#edf8fa' },
   initials: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
   pill: {
     borderRadius: 18,

@@ -1,5 +1,10 @@
 appId: host.exp.Exponent
 ---
+- openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 40000
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - extendedWaitUntil:
     visible:
@@ -26,18 +31,28 @@ appId: host.exp.Exponent
     timeout: 40000
 - runFlow:
     when:
-      visible: "Create an account"
+      visible:
+        id: "auth-to-signin"
     commands:
-      - tapOn: ".*Back"
+      - tapOn:
+          id: "auth-to-signin"
 - assertVisible: "Welcome back"
 - tapOn:
     id: "auth-email"
 - waitForAnimationToEnd
 - eraseText: 128
 - inputText: ${QA_EMAIL}
-- pressKey: Enter
+- tapOn:
+    id: "auth-password-toggle"
+- tapOn:
+    id: "auth-password"
+- waitForAnimationToEnd
+- eraseText: 100
 - inputText: ${QA_PASSWORD}
-- pressKey: Enter
+- tapOn:
+    id: "auth-password-toggle"
+- tapOn:
+    id: "auth-submit"
 - tapOn:
     text: "Not Now"
     optional: true

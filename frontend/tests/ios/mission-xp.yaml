@@ -71,6 +71,17 @@ appId: host.exp.Exponent
 - assertVisible:
     id: "rank-podium"
 - takeScreenshot: flow-238-299
+- tapOn:
+    id: "^podium-member-.*"
+- extendedWaitUntil:
+    visible:
+      id: "public-member-name"
+    timeout: 30000
+- takeScreenshot: ranking-member
+- tapOn:
+    id: "666:4128"
+- assertVisible:
+    id: "frame-238:299"
 - tapOn: "Leave public rankings"
 - extendedWaitUntil:
     visible: "Join public rankings"
@@ -108,18 +119,7 @@ appId: host.exp.Exponent
     end: 50%,47%
     duration: 550
 - takeScreenshot: floating-profile
-- scrollUntilVisible:
-    element:
-      id: "profile-volunteer"
-    direction: DOWN
-    centerElement: true
-- takeScreenshot: profile-last-action
-- tapOn:
-    id: "profile-volunteer"
-- extendedWaitUntil:
-    visible:
-      id: "frame-1358:343"
-    timeout: 15000
+- runFlow: open-volunteering.yaml
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
 - takeScreenshot: flow-258-426
 - tapOn:

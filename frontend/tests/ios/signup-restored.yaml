@@ -60,6 +60,18 @@ appId: host.exp.Exponent
     visible:
       id: "frame-101:2769"
     timeout: 30000
+- scrollUntilVisible:
+    element: "View profile of Coastal volunteer"
+    direction: DOWN
+- tapOn: "View profile of Coastal volunteer"
+- extendedWaitUntil:
+    visible:
+      id: "public-member-name"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Wildlife notes from the coast"
+    timeout: 30000
+- takeScreenshot: flow-666-4125
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
 - tapOn: "Sign out"
 - extendedWaitUntil:

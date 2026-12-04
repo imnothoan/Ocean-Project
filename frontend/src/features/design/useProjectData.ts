@@ -33,6 +33,7 @@ export type Campaign = {
   cover_url: string | null;
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
+export type FeedStatus = 'loading' | 'error' | 'ready';
 export type ApplyReportStatus = (report: Pick<OceanReport, 'id' | 'status'>, next: OceanReport['status']) => void;
 export type ProjectData = {
   sharedPins: SharedPin[];
@@ -162,10 +163,17 @@ async function readProject(session: Session | null, full: boolean) {
   return { values, error: errors[0] || '' };
 }
 
+function withPostLike(items: CommunityItem[], id: string, liked: boolean) {
+  return items.map(item => item.post.id === id && item.liked !== liked
+    ? { ...item, liked, likes: Math.max(0, item.likes + (liked ? 1 : -1)) }
+    : item);
+}
+
 export function useProjectData(
   session: Session | null,
   ready: boolean,
   needsAll: boolean,
+  feedQuery: string,
 ) {
   const uid = session?.user.id;
   const identity = uid ?? 'guest';
@@ -176,6 +184,10 @@ export function useProjectData(
     data: ProjectData;
     error: string;
   }>({ data: empty, error: '' });
+  // Detail and author requests have their own cache. Visiting a public profile
+  // must never replace the latest posts shown when the member goes back to the feed.
+  const feedKey = identity + feedQuery;
+  const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const readVersion = useRef(0);
@@ -192,15 +204,13 @@ export function useProjectData(
   const applyPostLike = useCallback((postId: string, liked: boolean) => {
     setSnapshot(previous => {
       if (!uid || previous.uid !== uid) return previous;
-      const items = previous.data.items.map(item =>
-        item.post.id === postId && item.liked !== liked
-          ? { ...item, liked, likes: Math.max(0, item.likes + (liked ? 1 : -1)) }
-          : item,
-      );
-      return { ...previous, data: { ...previous.data, items } };
+      return { ...previous, data: { ...previous.data, items: withPostLike(previous.data.items, postId, liked) } };
     });
+    setFocusedFeed(previous => previous?.key === feedKey && previous.items
+      ? { ...previous, items: withPostLike(previous.items, postId, liked) }
+      : previous);
     refresh();
-  }, [uid, refresh]);
+  }, [uid, refresh, feedKey]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
@@ -246,7 +256,25 @@ export function useProjectData(
       active = false;
     };
   }, [uid, reload, full, ready]);
+  useEffect(() => {
+    if (!ready || !feedQuery) return;
+    let active = true;
+    const version = readVersion.current;
+    const current = () => active && readVersion.current === version;
+    fetchFeed(session, feedQuery).then(items => {
+      if (current()) setFocusedFeed({ key: feedKey, items, error: '' });
+    }).catch(e => {
+      if (current()) setFocusedFeed(old => ({
+        key: feedKey, items: old?.key === feedKey ? old.items : undefined,
+        error: e?.message || 'Không thể tải dữ liệu.',
+      }));
+    });
+    return () => { active = false; };
+  }, [feedKey, feedQuery, reload, ready, session]);
   const own = snapshot.uid === uid;
-  const data = own ? snapshot.data : empty;
-  return { data, error: own ? snapshot.error : '', refresh, loading, applyReportStatus, applyPostLike };
+  const base = own ? snapshot.data : empty;
+  const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
+  const data = selected?.items ? { ...base, items: selected.items } : base;
+  const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
+  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyPostLike };
 }

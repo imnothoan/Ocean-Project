@@ -1,0 +1,20 @@
+appId: host.exp.Exponent
+---
+- scrollUntilVisible:
+    element:
+      id: "profile-volunteer"
+    direction: DOWN
+    visibilityPercentage: 100
+# Scroll the last row into the bottom content inset, above the floating Report button.
+- swipe:
+    start: 72%,67%
+    end: 72%,34%
+    duration: 450
+- waitForAnimationToEnd
+- takeScreenshot: profile-last-action
+- tapOn:
+    id: "profile-volunteer"
+- extendedWaitUntil:
+    visible:
+      id: "frame-1358:343"
+    timeout: 15000
