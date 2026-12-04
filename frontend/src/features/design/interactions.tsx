@@ -17,8 +17,8 @@ export function additionalBindings(
       await shareText(message);
     });
   if (id === '666:3592') {
-    b.labels['666:3898'] = data.profile.display_name || tr('Guest');
-    b.labels['666:3959'] = data.profile.display_name || tr('Guest');
+    b.labels['666:3898'] = data.profile.display_name || tr(c.user ? 'Community member' : 'Guest');
+    b.labels['666:3959'] = data.profile.display_name || tr(c.user ? 'Community member' : 'Guest');
     for (const node of ['666:3905', '666:3967']) b.labels[node] = String(data.points);
     b.labels['721:365'] = trCount(data.saved.length, '{count} saved guide', '{count} saved guides');
     b.labels['721:373'] = data.points + ' XP';
@@ -70,7 +70,7 @@ export function additionalBindings(
     action(c, ['670:4737', '670:4738'], () =>
       c.run(async () => {
         const code = result(await api.post<{ code: string }>('/api/gamification/rewards/redeem'))?.code;
-        notice('Mã phần thưởng học tập: ' + String(code));
+        notice(tr('Mã phần thưởng học tập:') + ' ' + String(code));
         c.refresh();
       }, true),
     );

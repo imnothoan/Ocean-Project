@@ -321,7 +321,7 @@ export function PostDetail() {
         );
       })}
       <View style={s.composer}>
-        <Avatar name={profile.display_name || 'Guest'} size={26} />
+        <Avatar name={profile.display_name || tr(c.user ? 'Community member' : 'Guest')} size={26} />
         <TextInput
           ref={input}
           accessibilityLabel={tr('Write a comment')}
