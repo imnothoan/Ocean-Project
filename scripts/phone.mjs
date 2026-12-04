@@ -68,14 +68,29 @@ function reachable(port, host) {
   });
 }
 
-async function healthy(port, mode, origin) {
-  try {
-    const response = await fetch(`http://127.0.0.1:${port}/api/health`, { signal: AbortSignal.timeout(1500) });
-    if (!response.ok) return false;
-    const health = await response.json();
-    return health.service === 'bluecitizen-api' && health.database === 'up' && health.provider === mode &&
-      (mode !== 'supabase' || health.origin === origin);
-  } catch { return false; }
+async function waitForApi(port, mode, origin) {
+  const deadline = Date.now() + 45000;
+  const target = `http://127.0.0.1:${port}/api/health`;
+  while (!interrupted && Date.now() < deadline) {
+    let response;
+    try {
+      response = await fetch(target, { signal: AbortSignal.timeout(Math.min(6000, deadline - Date.now())) });
+    } catch {
+      // A freshly started API and a slow first query can both need another attempt.
+    }
+    if (response?.ok) {
+      const info = await response.json().catch(() => null);
+      if (info?.service !== 'bluecitizen-api' || info.provider !== mode ||
+          (mode === 'supabase' && info.origin !== origin)) {
+        throw new Error(`Port ${port} serves a different application or database. Check PORT in backend/.env.`);
+      }
+      if (info.database === 'up') return;
+    } else if (response?.status === 404) {
+      throw new Error(`Port ${port} has no BlueCitizen API. Choose a different PORT in backend/.env.`);
+    }
+    if (!interrupted) await delay(300);
+  }
+  if (!interrupted) throw new Error('The API could not read the selected database. Check your internet connection and the API terminal.');
 }
 
 async function start() {
@@ -100,20 +115,13 @@ async function start() {
   if (mode === 'postgres') await run(process.execPath, [tsx, 'src/db/migrate.ts'], backend, env);
   if (interrupted) return;
   let api;
-  if (!(await healthy(port, mode, origin))) {
-    if (await reachable(port, '127.0.0.1')) throw new Error(`Port ${port} is in use. Check the API terminal or choose a different PORT in backend/.env.`);
+  if (!(await reachable(port, '127.0.0.1'))) {
     api = run(process.execPath, [tsx, 'src/server.ts'], backend, env).then(() => {
       if (!interrupted) throw new Error('The API stopped. Restart npm run phone.');
     });
-    // Attach the rejection handler immediately while checking API readiness.
-    await Promise.race([api, (async () => {
-      for (let attempt = 0; attempt < 90 && !interrupted; attempt++) {
-        if (await healthy(port, mode, origin)) return;
-        await delay(250);
-      }
-      if (!interrupted) throw new Error('Express could not reach the selected database. Check your internet connection and the API output.');
-    })()]);
   }
+  const ready = waitForApi(port, mode, origin);
+  await (api ? Promise.race([api, ready]) : ready);
   if (interrupted) return;
   console.log(`API ready · ${mode === 'supabase' ? origin : 'local PostgreSQL'} · port ${port}. Connect the phone to this laptop’s Wi-Fi and scan the Expo QR.`);
   const scope = mode === 'supabase' ? 'sb-' + new URL(origin).hostname.split('.')[0] + '-auth-token' : 'ocean-api-session';
