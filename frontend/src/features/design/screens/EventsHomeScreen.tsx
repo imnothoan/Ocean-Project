@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useRef, type ComponentRef } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PhoneTabPage } from '../components';
-import { eventPhotoUrl } from '../eventPhotos';
+import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
 import { useLiveData } from '../live';
 import type { OceanEvent } from '../../../lib/services';
@@ -23,7 +23,6 @@ export function EventsHomeScreen() {
     );
   }
   function card(event: OceanEvent, featured = false) {
-    const cover = eventPhotoUrl(event.cover_path);
     return (
       <Pressable
         key={event.id}
@@ -40,13 +39,7 @@ export function EventsHomeScreen() {
             {!!event.difficulty && <Text style={s.detail}>{tr(event.difficulty)}</Text>}
           </View>
         )}
-        {!!cover && (
-          <Image
-            source={{ uri: cover }}
-            contentFit="cover"
-            style={[s.photo, { height: featured ? 110 : 72 }]}
-          />
-        )}
+        <EventCover path={event.cover_path} style={[s.photo, { height: featured ? 110 : 72 }]} />
         <Text style={featured ? s.title : s.name}>{event.title}</Text>
         <Text style={s.detail}>
           {new Date(event.event_date).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' })} ·{' '}

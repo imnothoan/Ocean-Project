@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { api } from '../../../lib/api';
 import { Frame } from '../components';
-import { eventPhotoUrl } from '../eventPhotos';
+import { EventCover } from '../EventCover';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { shareText } from '../share';
 
@@ -35,7 +35,6 @@ export function EventDetailScreen() {
       : organizer?.id === owner
         ? organizer?.name
         : undefined;
-  const cover = eventPhotoUrl(event?.cover_path);
   const when = event
     ? new Date(event.event_date).toLocaleString(uiLocale(), {
         weekday: 'short',
@@ -87,16 +86,9 @@ export function EventDetailScreen() {
         </View>
         {event ? (
           <>
-            {cover && (
-              <Image
-                source={{ uri: cover }}
-                accessibilityLabel={event.title}
-                contentFit="cover"
-                style={s.cover}
-              />
-            )}
+            <EventCover path={event.cover_path} style={s.cover} />
             <Text style={s.title}>{event.title}</Text>
-            <Text style={s.body}>{[event.category, event.difficulty].filter(Boolean).join(' · ')}</Text>
+            <Text style={s.body}>{[event.category, event.difficulty].filter((label): label is string => !!label).map(label => tr(label)).join(' · ')}</Text>
             <View style={styles.row}>
               <View style={s.inline}>
                 <Image source={require('../../../../assets/figma/mobile/3cc1d.svg')} style={s.small} />

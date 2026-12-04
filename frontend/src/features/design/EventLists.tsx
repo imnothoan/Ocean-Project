@@ -7,7 +7,7 @@ import { moderateEventParticipant, type OceanEvent } from '../../lib/services';
 import { useState } from 'react';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
-import { storage } from '../../lib/storage';
+import { EventCover } from './EventCover';
 
 export function EventList({ organizer = false }: { organizer?: boolean }) {
   const { c, data, loading } = useLiveData();
@@ -34,21 +34,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
             <ListRow
               key={e.id}
               media={
-                <Image
-                  accessibilityLabel={
-                    e.cover_path ? tr('Event cover photo') : tr('Coastal event illustration')
-                  }
-                  source={
-                    e.cover_path
-                      ? {
-                          uri: storage.from('event-photos').getPublicUrl(e.cover_path).data
-                            .publicUrl,
-                        }
-                      : require('../../../assets/figma/mobile/7e54a.jpg')
-                  }
-                  contentFit="cover"
-                  style={{ height: 116, borderRadius: 10 }}
-                />
+                <EventCover path={e.cover_path} style={{ height: 116, borderRadius: 10 }} />
               }
               title={e.title}
               description={[

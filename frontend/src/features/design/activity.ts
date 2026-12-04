@@ -7,8 +7,9 @@ export type XpEntry = {
   earned_at: string;
   xp: number;
 };
+export const missionTimeZone = 'Asia/Ho_Chi_Minh';
 const missionCalendar = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Ho_Chi_Minh',
+  timeZone: missionTimeZone,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

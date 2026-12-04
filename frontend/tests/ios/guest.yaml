@@ -32,6 +32,13 @@ appId: host.exp.Exponent
 - takeScreenshot: map-legend
 - tapOn: "Close"
 - tapOn: "Events"
+- tapOn: ".*Coast survey practice.*"
+- extendedWaitUntil:
+    visible: "Coastal event illustration"
+    timeout: 15000
+- assertVisible: "Event detail"
+- takeScreenshot: flow-258-735
+- tapOn: "Back"
 - tapOn:
     id: "258:484"
 - assertVisible: "Event filters"

@@ -1,34 +1,22 @@
 import { tr } from '../../i18n/messages';
 import { createElement } from 'react';
 import { PhotoSelection } from './CommunityContent';
-import { View } from 'react-native';
 import { action, field, required, type Controller } from './workflow';
 import type { CommunityItem, Profile } from './data';
 import { pickPhoto, publishPost, type Photo } from './media';
 
+export function addPostPhoto(c: Controller, camera: boolean) {
+  c.run(async () => {
+    const photos: Photo[] = JSON.parse(c.values.postPhotos || '[]');
+    if (photos.length >= 4) throw new Error('Tối đa 4 ảnh.');
+    const picked = await pickPhoto(camera);
+    if (picked) c.setValue('postPhotos', JSON.stringify([...photos, picked]));
+  }, true);
+}
+
 export function community(c: Controller, items: CommunityItem[], profile: Profile) {
   const { id, values: v, binding: b } = c;
   const own = profile.display_name || tr(c.user ? 'Community member' : 'Guest');
-  if (id === '101:2769') {
-    for (const [label, art, value] of [
-      ['101:2783', '101:2782', 'all'],
-      ['101:2785', '101:2784', 'following'],
-    ]) {
-      action(c, [label, art], () => c.setValue('feedFilter', value));
-      b.tint[label] = (v.feedFilter || 'all') === value ? '#ffffff' : '#3f596b';
-      b.replacements[art] = createElement(View, {
-        style: {
-          flex: 1,
-          borderRadius: 18,
-          backgroundColor: (v.feedFilter || 'all') === value ? '#0186a8' : '#f2f4f5',
-        },
-      });
-    }
-    b.labels['101:2792'] = own[0];
-    b.labels['101:2781'] = tr('Together for cleaner shores');
-    action(c, ['101:2790', '101:2791', '101:2793', '101:2794', '101:2798'], () => c.go('115:422'));
-    action(c, ['101:2786'], () => c.go('666:2965'));
-  }
   if (id === '115:422') {
     const photos: Photo[] = JSON.parse(v.postPhotos || '[]');
     b.labels['115:447'] = own;
@@ -40,14 +28,8 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     field(c, '115:451', 'postBody', tr('What would you like to share?'), { multiline: true });
     field(c, '115:486', 'postLocation', tr('Add a location'));
     field(c, '115:494', 'mention', tr('Mention your cleanup team'));
-    const photo = (camera: boolean) =>
-      c.run(async () => {
-        if (photos.length >= 4) throw new Error('Tối đa 4 ảnh.');
-        const picked = await pickPhoto(camera);
-        if (picked) c.setValue('postPhotos', JSON.stringify([...photos, picked]));
-      });
-    action(c, ['115:460', '115:461', '115:465'], () => photo(false));
-    action(c, ['115:466', '115:467', '115:471'], () => photo(true));
+    action(c, ['115:460', '115:461', '115:465'], () => addPostPhoto(c, false));
+    action(c, ['115:466', '115:467', '115:471'], () => addPostPhoto(c, true));
     action(c, ['115:502', '115:505'], () =>
       c.run(async () => {
         await publishPost(

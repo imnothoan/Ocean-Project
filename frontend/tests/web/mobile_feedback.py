@@ -1,5 +1,6 @@
 """Exercise the phone feedback against the disposable Express and PostgreSQL services."""
 import argparse
+import os
 from datetime import datetime, timedelta, timezone
 import re
 import secrets
@@ -14,6 +15,9 @@ def verify(browser, url, capture):
     ctx = browser.new_context(viewport={'width': 414, 'height': 896}, has_touch=True, reduced_motion='reduce')
     page = ctx.new_page()
     page.set_default_timeout(20000)
+    badge_responses = []
+    page.on('response', lambda response: badge_responses.append(response.status)
+            if '/api/gamification/badges?' in response.url else None)
     def goto(frame):
         page.goto(url + '/?frame=' + frame.replace(':', '-'), wait_until='domcontentloaded')
         expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
@@ -243,6 +247,24 @@ def verify(browser, url, capture):
     page.get_by_test_id('666:2990').fill(member_name)
     page.get_by_role('button', name=re.compile(member_name)).click()
     expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    goto('101:2769')
+    snap('community-feed')
+    with page.expect_file_chooser() as picker:
+        btn('Add photos').click()
+    picker.value.set_files(Path(__file__).resolve().parents[2] / 'assets/community/marine-debris.jpg')
+    expect(page.get_by_test_id('frame-115:422')).to_be_visible()
+    expect(btn('Remove selected photo')).to_be_visible()
+    body = 'Photo from the shoreline walk'
+    page.get_by_test_id('115:451').fill(body)
+    page.get_by_test_id('post-finish-writing').click()
+    page.get_by_test_id('115:502').click()
+    expect(page.get_by_test_id('frame-101:2769')).to_be_visible()
+    saved = next(item['post'] for item in call('GET', '/api/community/feed?author=' + member['user']['id'], token)
+                 if item['post']['body'] == body)
+    photo, = saved['photo_paths']
+    response = page.request.get(os.environ['EXPO_PUBLIC_API_URL'] + '/files/community-photos/' + photo)
+    assert response.ok and response.headers['content-type'].startswith('image/') and len(response.body()) > 256
+    assert badge_responses and all(status == 200 for status in badge_responses), badge_responses
     ctx.close()
     print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
 

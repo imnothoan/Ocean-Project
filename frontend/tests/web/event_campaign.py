@@ -53,6 +53,7 @@ def check(browser, url, width):
         page.get_by_test_id('700:284').click()
         screen('258:1389')
         open_event()
+        expect(page.get_by_role('img', name='Coastal event illustration')).to_be_visible()
         button('View pledge campaign ' + campaign).click()
         screen('1581:1458')
         expect(button('Make a pledge')).to_be_visible()

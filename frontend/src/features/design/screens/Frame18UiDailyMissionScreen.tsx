@@ -1,14 +1,13 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr, trCount, uiLocale } from '../../../i18n/messages';
-import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay } from '../activity';
+import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay, missionTimeZone } from '../activity';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { ProgressTrack } from '../BadgeCollection';
 import { FlowSection, useLiveData } from '../live';
 
-const zone = 'Asia/Ho_Chi_Minh';
 const weekday = (date: Date) =>
-  date.toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: zone });
+  date.toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: missionTimeZone });
 
 // Figma 670:5000. Each row reflects the signed-in member's dated activity.
 export function Frame18UiDailyMissionScreen() {

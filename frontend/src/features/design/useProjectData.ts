@@ -17,7 +17,7 @@ import type { BadgeMetrics } from './badges';
 import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
-import { missionDay, type XpEntry } from './activity';
+import { missionDay, missionTimeZone, type XpEntry } from './activity';
 import { storage } from '../../lib/storage';
 
 export type Campaign = {
@@ -115,7 +115,7 @@ async function readProject(session: Session | null, full: boolean) {
         badgeMetrics: uid
           ? api
               .get<BadgeMetrics>(
-                `/api/gamification/badges${qs({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' })}`,
+                `/api/gamification/badges${qs({ zone: missionTimeZone })}`,
               )
               .then(result)
           : null,
