@@ -1,4 +1,4 @@
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '../../lib/api';
 import type { Binding, Field } from './components';
 
 export type Values = Record<string,string>;

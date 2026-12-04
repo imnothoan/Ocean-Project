@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { createRecoveryAuth, supabaseUrl } from '../../lib/supabase';
+import { createRecoveryAuth } from '../../lib/api';
 import { requestPasswordReset, resendConfirmation, signIn, signUp } from './authService';
 import { normalizeEmail, recoveryProof } from './recovery';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
@@ -144,7 +144,7 @@ export function AuthScreen({
         if (resend) setNotice('Đã gửi lại liên kết xác nhận.');
         else changeMode('verify');
       } else if (mode === 'verify') {
-        const input = recoveryProof(proof, address, supabaseUrl);
+        const input = recoveryProof(proof, address);
         const client = createRecoveryAuth();
         recovery.current = client;
         const { data, error } = await client.verifyOtp(input);
@@ -201,8 +201,8 @@ export function AuthScreen({
     signIn: 'Đăng nhập bằng email và mật khẩu của bạn.',
     signUp: 'Chọn email và mật khẩu để bắt đầu.',
     confirmation: 'Tài khoản này cần xác nhận. Mở liên kết trong email rồi quay lại đăng nhập.',
-    reset: 'Nhập email của tài khoản để nhận liên kết đổi mật khẩu.',
-    verify: 'Dán liên kết khôi phục hoặc nhập mã từ thư đặt lại mật khẩu.',
+    reset: 'Nhập email của tài khoản để nhận mã đổi mật khẩu.',
+    verify: 'Nhập mã 6 số để đặt lại mật khẩu. Bản demo in mã trong cửa sổ đang chạy server.',
     password: tr('Đặt mật khẩu mới cho {email}', { email }),
   };
 
@@ -297,7 +297,7 @@ export function AuthScreen({
               <>
                 <Text style={styles.label}>{tr('LIÊN KẾT HOẶC MÃ KHÔI PHỤC')}</Text>
                 <TextInput
-                  accessibilityLabel={tr('Liên kết hoặc mã khôi phục')}
+                  accessibilityLabel={tr('Mã khôi phục')}
                   autoComplete="one-time-code"
                   textContentType="oneTimeCode"
                   returnKeyType="go"

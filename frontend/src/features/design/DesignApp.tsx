@@ -20,8 +20,8 @@ import { AfacadFlux_400Regular } from '@expo-google-fonts/afacad-flux/400Regular
 import { AfacadFlux_500Medium } from '@expo-google-fonts/afacad-flux/500Medium';
 import { AfacadFlux_600SemiBold } from '@expo-google-fonts/afacad-flux/600SemiBold';
 import { AfacadFlux_700Bold } from '@expo-google-fonts/afacad-flux/700Bold';
-import type { Session } from '@supabase/supabase-js';
-import { supabase } from '../../lib/supabase';
+import type { Session } from '../../lib/api';
+import { auth as accountAuth } from '../../lib/api';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
 import { BodyFontsReady, ReportFonts } from './DesignFonts';
@@ -244,7 +244,7 @@ function Navigation() {
     let active = true;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, next) => {
+    } = accountAuth.onAuthStateChange((_event, next) => {
       if (!active) return;
       const nextId = next?.user.id ?? null;
       if (currentUser.current && currentUser.current !== nextId) {
@@ -260,7 +260,7 @@ function Navigation() {
       setRestored(true);
       if (next) setAuth(false);
     });
-    supabase.auth
+    accountAuth
       .getSession()
       .then(({ error }) => {
         if (active && error) {
@@ -276,8 +276,8 @@ function Navigation() {
       });
     const foreground = (state: string) => {
       if (Platform.OS !== 'web') {
-        if (state === 'active') supabase.auth.startAutoRefresh();
-        else supabase.auth.stopAutoRefresh();
+        if (state === 'active') accountAuth.startAutoRefresh();
+        else accountAuth.stopAutoRefresh();
       }
     };
     foreground(AppState.currentState || 'active');
@@ -286,7 +286,7 @@ function Navigation() {
       active = false;
       subscription.unsubscribe();
       sub.remove();
-      if (Platform.OS !== 'web') supabase.auth.stopAutoRefresh();
+      if (Platform.OS !== 'web') accountAuth.stopAutoRefresh();
     };
   }, []);
   const introIndex = intro.indexOf(id);

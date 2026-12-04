@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '../../lib/api';
 
 export type Profile = {
   display_name: string;

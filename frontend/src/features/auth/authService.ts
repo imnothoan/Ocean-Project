@@ -1,21 +1,21 @@
-import { supabase } from '../../lib/supabase';
+import { auth } from '../../lib/api';
 
 export async function signIn(email: string, password: string) {
-  return supabase.auth.signInWithPassword({ email, password });
+  return auth.signInWithPassword({ email, password });
 }
 
 export async function signUp(email: string, password: string) {
-  return supabase.auth.signUp({ email, password });
+  return auth.signUp({ email, password });
 }
 
 export async function signOut() {
-  return supabase.auth.signOut();
+  return auth.signOut();
 }
 
 export function resendConfirmation(email: string) {
-  return supabase.auth.resend({ type: 'signup', email: email.trim() });
+  return auth.resend({ type: 'signup', email: email.trim() });
 }
 
 export function requestPasswordReset(email: string) {
-  return supabase.auth.resetPasswordForEmail(email.trim());
+  return auth.resetPasswordForEmail(email.trim());
 }

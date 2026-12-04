@@ -1,0 +1,274 @@
+// Client for the Ocean Project Express API (../backend).
+//
+// Every helper resolves to `{ data, error }`, the same shape the screens used
+// with Supabase, so a failed request never throws inside a screen.
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export type ApiError = Error & { status?: number; code?: string };
+export type ApiResult<T> = { data: T; error: null } | { data: null; error: ApiError };
+
+export type SessionUser = {
+  id: string;
+  email?: string;
+  created_at?: string;
+  app_metadata: { role?: string };
+};
+export type Session = {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  expires_in: number;
+  token_type: string;
+  user: SessionUser;
+};
+export type AuthChangeEvent = 'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED';
+
+const API_PORT = 4000;
+
+/**
+ * EXPO_PUBLIC_API_URL wins. Otherwise a phone in Expo Go talks to the computer
+ * that serves the bundle (same LAN address as Metro), and the browser preview
+ * talks to the page's own host.
+ */
+function resolveApiUrl() {
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  if (configured) return configured.replace(/\/+$/, '');
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.hostname) {
+    return `${window.location.protocol}//${window.location.hostname}:${API_PORT}`;
+  }
+  const host = Constants.expoConfig?.hostUri?.split(':')[0];
+  if (host) return `http://${host}:${API_PORT}`;
+  return Platform.OS === 'android' ? `http://10.0.2.2:${API_PORT}` : `http://localhost:${API_PORT}`;
+}
+
+export const apiUrl = resolveApiUrl();
+
+function apiError(message: string, status?: number, code?: string): ApiError {
+  return Object.assign(new Error(message), { status, code });
+}
+
+// ---------------------------------------------------------------------------
+// Session
+
+const STORAGE_KEY = 'ocean-api-session';
+let current: Session | null = null;
+let loaded: Promise<Session | null> | null = null;
+let refreshing: Promise<Session | null> | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+let autoRefresh = true;
+const listeners = new Set<(event: AuthChangeEvent, session: Session | null) => void>();
+
+function emit(event: AuthChangeEvent) {
+  for (const listener of [...listeners]) listener(event, current);
+}
+
+function schedule() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  if (!current || !autoRefresh) return;
+  // Refresh one minute before the access token expires.
+  const wait = Math.max(5_000, current.expires_at * 1000 - Date.now() - 60_000);
+  timer = setTimeout(() => void refreshSession(), wait);
+}
+
+async function store(session: Session | null, event: AuthChangeEvent) {
+  current = session;
+  if (session) await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  else await AsyncStorage.removeItem(STORAGE_KEY);
+  schedule();
+  emit(event);
+}
+
+function load() {
+  loaded ??= AsyncStorage.getItem(STORAGE_KEY)
+    .then(async (raw) => {
+      current = raw ? (JSON.parse(raw) as Session) : null;
+      if (current && current.expires_at * 1000 < Date.now() + 30_000) await refreshSession(false);
+      schedule();
+      return current;
+    })
+    .catch(() => (current = null));
+  return loaded;
+}
+
+async function refreshSession(notify = true): Promise<Session | null> {
+  if (!current) return null;
+  refreshing ??= (async () => {
+    const token = current?.refresh_token;
+    const res = await send<{ session: Session }>('POST', '/api/auth/refresh', { refresh_token: token }, null);
+    if (current?.refresh_token !== token) return current; // signed out or replaced meanwhile
+    if (res.error) {
+      // A network failure keeps the session for the next attempt; a rejected token ends it.
+      if (res.error.status === 401) await store(null, 'SIGNED_OUT');
+      return current;
+    }
+    current = res.data.session;
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+    schedule();
+    if (notify) emit('TOKEN_REFRESHED');
+    return current;
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+// ---------------------------------------------------------------------------
+// Requests
+
+async function send<T>(
+  method: string,
+  path: string,
+  body: unknown,
+  token: string | null,
+): Promise<ApiResult<T>> {
+  try {
+    const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+    const response = await fetch(`${apiUrl}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
+    });
+    const text = await response.text();
+    const json = text ? JSON.parse(text) : null;
+    if (!response.ok) {
+      return {
+        data: null,
+        error: apiError(json?.error?.message ?? `Request failed (${response.status})`, response.status, json?.error?.code),
+      };
+    }
+    return { data: json as T, error: null };
+  } catch (error) {
+    return {
+      data: null,
+      error: apiError(
+        error instanceof Error && error.message !== 'Network request failed'
+          ? error.message
+          : `Không kết nối được máy chủ (${apiUrl}).`,
+        0,
+        'network',
+      ),
+    };
+  }
+}
+
+/** Call the API as the signed-in member (or as a guest). Retries once after refreshing an expired token. */
+export async function request<T>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
+  await load();
+  if (refreshing) await refreshing;
+  const first = await send<T>(method, path, body, current?.access_token ?? null);
+  if (first.error?.code !== 'session_expired' || !current) return first;
+  const renewed = await refreshSession();
+  return renewed ? send<T>(method, path, body, renewed.access_token) : first;
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>('GET', path),
+  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
+  put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body ?? {}),
+  patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body ?? {}),
+  delete: <T>(path: string, body?: unknown) => request<T>('DELETE', path, body),
+};
+
+/** Build a query string, skipping empty values. */
+export function qs(params: Record<string, string | number | boolean | null | undefined | string[]>) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue;
+    search.set(key, Array.isArray(value) ? value.join(',') : String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+// ---------------------------------------------------------------------------
+// Auth, with the method names the screens already used.
+
+type AuthResult = { data: { session: Session | null; user: SessionUser | null }; error: ApiError | null };
+
+async function begin(path: string, body: unknown): Promise<AuthResult> {
+  await load();
+  const res = await send<{ session: Session }>('POST', path, body, null);
+  if (res.error) return { data: { session: null, user: null }, error: res.error };
+  await store(res.data.session, 'SIGNED_IN');
+  return { data: { session: res.data.session, user: res.data.session.user }, error: null };
+}
+
+export const auth = {
+  async getSession(): Promise<{ data: { session: Session | null }; error: ApiError | null }> {
+    return { data: { session: await load() }, error: null };
+  },
+  async getUser() {
+    const session = await load();
+    return session
+      ? { data: { user: session.user }, error: null }
+      : { data: { user: null }, error: apiError('You must be signed in.', 401, 'not_signed_in') };
+  },
+  onAuthStateChange(listener: (event: AuthChangeEvent, session: Session | null) => void) {
+    listeners.add(listener);
+    void load().then(() => listeners.has(listener) && listener('INITIAL_SESSION', current));
+    return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } };
+  },
+  signInWithPassword({ email, password }: { email: string; password: string }) {
+    return begin('/api/auth/login', { email, password });
+  },
+  signUp({ email, password }: { email: string; password: string }) {
+    return begin('/api/auth/signup', { email, password });
+  },
+  async signOut() {
+    await load();
+    const token = current?.refresh_token;
+    await store(null, 'SIGNED_OUT');
+    if (token) await send('POST', '/api/auth/logout', { refresh_token: token }, null);
+    return { error: null };
+  },
+  async resend(_input: { type: 'signup'; email: string }) {
+    const res = await send('POST', '/api/auth/resend', {}, null);
+    return { data: null, error: res.error };
+  },
+  /** Asks the server for a six digit code; in development it is printed in the server console. */
+  async resetPasswordForEmail(email: string) {
+    const res = await send('POST', '/api/auth/recover', { email }, null);
+    return { data: null, error: res.error };
+  },
+  startAutoRefresh() {
+    autoRefresh = true;
+    if (current && current.expires_at * 1000 < Date.now() + 60_000) void refreshSession();
+    else schedule();
+  },
+  stopAutoRefresh() {
+    autoRefresh = false;
+    schedule();
+  },
+};
+
+/**
+ * A password recovery runs beside the active session and never replaces it:
+ * verifying the code yields a short-lived token that can only set a new password.
+ */
+export function createRecoveryAuth() {
+  let recoveryToken: string | null = null;
+  return {
+    async verifyOtp(input: { email: string; token: string }) {
+      const res = await send<{ recovery_token: string; user: SessionUser }>('POST', '/api/auth/recover/verify', input, null);
+      if (res.error) return { data: { session: null }, error: res.error };
+      recoveryToken = res.data.recovery_token;
+      return { data: { session: { user: res.data.user } }, error: null };
+    },
+    async updateUser({ password }: { password: string }) {
+      if (!recoveryToken) return { data: null, error: apiError('Your reset code has expired.', 401) };
+      const res = await send('POST', '/api/auth/password', { password }, recoveryToken);
+      return { data: res.data, error: res.error };
+    },
+    async signOut(_options?: { scope: 'local' }) {
+      recoveryToken = null;
+      return { error: null };
+    },
+  };
+}

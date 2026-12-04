@@ -1,6 +1,7 @@
 import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { supabase } from '../../lib/supabase';
+import { auth } from '../../lib/api';
 import { fileBytes, pickPhoto } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
@@ -29,7 +30,7 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       user
         ? () =>
             c.run(async () => {
-              const { error } = await supabase.auth.signOut({ scope: 'local' });
+              const { error } = await auth.signOut();
               if (error) throw error;
             })
         : signIn,

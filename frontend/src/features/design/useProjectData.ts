@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '../../lib/api';
 import { readAllById } from '../../lib/orderedRows';
 import {
   supabase,
