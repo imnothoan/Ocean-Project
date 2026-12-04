@@ -143,7 +143,7 @@ function Navigation() {
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
   const feedQuery = id === '105:2895' || id === '666:3173' ? qs({ post: values.postId }) : '';
-  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike } = useProjectData(
+  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost } = useProjectData(
     session,
     restored,
     !intro.includes(id) &&
@@ -415,7 +415,7 @@ function Navigation() {
       hidden: new Set(),
     },
   };
-  community(c, data.items, data.profile);
+  community(c, data.profile, showPublishedPost);
   reports(c, data.reports);
   events(c, data.events, data.registrations, data.checkins);
   donations(c, data.profile.display_name);

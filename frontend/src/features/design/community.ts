@@ -2,7 +2,7 @@ import { tr } from '../../i18n/messages';
 import { createElement } from 'react';
 import { PhotoSelection } from './CommunityContent';
 import { action, field, required, type Controller } from './workflow';
-import type { CommunityItem, Profile } from './data';
+import type { Post, Profile } from './data';
 import { pickPhoto, publishPost, type Photo } from './media';
 
 export function addPostPhoto(c: Controller, camera: boolean) {
@@ -14,7 +14,7 @@ export function addPostPhoto(c: Controller, camera: boolean) {
   }, true);
 }
 
-export function community(c: Controller, items: CommunityItem[], profile: Profile) {
+export function community(c: Controller, profile: Profile, showPublishedPost: (post: Post, author: Profile) => void) {
   const { id, values: v, binding: b } = c;
   const own = profile.display_name || tr(c.user ? 'Community member' : 'Guest');
   if (id === '115:422') {
@@ -32,7 +32,7 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
     action(c, ['115:466', '115:467', '115:471'], () => addPostPhoto(c, true));
     action(c, ['115:502', '115:505'], () =>
       c.run(async () => {
-        await publishPost(
+        const post = await publishPost(
           c.user!.id,
           required(v.postBody, 'Nhập nội dung bài viết.'),
           v.topic || 'Beach cleanup',
@@ -42,7 +42,9 @@ export function community(c: Controller, items: CommunityItem[], profile: Profil
         );
         for (const key of ['postBody', 'postPhotos', 'postLocation', 'mention', 'postId', 'topic'])
           c.setValue(key, '');
-        c.refresh();
+        c.setValue('feedFilter', 'all');
+        c.setValue('publishedPostId', post.id);
+        showPublishedPost(post, profile);
         c.go('101:2769');
       }, true),
     );

@@ -29,7 +29,11 @@ appId: host.exp.Exponent
     visible:
       id: "frame-666:3592"
     timeout: 30000
-- openLink: "exp://127.0.0.1:8081/--/frame/115-422"
+- tapOn: "Community"
+- tapOn:
+    id: "101:2785"
+- tapOn:
+    id: "101:2793"
 - tapOn:
     id: "115:451"
 - inputText: "Wildlife notes from the coast"
@@ -60,9 +64,10 @@ appId: host.exp.Exponent
     visible:
       id: "frame-101:2769"
     timeout: 30000
-- scrollUntilVisible:
-    element: "View profile of Coastal volunteer"
-    direction: DOWN
+- extendedWaitUntil:
+    visible: "View profile of Coastal volunteer"
+    timeout: 30000
+- takeScreenshot: member-published-post
 - tapOn: "View profile of Coastal volunteer"
 - extendedWaitUntil:
     visible:

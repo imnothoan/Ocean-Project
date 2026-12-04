@@ -4,6 +4,7 @@ import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { api } from '../../lib/api';
 import { storage } from '../../lib/storage';
+import type { Post } from './data';
 
 export type Photo = {uri:string;mime:string};
 export async function pickPhoto(camera:boolean):Promise<Photo|null>{
@@ -40,8 +41,9 @@ export async function publishPost(userId:string,body:string,topic:string,locatio
    if(error)throw error;
    uploaded.push(path);
   }
-  const {error}=await api.post('/api/community/posts',{id,body:body.trim(),topic,location,mention,photo_paths:uploaded});
+  const {data,error}=await api.post<Post>('/api/community/posts',{id,body:body.trim(),topic,location,mention,photo_paths:uploaded});
   if(error)throw error;
+  return data;
  }catch(error){
   if(uploaded.length){const cleanup=await storage.from('community-photos').remove(uploaded);if(cleanup.error)throw new Error('Đăng bài thất bại và chưa thể dọn ảnh. '+cleanup.error.message);}
   throw error;

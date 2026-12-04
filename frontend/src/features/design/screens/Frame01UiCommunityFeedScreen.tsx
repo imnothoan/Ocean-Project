@@ -17,7 +17,7 @@ export function Frame01UiCommunityFeedScreen() {
     if (c.user) addPostPhoto(c, camera);
   }
   return (
-    <PhoneTabPage id="101:2769">
+    <PhoneTabPage key={c.values.publishedPostId ?? 'feed'} id="101:2769">
       <View style={s.page}>
         <Pressable accessibilityRole="button" accessibilityLabel={tr('Search community')}
           testID="701:495" style={s.search} onPress={() => c.go('666:2965')}>

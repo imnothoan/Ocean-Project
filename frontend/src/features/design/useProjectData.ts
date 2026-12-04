@@ -10,7 +10,7 @@ import {
   type OceanNotification,
   type ImpactMetric,
 } from '../../lib/services';
-import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Profile } from './data';
+import { fetchFeed, fetchProfile, emptyProfile, type CommunityItem, type Post, type Profile } from './data';
 import type { VolunteerApplication } from './volunteer';
 import type { Registration } from './events';
 import type { BadgeMetrics } from './badges';
@@ -194,6 +194,17 @@ export function useProjectData(
     readVersion.current++;
     setReload((r) => r + 1);
   }, []);
+  const showPublishedPost = useCallback((post: Post, author: Profile) => {
+    if (!uid || post.author_id !== uid) return;
+    setSnapshot(previous => {
+      if (previous.uid !== uid) return previous;
+      const existing = previous.data.items.find(item => item.post.id === post.id);
+      const item = existing ?? { post, profile: author, likes: 0, liked: false, comments: [] };
+      const items = [item, ...previous.data.items.filter(other => other.post.id !== post.id)];
+      return { ...previous, data: { ...previous.data, items } };
+    });
+    refresh();
+  }, [uid, refresh]);
   useEffect(() => {
     if (!ready || !uid) return;
     const midnight = Date.parse(missionDay(new Date()) + 'T00:00:00+07:00') + 86400000;
@@ -275,5 +286,5 @@ export function useProjectData(
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyPostLike };
+  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost };
 }

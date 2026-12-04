@@ -53,10 +53,4 @@ appId: host.exp.Exponent
     id: "auth-password-toggle"
 - tapOn:
     id: "auth-submit"
-- tapOn:
-    text: "Not Now"
-    optional: true
-- extendedWaitUntil:
-    visible:
-      id: "frame-666:4366"
-    timeout: 40000
+- runFlow: wait-for-signed-in-profile.yaml

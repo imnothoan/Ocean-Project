@@ -275,6 +275,7 @@ def verify(browser, url, capture, cleanup):
     expect(page.get_by_test_id('public-member-ranking')).to_have_count(0)
     goto('101:2769')
     snap('community-feed')
+    page.get_by_test_id('101:2785').click()
     with page.expect_file_chooser() as picker:
         btn('Add photos').click()
     picker.value.set_files(Path(__file__).resolve().parents[2] / 'assets/community/marine-debris.jpg')
@@ -283,10 +284,22 @@ def verify(browser, url, capture, cleanup):
     body = 'Photo from the shoreline walk'
     page.get_by_test_id('115:451').fill(body)
     page.get_by_test_id('post-finish-writing').click()
+    held_feed = []
+    def hold_published_feed(route):
+        held_feed.append(route)
+    page.route('**/api/community/feed', hold_published_feed)
     page.get_by_test_id('115:502').click()
     expect(page.get_by_test_id('frame-101:2769')).to_be_visible()
+    expect(page.get_by_test_id('101:2783')).to_have_attribute('aria-pressed', 'true')
     saved = next(item['post'] for item in call('GET', '/api/community/feed?author=' + member['user']['id'], token)
                  if item['post']['body'] == body)
+    new_card = page.get_by_test_id('open-post-' + saved['id'])
+    expect(new_card).to_be_in_viewport()
+    expect(new_card).to_contain_text(body)
+    assert held_feed, 'The general feed refresh must be pending while the published card is visible'
+    for request in held_feed:
+        request.continue_()
+    page.unroute('**/api/community/feed', hold_published_feed)
     photo, = saved['photo_paths']
     response = page.request.get(os.environ['EXPO_PUBLIC_API_URL'] + '/files/community-photos/' + photo)
     assert response.ok and response.headers['content-type'].startswith('image/') and len(response.body()) > 256
