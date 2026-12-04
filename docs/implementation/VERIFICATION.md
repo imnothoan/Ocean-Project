@@ -2,11 +2,15 @@
 
 ## Hồ sơ thành viên và bài viết công khai
 
+Sau khi mở bài đầu tiên của một thành viên có 14 bài rồi bấm **Quay lại**, bài đó giữ nguyên vị trí trên màn hình. Trong Chromium ở 320 × 690 điểm, mép trên của dòng bài viết ở vị trí 625 điểm cả trước và sau khi quay lại. Ở 414 × 896 điểm, hai lần đo đều được 831 điểm. Nút quay lại luôn hiện khi cuộn. [Mã nguồn đã đo](https://github.com/imnothoan/Ocean-Project/commit/6c8ebf44787230326213e7fb49fbccf5ca7ab475) · [Thao tác được kiểm tra](../../frontend/tests/web/mobile_feedback.py)
+
 Từ bảng xếp hạng, người xem mở hồ sơ của thành viên có 30 XP, 14 bài viết và một nhóm. Trang đầu hiển thị 12 bài. Bấm **Xem bài viết cũ hơn** mở được bài đầu tiên, rồi quay lại vẫn thấy bài đó. Khi tác giả rời bảng xếp hạng, người xem vẫn đọc được bài công khai, còn điểm và đường dẫn thứ hạng được ẩn. Toàn bộ lượt thử dùng tài khoản riêng trong Supabase kiểm thử. [Ảnh hồ sơ ở 414 điểm](visual-evidence/public-member-414.png) · [Bài thử qua giao diện](../../frontend/tests/web/mobile_feedback.py) · [Thiết kế hồ sơ](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=666-4125)
 
 Với tài khoản khách ở 320 điểm và 414 điểm, người xem vẫn tìm được bài cũ qua hồ sơ sau khi 30 bài của tác giả khác xuất hiện trên bảng tin. Ở giao diện tiếng Việt, truy vấn lỗi có nút **Tải lại bài viết**. Bấm nút sẽ tải lại bài ngay tại hồ sơ. Trong PostgreSQL, phép thử xóa bản ghi ở ranh giới hai trang và thêm bài mới giữa hai lần đọc vẫn trả đủ những bài còn lại, mỗi bài một lần. [Truy vấn và kiểm thử phân trang](../../backend/tests/community.test.ts) · [Bản ứng dụng đã chạy](https://github.com/imnothoan/Ocean-Project/commit/645f7ae0419f796ebc82acb60d483faa534f5f26)
 
 ## Bản Cộng đồng và Sự kiện ngày 04/12/2026
+
+Trên bản `6c8ebf4`, với dependencies đã cài và API đã nối Supabase của lớp, lệnh `npm run phone` mất **13,86 giây** từ lúc khởi chạy đến khi hiện `iOS bundle ready` với bộ nhớ đệm mới. Lần mở tiếp theo cùng bộ nhớ đệm mất **3,22 giây**. Sáu lượt tải trên máy chạy Metro mất 0,20–0,50 giây cho gói nén 819.150 byte. Thời gian từ lúc quét QR tới khi bản đồ xuất hiện trên Wi-Fi của lớp còn cần đo bằng iPhone cầm tay. [Cách chạy và kiểm tra kết nối từ iPhone](../../README.md#chạy-bằng-expo-go-sdk-58)
 
 Ở chiều rộng 320 điểm, người dùng tiếng Việt đọc đủ “Đang theo dõi”, chạm được cả mép nút Nhóm và mở bộ chọn ảnh từ ô soạn bài. Một tài khoản đăng ảnh từ luồng này, đọc lại bài của mình qua API và tải lại được đúng các byte đã gửi. Đã thử ba trạng thái ảnh bìa sự kiện gồm ảnh người tổ chức tải lên, sự kiện chưa có ảnh và ảnh bị lỗi khi tải. Hai trường hợp dùng ảnh thay thế đều hiện nhãn “Ảnh minh họa”. [Chi tiết hàng nút ở 320 điểm](visual-evidence/community-filters-vi-320.png) · [Bài thử qua giao diện](../../frontend/tests/web/mobile_feedback.py)
 
