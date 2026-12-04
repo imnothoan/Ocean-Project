@@ -25,14 +25,14 @@ const headings: Record<Mode, string> = {
   signUp: 'Tạo tài khoản',
   confirmation: 'Xác nhận tài khoản',
   reset: 'Quên mật khẩu',
-  verify: 'Kiểm tra email',
+  verify: 'Nhập mã khôi phục',
   password: 'Chọn mật khẩu mới',
 };
 const submitLabels: Record<Mode, string> = {
   signIn: 'Đăng nhập',
   signUp: 'Đăng ký',
   confirmation: 'Quay lại đăng nhập',
-  reset: 'Gửi email khôi phục',
+  reset: 'Gửi mã khôi phục',
   verify: 'Xác minh',
   password: 'Lưu mật khẩu mới',
 };
@@ -51,7 +51,7 @@ function errorMessage(error: unknown) {
     case 'invalid_credentials':
       return 'Email hoặc mật khẩu chưa đúng.';
     case 'otp_expired':
-      return 'Liên kết hoặc mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu một email mới.';
+      return 'Mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu mã mới.';
     case 'same_password':
       return 'Hãy chọn mật khẩu khác mật khẩu cũ.';
     case 'over_email_send_rate_limit':
@@ -295,7 +295,7 @@ export function AuthScreen({
             )}
             {mode === 'verify' && (
               <>
-                <Text style={styles.label}>{tr('LIÊN KẾT HOẶC MÃ KHÔI PHỤC')}</Text>
+                <Text style={styles.label}>{tr('MÃ KHÔI PHỤC')}</Text>
                 <TextInput
                   accessibilityLabel={tr('Mã khôi phục')}
                   autoComplete="one-time-code"
@@ -344,7 +344,7 @@ export function AuthScreen({
             </Pressable>
           )}
           {mode === 'signIn' && link(tr('Quên mật khẩu?'), () => changeMode('reset'))}
-          {mode === 'verify' && link(tr('Yêu cầu email mới'), () => changeMode('reset'))}
+          {mode === 'verify' && link(tr('Yêu cầu mã mới'), () => changeMode('reset'))}
           {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'), 'auth-to-signup')}
           {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'), 'auth-to-signin')}
         </ScrollView>

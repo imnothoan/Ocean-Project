@@ -16,3 +16,21 @@ Mỗi chặng ghi: ngày, việc đã làm, cách kiểm tra, commit. Để hoà
 | 9. Học tập + gamification | Xong 04/12 | xem `git log` ("Move learning, points and volunteering to the API") | `/api/learning/guides?kind=`, `/saved/:frameId`, `/progress`, `/green-guide/complete`, `/sorting-quiz`; `/api/gamification/points`, `/xp`, `/badges?zone=`, `/leaderboard?period=`, `/claims`, `/rewards/redeem`; `/api/volunteers/applications` (GET, POST, PATCH admin), `/training`. Luật (cộng điểm 1 lần, 300 điểm mới đổi quà, đủ 18 tuổi + 3 báo cáo đã xử lý mới được đăng ký tình nguyện) vẫn nằm trong hàm SQL và RLS. FE: `useGuides`, `Learning`, `volunteer`, `VolunteerLists`, `interactions`, bảng xếp hạng, `useProjectData`. Kiểm tra: backend 53/53, FE typecheck + 48/48 |
 | 10. Gây quỹ + tác động | Xong 04/12 | xem `git log` ("Record pledges and measured impact through the API") | `/api/donations/campaigns`, `/campaigns/:id/updates?kind=`, `/pledges` (GET, POST, gửi lại cùng id không ghi 2 lần, chỉ chiến dịch đã công bố); `/api/impact/waste-by-day`. Cột `date` trả nguyên chuỗi `YYYY-MM-DD`. FE: `createDonation`, `loadImpactMetrics`, `Fundraising`, `useProjectData`. Kiểm tra: backend 56/56, FE typecheck + 48/48 |
 | 11. Gỡ Supabase, kiểm tra toàn bộ | Xong 04/12 | xem `git log` ("Remove Supabase and document running the full stack") | Gỡ `@supabase/supabase-js`; `lib/supabase.ts` đổi thành `lib/services.ts` (chỉ còn hàm gọi API); bỏ `orderedRows`; chữ "Supabase" trên giao diện đổi thành "máy chủ"; `.env.example` chỉ còn `EXPO_PUBLIC_API_URL`. Tài liệu: [API.md](API.md), README gốc (chạy server + app, tài khoản mẫu, tường lửa cổng 4000), `backend/README.md`. Kiểm tra: không còn import supabase trong `frontend/src`, backend typecheck + 56/56, FE typecheck + 46/46, web preview: đăng ký tài khoản mới, hồ sơ tải được, mọi request tới `:4000` trả 200. **Còn lại**: test Python `frontend/tests/ios` vẫn viết cho Supabase |
+
+## Kiểm tra tay toàn bộ luồng (04/12)
+
+Chạy trên web preview với server thật, tài khoản mới đăng ký và `admin@ocean.local`:
+
+- Báo cáo ô nhiễm kèm ảnh, vị trí, chia sẻ ghim gần đúng → admin nhận → xử lý xong. Người báo nhận 2 thông báo, lịch sử 3 bước, bản đồ công khai hiện ghim làm tròn.
+- Sự kiện: đăng ký → người tổ chức duyệt → chat 2 chiều → check-in bằng mã. Điểm, chuỗi ngày, huy hiệu First Cleanup cập nhật.
+- Cộng đồng: đăng bài kèm ảnh, like, bình luận field note.
+- Học tập: quiz phân loại (+10 XP). Đổi quà: dưới 300 điểm bị chặn với thông báo đúng, đủ 300 điểm nhận mã và số dư về 0.
+- Gây quỹ: cam kết $10, xem lại trong lịch sử cam kết. Đăng ký tình nguyện viên khi đủ điều kiện.
+- Quên mật khẩu: mã 6 số trong console server → đặt mật khẩu mới → đăng nhập được.
+
+Lỗi tìm thấy và đã sửa:
+- Chat nhóm hiện mỗi tin 2 lần: con trỏ "tin mới hơn" gửi thời gian dạng mili giây còn Postgres lưu micro giây, nên tin cuối bị trả lại. Server so sánh theo mili giây; thêm test.
+- Sự kiện mẫu rơi vào giờ lẻ theo lúc chạy seed (ví dụ "Morning Cleanup" lúc 15:00). Seed đặt theo giờ Việt Nam: 06:00, 08:00, 14:00.
+- Màn quên mật khẩu còn nói "email"/"liên kết" dù chỉ dùng mã 6 số; đổi chữ thành "mã khôi phục".
+
+Sau khi thử, database được `db:reset` về dữ liệu mẫu.

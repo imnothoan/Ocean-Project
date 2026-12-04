@@ -184,7 +184,10 @@ eventRoutes.get('/:id/messages', requireUser, async (req, res) => {
     .parse(req.query);
   const ascending = q.direction === 'later';
   const cmp = ascending ? '>' : '<';
-  const cursor = q.cursor_created_at && q.cursor_id ? `and (created_at, id) ${cmp} ($2::timestamptz, $3::uuid)` : '';
+  // JSON dates carry milliseconds while Postgres keeps microseconds, so page on the
+  // millisecond value; otherwise the cursor row itself comes back as "later".
+  const at = `date_trunc('milliseconds', created_at)`;
+  const cursor = q.cursor_created_at && q.cursor_id ? `and (${at}, id) ${cmp} ($2::timestamptz, $3::uuid)` : '';
   const params: unknown[] = [req.params.id];
   if (cursor) params.push(q.cursor_created_at, q.cursor_id);
   params.push(q.limit);
@@ -192,7 +195,7 @@ eventRoutes.get('/:id/messages', requireUser, async (req, res) => {
     db.query(
       `select id, event_id, user_id, body, created_at from public.event_messages
        where event_id = $1 ${cursor}
-       order by created_at ${ascending ? 'asc' : 'desc'}, id ${ascending ? 'asc' : 'desc'}
+       order by ${at} ${ascending ? 'asc' : 'desc'}, id ${ascending ? 'asc' : 'desc'}
        limit $${params.length}`,
       params,
     ),

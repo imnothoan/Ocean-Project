@@ -67,6 +67,12 @@ describe('events', () => {
     await request(app).post(`/api/events/${eventId}/messages`).set(outsider).send({ body: 'Xin chào' }).expect(403);
     const read = await request(app).get(`/api/events/${eventId}/messages?direction=newest&limit=10`).set(organizer);
     expect(read.body[0].body).toBe('Mình mang thêm bao');
+    // Polling for newer messages from the last one seen must not return it again.
+    const last = read.body[0];
+    const newer = await request(app)
+      .get(`/api/events/${eventId}/messages?direction=later&cursor_created_at=${encodeURIComponent(last.created_at)}&cursor_id=${last.id}`)
+      .set(organizer);
+    expect(newer.body).toEqual([]);
     const hidden = await request(app).get(`/api/events/${eventId}/messages`).set(outsider);
     expect(hidden.body).toEqual([]);
     const team = await request(app).get(`/api/events/${eventId}/team`).set(member);

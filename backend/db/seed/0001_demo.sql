@@ -19,18 +19,18 @@ on conflict do nothing;
 insert into public.events (id, owner_id, title, description, event_date, location, capacity, category, difficulty,
   duration_minutes, latitude, longitude, preparation, safety, is_example) values
   ('00000000-0000-4000-8100-000000000001', '00000000-0000-4000-8000-000000000001', 'Mỹ Khê Morning Cleanup',
-   'Cùng nhặt rác nhựa dọc bãi biển Mỹ Khê trước giờ đông khách.', date_trunc('hour', now()) + interval '3 days 6 hours',
+   'Cùng nhặt rác nhựa dọc bãi biển Mỹ Khê trước giờ đông khách.', (date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh') + interval '3 days 6 hours',
    'Bãi biển Mỹ Khê, Đà Nẵng', 40, 'Cleanup', 'Easy', 120, 16.0617, 108.2471, '{"Găng tay","Mũ","Bình nước"}',
    'Không nhặt vật sắc nhọn bằng tay không.', false),
   ('00000000-0000-4000-8100-000000000002', '00000000-0000-4000-8000-000000000001', 'Sơn Trà Reef Watch',
-   'Ghi nhận san hô và rác thải ở rạn Sơn Trà cùng nhóm lặn.', date_trunc('hour', now()) + interval '8 days 7 hours',
+   'Ghi nhận san hô và rác thải ở rạn Sơn Trà cùng nhóm lặn.', (date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh') + interval '8 days 8 hours',
    'Bán đảo Sơn Trà, Đà Nẵng', 15, 'Wildlife', 'Moderate', 180, 16.1180, 108.2770, '{"Kính lặn","Kem chống nắng"}',
    'Luôn đi theo cặp khi xuống nước.', false),
   ('00000000-0000-4000-8100-000000000003', '00000000-0000-4000-8000-000000000003', 'Zero Waste Workshop',
-   'Học cách phân loại rác và làm đồ tái chế tại nhà.', date_trunc('hour', now()) + interval '12 days 14 hours',
+   'Học cách phân loại rác và làm đồ tái chế tại nhà.', (date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh') + interval '12 days 14 hours',
    'Nhà văn hóa Ngũ Hành Sơn', 30, 'Workshop', 'Easy', 90, 16.0006, 108.2635, '{"Chai nhựa sạch"}', '', false),
   ('00000000-0000-4000-8100-000000000004', '00000000-0000-4000-8000-000000000001', 'Thọ Quang Harbour Sweep',
-   'Buổi dọn cảng cá đã diễn ra.', date_trunc('hour', now()) - interval '10 days',
+   'Buổi dọn cảng cá đã diễn ra.', (date_trunc('day', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh') - interval '10 days' + interval '6 hours 30 minutes',
    'Cảng cá Thọ Quang, Đà Nẵng', 50, 'Cleanup', 'Moderate', 150, 16.0950, 108.2420, '{}', '', false)
 on conflict do nothing;
 
