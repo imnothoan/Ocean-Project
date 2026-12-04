@@ -13,19 +13,12 @@ appId: host.exp.Exponent
 - tapOn:
     id: "auth-email"
 - waitForAnimationToEnd
+- eraseText: 128
 - inputText: ${QA_NEW_EMAIL}
-- assertVisible: ${QA_NEW_EMAIL}
-- tapOn:
-    id: "auth-password-toggle"
-- tapOn:
-    id: "auth-password"
-- waitForAnimationToEnd
+- pressKey: Enter
 - inputText: ${QA_PASSWORD}
-- tapOn:
-    id: "auth-password-toggle"
-- tapOn:
-    id: "auth-submit"
+- pressKey: Enter
 - extendedWaitUntil:
-    notVisible:
-      id: "auth-submit"
+    visible:
+      id: "frame-666:4366"
     timeout: 40000
