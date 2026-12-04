@@ -1,7 +1,7 @@
 import { tr, trCount, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { action, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { SlidingSheet } from './SlidingSheet';
@@ -127,13 +127,8 @@ export function learning(c: Controller, data: ProjectData) {
     action(c, ['guideSave', '682:5575', '682:5577'], () =>
       c.run(async () => {
         if (saved)
-          result(
-            await supabase.from('saved_guides').delete().eq('user_id', user!.id).eq('frame_id', id),
-          );
-        else {
-          const response = await supabase.from('saved_guides').insert({ frame_id: id });
-          if (response.error?.code !== '23505') result(response);
-        }
+          result(await api.delete(`/api/learning/saved/${encodeURIComponent(id)}`));
+        else result(await api.put(`/api/learning/saved/${encodeURIComponent(id)}`));
         c.refresh();
       }, true),
     );
@@ -144,7 +139,7 @@ export function learning(c: Controller, data: ProjectData) {
       : tr('Mark as done · +10 pts');
     action(c, ['682:5622', '682:5623'], () =>
       c.run(async () => {
-        result(await supabase.rpc('complete_green_guide'));
+        result(await api.post('/api/learning/green-guide/complete'));
         c.refresh();
         c.go('682:5379');
       }, true),

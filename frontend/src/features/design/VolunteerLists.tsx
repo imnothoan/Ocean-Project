@@ -3,7 +3,8 @@ import { notificationBody } from './notificationCopy';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
-import { supabase, markNotificationRead } from '../../lib/supabase';
+import { markNotificationRead } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
 
@@ -48,13 +49,7 @@ export function ApplicantDetail() {
   function decide(status: string) {
     c.run(async () => {
       result(
-        await supabase
-          .from('volunteer_applications')
-          .update({ status })
-          .eq('user_id', a!.user_id)
-          .eq('status', 'pending')
-          .select('user_id')
-          .single(),
+        await api.patch(`/api/volunteers/applications/${a!.user_id}`, { status }),
       );
       c.refresh();
       c.go('605:523');
@@ -173,7 +168,7 @@ export function VolunteerQuiz() {
           onPress={() =>
             c.run(async () => {
               const score = Number(
-                result(await supabase.rpc('advance_volunteer_training', { lesson: 3, answers })),
+                result(await api.post<{ result: number }>('/api/volunteers/training', { lesson: 3, answers }))?.result,
               );
               c.setValue('quizResult', score + '/10');
               c.refresh();

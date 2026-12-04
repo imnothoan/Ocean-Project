@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
 import { tr } from '../../i18n/messages';
-import { supabase } from '../../lib/supabase';
+import { api, qs } from '../../lib/api';
 import { matchesQuery } from './communityView';
 
 export type Kind = 'waste' | 'species' | 'tips';
@@ -45,14 +45,8 @@ export function useGuides(kind?: Kind) {
     setLoading(true);
     setError('');
     setRecords([]);
-    const query = supabase
-      .from('field_guides')
-      .select(
-        'kind,slug,title,categories,summary,detail,frame_id,source_name,source_url,title_vi,summary_vi,detail_vi',
-      );
-    (kind ? query.eq('kind', kind) : query)
-      .order('sort_order')
-      .order('slug')
+    api
+      .get<GuideRecord[]>(`/api/learning/guides${qs({ kind })}`)
       .then(({ data, error: failure }) => {
         if (active) {
           setRecords(data ?? []);

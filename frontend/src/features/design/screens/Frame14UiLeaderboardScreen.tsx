@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
-import { supabase } from '../../../lib/supabase';
 import { api } from '../../../lib/api';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
@@ -27,7 +26,7 @@ export function Frame14UiLeaderboardScreen() {
   useEffect(() => {
     if (!uid) return;
     let active = true;
-    supabase.rpc('ocean_leaderboard', { period }).then(({ data: rows, error }) => {
+    api.get<Standing[]>(`/api/gamification/leaderboard?period=${period}`).then(({ data: rows, error }) => {
       if (active) setStandings({ key, rows: rows ?? [], failed: !!error });
     });
     return () => {

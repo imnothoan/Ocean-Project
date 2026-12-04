@@ -1,6 +1,6 @@
 import { tr } from '../../i18n/messages';
 import { latestVolunteerBirthday, localDateKey, parseLocalDate } from './eventDates';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
 
@@ -64,7 +64,7 @@ export function volunteer(c: Controller, data: ProjectData) {
           throw new Error('Lý do tham gia cần từ 3 đến 300 ký tự.');
         if (v['application:consent'] !== 'yes') throw new Error('Xác nhận điều khoản trước khi gửi.');
         result(
-          await supabase.from('volunteer_applications').insert({
+          await api.post('/api/volunteers/applications', {
             full_name: required(v['application:name'] ?? data.profile.display_name, 'Nhập tên.'),
             birth_date: birth,
             email,
@@ -120,7 +120,7 @@ export function volunteer(c: Controller, data: ProjectData) {
     action(c, [['1335:4525', '1335:4734', '1335:5058'][index]], () =>
       c.run(async () => {
         if (index === 2 && chosen.length !== 6) throw new Error('Xác nhận đủ 6 mục an toàn.');
-        result(await supabase.rpc('advance_volunteer_training', { lesson: index + 1 }));
+        result(await api.post('/api/volunteers/training', { lesson: index + 1 }));
         c.refresh();
         c.go(lessons[index + 1] || '1335:4216');
       }, true),

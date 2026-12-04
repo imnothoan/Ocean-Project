@@ -1,7 +1,7 @@
 import { tr, trCount } from '../../i18n/messages';
 import { shareText } from './share';
 import { Linking } from 'react-native';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import type { useProjectData } from './useProjectData';
 import { action, choices, field, result, type Controller } from './workflow';
 type Data = ReturnType<typeof useProjectData>['data'];
@@ -50,7 +50,7 @@ export function additionalBindings(
     action(c, ['682:5759'], () =>
       c.run(async () => {
         if (v.quizAnswer !== 'recycling') throw new Error('Chọn đáp án đúng trước khi tiếp tục.');
-        result(await supabase.rpc('complete_sorting_quiz', { answer: v.quizAnswer }));
+        result(await api.post('/api/learning/sorting-quiz', { answer: v.quizAnswer }));
         c.setValue('quizAnswer', '');
         c.refresh();
         c.go(v.quizFromMission === 'yes' ? '670:5000' : '263:2582');
@@ -69,7 +69,7 @@ export function additionalBindings(
   if (id === '670:4692')
     action(c, ['670:4737', '670:4738'], () =>
       c.run(async () => {
-        const code = result(await supabase.rpc('redeem_class_reward'));
+        const code = result(await api.post<{ code: string }>('/api/gamification/rewards/redeem'))?.code;
         notice('Mã phần thưởng học tập: ' + String(code));
         c.refresh();
       }, true),

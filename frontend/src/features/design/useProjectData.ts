@@ -116,10 +116,10 @@ async function readProject(session: Session | null, full: boolean) {
           .order('published_at', { ascending: false })
           .then(result),
         badgeMetrics: uid
-          ? supabase
-              .rpc('ocean_badge_metrics', {
-                zone_name: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-              })
+          ? api
+              .get<BadgeMetrics>(
+                `/api/gamification/badges${qs({ zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' })}`,
+              )
               .then(result)
           : null,
         postCount: uid
@@ -144,39 +144,17 @@ async function readProject(session: Session | null, full: boolean) {
               .order('created_at', { ascending: false })
               .then(result)
           : [],
-        earnings: uid ? readAllById<XpEntry>(() => supabase.rpc('my_xp_activity')) : [],
+        earnings: uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
         points: uid
-          ? supabase
-              .rpc('ocean_points')
-              .then(result)
-              .then((p) => Number(p) || 0)
+          ? api.get<{ points: number }>('/api/gamification/points').then((r) => result(r)?.points ?? 0)
           : 0,
-        saved: uid
-          ? supabase
-              .from('saved_guides')
-              .select('frame_id')
-              .eq('user_id', uid)
-              .then(result)
-              .then((rows) => (rows ?? []).map((g) => String(g.frame_id)))
-          : [],
-        applications: uid
-          ? supabase
-              .from('volunteer_applications')
-              .select('*')
-              .order('submitted_at', { ascending: false })
-              .then(result)
-          : [],
+        saved: uid ? api.get<string[]>('/api/learning/saved').then(result) : [],
+        applications: uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
         recaps: api.get<EventRecap[]>('/api/events/recaps').then(result),
         learning: uid
-          ? supabase
-              .from('learning_progress')
-              .select('activity,completed_at')
-              .eq('user_id', uid)
-              .then(result)
+          ? api.get<ProjectData['learning']>('/api/learning/progress').then(result)
           : [],
-        claims: uid
-          ? supabase.from('reward_claims').select('id,cost,claimed_at').eq('user_id', uid).then(result)
-          : [],
+        claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
       }
     : mapQueries;
   const entries = Object.entries(queries);

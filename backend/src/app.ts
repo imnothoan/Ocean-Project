@@ -14,6 +14,9 @@ import { mapRoutes } from './modules/map/map.routes.js';
 import { eventRoutes } from './modules/events/events.routes.js';
 import { profileRoutes } from './modules/profiles/profiles.routes.js';
 import { communityRoutes } from './modules/community/community.routes.js';
+import { learningRoutes } from './modules/learning/learning.routes.js';
+import { gamificationRoutes } from './modules/gamification/gamification.routes.js';
+import { volunteerRoutes } from './modules/volunteers/volunteers.routes.js';
 
 export function createApp() {
   const app = express();
@@ -34,6 +37,9 @@ export function createApp() {
   app.use('/api/events', eventRoutes);
   app.use('/api/profiles', profileRoutes);
   app.use('/api/community', communityRoutes);
+  app.use('/api/learning', learningRoutes);
+  app.use('/api/gamification', gamificationRoutes);
+  app.use('/api/volunteers', volunteerRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
