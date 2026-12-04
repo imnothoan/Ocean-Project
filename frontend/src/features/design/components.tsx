@@ -484,6 +484,10 @@ export function Frame({
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
   const bottomInset = logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom;
+  // Tell UIKit where the floating controls start so it can reveal a focused row
+  // above them while content continues to scroll behind the transparent dock.
+  const dockInset = footer && Platform.OS === 'ios' ? bottomInset : 0;
+  const bottomPadding = bottomInset - dockInset;
   return (
     <KeyboardAvoidingView
       testID={'frame-' + id}
@@ -499,10 +503,12 @@ export function Frame({
         key={id}
         style={{ width: width * scale, flex: 1 }}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator={!!footer}
+        contentInset={dockInset ? { bottom: dockInset } : undefined}
+        scrollIndicatorInsets={dockInset ? { bottom: dockInset } : undefined}
         contentContainerStyle={{
-          minHeight: Math.max(0, (bodyEnd - offset) * scale) + bottomInset,
-          paddingBottom: bottomInset + (footer ? 12 : 0),
+          minHeight: Math.max(0, (bodyEnd - offset) * scale) + bottomPadding,
+          paddingBottom: bottomPadding + (footer ? 12 : 0),
         }}
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>

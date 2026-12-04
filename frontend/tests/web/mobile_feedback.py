@@ -159,6 +159,7 @@ def verify(browser, url, capture):
         goto('666:3592')
         metric = page.get_by_test_id('impact-Wildlife reports')
         expect(metric).to_be_visible()
+        expect(page.get_by_role('button', name='View levels and rewards')).to_contain_text('110 XP')
         assert metric.evaluate("el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor")
         snap('profile-' + str(width))
         under = page.get_by_test_id('721:342').evaluate("""target => {

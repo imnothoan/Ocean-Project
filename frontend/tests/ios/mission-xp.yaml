@@ -112,10 +112,14 @@ appId: host.exp.Exponent
     element:
       id: "profile-volunteer"
     direction: DOWN
+    centerElement: true
+- takeScreenshot: profile-last-action
 - tapOn:
     id: "profile-volunteer"
-- assertVisible:
-    id: "frame-1358:343"
+- extendedWaitUntil:
+    visible:
+      id: "frame-1358:343"
+    timeout: 15000
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
 - takeScreenshot: flow-258-426
 - tapOn:
