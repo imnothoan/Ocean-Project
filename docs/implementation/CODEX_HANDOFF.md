@@ -1,5 +1,11 @@
 # Bàn giao tiếp tục Ocean Project
 
+## Bản bảng tin và hồ sơ thành viên
+
+Mã ứng dụng `b3fd2e7` giữ vị trí của bài cũ khi quay lại hồ sơ, cố định nút **Quay lại** và đưa bài vừa đăng lên đầu mục **Dành cho bạn** ngay sau khi Supabase xác nhận. Bài thử trên khổ điện thoại đã mở hồ sơ có 14 bài, đọc lại bài đầu tiên, kiểm tra quyền công khai thứ hạng và đăng ảnh khi truy vấn tải bảng tin vẫn còn chờ. Frontend đạt 50/50 test, backend đạt 57/57, cả hai gói Hermes cho iOS và Android xuất thành công. [Mã nguồn](https://github.com/imnothoan/Ocean-Project/commit/b3fd2e719807077c251714fae6b9867ebd3155ce) · [Số đo và cách thử](VERIFICATION.md)
+
+GitHub lưu riêng ảnh, video và kết quả từng bước của đúng bản này. Lượt chạy iPhone có thêm thao tác mở bài đầu tiên từ trang thứ hai của hồ sơ, quay lại và kiểm tra bài vẫn nằm trong khung nhìn. [Expo Go trên iPhone 11 mô phỏng](https://github.com/imnothoan/Ocean-Project/actions/runs/47377320964) · [Expo Go trên Android mô phỏng](https://github.com/imnothoan/Ocean-Project/actions/runs/47377330018)
+
 ## Bản điện thoại ngày 4 tháng 12 năm 2026
 
 Entry point là `frontend/App.tsx` → `frontend/src/features/design/DesignApp.tsx`. Chạy `npm run phone` ở thư mục gốc. Laptop phục vụ Expo và API Express cho điện thoại trên cùng Wi-Fi. Mặc định Express sử dụng Auth, dữ liệu và file của dự án Supabase `eennwumflulpfhcfzupe`. Lịch sử migration chính ở `supabase/migrations`. Cấu hình PostgreSQL độc lập của PR phục vụ kiểm thử. [Cách chạy và kiểm tra](../../README.md)
