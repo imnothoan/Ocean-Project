@@ -78,6 +78,7 @@ export function AuthScreen({
   const [proof, setProof] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [fieldError, setFieldError] = useState<{ field: 'email' | 'password'; message: string }>();
   const [resendAt, setResendAt] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const lock = useRef(false);
@@ -110,6 +111,7 @@ export function AuthScreen({
     setPassword('');
     setProof('');
     setNotice(message);
+    setFieldError(undefined);
     if (next !== 'password') releaseRecovery();
   }
 
@@ -120,17 +122,18 @@ export function AuthScreen({
     const address = normalizeEmail(email);
     if (resend && Date.now() < resendAt) return;
     Keyboard.dismiss();
+    setNotice('');
     if (showEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
-      setNotice('Hãy nhập địa chỉ email hợp lệ.');
+      setFieldError({ field: 'email', message: 'Hãy nhập địa chỉ email hợp lệ.' });
       return;
     }
     if (showPassword && (!enteredPassword || (mode !== 'signIn' && enteredPassword.length < 6))) {
-      setNotice(mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.');
+      setFieldError({ field: 'password', message: mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.' });
       return;
     }
     lock.current = true;
     setBusy(true);
-    setNotice('');
+    setFieldError(undefined);
     try {
       if (mode === 'confirmation' && !resend) {
         changeMode('signIn');
@@ -219,6 +222,7 @@ export function AuthScreen({
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           <Pressable
             accessibilityRole="button"
+            style={styles.backTarget}
             disabled={busy}
             onPress={() => (mode === 'signIn' ? onBack() : changeMode('signIn'))}
           >
@@ -247,10 +251,16 @@ export function AuthScreen({
                   }}
                   editable={!busy}
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    if (fieldError?.field === 'email') setFieldError(undefined);
+                  }}
                   placeholder="you@example.com"
-                  style={styles.input}
+                  style={[styles.input, fieldError?.field === 'email' && styles.invalid]}
                 />
+                {fieldError?.field === 'email' && (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>{tr(fieldError.message)}</Text>
+                )}
               </>
             )}
             {showPassword && (
@@ -258,7 +268,7 @@ export function AuthScreen({
                 <Text style={styles.label}>
                   {mode === 'password' ? tr('MẬT KHẨU MỚI') : tr('MẬT KHẨU')}
                 </Text>
-                <View style={styles.passwordRow}>
+                <View style={[styles.passwordRow, fieldError?.field === 'password' && styles.invalid]}>
                   <TextInput
                     key={mode}
                     ref={passwordInput}
@@ -275,7 +285,10 @@ export function AuthScreen({
                       visiblePassword ? 'none' : mode === 'signIn' ? 'password' : 'newPassword'
                     }
                     value={password}
-                    onChangeText={setPassword}
+                    onChangeText={(text) => {
+                      setPassword(text);
+                      if (fieldError?.field === 'password') setFieldError(undefined);
+                    }}
                     onSubmitEditing={e => void submit(false, e.nativeEvent.text)}
                     returnKeyType="go"
                     style={styles.passwordInput}
@@ -291,6 +304,9 @@ export function AuthScreen({
                     <Text style={styles.toggleLabel}>{visiblePassword ? tr('Ẩn') : tr('Hiện')}</Text>
                   </Pressable>
                 </View>
+                {fieldError?.field === 'password' && (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>{tr(fieldError.message)}</Text>
+                )}
               </>
             )}
             {mode === 'verify' && (
@@ -353,24 +369,25 @@ export function AuthScreen({
   );
 }
 
+const actionColor = '#086c84';
 const styles = StyleSheet.create({
   safe: { backgroundColor: '#F7FBFC', flex: 1 },
   content: { padding: spacing.xl },
+  backTarget: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', paddingRight: 12, marginBottom: spacing.sm },
   back: {
-    color: colors.blue,
+    color: actionColor,
     fontSize: 14,
     fontWeight: '700',
-    marginBottom: spacing.xxxl,
   },
   eyebrow: {
-    color: colors.blue,
+    color: actionColor,
     ...typography.eyebrow,
     fontSize: 14,
     marginBottom: spacing.sm,
   },
   heading: { color: colors.navy, ...typography.title },
   subtitle: {
-    color: colors.muted,
+    color: colors.ink,
     ...typography.body,
     marginTop: spacing.sm,
     marginBottom: spacing.xxl,
@@ -383,7 +400,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   label: {
-    color: colors.muted,
+    color: colors.ink,
     fontSize: 14,
     fontWeight: '800',
     letterSpacing: 1,
@@ -398,6 +415,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     padding: spacing.md,
   },
+  invalid: { borderColor: '#a63728' },
+  fieldError: { color: '#933023', fontSize: 15, lineHeight: 21, marginTop: spacing.xs },
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -407,19 +426,19 @@ const styles = StyleSheet.create({
   },
   passwordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, padding: spacing.md },
   passwordToggle: { minWidth: 48, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
-  toggleLabel: { color: colors.blue, fontWeight: '700', fontSize: 14 },
+  toggleLabel: { color: actionColor, fontWeight: '700', fontSize: 14 },
   button: {
     alignItems: 'center',
-    backgroundColor: colors.blue,
+    backgroundColor: actionColor,
     borderRadius: radii.md,
     marginTop: spacing.xl,
     minHeight: 50,
     justifyContent: 'center',
   },
-  buttonText: { color: colors.white, fontSize: 14, fontWeight: '800' },
+  buttonText: { color: colors.white, fontSize: 16, fontWeight: '800' },
   switchTarget: { minHeight: 44, justifyContent: 'center' },
   switch: {
-    color: colors.blue,
+    color: actionColor,
     fontSize: 14,
     fontWeight: '700',
     textAlign: 'center',
