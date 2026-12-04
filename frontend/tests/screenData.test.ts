@@ -127,13 +127,22 @@ describe('screen data', () => {
     expect(badgeProgress(team, { events: 2 })).toBe(2);
     expect(badgeProgress(team, { events: 9 })).toBe(team.target);
   });
-  it('accepts six digit recovery codes only', () => {
-    expect(recoveryProof(' 123456 ', ' Student@Example.invalid')).toEqual({
-      email: 'student@example.invalid',
-      token: '123456',
+  it('accepts recovery codes and the exact project recovery link', () => {
+    const host = 'https://ocean.example';
+    expect(recoveryProof('123456', 'student@example.invalid', host)).toMatchObject({ token: '123456' });
+    expect(recoveryProof(host + '/auth/v1/verify?type=recovery&token=fixture_7', '', host)).toEqual({
+      type: 'recovery',
+      token_hash: 'fixture_7',
     });
-    expect(() => recoveryProof('12345', 'a@b.c')).toThrow();
-    expect(() => recoveryProof('https://ocean.example/auth/v1/verify?type=recovery&token=x', 'a@b.c')).toThrow();
+    expect(() =>
+      recoveryProof('https://other.example/auth/v1/verify?type=recovery&token=fixture_7', '', host),
+    ).toThrow();
+  });
+  it('rejects unrelated email links during password recovery', () => {
+    const host = 'https://ocean.example';
+    for (const type of ['signup', 'magiclink', 'email']) {
+      expect(() => recoveryProof(host + '/auth/v1/verify?type=' + type + '&token=abc', '', host)).toThrow();
+    }
   });
   it('escapes markup, spreadsheet formulas and CSV quotes in exported report text', () => {
     expect(reportHtml('Ocean <class>', [['', '<text>&', '']])).toContain('&lt;text&gt;&amp;');

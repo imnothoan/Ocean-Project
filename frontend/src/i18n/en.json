@@ -136,5 +136,13 @@
   "Gửi mã khôi phục": "Send reset code",
   "MÃ KHÔI PHỤC": "RESET CODE",
   "Mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu mã mới.": "This code has expired or has already been used. Request a new code.",
-  "Yêu cầu mã mới": "Request a new code"
+  "Yêu cầu mã mới": "Request a new code",
+  "Dán liên kết khôi phục hoặc nhập mã từ thư đặt lại mật khẩu.": "Paste the recovery link or enter the code from your password reset email.",
+  "Gửi email khôi phục": "Send recovery email",
+  "Kiểm tra email": "Check your email",
+  "LIÊN KẾT HOẶC MÃ KHÔI PHỤC": "RECOVERY LINK OR CODE",
+  "Liên kết hoặc mã khôi phục": "Recovery link or code",
+  "Liên kết hoặc mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu một email mới.": "This link or code has expired or has already been used. Request another email.",
+  "Nhập email của tài khoản để nhận liên kết đổi mật khẩu.": "Enter your account email to receive a password reset link.",
+  "Yêu cầu email mới": "Request a new email"
 }

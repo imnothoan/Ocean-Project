@@ -14,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { createRecoveryAuth } from '../../lib/api';
+import { createRecoveryAuth, recoveryOrigin } from '../../lib/api';
 import { requestPasswordReset, resendConfirmation, signIn, signUp } from './authService';
 import { normalizeEmail, recoveryProof } from './recovery';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
@@ -25,14 +25,14 @@ const headings: Record<Mode, string> = {
   signUp: 'Tạo tài khoản',
   confirmation: 'Xác nhận tài khoản',
   reset: 'Quên mật khẩu',
-  verify: 'Nhập mã khôi phục',
+  verify: 'Kiểm tra email',
   password: 'Chọn mật khẩu mới',
 };
 const submitLabels: Record<Mode, string> = {
   signIn: 'Đăng nhập',
   signUp: 'Đăng ký',
   confirmation: 'Quay lại đăng nhập',
-  reset: 'Gửi mã khôi phục',
+  reset: 'Gửi email khôi phục',
   verify: 'Xác minh',
   password: 'Lưu mật khẩu mới',
 };
@@ -51,7 +51,7 @@ function errorMessage(error: unknown) {
     case 'invalid_credentials':
       return 'Email hoặc mật khẩu chưa đúng.';
     case 'otp_expired':
-      return 'Mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu mã mới.';
+      return 'Liên kết hoặc mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu một email mới.';
     case 'same_password':
       return 'Hãy chọn mật khẩu khác mật khẩu cũ.';
     case 'over_email_send_rate_limit':
@@ -144,7 +144,7 @@ export function AuthScreen({
         if (resend) setNotice('Đã gửi lại liên kết xác nhận.');
         else changeMode('verify');
       } else if (mode === 'verify') {
-        const input = recoveryProof(proof, address);
+        const input = recoveryProof(proof, address, recoveryOrigin);
         const client = createRecoveryAuth();
         recovery.current = client;
         const { data, error } = await client.verifyOtp(input);
@@ -201,8 +201,8 @@ export function AuthScreen({
     signIn: 'Đăng nhập bằng email và mật khẩu của bạn.',
     signUp: 'Chọn email và mật khẩu để bắt đầu.',
     confirmation: 'Tài khoản này cần xác nhận. Mở liên kết trong email rồi quay lại đăng nhập.',
-    reset: 'Nhập email của tài khoản để nhận mã đổi mật khẩu.',
-    verify: 'Nhập mã 6 số để đặt lại mật khẩu. Bản demo in mã trong cửa sổ đang chạy server.',
+    reset: 'Nhập email của tài khoản để nhận liên kết đổi mật khẩu.',
+    verify: 'Dán liên kết khôi phục hoặc nhập mã từ thư đặt lại mật khẩu.',
     password: tr('Đặt mật khẩu mới cho {email}', { email }),
   };
 
@@ -295,9 +295,9 @@ export function AuthScreen({
             )}
             {mode === 'verify' && (
               <>
-                <Text style={styles.label}>{tr('MÃ KHÔI PHỤC')}</Text>
+                <Text style={styles.label}>{tr('LIÊN KẾT HOẶC MÃ KHÔI PHỤC')}</Text>
                 <TextInput
-                  accessibilityLabel={tr('Mã khôi phục')}
+                  accessibilityLabel={tr('Liên kết hoặc mã khôi phục')}
                   autoComplete="one-time-code"
                   textContentType="oneTimeCode"
                   returnKeyType="go"
@@ -344,7 +344,7 @@ export function AuthScreen({
             </Pressable>
           )}
           {mode === 'signIn' && link(tr('Quên mật khẩu?'), () => changeMode('reset'))}
-          {mode === 'verify' && link(tr('Yêu cầu mã mới'), () => changeMode('reset'))}
+          {mode === 'verify' && link(tr('Yêu cầu email mới'), () => changeMode('reset'))}
           {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'), 'auth-to-signup')}
           {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'), 'auth-to-signin')}
         </ScrollView>

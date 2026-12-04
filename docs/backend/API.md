@@ -15,8 +15,8 @@ Mã lỗi thường gặp: 400 dữ liệu sai hoặc vi phạm luật nghiệp 
 | POST | `/refresh` | `{refresh_token}` → phiên mới (refresh token cũ bị thu hồi) |
 | POST | `/logout` | `{refresh_token}` |
 | GET | `/me` | người dùng hiện tại |
-| POST | `/recover` | `{email}`; mã 6 số in ra console server |
-| POST | `/recover/verify` | `{email, token}` → `recovery_token` hạn 10 phút |
+| POST | `/recover` | `{email}`; Supabase gửi thư khôi phục về địa chỉ tài khoản |
+| POST | `/recover/verify` | `{email, token}` hoặc `{token_hash}` trong thư → `recovery_token` |
 | POST | `/password` | `{password}` với `Authorization: Bearer <recovery_token>` |
 
 `session` = `{access_token (1 giờ), refresh_token, expires_at, user}`.

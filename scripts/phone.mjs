@@ -117,7 +117,7 @@ async function start() {
   if (interrupted) return;
   console.log(`API ready · ${mode === 'supabase' ? origin : 'local PostgreSQL'} · port ${port}. Connect the phone to this laptop’s Wi-Fi and scan the Expo QR.`);
   const scope = mode === 'supabase' ? 'sb-' + new URL(origin).hostname.split('.')[0] + '-auth-token' : 'ocean-api-session';
-  const metroEnv = { ...process.env, EXPO_PUBLIC_API_PORT: String(port), EXPO_PUBLIC_AUTH_SCOPE: scope };
+  const metroEnv = { ...process.env, EXPO_PUBLIC_API_PORT: String(port), EXPO_PUBLIC_AUTH_SCOPE: scope, EXPO_PUBLIC_SUPABASE_URL: origin };
   const metro = run(process.execPath, ['scripts/start-phone.cjs', ...process.argv.slice(2)], frontend, metroEnv);
   await (api ? Promise.race([api, metro]) : metro);
 }

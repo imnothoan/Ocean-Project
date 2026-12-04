@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { result } from '../workflow';
+import { initials } from '../communityView';
 
 type Standing = { member_id: string; display_name: string; points: number; place: number };
 const periods = [
@@ -12,6 +14,84 @@ const periods = [
   ['238:312', 'month', 'This month'],
   ['238:314', 'all', 'All time'],
 ] as const;
+
+const podiumArt = {
+  background: require('../../../../assets/figma/mobile/e52d4.svg'),
+  halo: require('../../../../assets/figma/mobile/2d12f.svg'),
+  sun: require('../../../../assets/figma/mobile/09f7d.svg'),
+  first: require('../../../../assets/figma/mobile/4e4cf.svg'),
+  second: require('../../../../assets/figma/mobile/c2f1d.svg'),
+  third: require('../../../../assets/figma/mobile/1c9c5.svg'),
+  winnerAvatar: require('../../../../assets/figma/mobile/bee42.svg'),
+  avatar: require('../../../../assets/figma/mobile/dd9c9.svg'),
+  gold: require('../../../../assets/figma/mobile/715b7.svg'),
+  silver: require('../../../../assets/figma/mobile/ba7d2.svg'),
+};
+
+function Podium({ leaders, open }: { leaders: Standing[]; open: (row: Standing) => void }) {
+  return (
+    <View style={s.podium} testID="rank-podium">
+      <Image
+        accessible={false}
+        source={podiumArt.background}
+        contentFit="fill"
+        style={StyleSheet.absoluteFill}
+      />
+      <Image accessible={false} source={podiumArt.halo} style={s.halo} />
+      <Image accessible={false} source={podiumArt.sun} style={s.sun} />
+      <Text accessibilityRole="header" style={s.podiumHeading}>
+        {tr('Top eco contributors')}
+      </Text>
+      <View style={s.leaders}>
+        {leaders.map((row) => {
+          const first = row.place === 1;
+          const second = row.place === 2;
+          return (
+            <Pressable
+              key={row.member_id}
+              accessibilityRole="button"
+              accessibilityLabel={
+                row.display_name +
+                ', ' +
+                tr('Rank {rank} · {points} XP', {
+                  rank: row.place,
+                  points: row.points.toLocaleString(uiLocale()),
+                })
+              }
+              onPress={() => open(row)}
+              style={[s.leader, first ? s.first : second ? s.second : s.third]}
+            >
+              <Image
+                accessible={false}
+                source={first ? podiumArt.first : second ? podiumArt.second : podiumArt.third}
+                contentFit="fill"
+                style={StyleSheet.absoluteFill}
+              />
+              <View style={[s.avatar, first && s.winnerAvatar]}>
+                <Image
+                  accessible={false}
+                  source={first ? podiumArt.winnerAvatar : podiumArt.avatar}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Text style={s.initials}>{initials(row.display_name)}</Text>
+                <View style={[s.medal, first && s.gold]}>
+                  <Image
+                    accessible={false}
+                    source={first ? podiumArt.gold : podiumArt.silver}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Text style={s.medalNumber}>{row.place}</Text>
+                </View>
+              </View>
+              <Text style={s.label}>{row.display_name}</Text>
+              <Text style={s.score}>{row.points.toLocaleString(uiLocale())} XP</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 // Figma 238:299. Only members who choose to publish their score appear.
 export function Frame14UiLeaderboardScreen() {
@@ -93,9 +173,11 @@ export function Frame14UiLeaderboardScreen() {
             </Pressable>
           ))}
         </View>
-        <Text accessibilityRole="header" style={s.heading}>
-          {tr('Top eco contributors')}
-        </Text>
+        {!leaders.length && (
+          <Text accessibilityRole="header" style={s.heading}>
+            {tr('Top eco contributors')}
+          </Text>
+        )}
         {!uid ? (
           <SmallButton label={tr('Sign in to see rankings')} onPress={toggle} />
         ) : (
@@ -107,20 +189,7 @@ export function Frame14UiLeaderboardScreen() {
             ) : current.failed ? (
               <SmallButton label={tr('Retry rankings')} onPress={() => retry((v) => v + 1)} />
             ) : rows.length ? (
-              <View style={s.podium}>
-                {leaders.map((row) => (
-                  <Pressable
-                    key={row.member_id}
-                    accessibilityRole="button"
-                    onPress={() => open(row)}
-                    style={[s.leader, row.place === 1 && s.first]}
-                  >
-                    <Text style={s.place}>#{row.place}</Text>
-                    <Text style={s.label}>{row.display_name}</Text>
-                    <Text style={s.score}>{row.points.toLocaleString(uiLocale())} XP</Text>
-                  </Pressable>
-                ))}
-              </View>
+              <Podium leaders={leaders} open={open} />
             ) : (
               <Text style={s.body}>{tr('No members ranked for this period.')}</Text>
             )}
@@ -156,6 +225,11 @@ export function Frame14UiLeaderboardScreen() {
                 />
               )}
             </View>
+            {rows.length > 3 && (
+              <Text accessibilityRole="header" style={s.heading}>
+                {tr('Community rankings')}
+              </Text>
+            )}
             {rows.slice(3, 100).map((row) => (
               <Pressable
                 key={row.member_id}
@@ -164,6 +238,14 @@ export function Frame14UiLeaderboardScreen() {
                 style={s.row}
               >
                 <Text style={s.place}>#{row.place}</Text>
+                <View style={s.rowAvatar}>
+                  <Image
+                    accessible={false}
+                    source={require('../../../../assets/figma/mobile/385e0.svg')}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Text style={s.initials}>{initials(row.display_name)}</Text>
+                </View>
                 <Text style={[s.label, s.grow]}>{row.display_name}</Text>
                 <Text style={s.score}>{row.points.toLocaleString(uiLocale())} XP</Text>
               </Pressable>
@@ -191,27 +273,55 @@ const s = StyleSheet.create({
   heading: { ...styles.heading, marginTop: 4 },
   label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, textAlign: 'center', color: '#173e4d' },
   body: { ...styles.body, color: '#355665' },
-  podium: {
-    padding: 10,
-    gap: 6,
-    borderRadius: 16,
-    backgroundColor: '#dff3f6',
+  podium: { borderRadius: 17, overflow: 'hidden', padding: 14, minHeight: 212, gap: 8 },
+  podiumHeading: { color: '#134a5b', fontFamily: 'AfacadFlux_700Bold', fontSize: 16, paddingRight: 30 },
+  halo: { position: 'absolute', right: -17, top: -21, width: 100, height: 100 },
+  sun: { position: 'absolute', right: 4, top: 6, width: 45, height: 45 },
+  leaders: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'stretch',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 7,
+    flex: 1,
+    paddingTop: 35,
   },
   leader: {
     flex: 1,
-    minWidth: 75,
-    minHeight: 100,
+    maxWidth: 150,
+    minWidth: 0,
+    paddingTop: 28,
+    paddingHorizontal: 4,
+    paddingBottom: 10,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    padding: 6,
-    backgroundColor: '#fff',
-    borderRadius: 12,
   },
-  first: { backgroundColor: '#fff2d7' },
+  first: { minHeight: 114 },
+  second: { minHeight: 94 },
+  third: { minHeight: 82 },
+  avatar: {
+    position: 'absolute',
+    top: -26,
+    width: 44,
+    height: 44,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  winnerAvatar: { width: 48, height: 48, top: -29 },
+  medal: {
+    position: 'absolute',
+    top: -12,
+    alignSelf: 'center',
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gold: { width: 24, height: 24, top: -16 },
+  medalNumber: { color: '#112733', fontFamily: 'AfacadFlux_700Bold', fontSize: 13 },
+  initials: { color: '#142e38', fontFamily: 'AfacadFlux_700Bold', fontSize: 15 },
+  rowAvatar: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   place: { fontSize: 20, fontFamily: 'AfacadFlux_700Bold', color: '#1c5263' },
   score: { color: '#176375', fontFamily: 'AfacadFlux_700Bold', fontSize: 15 },
   personal: {

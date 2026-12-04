@@ -48,6 +48,7 @@ function resolveApiUrl() {
 }
 
 export const apiUrl = resolveApiUrl();
+export const recoveryOrigin = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://eennwumflulpfhcfzupe.supabase.co';
 
 function apiError(message: string, status?: number, code?: string): ApiError {
   return Object.assign(new Error(message), { status, code });
@@ -270,7 +271,7 @@ export const auth = {
 export function createRecoveryAuth() {
   let recoveryToken: string | null = null;
   return {
-    async verifyOtp(input: { email: string; token: string }) {
+    async verifyOtp(input: { email: string; token: string } | { token_hash: string }) {
       const res = await send<{ recovery_token: string; user: SessionUser }>('POST', '/api/auth/recover/verify', input, null);
       if (res.error) return { data: { session: null }, error: res.error };
       recoveryToken = res.data.recovery_token;

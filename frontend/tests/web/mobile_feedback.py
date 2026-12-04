@@ -29,6 +29,14 @@ def verify(browser, url, capture):
     for i in range(3):
         resolved_report(token, reviewer, 'Phone review ' + str(i + 1), 'Class field station')
 
+    # The podium must accommodate three actual contributors, tied scores and a long display name.
+    peers = []
+    for display in ('Nhóm bảo tồn biển miền Trung', 'Beach volunteers'):
+        peer = signup({'email': 'rank-' + secrets.token_hex(8) + '@example.invalid', 'password': password})['access_token']
+        resolved_report(peer, reviewer, 'Verified peer observation', 'Class field station')
+        call('PUT', '/api/profiles/me/ranking', peer, {'display_name': display, 'public_ranking': True})
+        peers.append(peer)
+
     page.goto(url + '/?frame=666-4366', wait_until='domcontentloaded')
     page.get_by_test_id('auth-email').fill(email)
     page.get_by_test_id('auth-password').fill(password)
@@ -64,7 +72,19 @@ def verify(browser, url, capture):
         radio.click()
         expect(radio).to_be_checked()
         expect(page.get_by_test_id('personal-standing')).to_contain_text(re.compile(r'Rank \d+ · 100 XP'))
+    for width in (320, 375, 414):
+        page.set_viewport_size({'width': width, 'height': 896 if width == 414 else 690})
+        podium = page.get_by_test_id('rank-podium')
+        cards = podium.get_by_role('button')
+        expect(cards).to_have_count(3)
+        boxes = [card.bounding_box() for card in cards.all()]
+        assert all(box and box['width'] >= 44 and box['y'] >= 0 for box in boxes)
+        assert boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] + 1
+        assert boxes[1]['x'] + boxes[1]['width'] <= boxes[2]['x'] + 1
+        snap('ranking-' + str(width))
     snap('ranking')
+    for peer in peers:
+        call('PUT', '/api/profiles/me/ranking', peer, {'public_ranking': False})
     btn('Leave public rankings').click()
     expect(btn('Join public rankings')).to_be_visible()
 

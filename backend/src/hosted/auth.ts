@@ -38,7 +38,10 @@ authRoutes.post('/recover', async (req, res) => {
   res.json({ ok: true });
 });
 authRoutes.post('/recover/verify', async (req, res) => {
-  const body = z.object({ email, token: z.string().regex(/^\d{6}$/) }).parse(req.body);
+  const body = z.union([
+    z.object({ email, token: z.string().regex(/^\d{6,10}$/) }),
+    z.object({ token_hash: z.string().regex(/^[a-zA-Z0-9_-]+$/).max(256) }),
+  ]).parse(req.body);
   const session = await authCall('verify', 'POST', { ...body, type: 'recovery' });
   res.json({ recovery_token: session.access_token, user: session.user });
 });

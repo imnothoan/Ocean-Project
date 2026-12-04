@@ -68,6 +68,8 @@ appId: host.exp.Exponent
     timeout: 30000
 - tapOn: "All time"
 - assertVisible: "Rank .*100 XP"
+- assertVisible:
+    id: "rank-podium"
 - takeScreenshot: flow-238-299
 - tapOn: "Leave public rankings"
 - extendedWaitUntil:
