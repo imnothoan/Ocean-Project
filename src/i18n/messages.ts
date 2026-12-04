@@ -36,3 +36,7 @@ export function tr(source: string, values?: Readonly<Record<string, string | num
     Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : token,
   );
 }
+
+export function trCount(count: number, singular: string, plural: string) {
+  return tr(count === 1 ? singular : plural, { count });
+}

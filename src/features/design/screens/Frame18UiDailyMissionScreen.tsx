@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { tr, uiLocale } from '../../../i18n/messages';
+import { tr, trCount, uiLocale } from '../../../i18n/messages';
 import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay } from '../activity';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { ProgressTrack } from '../BadgeCollection';
@@ -113,7 +113,7 @@ export function Frame18UiDailyMissionScreen() {
             <View style={s.copy}>
               <Text style={s.body}>{tr('YOUR STREAK')}</Text>
               <Text style={s.total}>
-                {ready ? tr('{streak} days', { streak: dayStreak(activity) }) : '…'}
+                {ready ? trCount(dayStreak(activity), '{count} day', '{count} days') : '…'}
               </Text>
             </View>
             <Image

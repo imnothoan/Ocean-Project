@@ -15,8 +15,7 @@ appId: host.exp.Exponent
             id: "frame-403:2759"
           timeout: 30000
       - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
-- tapOn:
-    id: "language-settings"
+- runFlow: open-profile-language.yaml
 - tapOn:
     id: "language-vi"
 - assertVisible: "Ngôn ngữ ứng dụng"

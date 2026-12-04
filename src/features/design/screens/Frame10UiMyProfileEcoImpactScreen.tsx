@@ -1,4 +1,4 @@
-import { tr } from '../../../i18n/messages';
+import { tr, trCount } from '../../../i18n/messages';
 import { LanguageSettings } from '../LanguageSettings';
 import { MonthlyChart } from '../Learning';
 import { BadgeMedal } from '../BadgeCollection';
@@ -41,7 +41,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       id: '721:360',
       title: labels['721:362'],
       subtitle: c.user
-        ? tr('{length} saved guides', { length: data.saved.length })
+        ? trCount(data.saved.length, '{count} saved guide', '{count} saved guides')
         : 'Waste, wildlife and green living',
       open: actions['721:360'],
     },

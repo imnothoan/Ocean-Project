@@ -1,8 +1,7 @@
 appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
-- tapOn:
-    id: "language-settings"
+- runFlow: open-profile-language.yaml
 - tapOn:
     id: "language-vi"
 - tapOn: "^Đóng$"
@@ -49,8 +48,7 @@ appId: host.exp.Exponent
     id: "frame-230:2052"
 - takeScreenshot: flow-230-2052
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
-- tapOn:
-    id: "language-settings"
+- runFlow: open-profile-language.yaml
 - tapOn:
     id: "language-en"
 - tapOn: "^Close$"

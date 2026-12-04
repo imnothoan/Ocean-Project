@@ -106,11 +106,11 @@ def verify(browser, url, capture):
                     like.click()
                 assert added.value.ok and added.value.request.post_data_json == {'post_id': note['id']}
                 undo = page.get_by_test_id('unlike-post')
-                expect(undo).to_contain_text(str(count + 1) + ' likes')
+                expect(undo).to_have_text('1 like' if count == 0 else f'{count + 1} likes')
                 with page.expect_response(lambda r: '/rest/v1/field_note_likes' in r.url and r.request.method == 'DELETE') as removed:
                     undo.click()
                 assert removed.value.ok
-                expect(like).to_contain_text(str(count) + ' likes')
+                expect(like).to_have_text('1 like' if count == 1 else f'{count} likes')
                 assert held
             finally:
                 for request in held:
@@ -148,6 +148,8 @@ def verify(browser, url, capture):
             shortcut.click()
             expect(page.get_by_test_id('frame-' + route)).to_be_visible()
             goto('258:426')
+        expect(page.get_by_text('Loading events…', exact=True)).to_have_count(0)
+        expect(page.get_by_text('Loading campaigns…', exact=True)).to_have_count(0)
         snap('events-' + str(width))
         goto('666:3592')
         metric = page.get_by_test_id('impact-Wildlife reports')

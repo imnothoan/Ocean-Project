@@ -1,4 +1,4 @@
-import { edition, tr, uiLocale } from '../../i18n/messages';
+import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { shareText } from './share';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -218,8 +218,7 @@ function PostCard({
         >
           <Icon source={item.liked ? assets.liked : assets.like} />
           <Text style={[s.meta, item.liked && s.likedCount]}>
-            {item.likes}
-            {detail ? tr(' likes') : ''}
+            {detail ? trCount(item.likes, '{count} like', '{count} likes') : item.likes}
           </Text>
         </Pressable>
         <Pressable
@@ -228,7 +227,7 @@ function PostCard({
           style={s.iconButton}
         >
           <Icon source={assets.comment} />
-          <Text style={s.meta}>{tr('{length} comments', { length: item.comments.length })}</Text>
+          <Text style={s.meta}>{trCount(item.comments.length, '{count} comment', '{count} comments')}</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"

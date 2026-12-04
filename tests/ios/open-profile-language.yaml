@@ -1,0 +1,18 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:3592"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "language-settings"
+    direction: UP
+- waitForAnimationToEnd
+- tapOn:
+    id: "language-settings"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "frame-language-settings"
+    timeout: 15000

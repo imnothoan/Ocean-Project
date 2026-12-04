@@ -1,4 +1,4 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { tr, trCount, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
@@ -166,7 +166,7 @@ export function learning(c: Controller, data: ProjectData) {
       <ProgressTrack fraction={level.fraction} track="#d2ebee" fill="#16667b" />
     );
     b.hidden.add('721:375');
-    for (const n of ['666:3907', '666:3969']) b.labels[n] = tr('{streak} days', { streak });
+    for (const n of ['666:3907', '666:3969']) b.labels[n] = trCount(streak, '{count} day', '{count} days');
     for (const n of ['666:3909', '666:3971', '666:3930', '666:3992']) b.labels[n] = String(completed);
     for (const n of ['666:3918', '666:3980']) b.labels[n] = '—';
     for (const n of ['666:3924', '666:3986'])

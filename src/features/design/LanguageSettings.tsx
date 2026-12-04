@@ -16,6 +16,7 @@ export function LanguageSettings({ fromAuth = false }: { fromAuth?: boolean }) {
       <Pressable
         testID="language-settings"
         accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
         accessibilityLabel={tr('Settings') + ', ' + tr('App language') + ', ' + names[language]}
         onPress={() => setOpen(true)}
         style={[s.row, fromAuth && s.compact]}

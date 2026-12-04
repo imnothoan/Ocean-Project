@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { deviceLanguage, setMessageLanguage, tr, uiLocale } from '../src/i18n/messages';
+import { deviceLanguage, setMessageLanguage, tr, trCount, uiLocale } from '../src/i18n/messages';
 import { languagePreferences } from '../src/i18n/preferences';
 import { notificationBody, reviewNote } from '../src/features/design/notificationCopy';
 import { postBody, postTitle } from '../src/features/design/communityView';
@@ -29,6 +29,16 @@ describe('phone language settings', () => {
     setMessageLanguage('en');
     expect(tr('Chào mừng trở lại')).toBe('Welcome back');
     expect(tr('View profile of {name}', { name: 'Map' })).toBe('View profile of Map');
+  });
+
+  it('reads English and Vietnamese counters for one item and other totals', () => {
+    const days = (n: number) => trCount(n, '{count} day', '{count} days');
+    const likes = (n: number) => trCount(n, '{count} like', '{count} likes');
+    expect([0, 1, 2].map(days)).toEqual(['0 days', '1 day', '2 days']);
+    expect([0, 1, 2].map(likes)).toEqual(['0 likes', '1 like', '2 likes']);
+    setMessageLanguage('vi');
+    expect([0, 1, 2].map(days)).toEqual(['0 ngày', '1 ngày', '2 ngày']);
+    expect(likes(1)).toBe('1 lượt thích');
   });
 
   it('translates system notices and file headers while retaining the original record values', () => {
