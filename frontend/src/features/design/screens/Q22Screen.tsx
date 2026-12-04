@@ -1,4 +1,4 @@
-import { tr } from '../../../i18n/messages';
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import {
@@ -158,14 +158,14 @@ export function Q22Screen() {
               <Pressable
                 key={key}
                 accessibilityRole="button"
-                accessibilityLabel={label}
+                accessibilityLabel={tr(label)}
                 accessibilityState={{ selected: key === travelMode }}
                 aria-selected={key === travelMode}
                 onPress={() => c.setValue('travelMode', key)}
                 style={s.modeTouch}
               >
                 <View style={[s.mode, key === travelMode && s.selected]}>
-                  <Text style={s.modeText}>{label}</Text>
+                  <Text style={s.modeText}>{tr(label)}</Text>
                 </View>
               </Pressable>
             ))}
@@ -230,7 +230,7 @@ export function Q22Screen() {
                 )}
                 {distance !== undefined && (
                   <Text style={s.body}>
-                    {tr('{value} km in a straight line', { value: distance.toFixed(1) })}
+                    {tr('{value} km in a straight line', { value: distance.toLocaleString(uiLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
                   </Text>
                 )}
                 <Text style={s.hint}>{tr('Open Maps for directions and travel time.')}</Text>

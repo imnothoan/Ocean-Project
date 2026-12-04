@@ -487,6 +487,19 @@ function Navigation() {
   return (
     <View style={styles.app}>
       <StatusBar style="dark" />
+      {!!(notice || error) && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLiveRegion="polite"
+          style={[styles.notice, { marginTop: insets.top + 4 }]}
+          onPress={() => (notice ? setNotice('') : refresh())}
+        >
+          <Text style={styles.feedback}>
+            {tr(notice || error || '')}
+            {notice ? tr('  ×') : tr(' · Thử lại')}
+          </Text>
+        </Pressable>
+      )}
       <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)} />
       {(isTab || id === '564:290') && !keyboardOpen && <OceanTabBar screen={id} navigate={go} />}
       {Overlay && withData(<Overlay key={route} />)}
@@ -499,19 +512,6 @@ function Navigation() {
         <View style={styles.busy} accessibilityLabel={tr('Đang lưu')}>
           <ActivityIndicator color="#3DAEBC" />
         </View>
-      )}
-      {!!(notice || error) && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLiveRegion="polite"
-          style={[styles.notice, { top: insets.top + 4 }]}
-          onPress={() => (notice ? setNotice('') : refresh())}
-        >
-          <Text style={styles.feedback}>
-            {tr(notice || error || '')}
-            {notice ? tr('  ×') : tr(' · Thử lại')}
-          </Text>
-        </Pressable>
       )}
       <Modal visible={saved} transparent animationType="fade" onRequestClose={() => setSaved(false)}>
         <View style={styles.scrim}>
@@ -558,10 +558,11 @@ const styles = StyleSheet.create({
   },
   loading: { position: 'absolute', right: 6 },
   notice: {
-    position: 'absolute',
-    left: 14,
-    right: 14,
-    padding: 12,
+    marginHorizontal: 14,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 12,
     backgroundColor: '#091727',
   },

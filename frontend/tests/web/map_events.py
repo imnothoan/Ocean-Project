@@ -80,6 +80,24 @@ def check(browser, url, width):
     print(f'{width}pt · two touch dismissals, draft/cancel/apply/reset, 13 real map locations ordered by distance and directions passed.',flush=True)
 
 
+def check_vietnamese_route(browser, url):
+    page = browser.new_page(locale='vi-VN', viewport={'width': 320, 'height': 690}, has_touch=True)
+    try:
+        page.goto(url + '/?frame=403-2759', wait_until='domcontentloaded')
+        page.get_by_test_id('403:2798').click()
+        page.get_by_role('radio', name='Ghi nhận đã công bố').click()
+        page.get_by_test_id('403:2792').click()
+        page.get_by_role('button', name='Chỉ đường', exact=True).first.click()
+        for label in ['Đi bộ', 'Xe máy', 'Ô tô', 'Xe đạp']:
+            mode = page.get_by_role('button', name=label, exact=True)
+            mode.click()
+            expect(mode).to_have_attribute('aria-selected', 'true')
+        expect(page.get_by_role('button', name='Bắt đầu chỉ đường')).to_be_visible()
+        print('Four Vietnamese travel modes open and remain selectable at 320pt.', flush=True)
+    finally:
+        page.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('url')
@@ -88,4 +106,5 @@ if __name__=='__main__':
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=args.chromium,args=['--disable-dev-shm-usage'])
         for width in [414,320]:check(browser,args.url.rstrip('/'),width)
+        check_vietnamese_route(browser, args.url.rstrip('/'))
         browser.close()

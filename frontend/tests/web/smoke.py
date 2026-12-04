@@ -79,6 +79,12 @@ def check_retry(browser, url):
         page.goto(url, wait_until="domcontentloaded")
         retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Retry"))
         expect(retry).to_be_visible(timeout=60000)
+        # The retry action stays available while the user continues browsing.
+        page.get_by_role('tab', name='Events', exact=True).click()
+        page.get_by_test_id('258:484').click()
+        expect(page.get_by_role('heading', name='Event filters')).to_be_visible()
+        page.get_by_role('button', name='Cancel', exact=True).click()
+        expect(retry).to_be_visible()
         page.unroute(pattern, unavailable)
         with page.expect_response(lambda r: "/api/map/observations" in r.url and r.ok):
             retry.click()
