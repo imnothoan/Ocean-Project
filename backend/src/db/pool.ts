@@ -14,18 +14,23 @@ export function query<T extends pg.QueryResultRow = any>(text: string, params: u
   return pool.query<T>(text, params);
 }
 
+export type DbUser = { id: string; role?: string | null };
+
 /**
  * Run `work` in one transaction as the signed-in member (or as a guest when
- * userId is null). Row level security policies and SQL functions read the
- * member through auth.uid(), exactly as they did on Supabase.
+ * user is null). Row level security policies and SQL functions read the member
+ * through auth.uid() and auth.jwt(), exactly as they did on Supabase.
  */
-export async function asUser<T>(userId: string | null, work: (db: Queryable) => Promise<T>): Promise<T> {
+export async function asUser<T>(user: DbUser | null, work: (db: Queryable) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   try {
     await client.query('begin');
-    await client.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('role', $2, true)`, [
-      userId ?? '',
-      userId ? 'authenticated' : 'anon',
+    const claims = user
+      ? { sub: user.id, role: 'authenticated', app_metadata: user.role ? { role: user.role } : {} }
+      : { role: 'anon' };
+    await client.query(`select set_config('request.jwt.claims', $1, true), set_config('role', $2, true)`, [
+      JSON.stringify(claims),
+      claims.role,
     ]);
     const result = await work(client);
     await client.query('commit');

@@ -68,7 +68,7 @@ rest=run([binaries/'rest/postgrest'],{'PGRST_SERVER_HOST':'127.0.0.1','PGRST_SER
 check('http://127.0.0.1:55326/',rest)
 storage=run(['node','dist/start/server.js'],{'DATABASE_URL':uri('supabase_storage_admin'),'DATABASE_SEARCH_PATH':'storage,public','ANON_KEY':anon,'SERVICE_KEY':service,'PGRST_JWT_SECRET':key,'POSTGREST_URL':'http://127.0.0.1:55326','STORAGE_BACKEND':'file','FILE_STORAGE_BACKEND_PATH':str(work/'objects'),'TENANT_ID':'local','REGION':'local','GLOBAL_S3_BUCKET':'local','DB_INSTALL_ROLES':'false','DB_ANON_ROLE':'anon','DB_AUTHENTICATED_ROLE':'authenticated','DB_SERVICE_ROLE':'service_role','SERVER_HOST':'127.0.0.1','SERVER_PORT':'55327','FILE_SIZE_LIMIT':'10485760'},'storage',binaries/'storage')
 check('http://127.0.0.1:55327/status',storage)
-for p in [root.parent/'backend/supabase/bootstrap.sql', *sorted((root.parent/'backend/supabase/migrations').glob('*.sql'))]:
+for p in [q for q in sorted((root.parent/'backend/db/migrations').glob('*.sql')) if q.name != '0000_platform.sql']:
     sql(p.read_text())
 sql("notify pgrst,'reload schema';")
 gateway=run([sys.executable,Path(__file__).with_name('gateway.py')],{},'gateway',work)
