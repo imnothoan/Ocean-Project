@@ -1,0 +1,19 @@
+name: ocean-project
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ocean
+      POSTGRES_PASSWORD: ocean
+      POSTGRES_DB: ocean
+    ports:
+      - "5433:5432"
+    volumes:
+      - ocean-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ocean -d ocean"]
+      interval: 3s
+      retries: 20
+volumes:
+  ocean-db:
