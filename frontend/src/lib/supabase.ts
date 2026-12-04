@@ -169,24 +169,7 @@ export async function loadEvents() {
 }
 
 export async function loadImpactMetrics() {
-  if (!isSupabaseConfigured) {
-    return { data: [] as ImpactMetric[], error: null };
-  }
-
-  const rows: ImpactMetric[] = [];
-  const pageSize = 365;
-  for (;;) {
-    let query = supabase
-      .from('measured_waste_by_day')
-      .select('metric_date,total_kg,plastic_kg,organic_kg,other_kg')
-      .order('metric_date', { ascending: false })
-      .limit(pageSize);
-    if (rows.length) query = query.lt('metric_date', rows[rows.length - 1].metric_date);
-    const { data, error } = await query.returns<ImpactMetric[]>();
-    if (error) return { data: null, error };
-    rows.push(...data);
-    if (data.length < pageSize) return { data: rows.reverse(), error: null };
-  }
+  return api.get<ImpactMetric[]>('/api/impact/waste-by-day');
 }
 
 export async function loadReportStatusHistory(reportId: string) {
@@ -307,6 +290,18 @@ export async function loadEventRecaps(eventId: string) {
   return api.get<EventRecap[]>(`/api/events/${eventId}/recaps`);
 }
 
+export type SavedPledge = {
+  id: string;
+  amount: number;
+  campaign: string;
+  campaign_id: string | null;
+  donor_name: string;
+  note: string;
+  status: string;
+  created_at: string;
+};
+
+/** Records a private pledge. requestId makes a retried request return the first pledge. */
 export async function createDonation(
   donorName: string,
   amount: number,
@@ -315,36 +310,12 @@ export async function createDonation(
   requestId?: string,
   campaignId?: string,
 ) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured.') };
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return { data: null, error: userError ?? new Error('You must be signed in to save a pledge.') };
-  }
-
-  const saved = await supabase
-    .from('donations')
-    .insert({
-      ...(requestId ? { id: requestId } : {}),
-      ...(campaignId ? { campaign_id: campaignId } : {}),
-      donor_name: donorName,
-      amount,
-      campaign,
-      note,
-      status: 'pledged',
-      donor_id: userData.user.id,
-    })
-    .select('id,amount,campaign,campaign_id,donor_name,note,status,created_at')
-    .single();
-  if (saved.error?.code === '23505' && requestId) {
-    return supabase
-      .from('donations')
-      .select('id,amount,campaign,campaign_id,donor_name,note,status,created_at')
-      .eq('id', requestId)
-      .eq('donor_id', userData.user.id)
-      .single();
-  }
-  return saved;
+  return api.post<SavedPledge>('/api/donations/pledges', {
+    ...(requestId ? { id: requestId } : {}),
+    ...(campaignId ? { campaign_id: campaignId } : {}),
+    donor_name: donorName,
+    amount,
+    campaign,
+    note,
+  });
 }

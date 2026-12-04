@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, qs, type Session } from '../../lib/api';
 import { readAllById } from '../../lib/orderedRows';
 import {
-  supabase,
   loadReports,
   loadNotifications,
   loadImpactMetrics,
@@ -110,11 +109,7 @@ async function readProject(session: Session | null, full: boolean) {
   const queries = full
     ? {
         ...mapQueries,
-        campaigns: supabase
-          .from('fundraising_campaigns')
-          .select('id,name,name_vi,category,goal_usd,description,description_vi,organizer,cover_url,image_key')
-          .order('published_at', { ascending: false })
-          .then(result),
+        campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
         badgeMetrics: uid
           ? api
               .get<BadgeMetrics>(
@@ -136,14 +131,7 @@ async function readProject(session: Session | null, full: boolean) {
         metrics: loadImpactMetrics().then(result),
         registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
         checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
-        pledges: uid
-          ? supabase
-              .from('donations')
-              .select('id,amount,campaign,campaign_id,donor_name,note,status,created_at')
-              .eq('donor_id', uid)
-              .order('created_at', { ascending: false })
-              .then(result)
-          : [],
+        pledges: uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
         earnings: uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
         points: uid
           ? api.get<{ points: number }>('/api/gamification/points').then((r) => result(r)?.points ?? 0)

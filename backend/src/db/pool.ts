@@ -4,6 +4,8 @@ import { env } from '../config/env.js';
 // Return numeric and bigint columns as JS numbers, as the Supabase client did.
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, value => Number(value));
 pg.types.setTypeParser(pg.types.builtins.INT8, value => Number(value));
+// Calendar dates stay 'YYYY-MM-DD' strings; turning them into Date objects would shift them by time zone.
+pg.types.setTypeParser(pg.types.builtins.DATE, value => value);
 
 export const pool = new pg.Pool({ connectionString: env.databaseUrl, max: 10 });
 

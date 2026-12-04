@@ -2,7 +2,7 @@ import { edition, tr } from '../../i18n/messages';
 import { useEffect, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
-import { supabase } from "../../lib/supabase";
+import { api } from "../../lib/api";
 import { ListRow, SmallButton, styles, useLiveData } from "./live";
 import { matchesQuery } from "./communityView";
 import { communityPhoto } from "./communityPhotos";
@@ -114,12 +114,8 @@ export function CampaignRecords({
       return;
     }
     setLoading(true);
-    supabase
-      .from("campaign_updates")
-      .select("id,title,body,title_vi,body_vi")
-      .eq("campaign_id", campaign.id)
-      .eq("kind", view === "impact" ? "impact" : "update")
-      .order("published_at", { ascending: false })
+    api
+      .get<typeof records>(`/api/donations/campaigns/${campaign.id}/updates?kind=${view === "impact" ? "impact" : "update"}`)
       .then((response) => {
         if (active) {
           setRecords(response.data ?? []);
