@@ -1751,5 +1751,7 @@
   "Finish quiz": "Hoàn thành bài",
   "Level {number} unlocked": "Đã đạt cấp {number}",
   "Level {number} unlocked · {points} XP": "Đã đạt cấp {number} · {points} XP",
-  "Level {number} · {points} XP": "Cấp {number} · {points} XP"
+  "Level {number} · {points} XP": "Cấp {number} · {points} XP",
+  "Checked in this week": "Đã điểm danh trong tuần này",
+  "Check in at one cleanup this week.": "Điểm danh tại một buổi dọn rác trong tuần này."
 }

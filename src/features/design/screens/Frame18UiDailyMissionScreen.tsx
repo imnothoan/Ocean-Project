@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay } from '../activity';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { ProgressTrack } from '../BadgeCollection';
 import { FlowSection, useLiveData } from '../live';
 
 const zone = 'Asia/Ho_Chi_Minh';
@@ -30,6 +31,10 @@ export function Frame18UiDailyMissionScreen() {
   const weekStart = new Date(today + 'T12:00:00+07:00');
   weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
   const days = Array.from({ length: 7 }, (_, i) => new Date(weekStart.getTime() + i * 86400000));
+  const firstDay = missionDay(weekStart);
+  const attendedThisWeek = (data.earnings ?? []).some(
+    (e) => e.kind === 'checkin' && missionDay(new Date(e.earned_at)) >= firstDay,
+  );
   const missions = [
     {
       id: '670:5053',
@@ -190,6 +195,27 @@ export function Frame18UiDailyMissionScreen() {
             </View>
           </Pressable>
         ))}
+        <Text accessibilityRole="header" style={s.title}>
+          {tr('Weekly challenge')}
+        </Text>
+        <Pressable accessibilityRole="button" onPress={() => c.go('258:906')} style={s.card}>
+          <Image
+            source={require('../../../../assets/figma/mobile/de46a.svg')}
+            accessible={false}
+            style={s.icon}
+          />
+          <View style={s.copy}>
+            <Text style={s.name}>{tr('Attend a community cleanup')}</Text>
+            <Text style={s.body}>
+              {ready
+                ? tr(attendedThisWeek ? 'Checked in this week' : 'Check in at one cleanup this week.')
+                : '…'}
+            </Text>
+            <View style={{ height: 6, marginTop: 4 }}>
+              <ProgressTrack fraction={attendedThisWeek ? 1 : 0} track="#d3e6ea" fill="#17667a" />
+            </View>
+          </View>
+        </Pressable>
       </FlowSection>
     </Frame>
   );

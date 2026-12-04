@@ -90,6 +90,7 @@ export function Frame14UiLeaderboardScreen() {
               key={id}
               testID={id}
               accessibilityRole="radio"
+              aria-checked={value === period}
               accessibilityState={{ checked: value === period }}
               onPress={() => c.setValue('rankingPeriod', value)}
               style={[s.filter, value === period && s.active]}

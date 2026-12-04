@@ -101,6 +101,7 @@ export const styles = StyleSheet.create({
   heading: { fontSize: 20, fontFamily: 'AfacadFlux_700Bold', color: '#091727', marginTop: 12 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   button: {
+    maxWidth: '100%',
     paddingHorizontal: 14,
     paddingVertical: 8,
     alignSelf: 'flex-start',
