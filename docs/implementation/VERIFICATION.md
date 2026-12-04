@@ -6,6 +6,10 @@ Trong Chromium ở chiều rộng 320, 375 và 414 điểm, một thành viên �
 
 Màn đăng ký báo lỗi ngay dưới ô nhập và bỏ thông báo khi người dùng sửa ô đó. Nút gửi cao 50 điểm, chữ trắng trên nền xanh đậm có tỷ lệ tương phản 6,02∶1. Trong lượt thử bằng tiếng Việt và tiếng Anh, người dùng có thể sửa email, mật khẩu rồi tạo tài khoản trong Supabase kiểm thử. [Ảnh tiếng Việt ở 320 điểm](visual-evidence/signup-validation-vi-320.png) · [Bài kiểm thử hai ngôn ngữ](../../frontend/tests/web/languages.py)
 
+Khi API trả lỗi, người dùng vẫn bấm được tab Sự kiện, mở bộ lọc, đóng bộ lọc và thử tải lại. Màn chỉ đường hiển thị và cho chọn cả bốn phương tiện bằng tiếng Việt ở 320 điểm. Trình duyệt đã rà chữ trên 109 màn mở trực tiếp ở chiều rộng 320 và 414 điểm, theo cả hai ngôn ngữ. [Thử mất kết nối](../../frontend/tests/web/smoke.py) · [Bản đồ và phương tiện](../../frontend/tests/web/map_events.py) · [Kiểm tra chữ](../../frontend/tests/web/phone_typography.py)
+
+Trên máy chạy Metro, lệnh `npm run phone` mất 52,8 giây đến khi gói iOS sẵn sàng với bộ nhớ đệm mới và 5,8 giây khi chạy lại. Trong mỗi trường hợp đã tải ba lần qua loopback. Gói JavaScript nén là 815.579 byte, thời gian truyền từ 0,28 đến 0,50 giây. Phép đo ở bản `62dd40c` dùng API kết nối Supabase của lớp. Thời gian từ quét QR đến khi nhìn thấy bản đồ trên Wi-Fi ở lớp vẫn cần đo trên iPhone cầm tay. [Lệnh khởi động](../../scripts/phone.mjs) · [Bản Android Expo Go đã thử](https://github.com/imnothoan/Ocean-Project/actions/runs/47318894419)
+
 ## Đợt kiểm thử ngày 03/12/2026
 
 Ứng dụng mở qua `App.tsx` và `DesignApp.tsx`. Thiết kế High-Fidelity có 116 màn hình sản phẩm và 5 trạng thái logo. Bài nộp dùng Expo Go SDK 58. Cam kết ủng hộ được ghi dưới tài khoản thành viên, có lịch sử riêng và giấy ghi nhận PDF.
