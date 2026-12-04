@@ -142,7 +142,7 @@ function Navigation() {
   const drafts = useRef<Values>({});
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
-  const { data, error, refresh, loading, applyReportStatus } = useProjectData(
+  const { data, error, refresh, loading, applyReportStatus, applyPostLike } = useProjectData(
     session,
     restored,
     !intro.includes(id) &&
@@ -453,7 +453,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, loading, applyReportStatus }}>
+      <LiveData.Provider value={{ c, data, loading, applyReportStatus, applyPostLike }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
           <BodyFontsReady.Provider value={bodyFontsReady}>
             {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}

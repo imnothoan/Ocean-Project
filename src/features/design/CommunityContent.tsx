@@ -7,6 +7,7 @@ import { colors } from '../../theme/tokens';
 import { supabase } from '../../lib/supabase';
 import { result } from './workflow';
 import { useCommunity } from './CommunityContext';
+import { useLiveData } from './live';
 import type { CommunityItem } from './data';
 import type { Photo } from './media';
 import { communityPhoto } from './communityPhotos';
@@ -15,6 +16,7 @@ import { commentBody, initials, matchesQuery, postBody, postTags, postTitle } fr
 const assets = {
   avatar: require('../../../assets/figma/mobile/e61d5.svg'),
   like: require('../../../assets/figma/mobile/f5b1f.svg'),
+  liked: require('../../../assets/figma/mobile/heart-selected.svg'),
   comment: require('../../../assets/figma/mobile/0b5fc.svg'),
   share: require('../../../assets/figma/mobile/6dd90.svg'),
   send: require('../../../assets/figma/mobile/c97b2.svg'),
@@ -122,6 +124,7 @@ function PostCard({
   const article = item.article;
   const picture = communityPhoto(article?.image_key);
   const likeTable = item.publisher ? 'field_note_likes' : 'post_likes';
+  const { applyPostLike } = useLiveData();
   const post = item.post;
   const photos = post.photo_paths ?? [];
   const toggleLike = () =>
@@ -134,7 +137,7 @@ function PostCard({
         const response = await supabase.from(likeTable).insert({ post_id: post.id });
         if (response.error?.code !== '23505') result(response);
       }
-      c.refresh();
+      applyPostLike(post.id, !item.liked);
     }, true);
   return (
     <View style={s.card}>
@@ -213,7 +216,7 @@ function PostCard({
           onPress={toggleLike}
           style={[s.iconButton, item.liked && s.liked]}
         >
-          <Icon source={assets.like} />
+          <Icon source={item.liked ? assets.liked : assets.like} />
           <Text style={[s.meta, item.liked && s.likedCount]}>
             {item.likes}
             {detail ? tr(' likes') : ''}

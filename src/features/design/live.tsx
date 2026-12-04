@@ -8,6 +8,7 @@ export const LiveData = createContext<{
   data: ProjectData;
   loading: boolean;
   applyReportStatus: ApplyReportStatus;
+  applyPostLike: (id: string, liked: boolean) => void;
 } | null>(null);
 export function useLiveData() {
   const state = useContext(LiveData);

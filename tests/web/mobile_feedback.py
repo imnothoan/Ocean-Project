@@ -87,7 +87,32 @@ def verify(browser, url, capture):
     for i, note in enumerate(notes):
         goto('101:2769')
         page.get_by_text(note['title'], exact=True).first.click()
-        page.get_by_test_id('like-post').click()
+        like = page.get_by_test_id('like-post')
+        expect(like).to_be_visible()
+        if i == 0:
+            # Acknowledged writes must update the heart before the feed's next GET finishes.
+            count = int(like.inner_text().split()[0])
+            held = []
+            reads = '**/rest/v1/community_field_notes?*'
+            def hold_read(route):
+                held.append(route)
+            page.route(reads, hold_read)
+            try:
+                with page.expect_response(lambda r: '/rest/v1/field_note_likes' in r.url and r.request.method == 'POST') as added:
+                    like.click()
+                assert added.value.ok and added.value.request.post_data_json == {'post_id': note['id']}
+                undo = page.get_by_test_id('unlike-post')
+                expect(undo).to_contain_text(str(count + 1) + ' likes')
+                with page.expect_response(lambda r: '/rest/v1/field_note_likes' in r.url and r.request.method == 'DELETE') as removed:
+                    undo.click()
+                assert removed.value.ok
+                expect(like).to_contain_text(str(count) + ' likes')
+                assert held
+            finally:
+                for request in held:
+                    request.continue_()
+                page.unroute(reads, hold_read)
+        like.click()
         expect(page.get_by_test_id('unlike-post')).to_be_visible()
         if i == 0:
             goto('101:2769')

@@ -254,6 +254,18 @@ export function useProjectData(
     const timer = setTimeout(refresh, Math.max(1, midnight - Date.now() + 100));
     return () => clearTimeout(timer);
   }, [ready, uid, reload, refresh]);
+  const applyPostLike = useCallback((postId: string, liked: boolean) => {
+    setSnapshot(previous => {
+      if (!uid || previous.uid !== uid) return previous;
+      const items = previous.data.items.map(item =>
+        item.post.id === postId && item.liked !== liked
+          ? { ...item, liked, likes: Math.max(0, item.likes + (liked ? 1 : -1)) }
+          : item,
+      );
+      return { ...previous, data: { ...previous.data, items } };
+    });
+    refresh();
+  }, [uid, refresh]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
@@ -301,5 +313,5 @@ export function useProjectData(
   }, [uid, reload, full, ready]);
   const own = snapshot.uid === uid;
   const data = own ? snapshot.data : empty;
-  return { data, error: own ? snapshot.error : '', refresh, loading, applyReportStatus };
+  return { data, error: own ? snapshot.error : '', refresh, loading, applyReportStatus, applyPostLike };
 }
