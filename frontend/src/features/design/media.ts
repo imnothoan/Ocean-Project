@@ -2,7 +2,7 @@ import * as Picker from 'expo-image-picker';
 import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { storage } from '../../lib/storage';
 
 export type Photo = {uri:string;mime:string};
@@ -40,7 +40,7 @@ export async function publishPost(userId:string,body:string,topic:string,locatio
    if(error)throw error;
    uploaded.push(path);
   }
-  const {error}=await supabase.from('community_posts').insert({id,author_id:userId,body:body.trim(),topic,location,mention,photo_paths:uploaded});
+  const {error}=await api.post('/api/community/posts',{id,body:body.trim(),topic,location,mention,photo_paths:uploaded});
   if(error)throw error;
  }catch(error){
   if(uploaded.length){const cleanup=await storage.from('community-photos').remove(uploaded);if(cleanup.error)throw new Error('Đăng bài thất bại và chưa thể dọn ảnh. '+cleanup.error.message);}

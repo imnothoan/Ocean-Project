@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, type Session } from '../../lib/api';
+import { api, qs, type Session } from '../../lib/api';
 import { readAllById } from '../../lib/orderedRows';
 import {
   supabase,
@@ -123,17 +123,12 @@ async function readProject(session: Session | null, full: boolean) {
               .then(result)
           : null,
         postCount: uid
-          ? supabase
-              .from('community_posts')
-              .select('id', { count: 'exact', head: true })
-              .eq('author_id', uid)
-              .then((response) => {
-                result(response);
-                return response.count ?? 0;
-              })
+          ? api.get<{ count: number }>('/api/community/posts/mine/count').then((r) => result(r)?.count ?? 0)
           : 0,
         supportedToday: uid
-          ? supabase.rpc('supported_posts_since', { day_start: today.toISOString() }).then(result)
+          ? api
+              .get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
+              .then((r) => result(r)?.count ?? 0)
           : 0,
         avatarUrl: ownAvatar(),
         items: fetchFeed(session),

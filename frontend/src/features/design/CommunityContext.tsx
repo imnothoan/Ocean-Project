@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
 import { communityPhoto } from './communityPhotos';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { Interaction } from './components';
 import { result, type Controller } from './workflow';
 import type { CommunityItem, Profile } from './data';
@@ -70,38 +70,10 @@ export function CommunityProvider({
       error: '',
     }));
     async function load() {
-      const [groups, members, profiles, follows] = await Promise.all([
-        supabase
-          .from('community_groups')
-          .select('id,name,category,description,description_vi,image_key')
-          .order('id')
-          .then(result),
-        supabase
-          .from('community_group_members')
-          .select('group_id,user_id,joined_at')
-          .order('joined_at', { ascending: false })
-          .then(result),
-        supabase
-          .from('ocean_profiles')
-          .select('id,display_name,handle,bio,location,interests')
-          .order('display_name')
-          .then(result),
-        userId
-          ? supabase
-              .from('community_follows')
-              .select('followed_id')
-              .eq('follower_id', userId)
-              .then(result)
-          : [],
-      ]);
+      const directory = result(await api.get<Directory>('/api/community/directory'));
       if (current)
         setState({
-          directory: {
-            groups: groups ?? [],
-            members: members ?? [],
-            profiles: profiles ?? [],
-            followed: (follows ?? []).map((row) => row.followed_id),
-          },
+          directory: directory ?? blank,
           owner: userId,
           loading: false,
           error: '',
@@ -125,32 +97,16 @@ export function CommunityProvider({
     controller.run(async () => {
       if (!id || id === userId) throw new Error('Select another community member.');
       if (directory.followed.includes(id))
-        result(
-          await supabase
-            .from('community_follows')
-            .delete()
-            .eq('follower_id', userId!)
-            .eq('followed_id', id),
-        );
-      else {
-        const response = await supabase.from('community_follows').insert({ followed_id: id });
-        if (response.error?.code !== '23505') result(response);
-      }
+        result(await api.delete(`/api/community/follows/${id}`));
+      else result(await api.put(`/api/community/follows/${id}`));
       retry();
     }, true);
   const join = (id: string) =>
     controller.run(async () => {
       if (directory.members.some((m) => m.group_id === id && m.user_id === userId)) {
-        result(
-          await supabase
-            .from('community_group_members')
-            .delete()
-            .eq('group_id', id)
-            .eq('user_id', userId!),
-        );
+        result(await api.delete(`/api/community/groups/${id}/membership`));
       } else {
-        const response = await supabase.from('community_group_members').insert({ group_id: id });
-        if (response.error?.code !== '23505') result(response);
+        result(await api.put(`/api/community/groups/${id}/membership`));
       }
       retry();
     }, true);

@@ -13,6 +13,7 @@ import { notificationRoutes } from './modules/notifications/notifications.routes
 import { mapRoutes } from './modules/map/map.routes.js';
 import { eventRoutes } from './modules/events/events.routes.js';
 import { profileRoutes } from './modules/profiles/profiles.routes.js';
+import { communityRoutes } from './modules/community/community.routes.js';
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp() {
   app.use('/api/map', mapRoutes);
   app.use('/api/events', eventRoutes);
   app.use('/api/profiles', profileRoutes);
+  app.use('/api/community', communityRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

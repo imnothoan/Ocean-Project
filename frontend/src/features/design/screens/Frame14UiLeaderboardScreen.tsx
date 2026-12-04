@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { supabase } from '../../../lib/supabase';
+import { api } from '../../../lib/api';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { result } from '../workflow';
@@ -46,19 +47,13 @@ export function Frame14UiLeaderboardScreen() {
   };
   const toggle = () =>
     c.run(async () => {
-      if (!data.profile.display_name) {
-        const display = name.trim();
-        if (!display) throw new Error(tr('Enter a public display name.'));
-        const created = await supabase.from('ocean_profiles').insert({ id: uid, display_name: display });
-        if (created.error?.code !== '23505') result(created);
-      }
+      const display = name.trim();
+      if (!data.profile.display_name && !display) throw new Error(tr('Enter a public display name.'));
       result(
-        await supabase
-          .from('ocean_profiles')
-          .update({ public_ranking: !joined })
-          .eq('id', uid!)
-          .select('id')
-          .single(),
+        await api.put('/api/profiles/me/ranking', {
+          public_ranking: !joined,
+          ...(data.profile.display_name ? {} : { display_name: display }),
+        }),
       );
       c.refresh();
       retry((i) => i + 1);

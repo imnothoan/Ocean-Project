@@ -4,7 +4,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
-import { supabase } from '../../lib/supabase';
+import { api } from '../../lib/api';
 import { result } from './workflow';
 import { useCommunity } from './CommunityContext';
 import { useLiveData } from './live';
@@ -124,20 +124,15 @@ function PostCard({
   const name = item.publisher?.name || item.profile?.display_name || tr('Community member');
   const article = item.article;
   const picture = communityPhoto(article?.image_key);
-  const likeTable = item.publisher ? 'field_note_likes' : 'post_likes';
+  const likeKind = item.publisher ? 'notes' : 'posts';
   const { applyPostLike } = useLiveData();
   const post = item.post;
   const photos = post.photo_paths ?? [];
   const toggleLike = () =>
     c.run(async () => {
       if (item.liked)
-        result(
-          await supabase.from(likeTable).delete().eq('post_id', post.id).eq('user_id', c.user!.id),
-        );
-      else {
-        const response = await supabase.from(likeTable).insert({ post_id: post.id });
-        if (response.error?.code !== '23505') result(response);
-      }
+        result(await api.delete(`/api/community/${likeKind}/${post.id}/like`));
+      else result(await api.put(`/api/community/${likeKind}/${post.id}/like`));
       applyPostLike(post.id, !item.liked);
     }, true);
   return (
@@ -290,7 +285,7 @@ export function PostDetail() {
   const send = () =>
     c.run(async () => {
       const body = commentBody(c.values[draft] || '');
-      result(await supabase.from(item.publisher ? 'field_note_comments' : 'post_comments').insert({ post_id: item.post.id, body }));
+      result(await api.post(`/api/community/${item.publisher ? 'notes' : 'posts'}/${item.post.id}/comments`, { body }));
       c.setValue(draft, '');
       c.refresh();
     }, true);

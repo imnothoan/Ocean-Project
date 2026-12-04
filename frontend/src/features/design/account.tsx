@@ -1,7 +1,6 @@
 import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
-import { supabase } from '../../lib/supabase';
-import { auth } from '../../lib/api';
+import { api, auth } from '../../lib/api';
 import { fileBytes, pickPhoto } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
@@ -108,12 +107,13 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
         throw new Error('Tên tối đa 80 ký tự. Tiểu sử và địa điểm tối đa 150 ký tự.');
       if (handle && !/^[a-z0-9_]{3,30}$/.test(handle))
         throw new Error('Tên người dùng cần 3–30 chữ thường, số hoặc dấu gạch dưới.');
-      const saved = await supabase
-        .from('ocean_profiles')
-        .upsert(
-          { id: user.id, display_name, handle: handle || null, bio, location, interests: selected },
-          { onConflict: 'id' },
-        );
+      const saved = await api.put('/api/profiles/me', {
+        display_name,
+        handle: handle || null,
+        bio,
+        location,
+        interests: selected,
+      });
       if (saved.error?.code === '23505') throw new Error('Tên người dùng này đã có người sử dụng.');
       result(saved);
       c.refresh();
