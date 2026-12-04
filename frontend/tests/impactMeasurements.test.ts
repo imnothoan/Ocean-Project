@@ -4,6 +4,7 @@ import {
   eventRecapReadings,
   latestMeasuredRecaps,
   monthlyTrends,
+  monthlyTotals,
   wasteBreakdown,
 } from '../src/features/design/impactMeasurements';
 import type { EventRecap, ImpactMetric, OceanEvent, OceanReport } from '../src/lib/services';
@@ -32,6 +33,15 @@ describe('measured impact charts', () => {
       { title: 'Dec 2025', kg: 0, weights: 1 },
       { title: 'Jan 2026', kg: 5, weights: 1 },
     ]);
+  });
+  it('plots attended cleanup readings by UTC month, preserving recorded zero and missing months', () => {
+    const amounts = monthlyTotals([
+      { day: '2025-12-31', amount: 200 },
+      { day: '2026-01-03', amount: 0 },
+      { day: '2026-03-01T01:00:00+07:00', amount: 1.25 },
+      { day: '2026-02-12', amount: 4 },
+    ], 2026);
+    expect(amounts).toEqual([0, 5.25, ...Array(10).fill(null)]);
   });
   it('counts published pollution observations in the right quarter without counting wildlife', () => {
     const pins = [

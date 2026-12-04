@@ -1,5 +1,6 @@
 """Exercise the phone feedback against the disposable Express and PostgreSQL services."""
 import argparse
+from datetime import datetime, timedelta, timezone
 import re
 import secrets
 from pathlib import Path
@@ -182,8 +183,37 @@ def verify(browser, url, capture):
         assert last['y'] + last['height'] <= bar['y'] + 1, (width, last, bar)
         page.get_by_test_id('profile-volunteer').click()
         expect(page.get_by_test_id('frame-1358:343')).to_be_visible()
+    # Check the chart against actual attendance and the organizer's latest measured recap.
+    now = datetime.now(timezone.utc)
+    event = call('POST', '/api/events', reviewer, {
+        'title': 'Weigh-in at the field station', 'location': 'Class field station',
+        'event_date': (now + timedelta(days=1)).isoformat(), 'capacity': 5})
+    path = '/api/events/' + event['id']
+    reg = call('POST', path + '/registrations', token, {'participant_name': 'Field observer', 'participant_email': email})
+    call('PATCH', '/api/events/registrations/' + reg['id'], reviewer, {'status': 'approved'})
+    code = call('GET', path + '/checkin-code', reviewer)['code']
+    call('POST', path + '/checkin', token, {'code': code})
+    call('PATCH', path, reviewer, {'event_date': now.isoformat(), 'ended_at': now.isoformat()})
+    call('POST', path + '/recaps', reviewer, {'body': 'Initial scale reading', 'total_kg': 0})
+    goto('666:3592')
+    chart = page.get_by_test_id('profile-monthly-impact')
+    expect(chart.get_by_text('0 kg', exact=True)).to_be_visible()
+    call('POST', path + '/recaps', reviewer, {'body': 'Organizer corrected the weight', 'total_kg': 12.5})
+    goto('666:3592')
+    for width in (320, 375, 414):
+        page.set_viewport_size({'width': width, 'height': 896 if width == 414 else 690})
+        expect(chart.get_by_text('12.5 kg', exact=True)).to_be_visible()
+        chart.get_by_role('button', name='View values by period').click()
+        expect(chart.get_by_text('12.5 kg', exact=True)).to_have_count(2)
+        chart.scroll_into_view_if_needed()
+        snap('cleanup-chart-' + str(width))
+        chart.get_by_role('button', name='Hide values').click()
+    chart.get_by_role('radio', name='XP', exact=True).click()
+    expect(chart.get_by_text('160 XP', exact=True)).to_be_visible()
+    chart.get_by_test_id('721:275').click()
+    expect(page.get_by_test_id('frame-263:2756')).to_be_visible()
     ctx.close()
-    print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation at 320/375/414 pt passed.')
+    print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
 
 
 if __name__ == '__main__':

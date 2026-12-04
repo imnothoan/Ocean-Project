@@ -1,9 +1,9 @@
 import { tr, trCount } from '../../../i18n/messages';
 import { LanguageSettings } from '../LanguageSettings';
-import { MonthlyChart } from '../Learning';
+import { ProfileImpactChart } from '../ProfileImpactChart';
 import { BadgeMedal } from '../BadgeCollection';
 import { badges, badgeProgress } from '../badges';
-import { latestMeasuredRecaps, weightText } from '../impactMeasurements';
+import { regionalWeighIns, weightText } from '../impactMeasurements';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from '../live';
@@ -14,7 +14,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
   const { c, data, loading } = useLiveData();
   const { labels, actions } = c.binding;
   const attended = new Set(data.checkins.map((row) => row.event_id));
-  const weighed = latestMeasuredRecaps(data.recaps, data.events).filter((r) => attended.has(r.event_id));
+  const weighed = regionalWeighIns(data.recaps, data.events.filter((event) => attended.has(event.id)));
   const teamWeight = weighed.length
     ? weightText(weighed.reduce((sum, r) => sum + Number(r.total_kg), 0)) + ' kg'
     : tr('Not weighed');
@@ -171,7 +171,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             [
               [
                 'Waste at your cleanups',
-                loading && !weighed.length ? '…' : teamWeight,
+                c.user && !data.hasCleanupReadings ? loading ? '…' : '—' : teamWeight,
                 require('../../../../assets/figma/mobile/9ec7f.svg'),
               ],
               [
@@ -250,18 +250,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             </> : <Text style={s.levelMeta}>{tr(loading ? 'Loading level…' : 'Level unavailable')}</Text>}
           </View>
         </Pressable>
-        <Pressable
-          testID="721:275"
-          accessibilityRole="button"
-          accessibilityLabel={tr('Your points history')}
-          onPress={() => c.go('263:2756')}
-          style={s.chart}
-        >
-          <Text style={s.rowTitle}>{labels['721:274']}</Text>
-          <View style={{ height: 162 }}>
-            <MonthlyChart />
-          </View>
-        </Pressable>
+        <ProfileImpactChart readings={weighed} />
         <Text accessibilityRole="header" style={s.heading}>
           {tr('Badges & achievements')}
         </Text>
@@ -411,15 +400,6 @@ const s = StyleSheet.create({
   levelMedal: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   levelMeta: { fontFamily: 'AfacadFlux_500Medium', fontSize: 15, lineHeight: 19, color: '#164353' },
   levelName: { fontFamily: 'AfacadFlux_700Bold', fontSize: 23, lineHeight: 28, color: '#092e3c' },
-  chart: {
-    marginVertical: 6,
-    gap: 8,
-    backgroundColor: '#edfbff',
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#c9d5de',
-  },
   heading: { fontFamily: 'AfacadFlux_700Bold', color: '#091727', fontSize: 23, lineHeight: 29 },
   highlight: {
     flexDirection: 'row',

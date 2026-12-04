@@ -117,12 +117,17 @@ def check(browser, url, width):
             ('759:521', '238:299', '238:302'),
             ('721:348', '263:2756', '263:2759'),
             ('759:548', '670:5000', '670:5003'),
-            ('721:275', '263:2756', '263:2759'),
+            ('721:275', '311:1412', '311:1482'),
             ('721:239', '311:1280', '311:1388'),
             ('721:900', '311:1506', '311:1574'),
         ]:
             tap(opening, dest)
             tap(closing, '666:3592')
+        expect(page.get_by_text('No cleanup weights recorded for you this year.')).to_be_visible()
+        page.get_by_role('radio', name='XP', exact=True).click()
+        expect(page.get_by_text('No XP earned this year.')).to_be_visible()
+        tap('721:275', '263:2756')
+        tap('263:2759', '666:3592')
         tap('721:348', '263:2756')
         btn(re.compile('^All activities')).click()
         btn('Rewards').click()

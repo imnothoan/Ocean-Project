@@ -86,39 +86,6 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
     </FlowSection>
   );
 }
-export function MonthlyChart() {
-  const { c, data } = useLiveData();
-  const year = new Date().getFullYear();
-  const amounts = Array.from({ length: 12 }, () => 0);
-  for (const entry of memberActivity(data, c.user?.id)) {
-    const date = new Date(entry.date);
-    if (entry.points > 0 && date.getFullYear() === year) amounts[date.getMonth()] += entry.points;
-  }
-  const max = Math.max(1, ...amounts);
-  return (
-    <View
-      accessibilityLabel={tr('Your earned XP by month')}
-      style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', padding: 3, gap: 3 }}
-    >
-      {amounts.map((points, i) => (
-        <View
-          key={i}
-          style={{ flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center' }}
-        >
-          <Text style={{ fontSize: 13, fontVariant: ['tabular-nums'], color: '#37586b' }}>{points || ''}</Text>
-          <View
-            style={{
-              height: ((points / max) * 61 + '%') as `${number}%`,
-              width: '70%',
-              backgroundColor: '#43c4d6',
-            }}
-          />
-          <Text style={{ fontSize: 13, color: '#37586b' }}>{i + 1}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
 export function learning(c: Controller, data: ProjectData) {
   const { id, binding: b, user, values: v } = c;
   if (id in guideNames) {
@@ -176,8 +143,6 @@ export function learning(c: Controller, data: ProjectData) {
       '721:376': level.remaining
         ? tr('{remaining} XP to next level', { remaining: level.remaining })
         : tr('Top level'),
-      '721:273': 'XP',
-      '721:274': tr('Your monthly XP · {value}', { value: new Date().getFullYear() }),
       '721:338': tr('Level {number}', { number: level.number }),
       '721:315': tr('Wildlife reports'),
       '721:316': tr('{length} verified sightings', {

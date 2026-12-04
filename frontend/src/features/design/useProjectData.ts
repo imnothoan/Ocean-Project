@@ -44,6 +44,7 @@ export type ProjectData = {
   supportedToday: number;
   points: number;
   earnings: XpEntry[] | null;
+  hasCleanupReadings: boolean;
   saved: string[];
   items: CommunityItem[];
   profile: Profile;
@@ -69,6 +70,7 @@ const empty: ProjectData = {
   supportedToday: 0,
   points: 0,
   earnings: null,
+  hasCleanupReadings: false,
   saved: [],
   items: [],
   profile: emptyProfile,
@@ -156,6 +158,7 @@ async function readProject(session: Session | null, full: boolean) {
       errors.push(response.reason?.message || 'Không thể tải dữ liệu.');
     }
   });
+  if (full) values.hasCleanupReadings = !!(values.events && values.checkins && values.recaps);
   return { values, error: errors[0] || '' };
 }
 

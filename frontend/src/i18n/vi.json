@@ -1,4 +1,11 @@
 {
+  "Records unavailable": "Chưa tải được dữ liệu",
+  "Monthly impact · {year}": "Đóng góp theo tháng · {year}",
+  "Waste (kg)": "Rác thu gom (kg)",
+  "Team weight at cleanups you attended": "Lượng rác cả nhóm cân tại các buổi dọn bạn đã điểm danh",
+  "XP earned this year": "XP bạn đã tích lũy trong năm",
+  "No cleanup weights recorded for you this year.": "Chưa có số cân từ các buổi dọn bạn đã điểm danh trong năm nay.",
+  "No XP earned this year.": "Bạn chưa tích lũy XP trong năm nay.",
   "\rReport Details\r": "\rChi tiết báo cáo\r",
   " likes": " lượt thích",
   " · {value} spots available": " · còn {value} chỗ",

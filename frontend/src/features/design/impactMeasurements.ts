@@ -91,6 +91,18 @@ export function regionalWeighIns(recaps: EventRecap[], events: OceanEvent[]) {
   });
 }
 
+/** The chart uses the event date for weight and the award date for XP. A recorded zero is a reading. */
+export function monthlyTotals(readings: { day: string; amount: number }[], year: number) {
+  const totals = Array<number | null>(12).fill(null);
+  for (const { day, amount } of readings) {
+    const date = new Date(day);
+    if (date.getUTCFullYear() !== year) continue;
+    const month = date.getUTCMonth();
+    totals[month] = (totals[month] ?? 0) + amount;
+  }
+  return totals;
+}
+
 export function inImpactPeriod(date: string, period: string, currentYear = new Date().getUTCFullYear()) {
   return (
     period === 'All time' || Number(date.slice(0, 4)) === currentYear - (period === 'Last year' ? 1 : 0)
