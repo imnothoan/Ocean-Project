@@ -81,7 +81,12 @@ async function store(session: Session | null, event: AuthChangeEvent) {
   emit(event);
 }
 
-function load() {
+/**
+ * Reads the stored session once, then always answers with the live one: the
+ * first read must not pin the session, or a member who signs in after the app
+ * opened would still look like a guest.
+ */
+async function load(): Promise<Session | null> {
   loaded ??= AsyncStorage.getItem(STORAGE_KEY)
     .then(async (raw) => {
       current = raw ? (JSON.parse(raw) as Session) : null;
@@ -90,7 +95,8 @@ function load() {
       return current;
     })
     .catch(() => (current = null));
-  return loaded;
+  await loaded;
+  return current;
 }
 
 async function refreshSession(notify = true): Promise<Session | null> {
