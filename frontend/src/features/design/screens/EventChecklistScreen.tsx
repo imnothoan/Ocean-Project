@@ -5,7 +5,8 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
-import { supabase, type OceanEvent } from '../../../lib/supabase';
+import { type OceanEvent } from '../../../lib/supabase';
+import { api } from '../../../lib/api';
 import { result } from '../workflow';
 
 const suggestions = [
@@ -55,13 +56,9 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
       .then(async () => {
         if (userId) {
           const rows = result(
-            await supabase
-              .from('event_packing_items')
-              .select('item_name')
-              .eq('owner_id', userId)
-              .eq('event_id', event.id),
+            await api.get<string[]>(`/api/events/${event.id}/packing`),
           );
-          return (rows ?? []).map((row) => row.item_name as string);
+          return rows ?? [];
         }
         const raw = await AsyncStorage.getItem(storageKey);
         const stored: unknown = raw ? JSON.parse(raw) : [];
@@ -96,17 +93,10 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
           await AsyncStorage.setItem(storageKey, JSON.stringify(after));
         } else if (before.includes(name)) {
           result(
-            await supabase
-              .from('event_packing_items')
-              .delete()
-              .eq('owner_id', userId)
-              .eq('event_id', event.id)
-              .eq('item_name', name),
+            await api.delete(`/api/events/${event.id}/packing/${encodeURIComponent(name)}`),
           );
         } else {
-          const response = await supabase
-            .from('event_packing_items')
-            .upsert({ event_id: event.id, item_name: name }, { ignoreDuplicates: true });
+          const response = await api.put(`/api/events/${event.id}/packing/${encodeURIComponent(name)}`);
           result(response);
         }
       })

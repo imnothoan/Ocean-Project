@@ -1,7 +1,6 @@
 import { tr, uiLocale } from '../../i18n/messages';
 import { recordReference, shareText } from './share';
 import {
-  supabase,
   createEvent,
   updateEvent,
   recordEventCheckIn,
@@ -10,6 +9,7 @@ import {
   type OceanEvent,
 } from '../../lib/supabase';
 import { action, choices, field, required, result, type Controller } from './workflow';
+import { api } from '../../lib/api';
 import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './reportLocation';
 import { eventStart, localDateKey, localTime } from './eventDates';
 import { pickPhoto, type Photo } from './media';
@@ -119,25 +119,14 @@ export function events(
         const email = required(v.participantEmail ?? c.user?.email, 'Nhập email.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Email chưa hợp lệ.');
         if (!mine) {
-          const request = await supabase.from('event_registrations').insert({
-            owner_id: c.user!.id,
-            event_id: target,
+          const request = await api.post(`/api/events/${target}/registrations`, {
             participant_name: name,
             participant_email: email,
             phone: v.participantPhone || '',
             volunteer_role: v.role || 'Collect waste',
           });
-          if (request.error?.code === '23505') {
-            const existing = result(
-              await supabase
-                .from('event_registrations')
-                .select('id')
-                .eq('event_id', target)
-                .eq('owner_id', c.user!.id)
-                .maybeSingle(),
-            );
-            if (!existing) throw new Error('Email này đã đăng ký cho sự kiện.');
-          } else result(request);
+          if (request.error?.code === '23505') throw new Error('Email này đã đăng ký cho sự kiện.');
+          result(request);
         }
         c.refresh();
         c.go('258:906');
@@ -248,7 +237,7 @@ export function events(
     action(c, ['258:1394', '258:1397', '258:1399'], () => c.go('1356:347'));
     action(c, ['258:1415', '258:1416'], () =>
       c.run(async () => {
-        const code = result(await supabase.rpc('get_event_checkin_code', { target: eid() }));
+        const code = result(await api.get<{ code: string }>(`/api/events/${eid()}/checkin-code`))?.code;
         c.setValue('code:' + eid(), String(code));
         c.setValue('codeOpen', 'yes');
       }, true),

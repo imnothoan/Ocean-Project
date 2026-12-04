@@ -103,12 +103,7 @@ async function readProject(session: Session | null, full: boolean) {
   const mapQueries = {
     observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
     sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
-    events: readAllById<OceanEvent>(() => {
-      const query = supabase.from('events').select(
-        'id,title,description,event_date,location,latitude,longitude,difficulty,capacity,owner_id,category,duration_minutes,preparation,safety,cover_path,ended_at,pledge_campaign_id',
-      );
-      return full ? query : query.is('ended_at', null).gte('event_date', now);
-    }).then((rows) => rows.sort((a, b) => Date.parse(a.event_date) - Date.parse(b.event_date))),
+    events: api.get<OceanEvent[]>(`/api/events${full ? '?scope=all' : ''}`).then(result),
     reports: uid ? loadReports().then(result) : [],
     notifications: uid ? loadNotifications().then(result) : [],
   };
@@ -144,20 +139,8 @@ async function readProject(session: Session | null, full: boolean) {
         items: fetchFeed(session),
         profile: fetchProfile(session),
         metrics: loadImpactMetrics().then(result),
-        registrations: uid
-          ? readAllById<Registration & { created_at: string }>(() =>
-              supabase
-                .from('event_registrations')
-                .select('id,event_id,owner_id,status,participant_name,volunteer_role,created_at'),
-            ).then((rows) => rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)))
-          : [],
-        checkins: uid
-          ? supabase
-              .from('event_checkins')
-              .select('id,event_id,created_at')
-              .eq('user_id', uid)
-              .then(result)
-          : [],
+        registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
+        checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
         pledges: uid
           ? supabase
               .from('donations')
@@ -188,11 +171,7 @@ async function readProject(session: Session | null, full: boolean) {
               .order('submitted_at', { ascending: false })
               .then(result)
           : [],
-        recaps: readAllById<EventRecap>(() =>
-          supabase
-            .from('event_recaps')
-            .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path'),
-        ).then((rows) => rows.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))),
+        recaps: api.get<EventRecap[]>('/api/events/recaps').then(result),
         learning: uid
           ? supabase
               .from('learning_progress')

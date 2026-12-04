@@ -2,7 +2,9 @@ import { tr } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { supabase, type OceanEvent } from '../../../lib/supabase';
+import { type OceanEvent } from '../../../lib/supabase';
+import { api } from '../../../lib/api';
+import { result } from '../workflow';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { initials, matchesQuery } from '../communityView';
 import { FlowSection, SmallButton, styles as text, useLiveData } from '../live';
@@ -26,20 +28,7 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
     setLoading(true);
     setError(false);
     async function read() {
-      const size = 250;
-      const rows: TeamMember[] = [];
-      for (let offset = 0; ; offset += size) {
-        const { data: page, error } = await supabase
-          .rpc('event_team_directory', { target: event.id })
-          .order('is_organizer', { ascending: false })
-          .order('display_name')
-          .order('member_id')
-          .range(offset, offset + size - 1)
-          .abortSignal(request.signal);
-        if (error) throw error;
-        rows.push(...(page ?? []));
-        if (!page || page.length < size) break;
-      }
+      const rows = result(await api.get<TeamMember[]>(`/api/events/${event.id}/team`)) ?? [];
       if (!request.signal.aborted) setTeam(rows);
     }
     read()

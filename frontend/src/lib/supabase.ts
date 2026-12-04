@@ -181,15 +181,7 @@ export async function loadReports() {
 }
 
 export async function loadEvents() {
-  if (!isSupabaseConfigured) {
-    return { data: [] as OceanEvent[], error: null };
-  }
-
-  return supabase
-    .from('events')
-    .select('id, title, description, event_date, location, capacity')
-    .gte('event_date', new Date().toISOString())
-    .order('event_date', { ascending: true });
+  return api.get<OceanEvent[]>('/api/events');
 }
 
 export async function loadImpactMetrics() {
@@ -273,66 +265,22 @@ export async function registerForEvent(
   participantName: string,
   participantEmail: string,
 ) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured.') };
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return {
-      data: null,
-      error: userError ?? new Error('You must be signed in to register for an event.'),
-    };
-  }
-
-  return supabase
-    .from('event_registrations')
-    .insert({
-      event_id: eventId,
-      participant_name: participantName,
-      participant_email: participantEmail,
-      owner_id: userData.user.id,
-    })
-    .select()
-    .single();
+  return api.post(`/api/events/${eventId}/registrations`, {
+    participant_name: participantName,
+    participant_email: participantEmail,
+  });
 }
 
 export async function createEvent(input: Omit<OceanEvent, 'id' | 'owner_id' | 'ended_at'>) {
-  if (!isSupabaseConfigured) {
-    return { data: null, error: new Error('Supabase is not configured.') };
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return { data: null, error: userError ?? new Error('You must be signed in to create an event.') };
-  }
-  return supabase
-    .from('events')
-    .insert({ ...input, owner_id: userData.user.id })
-    .select()
-    .single();
+  return api.post<OceanEvent>('/api/events', input);
 }
 
 export async function updateEvent(eventId: string, input: Partial<Omit<OceanEvent, 'id' | 'owner_id'>>) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to edit an event.') };
-  return supabase
-    .from('events')
-    .update(input)
-    .eq('id', eventId)
-    .eq('owner_id', userData.user.id)
-    .select()
-    .single();
+  return api.patch<OceanEvent>(`/api/events/${eventId}`, input);
 }
 
 export async function recordEventCheckIn(eventId: string, code: string) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to check in.') };
-  return supabase.rpc('check_in_to_event', { target: eventId, supplied_code: code.trim() });
+  return api.post(`/api/events/${eventId}/checkin`, { code: code.trim() });
 }
 
 export async function submitEventFeedback(
@@ -342,73 +290,25 @@ export async function submitEventFeedback(
   enjoyed: string,
   joinAgain: string,
 ) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to submit feedback.') };
-  return supabase
-    .from('event_feedback')
-    .upsert(
-      { event_id: eventId, user_id: userData.user.id, rating, thoughts, enjoyed, join_again: joinAgain },
-      { onConflict: 'event_id,user_id' },
-    )
-    .select()
-    .single();
+  return api.put(`/api/events/${eventId}/feedback`, { rating, thoughts, enjoyed, join_again: joinAgain });
 }
 
 export async function loadEventMessages(eventId: string) {
-  if (!isSupabaseConfigured) return { data: [] as EventMessage[], error: null };
-  return supabase
-    .from('event_messages')
-    .select('id, event_id, user_id, body, created_at')
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: true });
+  return api.get<EventMessage[]>(`/api/events/${eventId}/messages`);
 }
 
 export async function loadEventParticipants(eventId: string) {
-  if (!isSupabaseConfigured)
-    return {
-      data: [] as Array<{
-        id: string;
-        participant_name: string;
-        participant_email: string;
-        status: string;
-      }>,
-      error: null,
-    };
-  return supabase
-    .from('event_registrations')
-    .select('id, participant_name, participant_email, status')
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: true });
+  return api.get<Array<{ id: string; participant_name: string; participant_email: string; status: string }>>(
+    `/api/events/${eventId}/participants`,
+  );
 }
 
 export async function moderateEventParticipant(registrationId: string, status: 'approved' | 'rejected') {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return {
-      data: null,
-      error: userError ?? new Error('You must be signed in to moderate participants.'),
-    };
-  return supabase
-    .from('event_registrations')
-    .update({ status })
-    .eq('id', registrationId)
-    .select()
-    .single();
+  return api.patch(`/api/events/registrations/${registrationId}`, { status });
 }
 
 export async function sendEventMessage(eventId: string, body: string) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to send a message.') };
-  return supabase
-    .from('event_messages')
-    .insert({ event_id: eventId, user_id: userData.user.id, body })
-    .select()
-    .single();
+  return api.post<EventMessage>(`/api/events/${eventId}/messages`, { body });
 }
 
 export async function createEventRecap(
@@ -416,24 +316,11 @@ export async function createEventRecap(
   body: string,
   extra: Pick<EventRecap, 'total_kg' | 'recyclable_kg' | 'participant_count' | 'restored_area_m2' | 'photo_path'> = {},
 ) {
-  if (!isSupabaseConfigured) return { data: null, error: new Error('Supabase is not configured.') };
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user)
-    return { data: null, error: userError ?? new Error('You must be signed in to publish a recap.') };
-  return supabase
-    .from('event_recaps')
-    .insert({ event_id: eventId, author_id: userData.user.id, body, ...extra })
-    .select()
-    .single();
+  return api.post<EventRecap>(`/api/events/${eventId}/recaps`, { body, ...extra });
 }
 
 export async function loadEventRecaps(eventId: string) {
-  if (!isSupabaseConfigured) return { data: [] as EventRecap[], error: null };
-  return supabase
-    .from('event_recaps')
-    .select('id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path')
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: false });
+  return api.get<EventRecap[]>(`/api/events/${eventId}/recaps`);
 }
 
 export async function createDonation(

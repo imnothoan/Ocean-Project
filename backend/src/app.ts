@@ -11,6 +11,8 @@ import { fileRoutes, storageRoutes } from './modules/storage/storage.routes.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { mapRoutes } from './modules/map/map.routes.js';
+import { eventRoutes } from './modules/events/events.routes.js';
+import { profileRoutes } from './modules/profiles/profiles.routes.js';
 
 export function createApp() {
   const app = express();
@@ -28,6 +30,8 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/map', mapRoutes);
+  app.use('/api/events', eventRoutes);
+  app.use('/api/profiles', profileRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

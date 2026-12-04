@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { supabase, type EventMessage } from '../../lib/supabase';
+import { type EventMessage } from '../../lib/supabase';
+import { api, qs } from '../../lib/api';
 import { result } from './workflow';
 
 const pageSize = 35;
@@ -13,24 +14,16 @@ async function readPage(
   cursor: EventMessage | undefined,
   signal: AbortSignal,
 ) {
-  const ascending = direction === 'later';
-  let query = supabase
-    .from('event_messages')
-    .select('id,event_id,user_id,body,created_at')
-    .eq('event_id', eventId);
-  if (cursor) {
-    const comparison = ascending ? 'gt' : 'lt';
-    query = query.or(
-      `created_at.${comparison}.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.${comparison}.${cursor.id})`,
-    );
-  }
   return (
     result(
-      await query
-        .order('created_at', { ascending })
-        .order('id', { ascending })
-        .limit(pageSize)
-        .abortSignal(signal),
+      await api.get<EventMessage[]>(
+        `/api/events/${eventId}/messages${qs({
+          direction,
+          cursor_created_at: cursor?.created_at,
+          cursor_id: cursor?.id,
+          limit: pageSize,
+        })}`,
+      ),
     ) ?? []
   );
 }
@@ -61,11 +54,7 @@ export function useEventConversation(eventId: string) {
       const unknown = [...new Set(rows.map((row) => row.user_id))].filter((id) => !names.has(id));
       if (unknown.length) {
         const profiles = result(
-          await supabase
-            .from('ocean_profiles')
-            .select('id,display_name')
-            .in('id', unknown)
-            .abortSignal(signal),
+          await api.get<{ id: string; display_name: string }[]>(`/api/profiles${qs({ ids: unknown })}`),
         );
         for (const id of unknown) names.set(id, '');
         for (const profile of profiles ?? []) names.set(profile.id, profile.display_name);

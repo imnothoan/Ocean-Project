@@ -3,7 +3,7 @@ import { tr, uiLocale } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { supabase } from '../../../lib/supabase';
+import { api } from '../../../lib/api';
 import { Frame } from '../components';
 import { eventPhotoUrl } from '../eventPhotos';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
@@ -19,12 +19,10 @@ export function EventDetailScreen() {
   useEffect(() => {
     if (!owner || owner === c.user?.id) return;
     let active = true;
-    supabase
-      .from('ocean_profiles')
-      .select('display_name')
-      .eq('id', owner)
-      .maybeSingle()
-      .then(({ data: p }) => {
+    api
+      .get<{ display_name: string }[]>(`/api/profiles?ids=${owner}`)
+      .then(({ data: rows }) => {
+        const p = rows?.[0];
         if (active && p?.display_name) setOrganizer({ id: owner, name: p.display_name });
       });
     return () => {
