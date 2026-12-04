@@ -6,6 +6,8 @@ Entry point là `frontend/App.tsx` → `frontend/src/features/design/DesignApp.t
 
 Project lớp đã khớp 38/38 migration trong repo. Đăng ký bằng email và mật khẩu cấp phiên ngay. Luồng quên mật khẩu dùng liên kết hoặc mã do Supabase gửi. Bảng xếp hạng chỉ hiển thị thành viên đã tự chọn công khai điểm. Donate lưu cam kết và giấy ghi nhận.
 
+Màn Cộng đồng tự giãn theo nhãn tiếng Việt, cho chọn ảnh hoặc mở camera từ ô soạn và mở bài ngay từ hồ sơ công khai. Ở Sự kiện, ảnh người tổ chức tải lên xuất hiện trên thẻ và trang chi tiết. Ảnh thay thế có nhãn “Ảnh minh họa”. Huy hiệu và nhiệm vụ hằng ngày dùng cùng múi giờ Việt Nam. [Mã nguồn đã thử](https://github.com/imnothoan/Ocean-Project/commit/2cb9ab22d943c4b417c8641f0b5822ebdf3fbcc7)
+
 [Kiểm chứng trên điện thoại](VERIFICATION.md) · [Danh mục từng frame](SCREEN_CHECKS.csv)
 
 ## Bản điện thoại ngày 3 tháng 12 năm 2026

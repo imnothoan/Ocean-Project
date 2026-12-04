@@ -1,19 +1,13 @@
-# Architecture
+# Phone app architecture
 
-## Current runtime
+`npm run phone` starts Expo SDK 58 and the Express API on the laptop. Expo Go loads the React Native app over Wi-Fi. Express uses the classroom Supabase project `eennwumflulpfhcfzupe` for authentication, PostgreSQL and file storage. [Start the app](../../README.md) · [Phone launcher](../../scripts/phone.mjs)
 
-- Expo SDK 54 with React Native and TypeScript.
-- The app currently uses a small state-driven shell in `App.tsx` rather than a navigation package.
-- Supabase access is isolated in `src/lib/supabase.ts`; feature validation and report submission orchestration live under `src/features/reports/`.
-- Design tokens are centralized in `src/theme/tokens.ts`.
+## Screens and navigation
 
-## Boundaries
+The Expo entry point opens `DesignApp`. Its frame registry maps Figma node IDs to phone screens. The five main tabs share one bottom bar. The map retains its camera position when the user visits another tab. Content transitions respect the phone’s Reduce Motion setting. [App entry point](../../frontend/App.tsx) · [Frame registry](../../frontend/src/features/design/frames.ts) · [Tab scenes](../../frontend/src/features/design/PhoneTabScenes.tsx)
 
-- UI screens own presentation state and user interaction.
-- Domain validation is kept outside screens.
-- Supabase operations derive ownership from `supabase.auth.getUser()` rather than accepting owner IDs from callers.
-- Service-role credentials and database passwords are not valid client configuration.
+## Member data
 
-## Known architectural gap
+The phone sends its Supabase access token to Express. The hosted API passes the caller’s token and a publishable project key to Auth, PostgREST and Storage. Row-level security determines which records and files each member may access. The app refreshes expired sessions and supports guest access to published information. [Phone API client](../../frontend/src/lib/api.ts) · [Hosted API](../../backend/src/hosted/app.ts) · [Database migrations](../../supabase/migrations)
 
-The catalog still routes many entries through shared flow renderers. Those entries are not considered individual Figma implementations until their frame-specific composition and behavior are implemented and verified.
+Phone integration tests use temporary accounts and data. The iPhone simulator runs the API against isolated Supabase Auth, PostgREST and Storage. A separate PostgreSQL backend mode is also available for local development and regression tests. [Backend setup](../../backend/README.md) · [Device verification](VERIFICATION.md)

@@ -1,5 +1,13 @@
 # Kiểm thử Ocean Project trên điện thoại
 
+## Bản Cộng đồng và Sự kiện ngày 04/12/2026
+
+Ở chiều rộng 320 điểm, người dùng tiếng Việt đọc đủ “Đang theo dõi”, chạm được cả mép nút Nhóm và mở bộ chọn ảnh từ ô soạn bài. Một tài khoản đăng ảnh từ luồng này, đọc lại bài của mình qua API và tải lại được đúng các byte đã gửi. Đã thử ba trạng thái ảnh bìa sự kiện gồm ảnh người tổ chức tải lên, sự kiện chưa có ảnh và ảnh bị lỗi khi tải. Hai trường hợp dùng ảnh thay thế đều hiện nhãn “Ảnh minh họa”. [Chi tiết hàng nút ở 320 điểm](visual-evidence/community-filters-vi-320.png) · [Bài thử qua giao diện](../../frontend/tests/web/mobile_feedback.py)
+
+Trong database kiểm thử, tài khoản làm nhiệm vụ đi từ 90 lên 100 rồi 110 XP. Bài thử đọc lại số điểm sau khi đổi cấp, thứ hạng sau khi đổi khoảng thời gian, quyền công khai điểm và lượt thả tim sau khi tải lại bài. Ở 320 và 414 điểm, bộ rà chữ tiếng Anh và tiếng Việt đã mở 109 màn cho mỗi tổ hợp ngôn ngữ và kích thước. Sáu nhãn nằm ở phần cuộn ngang đều đọc được khi kéo đến. [Luồng XP và xếp hạng](../../frontend/tests/web/mobile_feedback.py) · [Kiểm tra chữ](../../frontend/tests/web/phone_typography.py)
+
+Dự án Supabase của lớp hiện có 13 điểm quan trắc, 16 mục hướng dẫn, 7 nhóm và 3 bài ghi chép biên tập với 3 bình luận. Các số đếm này được đọc từ project `eennwumflulpfhcfzupe` ngày 04/12/2026. Tài khoản, bài đăng, lượt thích và ảnh dùng để kiểm thử tự động được tạo ở môi trường riêng.
+
 ## Hồ sơ và đăng ký ngày 04/12/2026
 
 Trong Chromium ở chiều rộng 320, 375 và 414 điểm, một thành viên điểm danh tại sự kiện của người tổ chức trên Supabase kiểm thử. Khi người tổ chức lưu số cân bằng 0 rồi đính chính thành 12,5 kg, biểu đồ tháng hiển thị lần lượt 0 kg và 12,5 kg. Chuyển sang XP cho thấy 160 XP của thành viên. Mục kg dẫn tới lịch sử điểm danh, mục XP mở lịch sử điểm. Tài khoản mới hiển thị thông báo khi chưa có phép cân. [Ảnh biểu đồ trên khổ 414 điểm](visual-evidence/profile-cleanup-weight-414.png) · [Bài kiểm thử](../../frontend/tests/web/mobile_feedback.py)

@@ -1,5 +1,7 @@
 # Figma audit
 
+This page records the first inspection on 14 November 2026. The later audit read the prototype links for all 121 frames. The current inventory pairs the source designs with the phone screens and their verification records. [Prototype findings](VERIFICATION.md#prototype-cỡ-chữ-và-dữ-liệu-nhập) · [Frame inventory](FIGMA_SCREEN_INVENTORY.md)
+
 ## Source
 
 - File: Hoan - OP - Copilot Code
