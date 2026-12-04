@@ -266,6 +266,9 @@ def verify(browser, url, capture, cleanup):
     page.get_by_test_id('666:2990').fill(member_name)
     page.get_by_role('button', name=re.compile(member_name)).click()
     expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    expect(page.get_by_test_id('public-stat-posts')).to_have_accessible_name('Posts, 14')
+    expect(page.get_by_test_id('public-stat-eco-points')).to_have_count(0)
+    expect(page.get_by_test_id('public-member-ranking')).to_have_count(0)
     goto('101:2769')
     snap('community-feed')
     with page.expect_file_chooser() as picker:
@@ -285,6 +288,7 @@ def verify(browser, url, capture, cleanup):
     assert response.ok and response.headers['content-type'].startswith('image/') and len(response.body()) > 256
     assert badge_responses and all(status == 200 for status in badge_responses), badge_responses
     ctx.close()
+    print('Public profiles showed 14 posts across two pages, restored the earlier post on back, and hid XP after opt-out.')
     print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
 
 
