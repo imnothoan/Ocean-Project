@@ -20,6 +20,7 @@ import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
 import { missionDay, type XpEntry } from './activity';
+import { storage } from '../../lib/storage';
 
 export type Campaign = {
   id: string;
@@ -90,7 +91,7 @@ async function readProject(session: Session | null, full: boolean) {
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
-    const bucket = supabase.storage.from('profile-photos');
+    const bucket = storage.from('profile-photos');
     const files = result(await bucket.list(uid, { search: 'avatar' }));
     const file = files?.find((row) => row.name === 'avatar');
     if (!file) return '';

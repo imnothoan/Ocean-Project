@@ -7,6 +7,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { readUser } from './middleware/auth.js';
+import { fileRoutes, storageRoutes } from './modules/storage/storage.routes.js';
 
 export function createApp() {
   const app = express();
@@ -19,6 +20,8 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api', readUser);
+  app.use('/api/storage', storageRoutes);
+  app.use('/files', fileRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

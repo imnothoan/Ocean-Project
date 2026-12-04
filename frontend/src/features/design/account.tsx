@@ -5,6 +5,7 @@ import { auth } from '../../lib/api';
 import { fileBytes, pickPhoto } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
+import { storage } from '../../lib/storage';
 
 export const guideNames: Record<string, string> = {
   '269:124': 'Plastic bottle',
@@ -76,7 +77,7 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       const bytes = await fileBytes(photo.uri);
       if (!bytes.byteLength || bytes.byteLength > 10485760) throw new Error('Chọn ảnh nhỏ hơn 10 MB.');
       result(
-        await supabase.storage
+        await storage
           .from('profile-photos')
           .upload(user.id + '/avatar', bytes, {
             contentType: photo.mime,
@@ -90,7 +91,7 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
   if (!data.avatarUrl) b.hidden.add('removeAvatar');
   action(c, ['removeAvatar'], () =>
     c.run(async () => {
-      result(await supabase.storage.from('profile-photos').remove([user.id + '/avatar']));
+      result(await storage.from('profile-photos').remove([user.id + '/avatar']));
       c.refresh();
     }, true),
   );

@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { supabase } from '../../../lib/supabase';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 import { FlowSection, SmallButton } from '../live';
 import { useCommunity } from '../CommunityContext';
 import { communityPhoto } from '../communityPhotos';
 import { shareText } from '../share';
+import { storage } from '../../../lib/storage';
 
 const destinations = [
   ['Community', require('../../../../assets/figma/mobile/bb78d.svg')],
@@ -33,7 +33,7 @@ export function Frame09UiShareActivityScreen() {
   const image =
     picture?.source ||
     (path
-      ? { uri: supabase.storage.from('community-photos').getPublicUrl(path).data.publicUrl }
+      ? { uri: storage.from('community-photos').getPublicUrl(path).data.publicUrl }
       : undefined);
   const source = item?.article?.source_url;
   const message = [

@@ -9,7 +9,6 @@ const schema = z.object({
   JWT_SECRET: z.string().min(8),
   CORS_ORIGIN: z.string().default('*'),
   UPLOAD_DIR: z.string().default('uploads'),
-  PUBLIC_URL: z.string().url().default('http://localhost:4000'),
 });
 
 const parsed = schema.safeParse(process.env);

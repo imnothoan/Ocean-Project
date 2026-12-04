@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { supabase } from '../../lib/supabase';
+import { storage } from '../../lib/storage';
 
 export type Photo = {uri:string;mime:string};
 export async function pickPhoto(camera:boolean):Promise<Photo|null>{
@@ -35,14 +36,14 @@ export async function publishPost(userId:string,body:string,topic:string,locatio
    const path=userId+'/'+id+'/'+randomUUID()+'.'+photo.mime.split('/')[1];
    const bytes=await fileBytes(photo.uri);
    if(!bytes.byteLength || bytes.byteLength>10485760)throw new Error('Kích thước ảnh không hợp lệ.');
-   const {error}=await supabase.storage.from('community-photos').upload(path,bytes,{contentType:photo.mime});
+   const {error}=await storage.from('community-photos').upload(path,bytes,{contentType:photo.mime});
    if(error)throw error;
    uploaded.push(path);
   }
   const {error}=await supabase.from('community_posts').insert({id,author_id:userId,body:body.trim(),topic,location,mention,photo_paths:uploaded});
   if(error)throw error;
  }catch(error){
-  if(uploaded.length){const cleanup=await supabase.storage.from('community-photos').remove(uploaded);if(cleanup.error)throw new Error('Đăng bài thất bại và chưa thể dọn ảnh. '+cleanup.error.message);}
+  if(uploaded.length){const cleanup=await storage.from('community-photos').remove(uploaded);if(cleanup.error)throw new Error('Đăng bài thất bại và chưa thể dọn ảnh. '+cleanup.error.message);}
   throw error;
  }
 }

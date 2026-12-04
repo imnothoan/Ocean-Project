@@ -7,6 +7,7 @@ import { supabase, moderateEventParticipant, type OceanEvent } from '../../lib/s
 import { useState } from 'react';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
+import { storage } from '../../lib/storage';
 
 export function EventList({ organizer = false }: { organizer?: boolean }) {
   const { c, data, loading } = useLiveData();
@@ -40,7 +41,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
                   source={
                     e.cover_path
                       ? {
-                          uri: supabase.storage.from('event-photos').getPublicUrl(e.cover_path).data
+                          uri: storage.from('event-photos').getPublicUrl(e.cover_path).data
                             .publicUrl,
                         }
                       : require('../../../assets/figma/mobile/7e54a.jpg')

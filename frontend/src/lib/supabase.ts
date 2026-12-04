@@ -3,6 +3,7 @@ import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { storage } from './storage';
 import { type ReportDraft } from '../features/reports/reportValidation';
 import { submitReport, type ReportSubmissionDeps } from '../features/reports/reportSubmission';
 
@@ -301,14 +302,14 @@ export async function submitReportWithEvidence(draft: ReportDraft) {
     uploadEvidence: async (path, image) => {
       if (!image.payload) return new Error('Thiếu dữ liệu ảnh.');
       return (
-        await supabase.storage
+        await storage
           .from('report-evidence')
           .upload(path, image.payload, { contentType: image.type, upsert: false })
       ).error;
     },
     saveEvidence: async (record) => (await supabase.from('report_evidence').insert(record)).error,
     removeEvidence: async (path) => {
-      const { error } = await supabase.storage.from('report-evidence').remove([path]);
+      const { error } = await storage.from('report-evidence').remove([path]);
       if (error) throw error;
     },
     deleteReport: async (id, ownerId) => {

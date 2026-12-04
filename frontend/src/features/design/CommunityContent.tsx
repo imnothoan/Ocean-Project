@@ -12,6 +12,7 @@ import type { CommunityItem } from './data';
 import type { Photo } from './media';
 import { communityPhoto } from './communityPhotos';
 import { commentBody, initials, matchesQuery, postBody, postTags, postTitle } from './communityView';
+import { storage } from '../../lib/storage';
 
 const assets = {
   avatar: require('../../../assets/figma/mobile/e61d5.svg'),
@@ -26,7 +27,7 @@ const assets = {
 const blue = '#0186A8';
 const date = (timestamp: string) => new Date(timestamp).toLocaleDateString(uiLocale());
 function url(path: string) {
-  return supabase.storage.from('community-photos').getPublicUrl(path).data.publicUrl;
+  return storage.from('community-photos').getPublicUrl(path).data.publicUrl;
 }
 function Icon({ source, size = 16 }: { source: number; size?: number }) {
   return <Image source={source} contentFit="contain" style={{ width: size, height: size }} />;

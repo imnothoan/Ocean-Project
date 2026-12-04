@@ -4,8 +4,8 @@ import { Image } from 'expo-image';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { periodLabel, visibleMapItems, type MapItem } from './mapResults';
 import { ReportEvidence } from './ReportEvidence';
-import { supabase } from '../../lib/supabase';
 import { currentMapLocation } from './FilterPanels';
+import { storage } from '../../lib/storage';
 
 export function MapList() {
   const { c, data, loading } = useLiveData(),
@@ -78,7 +78,7 @@ export function MapList() {
                 <Image
                   style={{ flex: 1 }}
                   source={{
-                    uri: supabase.storage.from('event-photos').getPublicUrl(r.photo).data.publicUrl,
+                    uri: storage.from('event-photos').getPublicUrl(r.photo).data.publicUrl,
                   }}
                   contentFit="cover"
                 />

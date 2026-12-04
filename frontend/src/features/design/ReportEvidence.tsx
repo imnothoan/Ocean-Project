@@ -2,7 +2,7 @@ import { tr } from '../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
-import { supabase } from '../../lib/supabase';
+import { storage } from '../../lib/storage';
 
 export function ReportEvidence({ path }: { path: string }) {
   const [attempt, setAttempt] = useState(0);
@@ -10,7 +10,7 @@ export function ReportEvidence({ path }: { path: string }) {
   useEffect(() => {
     let active = true;
     setImage({ path });
-    supabase.storage
+    storage
       .from('report-evidence')
       .createSignedUrl(path, 600)
       .then(({ data, error }) => {

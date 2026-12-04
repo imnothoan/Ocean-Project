@@ -9,6 +9,7 @@ import { reportDraft } from './reportDraft';
 import { action, choices, field, required, result, type Controller } from './workflow';
 import { randomUUID } from 'expo-crypto';
 import { fileBytes, pickPhoto } from './media';
+import { storage } from '../../lib/storage';
 
 export function reports(c: Controller, rows: OceanReport[]) {
   const { id, values: v, binding: b } = c;
@@ -93,14 +94,14 @@ export function reports(c: Controller, rows: OceanReport[]) {
           path = c.user!.id + '/' + report.id + '/' + randomUUID() + '.' + mime.split('/')[1];
           const bytes = await fileBytes(v[photoKey]);
           result(
-            await supabase.storage.from('report-evidence').upload(path, bytes, { contentType: mime }),
+            await storage.from('report-evidence').upload(path, bytes, { contentType: mime }),
           );
         }
         const inserted = await supabase
           .from('report_followups')
           .insert({ report_id: report.id, note: body, evidence_path: path });
         if (inserted.error) {
-          if (path) result(await supabase.storage.from('report-evidence').remove([path]));
+          if (path) result(await storage.from('report-evidence').remove([path]));
           throw inserted.error;
         }
         c.setValue('followup:' + report.id, '');

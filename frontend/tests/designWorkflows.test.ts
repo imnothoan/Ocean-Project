@@ -10,6 +10,8 @@ vi.mock('expo-crypto',()=>({randomUUID:vi.fn()}));
 vi.mock('../src/features/design/media',()=>({}));
 const services=vi.hoisted(()=>({createDonation:vi.fn(),submitReportWithEvidence:vi.fn(),recordEventCheckIn:vi.fn(),supabase:{from:vi.fn()}}));
 vi.mock('../src/lib/supabase',()=>services);
+vi.mock('../src/lib/api',()=>({api:{},auth:{},request:vi.fn(),qs:()=>''}));
+vi.mock('../src/lib/storage',()=>({storage:{from:vi.fn()}}));
 function harness(id:string,values:Record<string,string>={}){
  let task:Promise<void>=Promise.resolve();
  const c:Controller={id,values,user:{id:'user',email:'test@example.invalid'} as Controller['user'],
