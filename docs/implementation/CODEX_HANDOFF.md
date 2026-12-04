@@ -2,7 +2,11 @@
 
 ## Bản điện thoại ngày 4 tháng 12 năm 2026
 
-Entry point là `frontend/App.tsx`. Chạy `npm run phone` ở thư mục gốc. Laptop phục vụ Expo và API Express cho điện thoại trên cùng Wi-Fi. Mặc định Express sử dụng Auth, dữ liệu và file của dự án Supabase `eennwumflulpfhcfzupe`. Lịch sử migration chính ở `supabase/migrations`. Cấu hình PostgreSQL độc lập của PR phục vụ kiểm thử. [Cách chạy và kiểm tra](../../README.md)
+Entry point là `frontend/App.tsx` → `frontend/src/features/design/DesignApp.tsx`. Chạy `npm run phone` ở thư mục gốc. Laptop phục vụ Expo và API Express cho điện thoại trên cùng Wi-Fi. Mặc định Express sử dụng Auth, dữ liệu và file của dự án Supabase `eennwumflulpfhcfzupe`. Lịch sử migration chính ở `supabase/migrations`. Cấu hình PostgreSQL độc lập của PR phục vụ kiểm thử. [Cách chạy và kiểm tra](../../README.md)
+
+Project lớp đã khớp 38/38 migration trong repo. Đăng ký bằng email và mật khẩu cấp phiên ngay. Luồng quên mật khẩu dùng liên kết hoặc mã do Supabase gửi. Bảng xếp hạng chỉ hiển thị thành viên đã tự chọn công khai điểm. Donate lưu cam kết và giấy ghi nhận.
+
+[Kiểm chứng trên điện thoại](VERIFICATION.md) · [Danh mục từng frame](SCREEN_CHECKS.csv)
 
 ## Bản điện thoại ngày 3 tháng 12 năm 2026
 

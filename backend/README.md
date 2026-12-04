@@ -26,6 +26,7 @@ Khi mới tạo Docker volume, tạo database cho bộ kiểm thử bằng `dock
 ```
 src/
   app.ts, server.ts   tạo app Express, mở cổng
+  hosted/             chuyển yêu cầu của app đến Auth, PostgREST và Storage của Supabase
   config/             đọc và kiểm tra biến môi trường
   db/                 kết nối PostgreSQL, chạy truy vấn dưới danh nghĩa người dùng
   middleware/         xử lý lỗi, xác thực
@@ -38,7 +39,9 @@ supabase/             schema Supabase cũ, giữ để tham khảo
 
 ## Phân quyền
 
-Mỗi request chạy trong một transaction đặt `role` (`anon`/`authenticated`) và `request.jwt.claims` theo token. Các policy RLS và hàm SQL (`auth.uid()`) có sẵn từ thiết kế cũ vì vậy vẫn áp dụng nguyên vẹn; route chỉ kiểm tra đầu vào bằng zod.
+Ở chế độ Supabase mặc định, Express gửi publishable key của dự án cùng phiên của thành viên tới Supabase. Dữ liệu và tệp được kiểm tra quyền trên dự án của lớp. [38 migration của dự án](../supabase/migrations)
+
+Ở chế độ PostgreSQL độc lập, mỗi request chạy trong một transaction đặt `role` (`anon`/`authenticated`) và `request.jwt.claims` theo token. Các policy RLS và hàm SQL (`auth.uid()`) có sẵn từ thiết kế cũ vì vậy vẫn áp dụng nguyên vẹn; route chỉ kiểm tra đầu vào bằng zod.
 
 ## Kiểm thử tích hợp
 
