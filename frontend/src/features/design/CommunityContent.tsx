@@ -7,6 +7,7 @@ import { colors } from '../../theme/tokens';
 import { api } from '../../lib/api';
 import { result } from './workflow';
 import { useCommunity } from './CommunityContext';
+import { levelFor } from './activity';
 import { useLiveData } from './live';
 import type { CommunityItem } from './data';
 import type { Photo } from './media';
@@ -615,13 +616,23 @@ export function GroupMembers() {
   );
 }
 
+function PublicStat({ label, value }: { label: string; value: number }) {
+  return (
+    <View testID={'public-stat-' + label.toLowerCase().replace(/ /g, '-')} accessible accessibilityLabel={tr(label) + ', ' + value.toLocaleString(uiLocale())} style={s.memberStat}>
+      <Text style={s.statValue}>{value.toLocaleString(uiLocale())}</Text>
+      <Text style={s.statLabel}>{tr(label)}</Text>
+    </View>
+  );
+}
+
 export function PublicProfile() {
-  const { controller: c, profiles, items, groups, members, followed, follow, loading, error } = useCommunity();
-  const { feedStatus } = useLiveData();
+  const { controller: c, profiles, items, groups, members, followed, follow, loading, error, memberActivity } = useCommunity();
   const routes = useRoutes();
   const id = c.values.publicUserId;
-  const posts = items.filter((item) => item.post.author_id === id);
-  const person = profiles.find((profile) => profile.id === id) ?? posts[0]?.profile;
+  const activity = memberActivity.data;
+  const posts = activity?.posts ?? [];
+  const person = profiles.find(profile => profile.id === id) ?? items.find(item => item.post.author_id === id)?.profile;
+  const level = activity?.standing ? levelFor(activity.standing.points) : undefined;
   const name = person?.display_name || tr('Community member');
   const memberGroups = new Set(members.filter(m => m.user_id === id).map(m => m.group_id));
   const publicGroups = groups.filter(group => memberGroups.has(group.id));
@@ -630,12 +641,17 @@ export function PublicProfile() {
     c.setValue('searchTab', 'People');
     c.go('666:2965');
   }
+  const postStatus = !activity || activity.status === 'loading'
+    ? <Text accessibilityLiveRegion="polite" style={s.body}>{tr('Loading…')}</Text>
+    : activity.status === 'error'
+      ? <Button label={tr('Retry loading posts')} onPress={memberActivity.retry} />
+      : null;
   if (!id || (!person && !posts.length)) {
     return (
       <View style={s.memberPrompt}>
         <Text accessibilityRole="header" style={s.title}>{tr('Community members')}</Text>
         {!id ? <Text style={s.body}>{tr('Select a community member.')}</Text>
-          : error || loading ? <DirectoryStatus /> : <PostStatus empty="This member has no shared profile yet." />}
+          : error || loading ? <DirectoryStatus /> : postStatus || <Text style={s.body}>{tr('This member has no shared profile yet.')}</Text>}
         <Pressable accessibilityRole="button" onPress={findPeople} style={s.profileAction}>
           <Text style={s.profileActionText}>{tr('Find people')}</Text>
         </Pressable>
@@ -647,6 +663,15 @@ export function PublicProfile() {
       <View style={s.profile}>
         <Avatar name={name} size={88} />
         <Text accessibilityRole="header" testID="public-member-name" style={s.profileName}>{name}</Text>
+        {level && activity?.standing && (
+          <Pressable accessibilityRole="button" testID="public-member-ranking"
+            accessibilityLabel={tr('All-time rank {rank}', { rank: activity.standing.place })}
+            onPress={() => { c.setValue('rankingPeriod', 'all'); c.go('238:299'); }} style={s.memberRank}>
+            <Text style={s.memberRankText}>
+              {tr(level.name)} · {tr('Level {number}', { number: level.number })} · {tr('Rank {rank}', { rank: activity.standing.place })} ›
+            </Text>
+          </Pressable>
+        )}
         {!!person?.handle && <Text style={s.meta}>@{person.handle}</Text>}
         {!!person?.location && <Text style={s.body}>{person.location}</Text>}
         {!!person?.bio && <Text style={s.body}>{person.bio}</Text>}
@@ -659,6 +684,13 @@ export function PublicProfile() {
           </Pressable>
         )}
       </View>
+      {(activity?.total != null || publicGroups.length > 0) && (
+        <View style={s.memberStats}>
+          {activity?.standing && <PublicStat label="Eco points" value={activity.standing.points} />}
+          {activity?.total != null && <PublicStat label="Posts" value={activity.total} />}
+          {!error && (!loading || publicGroups.length > 0) && <PublicStat label="Groups" value={publicGroups.length} />}
+        </View>
+      )}
       {!!person?.interests?.length && (
         <View style={s.profileSection}>
           <Text accessibilityRole="header" style={s.title}>{tr('Interests')}</Text>
@@ -675,10 +707,23 @@ export function PublicProfile() {
         </View>
       )}
       <Text accessibilityRole="header" style={s.heading}>{tr('Recent posts')}</Text>
-      {posts.map((item) => (
-        <PostCard item={item} key={item.post.id} />
+      {posts.map(post => (
+        <Pressable key={post.id} testID={`open-post-${post.id}`} accessibilityRole="button" onPress={() => routes.post(post.id)} style={s.memberPost}>
+          {post.photo_paths?.[0] && (
+            <Image source={{ uri: url(post.photo_paths[0]) }} accessible={false} contentFit="cover" style={s.memberThumb} />
+          )}
+          <View style={s.flex}>
+            <Text numberOfLines={3} style={s.title}>{post.body}</Text>
+            <Text style={s.meta}>{[date(post.created_at), post.location].filter(Boolean).join(' · ')}</Text>
+          </View>
+          <Text accessible={false} style={s.meta}>›</Text>
+        </Pressable>
       ))}
-      {(!posts.length || feedStatus === 'error') && <PostStatus empty="No recent posts." />}
+      {postStatus}
+      {activity?.status === 'ready' && !posts.length && <Text style={s.body}>{tr('No recent posts.')}</Text>}
+      {activity?.status === 'ready' && activity.hasMore && (
+        <Button label={tr('Show earlier posts')} onPress={memberActivity.more} />
+      )}
     </>
   );
 }
@@ -698,6 +743,16 @@ const s = StyleSheet.create({
   profileActionText: { color: '#fff', fontFamily: 'AfacadFlux_700Bold', fontSize: 16 },
   following: { backgroundColor: '#dff0f6' },
   followingText: { color: '#245263' },
+  memberRank: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
+  memberRankText: { color: '#17677f', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, textAlign: 'center' },
+  memberStats: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderColor: '#d3e5e9',
+    borderRadius: 16, justifyContent: 'space-around', paddingVertical: 10, gap: 6 },
+  memberStat: { minWidth: 66, flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  statValue: { color: '#17677f', fontFamily: 'AfacadFlux_700Bold', fontSize: 20, textAlign: 'center' },
+  statLabel: { color: colors.ink, fontFamily: 'AfacadFlux_500Medium', fontSize: 14, textAlign: 'center' },
+  memberPost: { minHeight: 58, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1,
+    borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 9 },
+  memberThumb: { width: 48, height: 48, borderRadius: 9 },
   memberPrompt: { alignItems: 'flex-start', gap: 12, borderRadius: 16, padding: 18, backgroundColor: '#edf8fa' },
   initials: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
   pill: {

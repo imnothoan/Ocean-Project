@@ -184,8 +184,7 @@ export function useProjectData(
     data: ProjectData;
     error: string;
   }>({ data: empty, error: '' });
-  // Detail and author requests have their own cache. Visiting a public profile
-  // must never replace the latest posts shown when the member goes back to the feed.
+  // Opening a detail or share sheet keeps the latest community feed available on back.
   const feedKey = identity + feedQuery;
   const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);

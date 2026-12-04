@@ -77,6 +77,10 @@ appId: host.exp.Exponent
     visible:
       id: "public-member-name"
     timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "public-stat-eco-points"
+    timeout: 20000
 - takeScreenshot: ranking-member
 - tapOn:
     id: "666:4128"

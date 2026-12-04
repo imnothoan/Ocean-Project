@@ -52,4 +52,6 @@ Bucket: `report-evidence` (riêng tư), `profile-photos`, `community-photos`, `e
 
 `GET /api/community/feed?author=<uuid>` lấy 30 bài công khai mới nhất của chính tác giả. `GET /api/community/feed?post=<uuid>` lấy bài viết hoặc ghi chép được chọn cùng bình luận và trạng thái thích của người đang xem. Cả hai truy vấn áp dụng quyền đọc của phiên hiện tại.
 
+Trang hồ sơ đọc `GET /api/community/members/:id/activity`. Trang đầu trả 12 bài gần nhất, tổng số bài và điểm nếu người xem có quyền đọc thứ hạng đã công khai. Khi `hasMore` còn đúng, truyền `before` và `afterId` của bài cuối để đọc tiếp.
+
 Code từng nhóm: `backend/src/modules/<nhóm>/*.routes.ts`. Test minh họa cách gọi: `backend/tests/*.test.ts`.

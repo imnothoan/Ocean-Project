@@ -1,6 +1,7 @@
 """Exercise the phone feedback against the disposable Express and PostgreSQL services."""
 import argparse
 import os
+from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 import re
 import secrets
@@ -11,13 +12,14 @@ from fixtures import call, login, resolved_report, signup
 from playwright.sync_api import expect, sync_playwright
 
 
-def verify(browser, url, capture):
+def verify(browser, url, capture, cleanup):
     ctx = browser.new_context(viewport={'width': 414, 'height': 896}, has_touch=True, reduced_motion='reduce')
     page = ctx.new_page()
     page.set_default_timeout(20000)
     badge_responses = []
     page.on('response', lambda response: badge_responses.append(response.status)
             if '/api/gamification/badges?' in response.url else None)
+    expect.set_options(timeout=20000)
     def goto(frame):
         page.goto(url + '/?frame=' + frame.replace(':', '-'), wait_until='domcontentloaded')
         expect(page.get_by_test_id('frame-' + frame)).to_be_visible()
@@ -30,6 +32,7 @@ def verify(browser, url, capture):
     password = secrets.token_urlsafe(20)
     member = signup({'email': email, 'password': password})
     token = member['access_token']
+    cleanup.callback(call, 'PUT', '/api/profiles/me/ranking', token, {'public_ranking': False})
     reviewer = login()['access_token']
     for i in range(3):
         resolved_report(token, reviewer, 'Phone review ' + str(i + 1), 'Class field station')
@@ -41,6 +44,7 @@ def verify(browser, url, capture):
         peer = signup({'email': 'rank-' + secrets.token_hex(8) + '@example.invalid', 'password': password})['access_token']
         resolved_report(peer, reviewer, 'Verified peer observation', 'Class field station')
         call('PUT', '/api/profiles/me/ranking', peer, {'display_name': display, 'public_ranking': True})
+        cleanup.callback(call, 'PUT', '/api/profiles/me/ranking', peer, {'public_ranking': False})
         peers.append(peer)
 
     page.goto(url + '/?frame=666-4366', wait_until='domcontentloaded')
@@ -92,10 +96,22 @@ def verify(browser, url, capture):
     note = 'The survey team recorded living coral along the coast.'
     call('PUT', '/api/profiles/me', peers[0], {'display_name': member_name, 'interests': ['Zero waste']})
     call('PUT', '/api/community/groups/ocean-guardians/membership', peers[0])
+    earlier = 'Seagrass survey from the first visit'
+    call('POST', '/api/community/posts', peers[0], {'body': earlier})
+    for day in range(12):
+        call('POST', '/api/community/posts', peers[0], {'body': f'Shoreline survey visit {day + 2}'})
     call('POST', '/api/community/posts', peers[0], {'body': note})
     page.get_by_test_id('rank-podium').get_by_role('button', name=re.compile(member_name)).click()
     expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
     expect(page.get_by_text('Zero waste', exact=True)).to_be_visible()
+    expect(page.get_by_label('Eco points, 30', exact=True)).to_be_visible()
+    expect(page.get_by_label('Posts, 14', exact=True)).to_be_visible()
+    expect(page.get_by_text(earlier, exact=True)).to_have_count(0)
+    btn('Show earlier posts').click()
+    page.get_by_text(earlier, exact=True).click()
+    expect(page.get_by_test_id('frame-105:2895')).to_be_visible()
+    page.get_by_test_id('105:2898').click()
+    expect(page.get_by_text(earlier, exact=True)).to_be_visible()
     page.get_by_role('button', name=re.compile('Ocean Guardians')).click()
     expect(page.get_by_test_id('frame-119:3037')).to_be_visible()
     page.get_by_test_id('119:3040').click()
@@ -109,8 +125,11 @@ def verify(browser, url, capture):
     expect(page.get_by_text(note, exact=True)).to_be_visible()
     page.get_by_test_id('105:2898').click()
     expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
+    expect(page.get_by_text(note, exact=True)).to_be_visible()
+    page.get_by_test_id('public-member-name').scroll_into_view_if_needed()
     snap('public-member')
-    page.get_by_test_id('666:4128').click()
+    page.get_by_test_id('public-member-ranking').click()
+    expect(page.get_by_role('radio', name='All time', exact=True)).to_be_checked()
     expect(page.get_by_test_id('rank-podium')).to_be_visible()
     for peer in peers:
         call('PUT', '/api/profiles/me/ranking', peer, {'public_ranking': False})
@@ -281,5 +300,6 @@ if __name__ == '__main__':
         args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
-        verify(browser, args.url.rstrip('/'), args.capture)
+        with ExitStack() as cleanup:
+            verify(browser, args.url.rstrip('/'), args.capture, cleanup)
         browser.close()

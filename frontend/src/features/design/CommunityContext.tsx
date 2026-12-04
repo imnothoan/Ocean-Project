@@ -3,6 +3,7 @@ import { shareText } from './share';
 import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
 import { communityPhoto } from './communityPhotos';
+import { usePublicMemberActivity } from './usePublicMemberActivity';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { Interaction } from './components';
@@ -36,6 +37,7 @@ const communityFrames = new Set([
 type Props = { controller: Controller; items: CommunityItem[]; profile: Profile };
 type Social = Props &
   Directory & {
+    memberActivity: ReturnType<typeof usePublicMemberActivity>;
     loading: boolean;
     error: string;
     retry: () => void;
@@ -52,6 +54,7 @@ export function CommunityProvider({
 }: Props & { children: ReactNode }) {
   const active = communityFrames.has(controller.id);
   const userId = controller.user?.id;
+  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, controller.id === '666:4125');
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;
@@ -136,6 +139,7 @@ export function CommunityProvider({
         items,
         profile,
         ...directory,
+        memberActivity,
         loading: state.loading,
         error: state.error,
         retry,

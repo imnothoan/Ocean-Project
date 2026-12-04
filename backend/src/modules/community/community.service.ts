@@ -3,6 +3,13 @@ import type { Queryable } from '../../db/pool.js';
 
 export const feedFilters = z.object({ author: z.string().uuid().optional(), post: z.string().uuid().optional() });
 
+// Both columns are needed to move past posts that have the same timestamp.
+export const memberPage = z.object({
+  before: z.iso.datetime({ offset: true }).optional(),
+  afterId: z.uuid().optional(),
+}).refine(page => Boolean(page.before) === Boolean(page.afterId), 'Supply both parts of the post cursor.');
+export const memberPageSize = 12;
+
 /**
  * The community feed: the latest member posts with their author, likes and
  * comments, merged with the latest field notes published by partner groups.

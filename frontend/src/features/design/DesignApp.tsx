@@ -142,8 +142,7 @@ function Navigation() {
   const drafts = useRef<Values>({});
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
-  const feedQuery = id === '666:4125' ? qs({ author: values.publicUserId })
-    : id === '105:2895' || id === '666:3173' ? qs({ post: values.postId }) : '';
+  const feedQuery = id === '105:2895' || id === '666:3173' ? qs({ post: values.postId }) : '';
   const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike } = useProjectData(
     session,
     restored,

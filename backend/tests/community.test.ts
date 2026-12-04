@@ -25,6 +25,7 @@ describe('community', () => {
       "insert into public.community_posts(author_id, body) select $1, 'Shore count ' || n from generate_series(1,30) n returning id",
       [ids.demo],
     );
+    const createdIds = [id, ...recent.rows.map(row => row.id)];
     try {
       const all = await request(app).get('/api/community/feed').expect(200);
       expect(all.body.some((item: { post: { id: string } }) => item.post.id === id)).toBe(false);
@@ -34,8 +35,32 @@ describe('community', () => {
       const detail = await request(app).get('/api/community/feed').query({ post: id }).expect(200);
       expect(detail.body.map((item: { post: { id: string } }) => item.post.id)).toEqual([id]);
       await request(app).get('/api/community/feed').query({ author: 'unknown' }).expect(400);
+      const path = `/api/community/members/${ids.demo}/activity`;
+      const first = (await request(app).get(path).expect(200)).body;
+      expect(first.posts).toHaveLength(12);
+      expect(first.total).toBeGreaterThanOrEqual(30);
+      expect(first.standing).toBeNull();
+      const boundary = first.posts.at(-1).id;
+      expect(createdIds).toContain(boundary);
+      await pool.query('delete from public.community_posts where id = $1', [boundary]);
+      const newer = await pool.query(
+        "insert into public.community_posts(author_id, body) values ($1, 'Just published') returning id", [ids.demo],
+      );
+      createdIds.push(newer.rows[0].id);
+      const collected = [...first.posts];
+      let page = first;
+      while (page.hasMore) {
+        const last = page.posts.at(-1);
+        page = (await request(app).get(path).query({ before: last.created_at, afterId: last.id }).expect(200)).body;
+        collected.push(...page.posts);
+      }
+      const idsFound = collected.map((row: { id: string }) => row.id);
+      expect(new Set(idsFound).size).toBe(first.total);
+      expect(idsFound).not.toContain(newer.rows[0].id);
+      expect(idsFound).toEqual(expect.arrayContaining(recent.rows.map(row => row.id)));
+      await request(app).get(path).query({ before: first.posts[0].created_at }).expect(400);
     } finally {
-      await pool.query('delete from public.community_posts where id = any($1::uuid[])', [[id, ...recent.rows.map(r => r.id)]]);
+      await pool.query('delete from public.community_posts where id = any($1::uuid[])', [createdIds]);
     }
   });
 

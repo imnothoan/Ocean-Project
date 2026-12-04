@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { forRequest, one } from '../../db/request.js';
 import { requireUser } from '../../middleware/auth.js';
-import { feed, feedFilters } from './community.service.js';
+import { feed, feedFilters, memberPage, memberPageSize } from './community.service.js';
 
 export const communityRoutes = Router();
 
@@ -13,6 +13,30 @@ const kind = (value: string) => kinds[z.enum(['posts', 'notes']).parse(value)];
 communityRoutes.get('/feed', async (req, res) => {
   const filter = feedFilters.parse(req.query);
   res.json(await forRequest(req, db => feed(db, req.user?.id ?? null, filter)));
+});
+
+communityRoutes.get('/members/:id/activity', async (req, res) => {
+  const author = z.uuid().parse(req.params.id);
+  const { before, afterId } = memberPage.parse(req.query);
+  const result = await forRequest(req, async db => {
+    const { rows } = await db.query(
+      `select id, body, topic, location, photo_paths,
+              to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_at
+       from public.community_posts
+       where author_id = $1 and ($2::timestamptz is null or created_at < $2
+             or (created_at = $2 and id > $3::uuid))
+       order by community_posts.created_at desc, id limit $4`,
+      [author, before ?? null, afterId ?? null, memberPageSize + 1],
+    );
+    const page = { posts: rows.slice(0, memberPageSize), hasMore: rows.length > memberPageSize };
+    if (before) return page;
+    const counts = await db.query('select count(*)::integer as total from public.community_posts where author_id = $1', [author]);
+    const standing = req.user
+      ? (await db.query("select points::integer, place::integer from public.ocean_leaderboard('all') where member_id = $1", [author])).rows[0]
+      : null;
+    return { ...page, total: counts.rows[0].total, standing: standing ?? null };
+  });
+  res.json(result);
 });
 
 communityRoutes.get('/posts', async (req, res) => {

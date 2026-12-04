@@ -8,6 +8,11 @@ appId: host.exp.Exponent
 - tapOn:
     id: "403:2843"
 - tapOn:
+    id: "101:2785"
+- assertVisible: "No recent posts from people you follow"
+- tapOn:
+    id: "101:2783"
+- tapOn:
     id: "755:459"
 - extendedWaitUntil:
     visible:

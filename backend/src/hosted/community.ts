@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { feedFilters } from '../modules/community/community.service.js';
 import { z } from 'zod';
+import { feedFilters, memberPage, memberPageSize } from '../modules/community/community.service.js';
 import { allPages, fields, route, value } from './client.js';
 
 export const community = Router();
@@ -134,6 +134,24 @@ community.get(
     return feed.sort(
       (a, b) => b.post.created_at.localeCompare(a.post.created_at) || a.post.id.localeCompare(b.post.id),
     );
+  }, 'optional'),
+);
+community.get(
+  '/community/members/:id/activity',
+  route(async (db, req, uid) => {
+    const author = z.uuid().parse(req.params.id);
+    const { before, afterId } = memberPage.parse(req.query);
+    let posts = db.from('community_posts').select('id,body,topic,location,photo_paths,created_at',
+      before ? undefined : { count: 'exact' }).eq('author_id', author);
+    if (before) posts = posts.or(`created_at.lt.${before},and(created_at.eq.${before},id.gt.${afterId})`);
+    const [response, rank] = await Promise.all([
+      posts.order('created_at', { ascending: false }).order('id').limit(memberPageSize + 1),
+      !before && uid ? db.rpc('ocean_leaderboard', { period: 'all' })
+        .select('points,place').eq('member_id', author).maybeSingle() : null,
+    ]);
+    const rows = value(response) ?? [];
+    const page = { posts: rows.slice(0, memberPageSize), hasMore: rows.length > memberPageSize };
+    return before ? page : { ...page, total: response.count, standing: rank ? value(rank) : null };
   }, 'optional'),
 );
 community.get(
