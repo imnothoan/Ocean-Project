@@ -81,7 +81,7 @@ Hai tài khoản riêng đã gửi và duyệt báo cáo ở chiều rộng 320 
 - Đã đối chiếu toàn bộ 37 migration giữa repo và lịch sử của project lớp. Phiên bản, tên và nội dung SQL đều khớp sau khi chuẩn hóa khoảng trắng và dấu chấm phẩy cuối tệp. Cả 13 bộ SQL chạy đạt trên PostgreSQL riêng và hoàn tác dữ liệu kiểm thử. Security Advisor có một cảnh báo về tùy chọn soát mật khẩu bị lộ.
 - TypeScript đạt, Vitest có 48 bài đạt và Expo Doctor đạt 20/20. Expo đã xuất bundle Hermes iOS và Android.
 
-[Kiểm thử SQL](../../tests/sql) · [Quy trình iPhone](../../frontend/tests/ios/run.sh) · [Quy trình Android](../../frontend/tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
+[Kiểm thử SQL](../../backend/tests/sql) · [Quy trình iPhone](../../frontend/tests/ios/run.sh) · [Quy trình Android](../../frontend/tests/android/guest.py) · [Danh mục frame](FIGMA_SCREEN_INVENTORY.md)
 
 ## Đợt kiểm thử trên trình duyệt ngày 27/11/2026
 
@@ -146,7 +146,7 @@ Bộ ảnh dùng tài khoản thành viên, người tổ chức và quản tr�
 | SQL | Sáu bộ kiểm tra giao dịch có `ROLLBACK` đạt trên database thử và project lớp. Bao gồm quyền sở hữu, quản trị, giới hạn người tham gia, tập huấn, điểm học tập và nhiệm vụ hỗ trợ bài viết theo ngày |
 | Supabase Security Advisor | Không có cảnh báo nào tại lần kiểm tra ngày 27/11/2026 |
 
-[Migration và hướng dẫn cho database mới](../../supabase/README.md) · [Sáu bộ kiểm tra SQL](../../tests/sql)
+[Migration và hướng dẫn cho database mới](../../supabase/README.md) · [Sáu bộ kiểm tra SQL](../../backend/tests/sql)
 
 ### Chạy lại kiểm tra trình duyệt
 
