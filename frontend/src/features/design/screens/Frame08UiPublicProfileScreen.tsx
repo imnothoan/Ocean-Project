@@ -8,7 +8,7 @@ export function Frame08UiPublicProfileScreen() {
       <Surface node="666:4127" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
       <Artwork node="666:4128" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/70f9a.svg')} />
       <Copy node="666:4134" box={[171, 79, 51, 27]} text={"Profile"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Link node="666:4128" box={[23, 69, 43, 43]} to="666:3366" label={"07_UI_Organization_Members"} />
+      <Link node="666:4128" box={[23, 69, 43, 43]} to="666:3366" label="Back" />
       <CommunitySection top={137} padding={20}><PublicProfile /></CommunitySection>
     </Frame>
   );

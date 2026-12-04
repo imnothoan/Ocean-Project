@@ -8,7 +8,7 @@ export function Frame02UiPostDetailsScreen() {
       <Surface node="105:2897" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
       <Artwork node="105:2898" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/60e00.svg')} />
       <Copy node="105:2997" box={[152, 77, 90, 27]} text={"Post details"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="105:2898" box={[23, 69, 43, 43]} to="101:2769" label={"01_UI_Community_Feed"} />
+      <Link node="105:2898" box={[23, 69, 43, 43]} to="101:2769" label="Back" />
       <CommunitySection top={116} padding={20}><PostDetail /></CommunitySection>
     </Frame>
   );

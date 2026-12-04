@@ -69,9 +69,23 @@ appId: host.exp.Exponent
       id: "public-member-name"
     timeout: 30000
 - extendedWaitUntil:
-    visible: "Wildlife notes from the coast"
+    visible:
+      id: "open-post-.*"
     timeout: 30000
 - takeScreenshot: flow-666-4125
+- tapOn:
+    id: "open-post-.*"
+- extendedWaitUntil:
+    visible:
+      id: "post-detail-body"
+      text: "Wildlife notes from the coast"
+    timeout: 30000
+- assertVisible: "Shoreline team"
+- takeScreenshot: member-post-detail
+- tapOn:
+    id: "105:2898"
+- assertVisible:
+    id: "public-member-name"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
 - tapOn: "Sign out"
 - extendedWaitUntil:

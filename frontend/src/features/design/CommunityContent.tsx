@@ -135,6 +135,33 @@ function PostCard({
       else result(await api.put(`/api/community/${likeKind}/${post.id}/like`));
       applyPostLike(post.id, !item.liked);
     }, true);
+  const content = (
+    <>
+      <Text accessibilityRole={detail ? 'header' : undefined} style={s.title}>{postTitle(item)}</Text>
+      <Text testID={detail ? 'post-detail-body' : undefined} style={s.body} numberOfLines={detail ? undefined : 3}>
+        {postBody(item)}
+      </Text>
+      {!detail && <Text style={s.pillText}>{tr('Read full post ›')}</Text>}
+      {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
+      {picture && (
+        <Image
+          source={picture.source}
+          accessibilityLabel={postTitle(item)}
+          contentFit="cover"
+          style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
+        />
+      )}
+      {(detail ? photos : photos.slice(0, 1)).map((path) => (
+        <Image
+          key={path}
+          source={{ uri: url(path) }}
+          accessibilityLabel={tr('Post photo')}
+          contentFit="cover"
+          style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
+        />
+      ))}
+    </>
+  );
   return (
     <View style={s.card}>
       <Pressable
@@ -155,35 +182,15 @@ function PostCard({
           </Text>
         </View>
       </Pressable>
-      <Pressable
-        accessibilityRole={detail ? undefined : 'button'}
-        disabled={detail}
-        onPress={() => routes.post(post.id)}
-      >
-        <Text style={s.title}>{postTitle(item)}</Text>
-        <Text style={s.body} numberOfLines={detail ? undefined : 3}>
-          {postBody(item)}
-        </Text>
-        {!detail && <Text style={s.pillText}>{tr('Read full post ›')}</Text>}
-        {detail && !!post.mention && <Text style={s.meta}>{post.mention}</Text>}
-        {picture && (
-          <Image
-            source={picture.source}
-            accessibilityLabel={postTitle(item)}
-            contentFit="cover"
-            style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
-          />
-        )}
-        {(detail ? photos : photos.slice(0, 1)).map((path) => (
-          <Image
-            key={path}
-            source={{ uri: url(path) }}
-            accessibilityLabel={tr('Post photo')}
-            contentFit="cover"
-            style={[s.photo, { aspectRatio: detail ? 353 / 196 : 370 / 130 }]}
-          />
-        ))}
-      </Pressable>
+      {detail ? content : (
+        <Pressable
+          testID={`open-post-${post.id}`}
+          accessibilityRole="button"
+          onPress={() => routes.post(post.id)}
+        >
+          {content}
+        </Pressable>
+      )}
       {detail && article && (
         <View style={s.sources}>
           <Pressable
@@ -739,7 +746,9 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 7,
     alignItems: 'center',
-    minHeight: 36,
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
     paddingHorizontal: 5,
   },
   spotlight: { padding: 12, gap: 3, borderTopWidth: 1, borderColor: colors.line },
