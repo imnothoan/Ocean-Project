@@ -7,6 +7,7 @@ import re
 import shlex
 import subprocess
 import time
+from urllib.parse import urlsplit
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -143,6 +144,8 @@ def run(apk, directory):
         try:
             adb('install', '-r', str(apk))
             adb('reverse', 'tcp:8081', 'tcp:8081')
+            api_port = urlsplit(env['EXPO_PUBLIC_API_URL']).port
+            adb('reverse', f'tcp:{api_port}', f'tcp:{api_port}')
             deadline = time.monotonic() + 120
             manifest = None
             while time.monotonic() < deadline and metro.poll() is None:

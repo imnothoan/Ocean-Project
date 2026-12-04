@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ocean
       POSTGRES_DB: ocean
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - ocean-db:/var/lib/postgresql/data
     healthcheck:
