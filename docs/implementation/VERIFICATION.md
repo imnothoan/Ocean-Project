@@ -1,5 +1,28 @@
 # Kiểm thử Ocean Project trên điện thoại
 
+## Tài khoản, hồ sơ và thành tựu · 12/12/2026
+
+[15 ảnh và đối chiếu trước, sau](ACCOUNT_PROFILE.pdf) · [Ghi chú trên trang Sửa Design](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7826-252) · [Mã ứng dụng](https://github.com/imnothoan/Ocean-Project/commit/3bf37c1379130bb43ff67ab7d94284114766d4a7)
+
+Vòng này tập trung vào hai góp ý trong tài liệu UX/UI lần hai. Màn tài khoản dùng Afacad Flux và luồng email, mật khẩu hiện có. Dự án chưa cấu hình đăng nhập qua Google và Apple. Người dùng đổi ngôn ngữ trong Hồ sơ kể cả khi đang là khách.
+
+| Thao tác | Kết quả trên Expo Web |
+| --- | --- |
+| [Tạo tài khoản](../../frontend/tests/web/account_access.py) | Ở cả hai ngôn ngữ, chuyển ô bằng bàn phím, xem hoặc ẩn mật khẩu, báo email sai ngay dưới ô nhập. Sau khi tải lại vẫn thấy tên đã lưu. Khi cố tình ngắt yêu cầu lưu tên, tài khoản vẫn dùng được và có hướng dẫn bổ sung tên. |
+| [Sửa hồ sơ và đăng xuất](../../frontend/tests/web/navigation_profile.py) | Thanh tab ẩn khi sửa. Lưu và đọc lại được tên, ảnh, giới thiệu và sở thích. Hủy đăng xuất giữ bản nháp. Xác nhận đăng xuất đưa người dùng về bản đồ và lần mở trình sửa kế tiếp yêu cầu đăng nhập. Tên dài, tên người dùng 30 ký tự và tiểu sử dài đã thử ở 320, 375 và 414 điểm. |
+| [Cấp độ và điểm](../../frontend/tests/web/mobile_feedback.py) | Tăng từ 90 đến 100 XP chuyển sang cấp 2 và bắt đầu ở 0/400. Làm lại cùng nhiệm vụ giữ nguyên điểm. Tại 110 XP, hồ sơ và chi tiết cấp độ cùng hiển thị 10/400. |
+| [Bộ sưu tập](../../frontend/tests/web/profile_activity.py) | Lọc qua cả bốn lựa chọn, tổng bộ sưu tập vẫn tính trên 24 huy hiệu. Đã mở bảng xếp hạng, xuất dữ liệu, lịch sử điểm và điểm danh từ hồ sơ. |
+| [Trang thành viên](../../frontend/tests/web/mobile_feedback.py) | Dùng tài khoản thứ hai để kiểm tra sở thích và các mốc 1, 3, 10 bài đăng. Rời bảng xếp hạng ẩn điểm, thứ hạng và huy hiệu suy ra từ điểm. Huy hiệu gắn với báo cáo riêng không hiện ở đây. |
+
+Trang 1 của PDF dùng ảnh Expo Go trên Pixel 6 mô phỏng. Trang 2 đến 5 dùng Expo Web trong Chromium với Express và PostgreSQL riêng cho kiểm thử. Ảnh đầu trang 2 lấy từ [lần thử trước](PHONE_FEEDBACK.pdf). Ảnh cá voi do [NOAA Fisheries](https://www.fisheries.noaa.gov/species/blue-whale) cung cấp. Huy hiệu dùng hình từ Figma và [Microsoft Fluent Emoji](../../frontend/assets/badges/SOURCE.md).
+
+- [Rà chữ](../../frontend/tests/web/phone_typography.py) đạt 109 màn mở trực tiếp × 2 kích thước × 2 ngôn ngữ. Bài này đo kích thước chữ, khung bị cắt và khả năng cuộn đến nhãn ngoài màn hình. Các màn cần dữ liệu hoặc thao tác trước đó có bài thử riêng.
+- TypeScript với `--noUnusedLocals`, 57 bài kiểm thử frontend và bản xuất iOS, Android, web đều đạt. Expo Doctor đạt 20/20. Các luồng Expo Web của bản này cũng qua kiểm tra khởi động, đăng nhập lại, bộ lọc bản đồ, báo cáo có ảnh, duyệt báo cáo, đăng ký sự kiện, điểm danh, vật dụng, nhắn tin sự kiện, tình nguyện, hướng dẫn và cam kết ủng hộ.
+- Chạy [bài thử hồ sơ](../../frontend/tests/web/navigation_profile.py) với `--safe-area` trong Chromium ở 414 × 896 điểm, chừa 44 điểm phía trên và 34 điểm phía dưới. Khi cuộn hết trang sửa, tâm cả hai nút cuối trang đều nhận đúng thao tác. Thanh tab ở hồ sơ cách vùng Home, còn khung chi tiết cấp độ kết thúc phía trên thanh tab.
+- [Expo Go trên Pixel 6](https://github.com/imnothoan/Ocean-Project/actions/runs/48963428986) đạt tại `3bf37c1`. Đã mở hồ sơ khách, đổi sang tiếng Việt, mở đăng nhập, chuyển sang đăng ký, quay lại hồ sơ rồi thử bộ lọc sự kiện và thư viện.
+- [Expo Go trên iPhone 11 mô phỏng](https://github.com/imnothoan/Ocean-Project/actions/runs/48962489368) chạy tại `29659d8`. Lượt này gồm thay đổi tài khoản, thẻ hồ sơ, đăng xuất và huy hiệu công khai. Các chỉnh sửa sau đó về bộ lọc huy hiệu, tiêu đề cấp độ dài, ảnh dự phòng và thanh trạng thái cần được phân biệt khi xem kết quả.
+- Kết quả mô phỏng chưa xác nhận thời gian quét QR, bàn phím, camera hoặc GPS trên iPhone thật.
+
 ## Phản hồi sau khi dùng thử ngày 12/12/2026
 
 [Xem 21 ảnh giao diện](PHONE_FEEDBACK.pdf) · [Bản ứng dụng đã kiểm tra](https://github.com/imnothoan/Ocean-Project/commit/ed8d2901de3c295ba5efe3365e854038b59bd436)

@@ -8,11 +8,19 @@ Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 m�
 
 Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc tên khoa học trong thư viện, kiểm tra lại ảnh và chọn có chia sẻ vị trí gần đúng sau khi duyệt hay không. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
-**[Xem 21 ảnh giao diện sau khi nhóm dùng thử](docs/implementation/PHONE_FEEDBACK.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md)
+**[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
 
-Chạm lại tab đang chọn để trở về màn hình gốc của tab. Nếu đã ở màn hình gốc, chạm lại để cuộn lên đầu. Trong **Hồ sơ → Sửa hồ sơ**, bạn có thể xem trước ảnh, đổi tên, viết giới thiệu và chọn sở thích. Trong **Báo cáo → Xem báo cáo của tôi**, chạm vào một trạng thái để lọc danh sách. Với sự kiện mình tạo, mở **Quản lý sự kiện → Sửa sự kiện** để cập nhật các vật dụng cần chuẩn bị.
+Trong **Hồ sơ**, chạm vào bánh răng để sửa thông tin, huy chương để xem bảng xếp hạng và thanh XP để xem cấp độ. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
+
+Chạm lại tab đang chọn để trở về màn hình gốc của tab. Nếu đã ở màn hình gốc, chạm lại để cuộn lên đầu. Trong **Báo cáo → Xem báo cáo của tôi**, chạm vào một trạng thái để lọc danh sách. Với sự kiện mình tạo, mở **Quản lý sự kiện → Sửa sự kiện** để cập nhật các vật dụng cần chuẩn bị.
 
 Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trên iPhone 11 và liên kết Figma](docs/implementation/PHONE_REVIEW.pdf) cùng [bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv).
+
+## Tài khoản và thông tin công khai
+
+Đăng ký bằng email và mật khẩu. Bạn có thể nhập tên hiển thị ngay lúc tạo tài khoản hoặc thêm sau trong **Hồ sơ → Sửa hồ sơ**. Tại đây bạn cũng có thể xem trước ảnh, đổi tên người dùng, cập nhật địa điểm, giới thiệu và sở thích.
+
+Mở **Hồ sơ → Hành trình của bạn → Thành tựu và huy hiệu** để xem cả 24 huy hiệu. Sở thích đã chọn và huy hiệu từ bài đăng công khai hiện trên trang thành viên mà người khác xem. Nếu bạn tham gia bảng xếp hạng và có điểm, trang đó còn hiển thị huy hiệu đầu tiên từ điểm tích lũy. Ảnh hồ sơ nằm trong kho riêng. Người khác thấy chữ cái đầu của tên bạn.
 
 ## Ngôn ngữ trên điện thoại
 
