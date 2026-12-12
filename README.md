@@ -8,7 +8,7 @@ Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 m�
 
 Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc tên khoa học trong thư viện, kiểm tra lại ảnh và chọn có chia sẻ vị trí gần đúng sau khi duyệt hay không. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
-**[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
+[Thẻ hồ sơ mới](docs/implementation/PROFILE_CARD.png) · **[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
 
 Trong **Hồ sơ**, chạm vào bánh răng để sửa thông tin, huy chương để xem bảng xếp hạng và thanh XP để xem cấp độ. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
 

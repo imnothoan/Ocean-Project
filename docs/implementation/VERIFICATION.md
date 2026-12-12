@@ -2,9 +2,9 @@
 
 ## Tài khoản, hồ sơ và thành tựu · 12/12/2026
 
-[15 ảnh và đối chiếu trước, sau](ACCOUNT_PROFILE.pdf) · [Ghi chú trên trang Sửa Design](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7826-252) · [Mã ứng dụng](https://github.com/imnothoan/Ocean-Project/commit/3bf37c1379130bb43ff67ab7d94284114766d4a7)
+[15 ảnh và đối chiếu trước, sau](ACCOUNT_PROFILE.pdf) · [Ghi chú trên trang Sửa Design](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7826-252) · [Mã ứng dụng](https://github.com/imnothoan/Ocean-Project/commit/5fa6f34df40ad5eac8e2af2f59ceabde859dc88d)
 
-Vòng này tập trung vào hai góp ý trong tài liệu UX/UI lần hai. Màn tài khoản dùng Afacad Flux và luồng email, mật khẩu hiện có. Dự án chưa cấu hình đăng nhập qua Google và Apple. Người dùng đổi ngôn ngữ trong Hồ sơ kể cả khi đang là khách.
+Vòng này tập trung vào hai góp ý trong tài liệu UX/UI lần hai. [Thẻ hồ sơ mới](PROFILE_CARD.png) dùng lại nền chuyển màu, quầng sáng và mặt trời vàng của thẻ Level trên hồ sơ cũ. Mặt trời dịch sang trái để chừa chỗ cho nút sửa. Màn tài khoản dùng Afacad Flux và luồng email, mật khẩu hiện có. Dự án chưa cấu hình đăng nhập qua Google và Apple. Người dùng đổi ngôn ngữ trong Hồ sơ kể cả khi đang là khách.
 
 | Thao tác | Kết quả trên Expo Web |
 | --- | --- |
