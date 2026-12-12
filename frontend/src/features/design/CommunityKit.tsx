@@ -117,12 +117,21 @@ export function Primary({
             : danger
               ? '#B42C3F'
               : pressed
-                ? colors.sky
+                ? colors.aquaPressed
                 : colors.aqua,
         },
       ]}
     >
-      <Text style={[k.cta, danger && !disabled && { color: '#fff' }]}>{label}</Text>
+      {({ pressed }) => (
+        <Text
+          style={[
+            k.cta,
+            !disabled && (danger ? { color: colors.white } : pressed && { color: '#000' }),
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

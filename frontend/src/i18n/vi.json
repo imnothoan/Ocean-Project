@@ -1158,7 +1158,7 @@
   "Report Pollution": "Báo ô nhiễm",
   "Report Rare Species": "Báo loài quý hiếm",
   "Report Status": "Trạng thái báo cáo",
-  "Report a sighting": "Báo ghi nhận sinh vật",
+  "Report a sighting": "Gửi báo cáo",
   "Report a wildlife sighting": "Báo ghi nhận sinh vật biển",
   "Report another issue": "Báo vấn đề khác",
   "Report categories": "Loại báo cáo",
@@ -1858,5 +1858,17 @@
   "Write in this group": "Viết bài trong nhóm",
   "Your comment": "Bình luận của bạn",
   "Your groups": "Nhóm của bạn",
-  "Your post": "Bài viết của bạn"
+  "Your post": "Bài viết của bạn",
+  "Quick guide": "Hướng dẫn",
+  "Start here": "Bắt đầu từ đây",
+  "Explore the map": "Xem ghi nhận gần bạn",
+  "Find places that need help.": "Tìm nơi đang cần hỗ trợ.",
+  "Add a photo and mark the location.": "Thêm ảnh và đánh dấu vị trí.",
+  "Join a cleanup": "Tham gia dọn biển",
+  "Choose a time and check what to bring.": "Chọn thời gian và xem đồ cần mang.",
+  "Skip guide": "Bỏ qua hướng dẫn",
+  "What did you see?": "Bạn thấy gì ở bờ biển?",
+  "Choose what fits best. Keep a safe distance when taking photos.": "Chọn tình huống gần nhất. Giữ khoảng cách an toàn khi chụp ảnh.",
+  "Litter, old nets or an oil spill": "Rác nhựa, lưới cũ hoặc vệt dầu",
+  "A sighting or an animal in distress": "Ghi nhận loài hoặc cá thể cần hỗ trợ"
 }

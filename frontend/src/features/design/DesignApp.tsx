@@ -253,7 +253,7 @@ function Navigation() {
     let active = true;
     const {
       data: { subscription },
-    } = accountAuth.onAuthStateChange((_event, next) => {
+    } = accountAuth.onAuthStateChange((event, next) => {
       if (!active) return;
       const nextId = next?.user.id ?? null;
       if (currentUser.current && currentUser.current !== nextId) {
@@ -267,6 +267,11 @@ function Navigation() {
       if (nextId && nextId !== currentUser.current && next?.user.app_metadata?.role === 'admin' && !pendingLink.current) {
         pending.current = null;
         setStack(['722:6967']);
+      }
+      // Preserve the action that led to sign-up. Offer help only on the first map visit.
+      if (event === 'SIGNED_UP' && nextId && next?.user.app_metadata?.role !== 'admin') {
+        drafts.current = { ...drafts.current, showMapGuide: 'yes' };
+        setValues(drafts.current);
       }
       currentUser.current = nextId;
       setSession(next);
@@ -466,6 +471,7 @@ function Navigation() {
             if (warning) setAccountNotice(warning);
           }}
           onBack={() => {
+            pendingLink.current = false;
             pending.current = null;
             setAuth(false);
           }}
