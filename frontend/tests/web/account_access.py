@@ -30,7 +30,9 @@ def check(browser, base, width, locale, capture):
         assert back['x'] + back['width'] < box['x'], (back, box)
         assert name.evaluate('el => el.scrollWidth <= el.clientWidth')
         expect(target('auth-submit')).to_have_css('background-color', primary)
-        expect(page.get_by_role('heading').first).to_have_css('color', primary)
+        heading = page.get_by_role('heading').first
+        expect(heading).to_have_css('color', primary)
+        expect(heading).to_be_in_viewport(ratio=1)
 
     def fields():
         branding()
@@ -54,6 +56,14 @@ def check(browser, base, width, locale, capture):
         expect(target('auth-to-signup')).to_be_visible()
         fields()
         snap('signin')
+        if width == 320:
+            # Returning from the bottom of a long form must not scroll the next title under the header.
+            page.set_viewport_size({'width': width, 'height': 568})
+            for switch in ('auth-to-signup', 'auth-to-signin'):
+                target(switch).evaluate('el => el.scrollIntoView({block: "end"})')
+                target(switch).click()
+                fields()
+            page.set_viewport_size({'width': width, 'height': height})
         target('auth-email').fill('invalid')
         target('auth-forgot').click()
         branding()

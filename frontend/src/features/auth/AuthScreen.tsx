@@ -14,6 +14,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -72,6 +73,7 @@ export function AuthScreen({
   onBack: () => void;
   onAuthenticated?: (warning?: string) => void;
 }) {
+  const compact = useWindowDimensions().height <= 650;
   const emailInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [displayName, setDisplayName] = useState('');
   const [focused, setFocused] = useState('');
@@ -290,19 +292,20 @@ export function AuthScreen({
           <Wordmark testID="auth-wordmark" maxFontSizeMultiplier={1.2} style={styles.wordmark} />
         </View>
         <ScrollView
+          key={mode}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={styles.content}
         >
           <View style={styles.spacer} />
-          <View style={styles.intro}>
+          <View style={[styles.intro, compact && styles.compactIntro]}>
             <Text accessibilityRole="header" style={styles.heading}>
               {tr(headings[mode])}
             </Text>
             <Text style={styles.subtitle}>{tr(subtitles[mode])}</Text>
           </View>
-          <View style={styles.form}>
+          <View style={[styles.form, compact && styles.compactForm]}>
             {signingUp && (
               <View style={styles.field}>
                 <Text style={styles.label}>{tr('Display name (optional)')}</Text>
@@ -480,7 +483,7 @@ export function AuthScreen({
           {(mode === 'confirmation' || mode === 'verify') && (
             <Pressable
               accessibilityRole="button"
-              style={styles.switchTarget}
+              style={[styles.switchTarget, compact && styles.compactSwitch]}
               disabled={busy || (mode === 'confirmation' && seconds > 0)}
               onPress={() => (mode === 'confirmation' ? void submit(true) : changeMode('reset'))}
             >
@@ -502,7 +505,7 @@ export function AuthScreen({
                 signingUp ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký',
               )}
               onPress={() => changeMode(signingUp ? 'signIn' : 'signUp')}
-              style={styles.switchTarget}
+              style={[styles.switchTarget, compact && styles.compactSwitch]}
             >
               <Text style={styles.switch}>
                 {tr(signingUp ? 'Already have an account?' : 'New here?')}{' '}
@@ -559,6 +562,9 @@ const styles = StyleSheet.create({
   },
   spacer: { flexGrow: 1, maxHeight: 66 },
   intro: { paddingTop: 10, paddingBottom: 22, gap: 6 },
+  compactIntro: { paddingTop: 4, paddingBottom: 8 },
+  compactForm: { gap: 10, paddingVertical: 4 },
+  compactSwitch: { marginTop: 2 },
   heading: { fontFamily: bold, fontSize: 31, color: colors.primary, textAlign: 'center' },
   subtitle: {
     fontFamily: regular,
