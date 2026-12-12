@@ -1,19 +1,74 @@
+import { StyleSheet, Text, TextInput } from 'react-native';
+import { tr } from '../../../i18n/messages';
 import { CheckInScanner } from '../CheckInTools';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
+import { FormSubmit } from '../FormSubmit';
+import { FlowSection, styles, useLiveData } from '../live';
 
-// Figma 258:1135 · Event Check-in
+// Figma 258:1135. Preserve the scanner and manual code paths on short screens.
 export function EventCheckInScreen() {
+  const { c } = useLiveData();
+  const { labels, fields, actions } = c.binding;
+  const code = fields['258:1146'];
   return (
-    <Frame toolbar={{ title: 'Check-in', backId: '258:1150' }} id="258:1135" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="258:1137" box={[78, 140, 236, 35]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#202326","textAlign":"center"}} />
-      <Copy node="258:1138" box={[115, 176, 163, 21]} text={"Sunday, Oct 20 · 6:30 AM"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1139" box={[20, 718, 353, 50]} source={require('../../../../assets/figma/mobile/7a127.svg')} />
-      <Copy node="258:1140" box={[172, 731, 50, 24]} text={"Submit"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork content={<CheckInScanner/>} node="258:1142" box={[36, 229, 321, 246]} source={require('../../../../assets/figma/mobile/7e54a.jpg')} radius={10} />
-      <Surface node="258:1145" box={[36, 505, 322, 47]} fill={"#ffffff"} radius={20} stroke={[1,"#43c4d6"]} />
-      <Copy node="258:1146" box={[53, 518, 177, 21]} text={"Enter the check-in code"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#43c4d696","textAlign":"left"}} />
-      <Copy node="258:1147" box={[40, 586, 314, 42]} text={"Enter the check-in code to receive your certificate at the end of this event "} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#a3a7a9","textAlign":"left"}} />
-      <Link node="258:1139" box={[20, 718, 353, 50]} to="258:1177" label={"Event Check-in Completed"} />
+    <Frame
+      toolbar={{ title: 'Check-in', backId: '258:1150' }}
+      id="258:1135"
+      width={393}
+      height={852}
+      background="#fff"
+      bottomControls={
+        <FormSubmit id="258:1139" label={tr('Submit')} onPress={actions['258:1139']} />
+      }
+    >
+      <FlowSection top={132}>
+        <Text accessibilityRole="header" style={s.title}>
+          {labels['258:1137']}
+        </Text>
+        <Text style={[styles.body, s.date]}>{labels['258:1138']}</Text>
+        <CheckInScanner />
+        <Text style={styles.title}>{tr('Check-in code')}</Text>
+        <TextInput
+          testID="258:1146"
+          accessibilityLabel={code.placeholder}
+          placeholder={code.placeholder}
+          placeholderTextColor="#526d7d"
+          value={code.value}
+          onChangeText={code.update}
+          autoCorrect={false}
+          autoCapitalize="none"
+          spellCheck={false}
+          returnKeyType="done"
+          style={s.input}
+        />
+        <Text style={styles.body}>
+          {tr(
+            'Enter the check-in code to receive your certificate at the end of this event ',
+          ).trim()}
+        </Text>
+      </FlowSection>
     </Frame>
   );
 }
+
+const s = StyleSheet.create({
+  title: {
+    fontFamily: 'AfacadFlux_700Bold',
+    textAlign: 'center',
+    color: '#102e42',
+    fontSize: 25,
+    lineHeight: 29,
+  },
+  date: { textAlign: 'center' },
+  input: {
+    minHeight: 50,
+    fontSize: 17,
+    fontFamily: 'AfacadFlux_500Medium',
+    color: '#102e42',
+    borderRadius: 14,
+    borderColor: '#78b7c7',
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+});

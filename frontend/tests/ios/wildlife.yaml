@@ -28,10 +28,8 @@ appId: host.exp.Exponent
 - tapOn: "Address or coordinates"
 - inputText: "16.05714, 108.24554"
 - hideKeyboard
-- scrollUntilVisible:
-    element: "Review sighting"
-    direction: DOWN
-    centerElement: true
+- waitForAnimationToEnd
+- assertVisible: "Review sighting"
 - takeScreenshot: flow-230-2121
 - tapOn: "Review sighting"
 - assertVisible: "Edit Species, Blue whale"

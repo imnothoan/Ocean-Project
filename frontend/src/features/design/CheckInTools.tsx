@@ -1,6 +1,7 @@
 import { tr } from '../../i18n/messages';
 import { useMemo, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import qrcode from 'qrcode-generator';
@@ -62,19 +63,11 @@ export function CheckInScanner() {
   const [scan, setScan] = useState(false);
   const [message, setMessage] = useState('');
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: '#e6f6f7',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 8,
-      }}
-    >
+    <View style={scanner.panel}>
       {scan && permission?.granted ? (
         <>
           <CameraView
-            style={{ width: '100%', flex: 1 }}
+            style={{ width: '100%', height: 216 }}
             facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
             onMountError={() => {
@@ -90,23 +83,62 @@ export function CheckInScanner() {
               } else setMessage('Scan the QR shown by the organizer.');
             }}
           />
-          <SmallButton label={tr('Enter code manually')} onPress={() => setScan(false)} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setScan(false)}
+            style={scanner.manual}
+          >
+            <Text style={[styles.title, scanner.label]}>{tr('Enter code manually')}</Text>
+          </Pressable>
         </>
       ) : (
         <>
-          <SmallButton
-            label={tr('Scan event QR')}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Scan event QR')}
+            style={({ pressed }) => [scanner.scan, pressed && scanner.pressed]}
             onPress={() =>
               c.run(async () => {
                 const allowed = permission?.granted || (await request()).granted;
                 setScan(!!allowed);
-                setMessage(allowed ? '' : 'Camera access is off. Enter the organizer’s code below.');
+                setMessage(
+                  allowed ? '' : 'Camera access is off. Enter the organizer’s code below.',
+                );
               })
             }
-          />
-          {!!message && <Text style={styles.body}>{tr(message)}</Text>}
+          >
+            <Svg width={48} height={48} viewBox="0 0 32 32" accessible={false}>
+              <Path
+                d="M3 10V3h7m12 0h7v7M3 22v7h7m12 0h7v-7"
+                stroke="#0a7183"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <Path
+                d="M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h3v3h-3zM21 21h3v3h-3z"
+                fill="#0a5366"
+              />
+            </Svg>
+            <Text style={[styles.title, scanner.label]}>{tr('Scan event QR')}</Text>
+          </Pressable>
+          {!!message && (
+            <Text accessibilityLiveRegion="polite" style={[styles.body, scanner.message]}>
+              {tr(message)}
+            </Text>
+          )}
         </>
       )}
     </View>
   );
 }
+
+const scanner = StyleSheet.create({
+  panel: { backgroundColor: '#e6f6f7', borderRadius: 18, overflow: 'hidden', marginVertical: 8 },
+  scan: { minHeight: 136, justifyContent: 'center', alignItems: 'center', gap: 10, padding: 14 },
+  manual: { minHeight: 48, justifyContent: 'center', padding: 8 },
+  pressed: { backgroundColor: '#c4eef2' },
+  label: { color: '#075e74', textAlign: 'center' },
+  message: { textAlign: 'center', paddingHorizontal: 12, paddingBottom: 14 },
+});

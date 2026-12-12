@@ -33,9 +33,8 @@ appId: host.exp.Exponent
 - tapOn: "Address or coordinates"
 - inputText: "16.0600, 108.2400"
 - hideKeyboard
-- scrollUntilVisible:
-    element: "Confirm location"
-    direction: DOWN
+- waitForAnimationToEnd
+- assertVisible: "Confirm location"
 - tapOn: "Confirm location"
 - tapOn:
     id: "242:4827"

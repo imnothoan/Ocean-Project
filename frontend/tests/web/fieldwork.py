@@ -12,6 +12,14 @@ from map_events import swipe_grip
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def submit_above_tabs(page, action):
+    expect(action).to_be_in_viewport(ratio=1)
+    box = action.bounding_box()
+    dock = page.get_by_test_id('ocean-tab-bar').bounding_box()
+    assert box['height'] >= 44 and box['y'] + box['height'] <= dock['y'], (box, dock)
+    action.click()
+
+
 def submit_private_sighting(page, snap):
     page.get_by_test_id('230:2205').click()
     expect(page.get_by_test_id('frame-230:1356')).to_be_visible()
@@ -39,7 +47,8 @@ def submit_private_sighting(page, snap):
     page.get_by_label('Behavior and notes').fill(note)
     private_pin = page.get_by_label('Share an approximate pin after review')
     expect(private_pin).not_to_be_checked()
-    page.get_by_role('button', name='Review sighting', exact=True).click()
+    snap('sighting-location')
+    submit_above_tabs(page, page.get_by_role('button', name='Review sighting', exact=True))
     review = page.get_by_test_id('frame-230:2098')
     expect(review.get_by_text('Blue whale', exact=True)).to_be_visible()
     expect(review.get_by_role('button', name='Edit Species, Blue whale', exact=True)).to_be_visible()
@@ -111,7 +120,8 @@ def fieldwork(browser, url, width, capture=None):
         snap('camera-selected')
         tap('242:4668')
         page.get_by_label('Address or coordinates').fill('16.0600, 108.2400')
-        button('Confirm location').click()
+        snap('report-location')
+        submit_above_tabs(page, button('Confirm location'))
         tap('242:4827')
         tap('242:4855')
         tap('242:4882')
@@ -274,7 +284,7 @@ def fieldwork(browser, url, width, capture=None):
         else:
             check_in.click()
             page.get_by_test_id('258:1146').fill(os.environ['QA_EVENT_CODE'])
-            tap('258:1139')
+            submit_above_tabs(page, page.get_by_test_id('258:1139'))
             screen('258:1177')
             snap('checked-in')
             tap('258:1193')

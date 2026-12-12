@@ -4,6 +4,7 @@ import { useState } from 'react';
 import * as Location from 'expo-location';
 import { Keyboard, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Frame } from './components';
+import { FormSubmit } from './FormSubmit';
 import { FlowSection, SmallButton, styles, useLiveData } from './live';
 import { currentMapLocation } from './FilterPanels';
 import ReportLocationMap from './ReportLocationMap';
@@ -15,6 +16,7 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
     location = v.reportLocation || '';
   const [query, setQuery] = useState(location);
   const point = parseReportCoordinates(location);
+  const submitId = animal ? '255:871' : '242:4769';
   function choose(value: string) {
     c.setValue('reportLocation', value);
     setQuery(value);
@@ -40,7 +42,17 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
     });
   }
   return (
-    <Frame toolbar={{ title: animal ? tr('Report rare species') : tr('Report pollution') }} id={c.id} width={393} height={852} background="#fff">
+    <Frame
+      toolbar={{ title: animal ? tr('Report rare species') : tr('Report pollution') }}
+      id={c.id} width={393} height={852} background="#fff"
+      bottomControls={
+        <FormSubmit
+          id={submitId}
+          label={animal ? tr('Review sighting') : tr('Confirm location')}
+          onPress={c.binding.actions[submitId]}
+        />
+      }
+    >
       <FlowSection top={128}>
         <Text style={s.label}>{animal ? tr('STEP 3 / 4') : tr('STEP 2 / 6')}</Text>
         <View style={s.track}>
@@ -108,11 +120,6 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
             onValueChange={(on) => c.setValue('shareMapPin', on ? 'yes' : '')}
           />
         </View>
-        <SmallButton
-          label={animal ? tr('Review sighting') : tr('Confirm location')}
-          selected
-          onPress={c.binding.actions[animal ? '255:871' : '242:4769']}
-        />
       </FlowSection>
     </Frame>
   );

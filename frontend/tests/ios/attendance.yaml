@@ -34,6 +34,7 @@ appId: host.exp.Exponent
     id: "258:1146"
 - inputText: ${QA_EVENT_CODE}
 - hideKeyboard
+- waitForAnimationToEnd
 - tapOn:
     id: "258:1139"
 - extendedWaitUntil:
