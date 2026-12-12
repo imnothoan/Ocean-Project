@@ -20,7 +20,20 @@ def check(browser, base, width, locale, capture):
             page.evaluate('document.fonts.ready')
             page.screenshot(path=capture / f'{locale}-{width}-{name}.png')
 
+    def branding():
+        name = target('auth-wordmark')
+        expect(name).to_have_text('BlueCitizen')
+        page.evaluate('document.fonts.ready')
+        box = name.bounding_box()
+        back = target('auth-back').bounding_box()
+        assert abs(box['x'] + box['width'] / 2 - width / 2) < 1, box
+        assert back['x'] + back['width'] < box['x'], (back, box)
+        assert name.evaluate('el => el.scrollWidth <= el.clientWidth')
+        expect(target('auth-submit')).to_have_css('background-color', primary)
+        expect(page.get_by_role('heading').first).to_have_css('color', primary)
+
     def fields():
+        branding()
         expect(target('language-settings')).to_have_count(0)
         expect(target('auth-submit')).to_be_in_viewport(ratio=1)
         for field in ('auth-email', 'auth-password', 'auth-submit'):
@@ -30,12 +43,20 @@ def check(browser, base, width, locale, capture):
         assert 'AfacadFlux' in face, face
 
     try:
+        page.goto(base + '/?frame=666-3592', wait_until='domcontentloaded')
+        guest_action = target('666:3961')
+        primary = guest_action.evaluate('el => getComputedStyle(el).backgroundColor')
+        guest_action.click()
+        branding()
+        target('auth-back').click()
+        expect(guest_action).to_be_visible()
         page.goto(base + '/?frame=666-4366', wait_until='domcontentloaded')
         expect(target('auth-to-signup')).to_be_visible()
         fields()
         snap('signin')
         target('auth-email').fill('invalid')
         target('auth-forgot').click()
+        branding()
         expect(target('auth-email')).to_have_value('invalid')
         target('auth-submit').click()
         expect(page.get_by_role('alert')).to_be_visible()

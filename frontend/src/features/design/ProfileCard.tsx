@@ -1,3 +1,4 @@
+import { colors } from '../../theme/tokens';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -190,7 +191,7 @@ const s = StyleSheet.create({
   bio: { color: '#0f3547', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
   actions: { gap: 7, alignSelf: 'flex-start' },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  edit: { backgroundColor: '#006f86' },
+  edit: { backgroundColor: colors.primary },
   outline: { backgroundColor: '#fff', borderColor: '#b1cdd7', borderWidth: 1 },
   gear: { width: 23, height: 23 },
   rank: { width: 27, height: 27 },

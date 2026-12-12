@@ -84,6 +84,8 @@ appId: host.exp.Exponent
     id: "frame-666:3592"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Welcome back"
+- assertVisible:
+    id: "auth-wordmark"
 - assertNotVisible:
     id: "language-settings"
 - tapOn:
@@ -97,7 +99,7 @@ appId: host.exp.Exponent
 - tapOn:
     id: "auth-email"
 - inputText: "invalid"
-- hideKeyboard
+- waitForAnimationToEnd
 - tapOn:
     id: "auth-submit"
 - assertVisible: "Enter a valid email address."

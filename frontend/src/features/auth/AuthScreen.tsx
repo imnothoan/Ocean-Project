@@ -1,4 +1,6 @@
 import { tr } from '../../i18n/messages';
+import { colors } from '../../theme/tokens';
+import { Wordmark } from '../../theme/Wordmark';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
@@ -276,7 +278,7 @@ export function AuthScreen({
               width={24}
               height={24}
               viewBox="0 0 24 24"
-              stroke={blue}
+              stroke={colors.primary}
               strokeWidth={2.2}
               fill="none"
               strokeLinecap="round"
@@ -285,6 +287,7 @@ export function AuthScreen({
               <Path d="m14.5 5-7 7 7 7" />
             </Svg>
           </Pressable>
+          <Wordmark testID="auth-wordmark" maxFontSizeMultiplier={1.2} style={styles.wordmark} />
         </View>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -408,7 +411,7 @@ export function AuthScreen({
                       height={24}
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#263c59"
+                      stroke={colors.ink}
                       strokeWidth={1.9}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -513,12 +516,11 @@ export function AuthScreen({
   );
 }
 
-const blue = '#294FA5';
-const placeholder = '#5d6b80';
+const placeholder = '#526d7d';
 const regular = 'AfacadFlux_400Regular';
 const bold = 'AfacadFlux_700Bold';
 const entry = {
-  color: '#15293f',
+  color: colors.navy,
   fontFamily: regular,
   fontSize: 18,
   paddingHorizontal: 16,
@@ -531,15 +533,20 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 500,
     alignSelf: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 64,
+    minHeight: 56,
   },
+  wordmark: { textAlign: 'center' },
   backTarget: {
+    position: 'absolute',
+    left: 16,
     height: 44,
     width: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#edf3ff',
+    backgroundColor: '#e5f6fa',
     borderRadius: 22,
   },
   content: {
@@ -552,26 +559,26 @@ const styles = StyleSheet.create({
   },
   spacer: { flexGrow: 1, maxHeight: 66 },
   intro: { paddingTop: 10, paddingBottom: 22, gap: 6 },
-  heading: { fontFamily: bold, fontSize: 34, color: blue, textAlign: 'center' },
+  heading: { fontFamily: bold, fontSize: 31, color: colors.primary, textAlign: 'center' },
   subtitle: {
     fontFamily: regular,
     fontSize: 18,
     lineHeight: 23,
-    color: '#465771',
+    color: colors.ink,
     textAlign: 'center',
   },
   form: { gap: 19, paddingVertical: 12 },
   field: { gap: 6 },
-  label: { color: '#293d55', fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold' },
+  label: { color: colors.navy, fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold' },
   input: {
     ...entry,
     minHeight: 54,
     borderWidth: 1.5,
-    borderColor: '#e0e6ef',
-    backgroundColor: '#f1f4f8',
+    borderColor: '#c4dce3',
+    backgroundColor: '#f2fafc',
     borderRadius: 14,
   },
-  focused: { borderColor: blue, backgroundColor: '#f7faff' },
+  focused: { borderColor: colors.primary, backgroundColor: colors.white },
   invalid: { borderColor: '#ad3743' },
   fieldError: { color: '#9c2337', fontSize: 16, lineHeight: 21, fontFamily: regular },
   passwordRow: {
@@ -583,7 +590,7 @@ const styles = StyleSheet.create({
   passwordInput: { ...entry, flex: 1, minWidth: 0, paddingRight: 2, minHeight: 50 },
   passwordToggle: { width: 52, minHeight: 50, alignItems: 'center', justifyContent: 'center' },
   button: {
-    backgroundColor: blue,
+    backgroundColor: colors.primary,
     marginTop: 6,
     borderRadius: 32,
     minHeight: 54,
@@ -594,17 +601,17 @@ const styles = StyleSheet.create({
   buttonText: { color: '#fff', fontFamily: bold, fontSize: 20 },
   pressed: { opacity: 0.78 },
   link: {
-    color: blue,
+    color: colors.primary,
     fontFamily: 'AfacadFlux_600SemiBold',
     fontSize: 17,
     textDecorationLine: 'underline',
   },
   forgot: { minHeight: 44, alignSelf: 'flex-end', justifyContent: 'center' },
   switchTarget: { marginTop: 16, alignSelf: 'center', minHeight: 48, justifyContent: 'center' },
-  switch: { fontSize: 17, color: '#465771', textAlign: 'center', fontFamily: regular },
+  switch: { fontSize: 17, color: colors.ink, textAlign: 'center', fontFamily: regular },
   notice: {
-    color: '#263c59',
-    backgroundColor: '#eaf2ff',
+    color: colors.ink,
+    backgroundColor: '#e5f6fa',
     borderRadius: 12,
     padding: 12,
     fontSize: 16,

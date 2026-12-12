@@ -7,7 +7,8 @@ appId: host.exp.Exponent
 - assertNotVisible:
     id: "ocean-tab-bar"
 - extendedWaitUntil:
-    visible: "Coastal volunteer"
+    visible:
+      id: "666:4384"
     timeout: 30000
 - takeScreenshot: direct-signup-member
 - scrollUntilVisible:
@@ -29,6 +30,9 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible:
       id: "frame-666:3592"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Coastal volunteer"
     timeout: 30000
 - assertVisible:
     id: "profile-level"

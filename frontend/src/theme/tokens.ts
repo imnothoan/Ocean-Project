@@ -2,6 +2,7 @@ export const colors = {
   navy: '#091727',
   blue: '#3DAEBC',
   aqua: '#43C4D6',
+  primary: '#006F86',
   mint: '#76D0C1',
   sky: '#A5E0F2',
   ink: '#3F596B',

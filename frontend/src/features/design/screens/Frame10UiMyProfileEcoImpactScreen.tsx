@@ -1,3 +1,4 @@
+import { colors } from '../../../theme/tokens';
 import { ProfileCard, ProfileExport } from '../ProfileCard';
 import { BrandHeader } from '../ScreenHeader';
 import { tr, trCount } from '../../../i18n/messages';
@@ -170,7 +171,7 @@ const s = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#006f86',
+    backgroundColor: colors.primary,
     paddingHorizontal: 14,
   },
   signInText: {

@@ -18,7 +18,8 @@ appId: host.exp.Exponent
 - tapOn:
     id: "auth-name"
 - inputText: "Coastal volunteer"
-- hideKeyboard
+- pressKey: Enter
+- waitForAnimationToEnd
 - tapOn:
     id: "auth-email"
 - waitForAnimationToEnd

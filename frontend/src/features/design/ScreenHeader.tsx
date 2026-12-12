@@ -2,6 +2,7 @@ import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { tr } from '../../i18n/messages';
+import { Wordmark } from '../../theme/Wordmark';
 import { useLiveData } from './live';
 
 export function Bell({ size = 23 }: { size?: number }) {
@@ -32,9 +33,7 @@ export function BrandHeader({ children, action }: { children?: ReactNode; action
   return (
     <View style={s.brandHeader} testID={'brand-' + c.id}>
       <View style={s.row}>
-        <Text accessibilityRole="header" style={s.brand}>
-          <Text style={{ color: '#007f9d' }}>Blue</Text>Citizen
-        </Text>
+        <Wordmark accessibilityRole="header" />
         <View style={s.icons}>
           {action}
           <Pressable
@@ -257,7 +256,6 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   icons: { flexDirection: 'row', gap: 8 },
-  brand: { fontFamily: 'AfacadFlux_700Bold', fontSize: 31, color: '#144957', flexShrink: 1 },
   circle: {
     width: 44,
     height: 44,
