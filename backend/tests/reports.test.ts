@@ -44,6 +44,17 @@ describe('reports', () => {
     await request(app).patch(`/api/reports/${reportId}`).set(linh).send({ title: 'Hacked', location: 'Nowhere' }).expect(404);
   });
 
+  it('accepts an owned follow-up photo without text and rejects empty or oversized updates', async () => {
+    const url = `/api/reports/${reportId}/followups`;
+    const path = `${ids.demo}/${reportId}/after.png`;
+    await request(app).post(`/api/storage/report-evidence/object?path=${path}`).set(demo)
+      .set('Content-Type', 'image/png').send(png).expect(201);
+    const photo = await request(app).post(url).set(demo).send({ evidence_path: path }).expect(201);
+    expect(photo.body).toMatchObject({ note: '', evidence_path: path });
+    await request(app).post(url).set(demo).send({ note: '   ', evidence_path: null }).expect(400);
+    await request(app).post(url).set(demo).send({ note: 'a'.repeat(1001) }).expect(400);
+  });
+
   it('lets the owner edit until review starts', async () => {
     const edited = await request(app).patch(`/api/reports/${reportId}`).set(demo).send({ title: 'Lưới ma lớn', location: 'Sơn Trà' });
     expect(edited.body.title).toBe('Lưới ma lớn');

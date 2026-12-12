@@ -113,7 +113,14 @@ reportRoutes.post('/:id/evidence', requireUser, async (req, res) => {
 });
 
 reportRoutes.post('/:id/followups', requireUser, async (req, res) => {
-  const body = z.object({ note: z.string().trim().min(1).max(2000), evidence_path: z.string().nullable().optional() }).parse(req.body);
+  // Match the hosted report_followups constraint. A photo can stand on its own.
+  const body = z
+    .object({
+      note: z.string().trim().max(1000).default(''),
+      evidence_path: z.string().trim().min(1).nullable().optional(),
+    })
+    .refine(({ note, evidence_path }) => Boolean(note || evidence_path))
+    .parse(req.body);
   const row = await forRequest(req, async db =>
     one(
       (
