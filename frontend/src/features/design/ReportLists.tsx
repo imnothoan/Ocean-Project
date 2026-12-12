@@ -201,6 +201,9 @@ export function ReportTimeline() {
       <View style={styles.actions}>
         {report.owner_id === c.user?.id && (
           <>
+            {report.status === 'rejected' && (
+              <SmallButton label={tr('Create new report')} selected onPress={() => c.go('230:1093')} />
+            )}
             {report.status === 'submitted' && (
               <SmallButton label={tr('Edit report')} onPress={() => c.go('1253:343')} />
             )}

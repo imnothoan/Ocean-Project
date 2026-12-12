@@ -29,7 +29,6 @@ import { FinishOpening, openingFrames } from './OpeningLogo';
 import { Frame, Interaction } from './components';
 import { community } from './community';
 import { CommunityProvider } from './CommunityContext';
-import { review } from './review';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
@@ -422,7 +421,6 @@ function Navigation() {
   events(c, data.events, data.registrations, data.checkins);
   donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth, setNotice);
-  review(c, data.reports);
   volunteer(c, data);
   learning(c, data);
   impactBindings(c, data);

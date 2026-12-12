@@ -269,16 +269,18 @@ export function Q22Screen() {
                       })}
                     </Text>
                   )}
-                  <Text style={s.hint}>{tr('Open Maps for directions and travel time.')}</Text>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={tr('Open external map app')}
+                    onPress={() => c.run(() => Linking.openURL(route))}
+                    style={s.external}
+                  >
+                    <Text style={s.externalText}>
+                      {tr('Open Maps for directions and travel time.')} ↗
+                    </Text>
+                  </Pressable>
                 </View>
               )}
-              <Pressable
-                accessibilityRole="link"
-                onPress={() => c.run(() => Linking.openURL(route))}
-                style={s.external}
-              >
-                <Text style={s.externalText}>{tr('Open external map app')}</Text>
-              </Pressable>
             </View>
             {!pinActions && actions}
           </ScrollView>
@@ -366,7 +368,6 @@ const s = StyleSheet.create({
   },
   cardTitle: { color: '#172931', fontFamily: 'AfacadFlux_700Bold', fontSize: 18 },
   body: { color: '#283d48', fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 21 },
-  hint: { color: '#506775', fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 20 },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -400,10 +401,10 @@ const s = StyleSheet.create({
   },
   start: { backgroundColor: '#006e84', borderColor: '#006e84' },
   startText: { color: '#fff' },
-  external: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  external: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   externalText: {
-    color: '#42535c',
-    fontFamily: 'AfacadFlux_400Regular',
+    color: '#006980',
+    fontFamily: 'AfacadFlux_600SemiBold',
     fontSize: 16,
     textDecorationLine: 'underline',
   },

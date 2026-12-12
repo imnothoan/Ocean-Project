@@ -2,13 +2,20 @@
 import argparse
 import asyncio
 import os
+import secrets
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.async_api import async_playwright, expect
+from fixtures import call, login
 
 
 async def check(args):
+    # A direct link to an editor without a chosen report intentionally shows an empty state.
+    title = "Shoreline check " + secrets.token_hex(5)
+    call("POST", "/api/reports", login()["access_token"], {
+        "category": "pollution", "title": title, "location": "Sơn Trà",
+    })
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(executable_path=args.chromium,args=['--disable-dev-shm-usage'])
         for fail_body_font in (False, True):
@@ -45,7 +52,10 @@ async def check(args):
             await expect(page.get_by_test_id('frame-1249:216')).to_be_visible(timeout=15000)
             # Status tracking now uses the common body face. Only the editing forms need Inter.
             assert not any(name.startswith('Inter_') for name in requested)
-            await page.goto(args.url+'/?frame=1253-343',wait_until='domcontentloaded')
+            await page.goto(args.url+'/?frame=230-1379',wait_until='domcontentloaded')
+            await page.get_by_text(title, exact=True).click()
+            await page.get_by_role('button', name='Edit report', exact=True).click()
+            await expect(page.get_by_test_id('1253:373')).to_have_value(title)
             await expect(page.get_by_test_id('frame-1253:343')).to_be_visible(timeout=15000)
             await page.wait_for_function('["Inter_700Bold", "Inter_400Regular"].every(name => [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded"))')
             assert {'Inter_400Regular','Inter_700Bold'}.issubset(requested), requested

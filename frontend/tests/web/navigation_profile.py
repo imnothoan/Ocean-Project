@@ -1,5 +1,6 @@
 """Verify pinned phone controls and a new member's saved profile on an isolated API."""
 import argparse
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
@@ -14,6 +15,14 @@ def verify(browser, base, width, capture):
     credentials = {'email': 'profile-' + secrets.token_hex(8) + '@example.invalid',
                    'password': secrets.token_urlsafe(20)}
     token = signup(credentials)['access_token']
+    # The events page may fit on a tall phone with only the single calendar fixture.
+    # Provide enough real rows in this disposable project to verify scrolling independently.
+    for index in range(3):
+        call('POST', '/api/events', token, {
+            'title': f'Shoreline walk {width} · {index + 1}', 'location': 'Sơn Trà',
+            'event_date': (datetime.now(timezone.utc) + timedelta(days=4 + index)).isoformat(),
+            'capacity': 12, 'category': 'Cleanup', 'difficulty': 'Easy',
+        })
     ctx = browser.new_context(viewport={'width': width, 'height': 690 if width == 320 else 896},
                               has_touch=True, locale='vi-VN', reduced_motion='reduce')
     page = ctx.new_page()
@@ -95,6 +104,8 @@ def verify(browser, base, width, capture):
         expect(target('759:518')).to_be_in_viewport()
         tab('Sự kiện').click()
         frame('258:426')
+        expect(page.get_by_text('Khám phá sự kiện', exact=True)).to_be_visible()
+        expect(page.get_by_text('Xem tất cả',exact=True).first).to_be_visible()
         before = target('event-search').bounding_box()
         scroll_to_end('258:426')
         assert before == target('event-search').bounding_box()
