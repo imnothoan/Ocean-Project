@@ -8,7 +8,7 @@ import { SlidingSheet } from './SlidingSheet';
 const options: readonly LanguagePreference[] = ['device', 'vi', 'en'];
 const names = { en: 'English', vi: 'Tiếng Việt' };
 
-export function LanguageSettings({ fromAuth = false }: { fromAuth?: boolean }) {
+export function LanguageSettings() {
   const { preference, language, saveFailed } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
@@ -19,7 +19,7 @@ export function LanguageSettings({ fromAuth = false }: { fromAuth?: boolean }) {
         accessibilityState={{ expanded: open }}
         accessibilityLabel={tr('Settings') + ', ' + tr('App language') + ', ' + names[language]}
         onPress={() => setOpen(true)}
-        style={[s.row, fromAuth && s.compact]}
+        style={s.row}
       >
         <Image
           source={require('../../../assets/figma/mobile/a54be.svg')}
@@ -27,7 +27,7 @@ export function LanguageSettings({ fromAuth = false }: { fromAuth?: boolean }) {
           accessible={false}
           contentFit="fill"
         />
-        <Text style={s.title}>{tr(fromAuth ? 'Language' : 'Settings')}</Text>
+        <Text style={s.title}>{tr('Settings')}</Text>
         <Text style={s.value}>{names[language]}</Text>
         <Image
           source={require('../../../assets/figma/mobile/6e0d0.svg')}
@@ -96,7 +96,6 @@ const s = StyleSheet.create({
     backgroundColor: '#fff',
   },
   chevron: { width: 7, height: 12 },
-  compact: { marginBottom: 16 },
   title: { flexShrink: 1, color: '#193a4a', fontSize: 16, fontWeight: '600' },
   value: { marginLeft: 'auto', color: '#096477', fontSize: 16, fontWeight: '600' },
   choices: { gap: 8, paddingBottom: 8 },

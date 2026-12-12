@@ -138,6 +138,7 @@ function Navigation() {
   const [restored, setRestored] = useState(false);
   const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
   const [auth, setAuth] = useState(false);
+  const [accountNotice, setAccountNotice] = useState('');
   const [saved, setSaved] = useState(false);
   const pendingLink = useRef(false);
   const pending = useRef<FrameId | null>(null);
@@ -238,9 +239,10 @@ function Navigation() {
   }, [auth, busy, saved, stack.length, id, open]);
 
   useEffect(() => {
+    if (auth) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', back);
     return () => sub.remove();
-  }, [back]);
+  }, [auth, back]);
   useEffect(() => {
     let active = true;
     const {
@@ -348,6 +350,13 @@ function Navigation() {
       pendingLink.current = false;
     }
   }, [uid, session]);
+  // Opening a pending screen clears old errors. Show signup feedback after that navigation.
+  useEffect(() => {
+    if (accountNotice && session) {
+      setNotice(accountNotice);
+      setAccountNotice('');
+    }
+  }, [accountNotice, session]);
   useEffect(() => {
     let active = true;
     let receivedLiveLink = false;
@@ -441,7 +450,10 @@ function Navigation() {
     return (
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <AuthScreen
-          onAuthenticated={() => setAuth(false)}
+          onAuthenticated={(warning) => {
+            setAuth(false);
+            if (warning) setAccountNotice(warning);
+          }}
           onBack={() => {
             pending.current = null;
             setAuth(false);

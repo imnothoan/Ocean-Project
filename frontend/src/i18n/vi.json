@@ -1,4 +1,12 @@
 {
+  "Display name (optional)": "Tên hiển thị (không bắt buộc)",
+  "Name shown on your posts": "Tên sẽ hiện trên bài viết của bạn",
+  "New password": "Mật khẩu mới",
+  "Enter your password": "Nhập mật khẩu",
+  "At least 6 characters": "Ít nhất 6 ký tự",
+  "Already have an account?": "Đã có tài khoản?",
+  "New here?": "Chưa có tài khoản?",
+  "Account created. You can add your display name in Edit profile.": "Đã tạo tài khoản. Bạn có thể thêm tên ở mục Sửa hồ sơ.",
   "Records unavailable": "Chưa tải được dữ liệu",
   "Monthly impact · {year}": "Đóng góp theo tháng · {year}",
   "Waste (kg)": "Rác thu gom (kg)",

@@ -1,8 +1,9 @@
 import { tr } from '../../i18n/messages';
-import { LanguageSettings } from '../design/LanguageSettings';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -17,7 +18,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { createRecoveryAuth, recoveryOrigin } from '../../lib/api';
 import { requestPasswordReset, resendConfirmation, signIn, signUp } from './authService';
 import { normalizeEmail, recoveryProof } from './recovery';
-import { colors, radii, spacing, typography } from '../../theme/tokens';
 
 type Mode = 'signIn' | 'signUp' | 'confirmation' | 'reset' | 'verify' | 'password';
 const headings: Record<Mode, string> = {
@@ -68,8 +68,11 @@ export function AuthScreen({
   onAuthenticated = onBack,
 }: {
   onBack: () => void;
-  onAuthenticated?: () => void;
+  onAuthenticated?: (warning?: string) => void;
 }) {
+  const emailInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const [displayName, setDisplayName] = useState('');
+  const [focused, setFocused] = useState('');
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
@@ -112,6 +115,7 @@ export function AuthScreen({
 
   function changeMode(next: Mode, message = '') {
     Keyboard.dismiss();
+    setFocused('');
     setMode(next);
     setVisiblePassword(false);
     updatePassword('');
@@ -134,7 +138,10 @@ export function AuthScreen({
       return;
     }
     if (showPassword && (!enteredPassword || (mode !== 'signIn' && enteredPassword.length < 6))) {
-      setFieldError({ field: 'password', message: mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.' });
+      setFieldError({
+        field: 'password',
+        message: mode === 'signIn' ? 'Hãy nhập mật khẩu.' : 'Mật khẩu cần ít nhất 6 ký tự.',
+      });
       return;
     }
     lock.current = true;
@@ -174,14 +181,21 @@ export function AuthScreen({
         if (mounted.current) changeMode('signIn', 'Đã đổi mật khẩu. Bạn có thể đăng nhập.');
       } else {
         const { data, error } =
-          mode === 'signIn' ? await signIn(address, enteredPassword) : await signUp(address, enteredPassword);
+          mode === 'signIn'
+            ? await signIn(address, enteredPassword)
+            : await signUp(address, enteredPassword, displayName);
         if (!mounted.current) return;
         if (error?.code === 'email_not_confirmed') {
           changeMode('confirmation');
           return;
         }
         if (error) throw error;
-        if (data.session) onAuthenticated();
+        if (data.session)
+          onAuthenticated(
+            data.nameNotSaved
+              ? 'Account created. You can add your display name in Edit profile.'
+              : undefined,
+          );
         else {
           setEmail(address);
           setResendAt(Date.now() + 60_000);
@@ -215,34 +229,105 @@ export function AuthScreen({
     password: tr('Đặt mật khẩu mới cho {email}', { email }),
   };
 
-  function link(label: string, press: () => void, testID?: string) {
-    return (
-      <Pressable testID={testID} accessibilityRole="button" disabled={busy} onPress={press} style={styles.switchTarget}>
-        <Text style={styles.switch}>{label}</Text>
-      </Pressable>
-    );
+  const signingUp = mode === 'signUp';
+  const back = () => (mode === 'signIn' ? onBack() : changeMode('signIn'));
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!busy) back();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [back, busy]);
+  function focusProps(field: string) {
+    return {
+      onFocus: () => setFocused(field),
+      onBlur: () => setFocused((current) => (current === field ? '' : current)),
+    };
   }
+  const outline = (field: string) => [
+    styles.input,
+    focused === field && styles.focused,
+    fieldError?.field === field && styles.invalid,
+  ];
+  const errorFor = (field: 'email' | 'password') =>
+    fieldError?.field === field && (
+      <Text accessibilityRole="alert" style={styles.fieldError}>
+        {tr(fieldError.message)}
+      </Text>
+    );
+
   return (
     <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <KeyboardAvoidingView
+        style={styles.fill}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.bar}>
           <Pressable
+            testID="auth-back"
             accessibilityRole="button"
-            style={styles.backTarget}
+            accessibilityLabel={tr('Back')}
+            style={({ pressed }) => [styles.backTarget, pressed && styles.pressed]}
             disabled={busy}
-            onPress={() => (mode === 'signIn' ? onBack() : changeMode('signIn'))}
+            onPress={back}
           >
-            <Text style={styles.back}>{tr('‹ Quay lại')}</Text>
+            <Svg
+              width={24}
+              height={24}
+              viewBox="0 0 24 24"
+              stroke={blue}
+              strokeWidth={2.2}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <Path d="m14.5 5-7 7 7 7" />
+            </Svg>
           </Pressable>
-          <LanguageSettings fromAuth />
-          <Text style={styles.eyebrow}>OCEAN PROJECT</Text>
-          <Text style={styles.heading}>{tr(headings[mode])}</Text>
-          <Text style={styles.subtitle}>{tr(subtitles[mode])}</Text>
-          <View style={styles.card}>
-            {showEmail && (
-              <>
-                <Text style={styles.label}>EMAIL</Text>
+        </View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={styles.content}
+        >
+          <View style={styles.spacer} />
+          <View style={styles.intro}>
+            <Text accessibilityRole="header" style={styles.heading}>
+              {tr(headings[mode])}
+            </Text>
+            <Text style={styles.subtitle}>{tr(subtitles[mode])}</Text>
+          </View>
+          <View style={styles.form}>
+            {signingUp && (
+              <View style={styles.field}>
+                <Text style={styles.label}>{tr('Display name (optional)')}</Text>
                 <TextInput
+                  testID="auth-name"
+                  accessibilityLabel={tr('Display name (optional)')}
+                  autoComplete="name"
+                  autoCorrect={false}
+                  autoCapitalize="words"
+                  returnKeyType="next"
+                  submitBehavior="submit"
+                  maxLength={80}
+                  onSubmitEditing={() => emailInput.current?.focus()}
+                  editable={!busy}
+                  value={displayName}
+                  onChangeText={setDisplayName}
+                  placeholder={tr('Name shown on your posts')}
+                  placeholderTextColor={placeholder}
+                  style={outline('name')}
+                  {...focusProps('name')}
+                />
+              </View>
+            )}
+            {showEmail && (
+              <View style={styles.field}>
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                  ref={emailInput}
                   testID="auth-email"
                   accessibilityLabel="Email"
                   autoCapitalize="none"
@@ -262,42 +347,53 @@ export function AuthScreen({
                     if (fieldError?.field === 'email') setFieldError(undefined);
                   }}
                   placeholder="you@example.com"
-                  style={[styles.input, fieldError?.field === 'email' && styles.invalid]}
+                  placeholderTextColor={placeholder}
+                  style={outline('email')}
+                  {...focusProps('email')}
                 />
-                {fieldError?.field === 'email' && (
-                  <Text accessibilityRole="alert" style={styles.fieldError}>{tr(fieldError.message)}</Text>
-                )}
-              </>
+                {errorFor('email')}
+              </View>
             )}
             {showPassword && (
-              <>
+              <View style={styles.field}>
                 <Text style={styles.label}>
-                  {mode === 'password' ? tr('MẬT KHẨU MỚI') : tr('MẬT KHẨU')}
+                  {tr(mode === 'password' ? 'New password' : 'Mật khẩu')}
                 </Text>
-                <View style={[styles.passwordRow, fieldError?.field === 'password' && styles.invalid]}>
+                <View style={[...outline('password'), styles.passwordRow]}>
                   <TextInput
                     key={mode}
                     ref={passwordInput}
                     testID="auth-password"
-                    accessibilityLabel={tr('Mật khẩu')}
+                    accessibilityLabel={tr(mode === 'password' ? 'New password' : 'Mật khẩu')}
                     secureTextEntry={!visiblePassword}
                     autoCapitalize="none"
                     autoCorrect={false}
                     editable={!busy}
                     autoComplete={
-                      visiblePassword ? 'off' : mode === 'signIn' ? 'current-password' : 'new-password'
+                      visiblePassword
+                        ? 'off'
+                        : mode === 'signIn'
+                          ? 'current-password'
+                          : 'new-password'
                     }
                     textContentType={
                       visiblePassword ? 'none' : mode === 'signIn' ? 'password' : 'newPassword'
                     }
+                    placeholder={
+                      mode === 'signIn' ? tr('Enter your password') : tr('At least 6 characters')
+                    }
+                    placeholderTextColor={placeholder}
                     value={password}
                     onChangeText={(text) => {
                       updatePassword(text);
                       if (fieldError?.field === 'password') setFieldError(undefined);
                     }}
-                    onSubmitEditing={e => void submit(false, e.nativeEvent.text || latestPassword.current)}
+                    onSubmitEditing={(e) =>
+                      void submit(false, e.nativeEvent.text || latestPassword.current)
+                    }
                     returnKeyType="go"
                     style={styles.passwordInput}
+                    {...focusProps('password')}
                   />
                   <Pressable
                     testID="auth-password-toggle"
@@ -307,18 +403,41 @@ export function AuthScreen({
                     onPress={() => setVisiblePassword((value) => !value)}
                     style={styles.passwordToggle}
                   >
-                    <Text style={styles.toggleLabel}>{visiblePassword ? tr('Ẩn') : tr('Hiện')}</Text>
+                    <Svg
+                      width={24}
+                      height={24}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#263c59"
+                      strokeWidth={1.9}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                      <Circle cx={12} cy={12} r={3} />
+                      {visiblePassword && <Path d="M3 3L21 21" />}
+                    </Svg>
                   </Pressable>
                 </View>
-                {fieldError?.field === 'password' && (
-                  <Text accessibilityRole="alert" style={styles.fieldError}>{tr(fieldError.message)}</Text>
+                {errorFor('password')}
+                {mode === 'signIn' && (
+                  <Pressable
+                    testID="auth-forgot"
+                    accessibilityRole="button"
+                    disabled={busy}
+                    onPress={() => changeMode('reset')}
+                    style={styles.forgot}
+                  >
+                    <Text style={styles.link}>{tr('Quên mật khẩu?')}</Text>
+                  </Pressable>
                 )}
-              </>
+              </View>
             )}
             {mode === 'verify' && (
-              <>
-                <Text style={styles.label}>{tr('LIÊN KẾT HOẶC MÃ KHÔI PHỤC')}</Text>
+              <View style={styles.field}>
+                <Text style={styles.label}>{tr('Liên kết hoặc mã khôi phục')}</Text>
                 <TextInput
+                  testID="auth-recovery"
                   accessibilityLabel={tr('Liên kết hoặc mã khôi phục')}
                   autoComplete="one-time-code"
                   textContentType="oneTimeCode"
@@ -329,124 +448,166 @@ export function AuthScreen({
                   value={proof}
                   onChangeText={setProof}
                   onSubmitEditing={() => void submit()}
-                  style={styles.input}
+                  style={outline('proof')}
+                  {...focusProps('proof')}
                 />
-              </>
+              </View>
             )}
-            {notice ? (
-              <Text accessibilityLiveRegion="polite" style={styles.subtitle}>
+            {!!notice && (
+              <Text accessibilityLiveRegion="polite" style={styles.notice}>
                 {tr(notice)}
               </Text>
-            ) : null}
+            )}
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={tr(submitLabels[mode])}
+              accessibilityState={{ busy, disabled: busy }}
               disabled={busy}
-              style={styles.button}
+              style={({ pressed }) => [styles.button, pressed && styles.pressed]}
               testID="auth-submit"
               onPress={() => void submit()}
             >
               {busy ? (
-                <ActivityIndicator color={colors.white} />
+                <ActivityIndicator color="#fff" />
               ) : (
                 <Text style={styles.buttonText}>{tr(submitLabels[mode])}</Text>
               )}
             </Pressable>
           </View>
-          {mode === 'confirmation' && (
+          {(mode === 'confirmation' || mode === 'verify') && (
             <Pressable
               accessibilityRole="button"
-              disabled={busy || seconds > 0}
-              onPress={() => void submit(true)}
+              style={styles.switchTarget}
+              disabled={busy || (mode === 'confirmation' && seconds > 0)}
+              onPress={() => (mode === 'confirmation' ? void submit(true) : changeMode('reset'))}
             >
-              <Text style={styles.switch}>
-                {seconds > 0
-                  ? tr('Có thể gửi lại sau {seconds} giây', { seconds })
-                  : tr('Gửi lại email xác nhận')}
+              <Text style={styles.link}>
+                {mode === 'verify'
+                  ? tr('Yêu cầu email mới')
+                  : seconds > 0
+                    ? tr('Có thể gửi lại sau {seconds} giây', { seconds })
+                    : tr('Gửi lại email xác nhận')}
               </Text>
             </Pressable>
           )}
-          {mode === 'signIn' && link(tr('Quên mật khẩu?'), () => changeMode('reset'))}
-          {mode === 'verify' && link(tr('Yêu cầu email mới'), () => changeMode('reset'))}
-          {mode === 'signIn' && link(tr('Chưa có tài khoản? Đăng ký'), () => changeMode('signUp'), 'auth-to-signup')}
-          {mode === 'signUp' && link(tr('Đã có tài khoản? Đăng nhập'), () => changeMode('signIn'), 'auth-to-signin')}
+          {showEmail && mode !== 'reset' && (
+            <Pressable
+              testID={signingUp ? 'auth-to-signin' : 'auth-to-signup'}
+              accessibilityRole="button"
+              disabled={busy}
+              accessibilityLabel={tr(
+                signingUp ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký',
+              )}
+              onPress={() => changeMode(signingUp ? 'signIn' : 'signUp')}
+              style={styles.switchTarget}
+            >
+              <Text style={styles.switch}>
+                {tr(signingUp ? 'Already have an account?' : 'New here?')}{' '}
+                <Text style={styles.link}>{tr(signingUp ? 'Đăng nhập' : 'Đăng ký')}</Text>
+              </Text>
+            </Pressable>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const actionColor = '#086c84';
+const blue = '#294FA5';
+const placeholder = '#5d6b80';
+const regular = 'AfacadFlux_400Regular';
+const bold = 'AfacadFlux_700Bold';
+const entry = {
+  color: '#15293f',
+  fontFamily: regular,
+  fontSize: 18,
+  paddingHorizontal: 16,
+  paddingVertical: 12,
+};
 const styles = StyleSheet.create({
-  safe: { backgroundColor: '#F7FBFC', flex: 1 },
-  content: { padding: spacing.xl },
-  backTarget: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', paddingRight: 12, marginBottom: spacing.sm },
-  back: {
-    color: actionColor,
-    fontSize: 14,
-    fontWeight: '700',
+  safe: { backgroundColor: '#fff', flex: 1 },
+  fill: { flex: 1 },
+  bar: {
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 6,
   },
-  eyebrow: {
-    color: actionColor,
-    ...typography.eyebrow,
-    fontSize: 14,
-    marginBottom: spacing.sm,
+  backTarget: {
+    height: 44,
+    width: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#edf3ff',
+    borderRadius: 22,
   },
-  heading: { color: colors.navy, ...typography.title },
+  content: {
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
+    flexGrow: 1,
+    paddingHorizontal: 26,
+    paddingBottom: 18,
+  },
+  spacer: { flexGrow: 1, maxHeight: 66 },
+  intro: { paddingTop: 10, paddingBottom: 22, gap: 6 },
+  heading: { fontFamily: bold, fontSize: 34, color: blue, textAlign: 'center' },
   subtitle: {
-    color: colors.ink,
-    ...typography.body,
-    marginTop: spacing.sm,
-    marginBottom: spacing.xxl,
+    fontFamily: regular,
+    fontSize: 18,
+    lineHeight: 23,
+    color: '#465771',
+    textAlign: 'center',
   },
-  card: {
-    backgroundColor: colors.white,
-    borderColor: colors.line,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    padding: spacing.xl,
-  },
-  label: {
-    color: colors.ink,
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 1,
-    marginBottom: spacing.sm,
-    marginTop: spacing.md,
-  },
+  form: { gap: 19, paddingVertical: 12 },
+  field: { gap: 6 },
+  label: { color: '#293d55', fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold' },
   input: {
-    borderColor: colors.line,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    color: colors.ink,
-    fontSize: 16,
-    padding: spacing.md,
+    ...entry,
+    minHeight: 54,
+    borderWidth: 1.5,
+    borderColor: '#e0e6ef',
+    backgroundColor: '#f1f4f8',
+    borderRadius: 14,
   },
-  invalid: { borderColor: '#a63728' },
-  fieldError: { color: '#933023', fontSize: 15, lineHeight: 21, marginTop: spacing.xs },
+  focused: { borderColor: blue, backgroundColor: '#f7faff' },
+  invalid: { borderColor: '#ad3743' },
+  fieldError: { color: '#9c2337', fontSize: 16, lineHeight: 21, fontFamily: regular },
   passwordRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: radii.md,
-    borderColor: colors.line,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
-  passwordInput: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, padding: spacing.md },
-  passwordToggle: { minWidth: 48, minHeight: 46, alignItems: 'center', justifyContent: 'center' },
-  toggleLabel: { color: actionColor, fontWeight: '700', fontSize: 14 },
+  passwordInput: { ...entry, flex: 1, minWidth: 0, paddingRight: 2, minHeight: 50 },
+  passwordToggle: { width: 52, minHeight: 50, alignItems: 'center', justifyContent: 'center' },
   button: {
+    backgroundColor: blue,
+    marginTop: 6,
+    borderRadius: 32,
+    minHeight: 54,
+    padding: 12,
     alignItems: 'center',
-    backgroundColor: actionColor,
-    borderRadius: radii.md,
-    marginTop: spacing.xl,
-    minHeight: 50,
     justifyContent: 'center',
   },
-  buttonText: { color: colors.white, fontSize: 16, fontWeight: '800' },
-  switchTarget: { minHeight: 44, justifyContent: 'center' },
-  switch: {
-    color: actionColor,
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'center',
+  buttonText: { color: '#fff', fontFamily: bold, fontSize: 20 },
+  pressed: { opacity: 0.78 },
+  link: {
+    color: blue,
+    fontFamily: 'AfacadFlux_600SemiBold',
+    fontSize: 17,
+    textDecorationLine: 'underline',
+  },
+  forgot: { minHeight: 44, alignSelf: 'flex-end', justifyContent: 'center' },
+  switchTarget: { marginTop: 16, alignSelf: 'center', minHeight: 48, justifyContent: 'center' },
+  switch: { fontSize: 17, color: '#465771', textAlign: 'center', fontFamily: regular },
+  notice: {
+    color: '#263c59',
+    backgroundColor: '#eaf2ff',
+    borderRadius: 12,
+    padding: 12,
+    fontSize: 16,
+    fontFamily: regular,
   },
 });

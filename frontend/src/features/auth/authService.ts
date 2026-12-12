@@ -4,8 +4,8 @@ export async function signIn(email: string, password: string) {
   return auth.signInWithPassword({ email, password });
 }
 
-export async function signUp(email: string, password: string) {
-  return auth.signUp({ email, password });
+export async function signUp(email: string, password: string, displayName?: string) {
+  return auth.signUp({ email, password, displayName });
 }
 
 export async function signOut() {

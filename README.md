@@ -16,7 +16,7 @@ Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trê
 
 ## Ngôn ngữ trên điện thoại
 
-Mở **Hồ sơ → Cài đặt → Ngôn ngữ ứng dụng** (trong tiếng Anh là **Profile → Settings → App language**). Chọn **Tiếng Việt**, **English** hoặc **Theo ngôn ngữ điện thoại**. Màn đăng nhập cũng có mục **Ngôn ngữ**. Lựa chọn được lưu trên thiết bị cho lần mở sau. Nội dung thành viên đăng và tên địa điểm được giữ theo nguyên bản. Cả 16 hướng dẫn, 3 bài ghi chép của nhóm và thông tin chiến dịch cam kết của lớp đều có bản tiếng Việt và tiếng Anh.
+Mở **Hồ sơ → Cài đặt → Ngôn ngữ ứng dụng** (trong tiếng Anh là **Profile → Settings → App language**). Chọn **Tiếng Việt**, **English** hoặc **Theo ngôn ngữ điện thoại**. Màn đăng nhập và đăng ký dùng ngôn ngữ đã chọn. Bạn có thể đổi ngôn ngữ từ Hồ sơ cả khi chưa đăng nhập. Lựa chọn được lưu trên thiết bị cho lần mở sau. Nội dung thành viên đăng và tên địa điểm được giữ theo nguyên bản. Cả 16 hướng dẫn, 3 bài ghi chép của nhóm và thông tin chiến dịch cam kết của lớp đều có bản tiếng Việt và tiếng Anh.
 
 ## Chạy bằng Expo Go SDK 58
 

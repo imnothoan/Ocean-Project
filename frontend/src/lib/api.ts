@@ -206,14 +206,21 @@ export function qs(params: Record<string, string | number | boolean | null | und
 // ---------------------------------------------------------------------------
 // Auth, with the method names the screens already used.
 
-type AuthResult = { data: { session: Session | null; user: SessionUser | null }; error: ApiError | null };
+type AuthResult = { data: { session: Session | null; user: SessionUser | null; nameNotSaved?: boolean }; error: ApiError | null };
 
-async function begin(path: string, body: unknown): Promise<AuthResult> {
+async function begin(path: string, body: unknown, displayName?: string): Promise<AuthResult> {
   await load();
   const res = await send<{ session: Session }>('POST', path, body, null);
   if (res.error) return { data: { session: null, user: null }, error: res.error };
-  await store(res.data.session, 'SIGNED_IN');
-  return { data: { session: res.data.session, user: res.data.session.user }, error: null };
+  const { session } = res.data;
+  // The first profile read starts at SIGNED_IN. Save the optional public name before emitting it.
+  // A failed profile write must never turn a created account into a second signup attempt.
+  const name = displayName?.trim();
+  const profile = name
+    ? await send('PUT', '/api/profiles/me', { display_name: name }, session.access_token)
+    : null;
+  await store(session, 'SIGNED_IN');
+  return { data: { session, user: session.user, nameNotSaved: !!profile?.error }, error: null };
 }
 
 export const auth = {
@@ -234,8 +241,8 @@ export const auth = {
   signInWithPassword({ email, password }: { email: string; password: string }) {
     return begin('/api/auth/login', { email, password });
   },
-  signUp({ email, password }: { email: string; password: string }) {
-    return begin('/api/auth/signup', { email, password });
+  signUp({ email, password, displayName }: { email: string; password: string; displayName?: string }) {
+    return begin('/api/auth/signup', { email, password }, displayName);
   },
   async signOut() {
     await load();
