@@ -7,7 +7,7 @@ import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { SlidingSheet } from './SlidingSheet';
 import { activityKinds, dayStreak, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
-import { BadgeMedal, ProgressTrack } from './BadgeCollection';
+import { BadgeMedal } from './BadgeCollection';
 import { guideNames } from './account';
 import type { ProjectData } from './useProjectData';
 
@@ -112,7 +112,7 @@ export function learning(c: Controller, data: ProjectData) {
       }, true),
     );
   }
-  if (!['666:3592', '263:2756', '218:2549', '670:4529'].includes(id))
+  if (!['666:3592', '263:2756', '670:4529'].includes(id))
     return;
   const activity = memberActivity(data, user?.id);
   const verified = data.reports.filter((r) => r.owner_id === user?.id && r.status === 'resolved');
@@ -130,7 +130,7 @@ export function learning(c: Controller, data: ProjectData) {
     for (const n of ['666:3925', '666:3987']) b.labels[n] = tr('Wildlife reports');
     Object.assign(b.labels, {
       '721:345': known ? tr('{earned} earned', { earned }) : '…',
-      '721:357': data.points >= 300 ? tr('1 available') : tr('0 available'),
+      '721:357': data.points >= 300 ? tr('Ready to redeem') : tr('Class reward · 300 points'),
       '721:315': tr('Wildlife reports'),
       '721:316': tr('{length} verified sightings', {
         length: verified.filter((r) => r.category === 'animal').length,
@@ -147,35 +147,6 @@ export function learning(c: Controller, data: ProjectData) {
         .filter((r) => r.date.slice(0, 7) === new Date().toISOString().slice(0, 7))
         .reduce((n, x) => n + x.points, 0),
     });
-  }
-  if (id === '218:2549') {
-    const filter = v.badgeCategory || 'All';
-    const chips = ['All', 'Community', 'Cleanup', 'Knowledge'];
-    chips.forEach((category, i) => {
-      const background = '218:' + (2567 + 2 * i),
-        text = '218:' + (2568 + 2 * i);
-      const selected = category === filter;
-      b.replacements[background] = (
-        <View style={{ flex: 1, borderRadius: 16, backgroundColor: selected ? '#0186a8' : '#edfbff' }} />
-      );
-      b.tint[text] = selected ? '#fff' : '#3f596b';
-      b.labels[background] = tr(category);
-      action(c, [background, text], () => c.setValue('badgeCategory', category));
-    });
-    const visible = badges.filter((badge) => filter === 'All' || badge.category === filter);
-    b.replacements['218:2565'] = (
-      <ProgressTrack fraction={earned / badges.length} track="rgba(255,255,255,0.25)" fill="#fec968" />
-    );
-    b.hidden.add('218:2566');
-    b.labels['218:2563'] = known
-      ? tr('{earned} of {length} badges', { earned, length: badges.length })
-      : tr('Your badges');
-    b.labels['218:2564'] = tr('Learn, report and attend events to earn badges.');
-    b.labels['218:2576'] = known
-      ? tr('{length} earned', {
-          length: visible.filter((badge) => badgeProgress(badge, metrics) === badge.target).length,
-        })
-      : '…';
   }
   if (id === '670:4529') {
     const selected = badges.find((badge) => badge.title === v.badgeTitle) ?? badges[2];

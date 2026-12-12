@@ -156,13 +156,35 @@ def verify(browser, base, width, capture):
         snap('levels')
         target('240:445').click()
         target('759:518').click()
+        # Exercise the allowed limits with an unbroken username, then narrow the phone.
+        long_name = 'Nguyễn Thị Hoàng Anh Thư của nhóm tình nguyện viên bờ biển miền Trung'
+        handle = 'bien_' + secrets.token_hex(13)[:25]
+        long_bio = ('Mình thích ghi lại các loài chim ven biển. ' * 4)[:150].strip()
+        target('666:4384').fill(long_name)
+        target('666:4387').fill(handle)
+        target('666:4392').fill('Phường Ngũ Hành Sơn, thành phố Đà Nẵng')
+        target('666:4395').fill(long_bio)
+        target('666:4411').click()
+        expect(target('profile-name')).to_have_text(long_name)
+        expect(target('profile-bio')).to_have_text(long_bio)
+        expect(page.get_by_text('@' + handle, exact=True)).to_be_visible()
+        for size in (320, 375, 414):
+            page.set_viewport_size({'width': size, 'height': 896 if size == 414 else 690})
+            assert target('profile-card').evaluate('''card =>
+                [...card.querySelectorAll("div[dir],span[dir]")].every(el => {
+                    const box = el.getBoundingClientRect();
+                    return !el.textContent.trim() || el.children.length ||
+                        (box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth + 3);
+                })''')
+            snap('long-' + str(size))
+        target('759:518').click()
         target('profile-sign-out').click()
         target('confirm-sign-out').click()
         frame('403:2759')
         page.goto(base + '/?frame=666-4366', wait_until='domcontentloaded')
         expect(target('auth-email')).to_be_visible()
         assert not errors, errors
-        print(f'{width}pt · saved and decoded avatar, reloaded profile, discarded draft, removed avatar, pinned headers and tab reset passed.', flush=True)
+        print(f'{width}pt · saved and decoded avatar, reloaded profile, discarded draft, removed avatar, pinned headers, long names and tab reset passed.', flush=True)
     finally:
         ctx.close()
 

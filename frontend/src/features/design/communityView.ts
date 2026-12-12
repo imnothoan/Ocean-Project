@@ -10,7 +10,9 @@ export const topics = [
 
 export function postTitle(item: CommunityItem) {
   if (item.article) return edition(item.post.topic, item.article.title_vi);
-  return topics.some(([, title]) => title === item.post.topic) ? tr(item.post.topic) : item.post.topic;
+  return topics.some(([, title]) => title === item.post.topic)
+    ? tr(item.post.topic)
+    : item.post.topic;
 }
 
 export function postBody(item: CommunityItem) {
@@ -20,13 +22,17 @@ export function postBody(item: CommunityItem) {
 export function initials(name: string) {
   const words = name.trim().split(/\s+/);
   return (
-    words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0] || '?'
+    words.length > 1
+      ? Array.from(words[0])[0] + Array.from(words[words.length - 1])[0]
+      : Array.from(words[0])[0] || '?'
   ).toUpperCase();
 }
 export function matchesQuery(query: string, ...fields: (string | null | undefined)[]) {
   const normalize = (text: string) =>
     text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
-  return fields.some((field) => field != null && normalize(field).includes(normalize(query.trim())));
+  return fields.some(
+    (field) => field != null && normalize(field).includes(normalize(query.trim())),
+  );
 }
 export function postTags(item: CommunityItem) {
   return [...new Set(item.post.body.match(/#[\p{L}\p{M}\p{N}_]+/gu) || [])];

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '../../i18n/messages';
@@ -31,6 +32,7 @@ export function ProfileCard() {
   const { c, data } = useLiveData();
   const { labels, actions } = c.binding;
   const member = useMemberLevel();
+  const [failedAvatar, setFailedAvatar] = useState('');
   const edit = actions['666:3963'];
   const name = labels['666:3898'];
   return (
@@ -50,9 +52,10 @@ export function ProfileCard() {
               style={s.avatar}
               onPress={edit}
             >
-              {data.avatarUrl ? (
+              {data.avatarUrl && data.avatarUrl !== failedAvatar ? (
                 <Image
                   testID="profile-avatar"
+                  onError={() => setFailedAvatar(data.avatarUrl)}
                   source={{ uri: data.avatarUrl }}
                   cachePolicy="memory"
                   contentFit="cover"
@@ -170,11 +173,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: { fontFamily: bold, fontSize: 24, color: '#07566b' },
-  copy: { flexGrow: 1, flexBasis: 108, minWidth: 0, gap: 2 },
+  copy: { flexGrow: 1, flexShrink: 1, maxWidth: '100%', gap: 2 },
   name: { fontFamily: bold, fontSize: 23, lineHeight: 26, color: '#072c3c' },
   meta: { color: '#153f4f', fontSize: 16, lineHeight: 20, fontFamily: 'AfacadFlux_500Medium' },
   bio: { color: '#0f3547', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
-  actions: { gap: 7 },
+  actions: { gap: 7, alignSelf: 'flex-start' },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   edit: { backgroundColor: '#006f86' },
   outline: { backgroundColor: '#fff', borderColor: '#b1cdd7', borderWidth: 1 },

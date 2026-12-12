@@ -1,4 +1,4 @@
-import { tr } from '../../i18n/messages';
+import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { levels } from './activity';
@@ -6,7 +6,10 @@ import { levels } from './activity';
 export function LevelJourney({ level }: { level: number }) {
   const { width, fontScale } = useWindowDimensions();
   const s = Math.min(width, 600) / 393;
-  const columns = (353 * s) / Math.max(1, fontScale) >= 330 ? levels.length : 3;
+  // Vietnamese level titles need room for whole words on one or two lines.
+  const itemWidth = uiLocale() === 'vi-VN' ? 90 : 57;
+  const available = (353 * s) / Math.max(1, fontScale);
+  const columns = available >= itemWidth * levels.length ? levels.length : available >= 200 ? 3 : 2;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
       {levels.map(([name], i) => {
@@ -15,7 +18,11 @@ export function LevelJourney({ level }: { level: number }) {
         return (
           <View
             key={name}
-            style={{ width: (100 / columns + '%') as `${number}%`, alignItems: 'center', gap: 3 * s }}
+            style={{
+              width: (100 / columns + '%') as `${number}%`,
+              alignItems: 'center',
+              gap: 3 * s,
+            }}
           >
             {(i + 1) % columns !== 0 && i < levels.length - 1 && (
               <View
@@ -30,7 +37,12 @@ export function LevelJourney({ level }: { level: number }) {
               />
             )}
             <View
-              style={{ width: 28 * s, height: 28 * s, alignItems: 'center', justifyContent: 'center' }}
+              style={{
+                width: 28 * s,
+                height: 28 * s,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
               <Image
                 source={
@@ -69,6 +81,8 @@ export function LevelJourney({ level }: { level: number }) {
                 fontFamily: 'AfacadFlux_700Bold',
                 fontSize: 14,
                 color: current ? '#076a80' : '#506879',
+                marginTop: 'auto',
+                textAlign: 'center',
               }}
             >
               {current ? tr('Now') : done ? tr('Done') : tr('Next')}

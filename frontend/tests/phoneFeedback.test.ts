@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { publicBadges } from '../src/features/design/badges';
+import { initials } from '../src/features/design/communityView';
 import { entryTab, pushFrame } from '../src/features/design/navigation';
 import { draftItems, itemProblem, preparation } from '../src/features/design/preparation';
 import { phoneTabs } from '../src/features/design/tabMotion';
@@ -65,5 +67,26 @@ describe('organizer packing list', () => {
       expect(itemProblem(items)).toBeTruthy();
       expect(() => preparation(items)).toThrow();
     }
+  });
+});
+
+describe('public profile', () => {
+  it('shows only medals supported by the post total or a shared score', () => {
+    const titles = (posts?: number, points?: number) =>
+      publicBadges(posts, points).map((badge) => badge.title).sort();
+    expect(titles()).toEqual([]);
+    expect(titles(0, 0)).toEqual([]);
+    expect(titles(1)).toEqual(['First Voice']);
+    expect(titles(3)).toEqual(['Community Builder', 'First Voice']);
+    expect(titles(10, 1000)).toEqual([
+      'Community Builder', 'Community Reporter', 'First Step', 'First Voice',
+    ]);
+    expect(titles(10)).not.toContain('First Step');
+  });
+
+  it('keeps the first and last initials readable without a shared photo', () => {
+    expect(initials('   Đặng  Hải Âu ')).toBe('ĐÂ');
+    expect(initials('🌊 An')).toBe('🌊A');
+    expect(initials('')).toBe('?');
   });
 });

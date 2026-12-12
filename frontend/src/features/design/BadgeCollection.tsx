@@ -1,6 +1,6 @@
 import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
 import { FlowSection, useLiveData } from './live';
 
@@ -31,8 +31,8 @@ const artwork = [
   require('../../../assets/badges/ocean-champion.png'),
 ];
 const ink = '#091727',
-  muted = '#7b92a1',
-  blue = '#0186a8',
+  muted = '#445f71',
+  blue = '#066881',
   bold = 'AfacadFlux_700Bold',
   regular = 'AfacadFlux_400Regular';
 export function BadgeMedal({ badge }: { badge: Badge }) {
@@ -99,14 +99,75 @@ export function BadgeCollection() {
   const filtered = badges.filter((b) => filter === 'All' || b.category === filter);
   const available = !c.user || data.badgeMetrics !== null;
   const metrics = data.badgeMetrics ?? {};
+  const earnedCount = (items: Badge[]) =>
+    items.filter((b) => badgeProgress(b, metrics) >= b.target).length;
+  const earnedTotal = earnedCount(badges);
   const next = filtered.find((b) => badgeProgress(b, metrics) < b.target);
   function open(b: Badge) {
     c.setValue('badgeTitle', b.title);
     c.go('670:4529');
   }
   return (
-    <FlowSection top={325} padding={0}>
-      <View style={{ marginLeft: 15 * s, marginRight: 25 * s, gap: 10 * s }}>
+    <FlowSection top={125} padding={18}>
+      <View style={styles.banner}>
+        <Image
+          source={require('../../../assets/figma/mobile/de2f0.svg')}
+          accessible={false}
+          contentFit="fill"
+          style={styles.background}
+        />
+        <Image
+          source={require('../../../assets/figma/mobile/99c5d.svg')}
+          accessible={false}
+          style={styles.sun}
+        />
+        <Text style={styles.eyebrow}>{tr('YOUR ECO JOURNEY')}</Text>
+        <Text style={styles.total} accessibilityLiveRegion="polite">
+          {available
+            ? tr('{earned} of {length} badges', { earned: earnedTotal, length: badges.length })
+            : tr(loading ? 'Loading…' : 'Records unavailable')}
+        </Text>
+        <Text style={styles.hint}>{tr('Learn, report and attend events to earn badges.')}</Text>
+        {available && (
+          <View style={styles.track}>
+            <ProgressTrack fraction={earnedTotal / badges.length} track="#e3f6f8" fill="#0c6177" />
+          </View>
+        )}
+      </View>
+      <View style={styles.filters} accessibilityRole="radiogroup">
+        {['All', 'Community', 'Cleanup', 'Knowledge'].map((category, i) => {
+          const selected = category === filter;
+          return (
+            <Pressable
+              key={category}
+              testID={'218:' + (2567 + i * 2)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
+              onPress={() => c.setValue('badgeCategory', category)}
+              style={({ pressed }) => [
+                styles.filter,
+                width / fontScale < 395 && styles.half,
+                selected && styles.active,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={[styles.filterLabel, selected && styles.selected]}>{tr(category)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {tr('Your badges')}
+        </Text>
+        {available && (
+          <Text style={styles.count}>
+            {tr('{length} earned', { length: earnedCount(filtered) })}
+          </Text>
+        )}
+      </View>
+      <View style={{ gap: 10 * s }}>
         {Array.from({ length: Math.ceil(filtered.length / columns) }, (_, row) => (
           <View key={row} style={{ gap: 9 * s }}>
             {row * columns === 6 && next && available && (
@@ -144,6 +205,10 @@ export function BadgeCollection() {
                     testID={'badge-' + badges.indexOf(b)}
                     accessibilityRole="button"
                     accessibilityLabel={tr(b.title)}
+                    accessibilityHint={tr(b.goal)}
+                    accessibilityValue={{
+                      text: available ? tr(earned ? 'EARNED' : 'LOCKED') : tr('Unavailable'),
+                    }}
                     onPress={() => open(b)}
                     style={{
                       flex: 1,
@@ -157,17 +222,13 @@ export function BadgeCollection() {
                       gap: 10 * s,
                     }}
                   >
-                    <View style={{ flexDirection: 'row', gap: 9 * s, alignItems: 'flex-start' }}>
-                      <View style={{ width: 42 * s, height: 42 * s }}>
+                    <View style={styles.badgeTitle}>
+                      <View style={{ width: 42, height: 42 }}>
                         <BadgeMedal badge={b} />
                       </View>
-                      <View style={{ flex: 1, gap: 3 * s }}>
-                        <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{tr(b.title)}</Text>
-                        <Text style={{ fontFamily: regular, fontSize: 14, color: muted }}>
-                          {tr(b.goal)}
-                        </Text>
-                      </View>
+                      <Text style={styles.badgeName}>{tr(b.title)}</Text>
                     </View>
+                    <Text style={styles.goal}>{tr(b.goal)}</Text>
                     <View
                       style={{
                         backgroundColor: earned ? '#def5eb' : '#eef2f4',
@@ -178,7 +239,11 @@ export function BadgeCollection() {
                       }}
                     >
                       <Text
-                        style={{ fontFamily: bold, fontSize: 14, color: earned ? '#178b72' : muted }}
+                        style={{
+                          fontFamily: bold,
+                          fontSize: 14,
+                          color: earned ? '#096451' : muted,
+                        }}
                       >
                         {available
                           ? earned
@@ -238,7 +303,9 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
         onPress={() => c.go('218:2549')}
         style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 * s }}
       >
-        <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>{tr('Related badges')}</Text>
+        <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>
+          {tr('Related badges')}
+        </Text>
         <Text style={{ fontFamily: bold, color: blue, fontSize: 15 }}>{tr('View all')}</Text>
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 8 * s }}>
@@ -265,3 +332,46 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
     </FlowSection>
   );
 }
+
+const styles = StyleSheet.create({
+  banner: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#c9ecf1', padding: 18, gap: 4 },
+  background: { position: 'absolute', left: -3, right: -3, top: -10, bottom: -10 },
+  sun: { position: 'absolute', right: 0, top: 0, width: 70, height: 70 },
+  eyebrow: { fontFamily: bold, color: '#154657', fontSize: 14, paddingRight: 44 },
+  total: { fontFamily: bold, color: '#093342', fontSize: 26, paddingRight: 32 },
+  hint: { fontFamily: 'AfacadFlux_500Medium', color: '#123d4c', fontSize: 16, lineHeight: 20 },
+  track: { height: 7, marginTop: 7 },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 5 },
+  filter: {
+    minHeight: 44,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    backgroundColor: '#eaf6f9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    flexGrow: 1,
+  },
+  half: { flexBasis: '45%' },
+  active: { backgroundColor: '#006f86' },
+  pressed: { opacity: 0.72 },
+  filterLabel: {
+    color: '#24485a',
+    fontFamily: 'AfacadFlux_600SemiBold',
+    fontSize: 15,
+    textAlign: 'center',
+  },
+  selected: { color: '#fff' },
+  section: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
+  },
+  title: { color: ink, fontFamily: bold, fontSize: 20 },
+  count: { color: muted, fontFamily: 'AfacadFlux_500Medium', fontSize: 16 },
+  badgeTitle: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  badgeName: { flex: 1, fontFamily: bold, fontSize: 16, color: ink, lineHeight: 19 },
+  goal: { flexGrow: 1, fontFamily: regular, fontSize: 15, color: muted, lineHeight: 19 },
+});

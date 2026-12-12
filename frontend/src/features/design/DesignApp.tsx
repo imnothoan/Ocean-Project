@@ -508,7 +508,6 @@ function Navigation() {
   }
   return (
     <View style={styles.app}>
-      <StatusBar style="dark" />
       {!!(notice || error) && (
         <Pressable
           accessibilityRole="button"
@@ -610,6 +609,7 @@ const styles = StyleSheet.create({
 export default function DesignApp() {
   return (
     <SafeAreaProvider>
+      <StatusBar style="dark" />
       <Navigation />
     </SafeAreaProvider>
   );

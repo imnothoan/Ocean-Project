@@ -94,6 +94,16 @@ def check(browser, url, width):
         tap('721:342', '218:2549')
         badges = page.get_by_test_id(re.compile('^badge-\\d+$'))
         expect(badges).to_have_count(24)
+        summary = page.get_by_text('0 of 24 badges', exact=True)
+        expect(summary).to_be_visible()
+        for category, count in [('Cleanup', 9), ('Knowledge', 5), ('Community', 10), ('All', 24)]:
+            chip = page.get_by_role('radio', name=category, exact=True)
+            expect(chip).to_be_in_viewport()
+            assert chip.bounding_box()['height'] >= 44
+            chip.click()
+            expect(chip).to_be_checked()
+            expect(badges).to_have_count(count)
+            expect(summary).to_be_visible()
         badge = page.get_by_test_id('badge-23')
         name = badge.get_attribute('aria-label')
         badge.click()

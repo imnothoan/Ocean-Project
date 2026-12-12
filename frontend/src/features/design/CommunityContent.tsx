@@ -19,7 +19,6 @@ import { commentBody, initials, matchesQuery, postBody, postTags, postTitle } fr
 import { storage } from '../../lib/storage';
 
 const assets = {
-  avatar: require('../../../assets/figma/mobile/e61d5.svg'),
   like: require('../../../assets/figma/mobile/f5b1f.svg'),
   liked: require('../../../assets/figma/mobile/heart-selected.svg'),
   comment: require('../../../assets/figma/mobile/0b5fc.svg'),
@@ -44,9 +43,10 @@ export function Avatar({ name, size = 36, userId }: { name: string; size?: numbe
       style={{width:size,height:size,borderRadius:size/2}} onError={()=>setFailed(data.avatarUrl)}/>;
   }
   return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Image source={assets.avatar} style={StyleSheet.absoluteFill} />
-      <Text style={s.initials}>{initials(name)}</Text>
+    <View accessible={false} style={[s.monogram, { width: size, height: size, borderRadius: size / 2 }]}>
+      <Text maxFontSizeMultiplier={1.25} style={[s.initials, { fontSize: Math.max(14, size * 0.35) }]}>
+        {initials(name)}
+      </Text>
     </View>
   );
 }
@@ -792,7 +792,8 @@ const s = StyleSheet.create({
     borderColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 9 },
   memberThumb: { width: 48, height: 48, borderRadius: 9 },
   memberPrompt: { alignItems: 'flex-start', gap: 12, borderRadius: 16, padding: 18, backgroundColor: '#edf8fa' },
-  initials: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
+  monogram: { backgroundColor: '#dbf4f8', alignItems: 'center', justifyContent: 'center' },
+  initials: { color: '#07566b', fontFamily: 'AfacadFlux_700Bold' },
   pill: {
     borderRadius: 18,
     backgroundColor: '#edfbff',
