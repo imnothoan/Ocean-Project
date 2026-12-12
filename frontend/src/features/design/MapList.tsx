@@ -1,3 +1,4 @@
+import { statusLabel } from './ReportStatus';
 import { tr } from '../../i18n/messages';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -65,7 +66,7 @@ export function MapList() {
             r.location,
             periodLabel(r.date),
             r.distance == null ? '' : (r.approximate ? '≈ ' : '') + r.distance.toFixed(1) + ' km',
-            tr(r.status),
+            statusLabel(r.status),
           ]
             .filter(Boolean)
             .join(' · ')}

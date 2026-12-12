@@ -400,6 +400,7 @@ export function Frame({
   background,
   toolbar,
   header,
+  scrollResetKey,
   bottomControls,
   children,
 }: {
@@ -408,6 +409,7 @@ export function Frame({
   height: number;
   background: string;
   toolbar?: ToolbarProps;
+  scrollResetKey?: string;
   header?: React.ReactNode;
   bottomControls?: React.ReactNode;
   children: React.ReactNode;
@@ -516,14 +518,15 @@ export function Frame({
       {header}
       <ScrollView
         ref={footer ? el => { scrolls[id] = el; } : undefined}
-        key={id}
+        key={id + (scrollResetKey ?? '')}
         style={{ width: width * scale, flex: 1 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={!!footer}
         contentInset={dockInset ? { bottom: dockInset } : undefined}
         scrollIndicatorInsets={dockInset ? { bottom: dockInset } : undefined}
         contentContainerStyle={{
-          minHeight: Math.max(0, (bodyEnd - offset) * scale) + bottomPadding,
+          // Only absolutely positioned Figma layers need an artificial canvas height.
+          minHeight: layers.length || logo ? Math.max(0, (bodyEnd - offset) * scale) + bottomPadding : undefined,
           paddingBottom: bottomPadding + (footer ? 12 : 0),
         }}
       >

@@ -1,3 +1,4 @@
+import { StatusBadge } from './ReportStatus';
 import { tr, uiLocale } from '../../i18n/messages';
 import { coastlineAreas, type CoastlineArea } from './coastlineAreas';
 import { inImpactPeriod, regionalWeighIns, wasteBreakdown, weightText } from './impactMeasurements';
@@ -362,12 +363,14 @@ export function AdminOverview() {
         <ListRow
           key={r.id}
           title={r.title}
-          description={r.location + ' · ' + r.status}
+          description={r.location}
           onPress={() => {
             c.setValue('reportId', r.id);
             c.go('692:816');
           }}
-        />
+        >
+          <StatusBadge status={r.status} />
+        </ListRow>
       ))}
     </FlowSection>
   );

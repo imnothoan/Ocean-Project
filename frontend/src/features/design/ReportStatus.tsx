@@ -35,6 +35,13 @@ export const states = {
   },
 } as const;
 
+// Listings can also contain events and observations. Only map report state codes.
+export function statusLabel(status: string) {
+  return tr(
+    Object.prototype.hasOwnProperty.call(states, status) ? states[status as Status].label : status,
+  );
+}
+
 export function StatusBadge({ status }: { status: Status }) {
   const { ink, tint, label, icon } = states[status];
   return (

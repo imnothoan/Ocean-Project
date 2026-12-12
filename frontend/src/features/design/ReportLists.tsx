@@ -1,12 +1,80 @@
+import { SearchHeader, SearchRow } from './ScreenHeader';
 import { StatusBadge, states } from './ReportStatus';
 import { tr, uiLocale } from '../../i18n/messages';
 import { notificationBody, reviewNote } from './notificationCopy';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
 import { matchesQuery } from './communityView';
 import { result } from './workflow';
 import { markNotificationRead, type OceanReport } from '../../lib/services';
+
+const filters = [
+  ['All', '253:465', 'All'],
+  ['submitted', '253:468', states.submitted.label],
+  ['reviewing', 'filter-reviewing', states.reviewing.label],
+  ['resolved', '253:471', states.resolved.label],
+  ['rejected', 'filter-rejected', states.rejected.label],
+] as const;
+const severity = [
+  ['All', '292:4029', 'All Severity'],
+  ['Urgent', '292:4030', 'Urgent'],
+  ['Moderate', '292:4031', 'Moderate'],
+  ['Low', 'filter-low', 'Low'],
+] as const;
+
+export function ReportFilters({ moderation = false }: { moderation?: boolean }) {
+  const { c } = useLiveData();
+  const selection = moderation ? 'modSeverity' : 'historyFilter';
+  const search = tr('Search title, ID, or area');
+  const { height, fontScale } = useWindowDimensions();
+  const compact = fontScale > 1.3 || height < 560;
+  const options = (
+    <View style={[styles.actions, compact && { flexWrap: 'nowrap' }]}>
+      {(moderation ? severity : filters).map(([key, id, label]) => {
+        const chosen = (c.values[selection] || 'All') === key;
+        return (
+          <Pressable
+            key={key}
+            testID={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: chosen }}
+            onPress={() => c.setValue(selection, key)}
+            style={[s.filter, chosen && s.selected]}
+          >
+            <Text style={[s.label, chosen && s.on]}>{tr(label)}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+  return (
+    <SearchHeader>
+      {moderation ? (
+        <SearchRow
+          id="292:4025"
+          label={search}
+          placeholder={search}
+          value={c.values.modSearch}
+          change={(text) => c.setValue('modSearch', text)}
+        />
+      ) : (
+        <Text style={s.kicker}>{tr('FILTER BY STATUS')}</Text>
+      )}
+      {compact ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {options}
+        </ScrollView>
+      ) : (
+        options
+      )}
+    </SearchHeader>
+  );
+}
 
 export function ReportHistory({ moderation = false }: { moderation?: boolean }) {
   const { c, data, loading } = useLiveData();
@@ -20,7 +88,7 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
           (!v.modSeverity ||
             v.modSeverity === 'All' ||
             (v.modSeverity === 'Urgent'
-              ? ['High', 'Critical'].includes(r.details?.severity || '')
+              ? ['High', 'Critical', 'Urgent'].includes(r.details?.severity || '')
               : r.details?.severity === v.modSeverity)),
       )
     : usersReports.filter(
@@ -33,31 +101,7 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
     c.go(moderation ? '692:816' : '1249:216');
   };
   return (
-    <FlowSection top={moderation ? 235 : 124}>
-      {!moderation && (
-        <>
-          <Text style={s.kicker}>{tr('FILTER BY STATUS')}</Text>
-          <View style={styles.actions}>
-            {(['All', 'submitted', 'reviewing', 'resolved', 'rejected'] as const).map((key, i) => {
-              const chosen = (v.historyFilter || 'All') === key;
-              return (
-                <Pressable
-                  key={key}
-                  testID={['253:465', '253:468', 'filter-reviewing', '253:471', 'filter-rejected'][i]}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: chosen }}
-                  onPress={() => c.setValue('historyFilter', key)}
-                  style={[s.filter, chosen && s.selected]}
-                >
-                  <Text style={[s.label, chosen && s.on]}>
-                    {tr(key === 'All' ? key : states[key].label)}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </>
-      )}
+    <FlowSection top={120}>
       {moderation && (
         <Text style={styles.body}>
           {tr('{length} reports awaiting review', { length: rows.length })}
@@ -70,23 +114,27 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
           description={[
             r.location,
             new Date(r.created_at).toLocaleDateString(uiLocale()),
-            ...(moderation ? [tr(r.status)] : []),
-          ].join(' · ')}
+            moderation && r.details?.severity ? tr(r.details.severity) : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           onPress={() => open(r)}
         >
-          {!moderation && <StatusBadge status={r.status} />}
+          <StatusBadge status={r.status} />
         </ListRow>
       ))}
       {!rows.length && (
         <Text style={styles.body}>
           {loading
             ? tr('Loading reports…')
-            : moderation
+            : moderation && !v.modSearch && (!v.modSeverity || v.modSeverity === 'All')
               ? tr('No pending reports.')
               : tr('No reports match this filter.')}
         </Text>
       )}
-      {!moderation && <SmallButton label={tr('Create new report')} onPress={() => c.go('230:1093')} />}
+      {!moderation && (
+        <SmallButton label={tr('Create new report')} onPress={() => c.go('230:1093')} />
+      )}
     </FlowSection>
   );
 }
@@ -97,7 +145,9 @@ export function ReportTimeline() {
   if (!report)
     return (
       <FlowSection top={128}>
-        <Text style={styles.body}>{loading ? tr('Loading report…') : tr('Report unavailable.')}</Text>
+        <Text style={styles.body}>
+          {loading ? tr('Loading report…') : tr('Report unavailable.')}
+        </Text>
       </FlowSection>
     );
   const history = [...(report.report_status_history || [])].sort(
@@ -246,7 +296,13 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   message: { color: '#244858', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
-  reference: { minHeight: 44, gap: 2, borderTopWidth: 1, borderTopColor: '#cce0e9', paddingTop: 10 },
+  reference: {
+    minHeight: 44,
+    gap: 2,
+    borderTopWidth: 1,
+    borderTopColor: '#cce0e9',
+    paddingTop: 10,
+  },
   step: { flexDirection: 'row', gap: 12 },
   rail: { width: 18, alignItems: 'center', paddingTop: 5 },
   marker: { width: 12, height: 12, borderRadius: 6 },

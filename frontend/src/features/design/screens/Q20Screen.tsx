@@ -1,3 +1,4 @@
+import { statusLabel } from '../ReportStatus';
 import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
 import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
@@ -188,7 +189,7 @@ export function Q20Screen() {
                   >
                     <Text style={s.name}>{r.title}</Text>
                     <Text style={s.body}>
-                      {tr(r.category)} · {tr(r.status)}
+                      {tr(r.category)} · {statusLabel(r.status)}
                     </Text>
                   </Pressable>
                 ))}

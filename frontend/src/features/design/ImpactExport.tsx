@@ -1,3 +1,4 @@
+import { statusLabel } from './ReportStatus';
 import { tr } from '../../i18n/messages';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -34,7 +35,7 @@ export function ImpactExport() {
       rows.push([m.metric_date, tr('Network waste collected'), m.total_kg + ' kg']);
   if (sections.includes('Wildlife reports'))
     for (const r of data.reports.filter((r) => r.owner_id === c.user?.id && r.category === 'animal'))
-      rows.push([date(r.created_at), r.title, tr(r.status)]);
+      rows.push([date(r.created_at), r.title, statusLabel(r.status)]);
   const filtered = rows
     .filter((r) => r[0] >= from && r[0] <= to)
     .sort((a, b) => b[0].localeCompare(a[0]));

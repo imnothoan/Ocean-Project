@@ -1,4 +1,4 @@
-"""Review two isolated member reports in Vietnamese and read the decisions in both languages."""
+"""Review isolated member reports and verify all four states in both languages."""
 
 import argparse
 import os
@@ -11,12 +11,13 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, url, width):
-    member = browser.new_context(viewport={"width": width, "height": 896}, locale="vi-VN")
-    reviewer = browser.new_context(viewport={"width": width, "height": 896}, locale="vi-VN")
+    size = {"width": width, "height": 690 if width == 320 else 896}
+    member = browser.new_context(viewport=size, locale="vi-VN")
+    reviewer = browser.new_context(viewport=size, locale="vi-VN")
     tag = secrets.token_hex(5)
     credentials = {"email": f"coast-{tag}@example.com", "password": secrets.token_urlsafe(22)}
     session = signup(credentials)
-    titles = ["Bờ biển · A " + tag, "Bờ biển · B " + tag]
+    titles = [f"Bờ biển · {letter} {tag}" for letter in "ABCD"]
     ids = {title: call("POST", "/api/reports", session["access_token"], {
         "category": "pollution", "location": "Sơn Trà", "title": title,
     })["id"] for title in titles}
@@ -36,12 +37,19 @@ def check(browser, url, width):
             reviewer, {"email": os.environ["QA_EMAIL"], "password": os.environ["QA_PASSWORD"]}
         )
         admin.goto(url + "/?frame=292-4022", wait_until="domcontentloaded")
+        search = admin.get_by_test_id("292:4025")
+        search.fill(tag)
+        expect(admin.get_by_test_id("report-status-submitted")).to_have_count(4)
         for title, previous, next_status, heading in [
             (titles[0], "submitted", "reviewing", "Tiếp nhận báo cáo"),
             (titles[0], "reviewing", "resolved", "Đánh dấu đã xử lý"),
             (titles[1], "submitted", "rejected", "Từ chối báo cáo"),
+            (titles[2], "submitted", "reviewing", "Tiếp nhận báo cáo"),
         ]:
             admin.get_by_role("button", name=re.compile(re.escape(title))).click()
+            details = admin.get_by_test_id("frame-692:816")
+            expected = "Chờ xét duyệt" if previous == "submitted" else "Đang xét duyệt"
+            expect(details.get_by_test_id("report-status-" + previous)).to_have_text(expected)
             rejecting = next_status == "rejected"
             admin.get_by_test_id("692:915" if rejecting else "692:912").click()
             sheet = admin.get_by_test_id("frame-689:426" if rejecting else "frame-689:327")
@@ -111,7 +119,7 @@ def check(browser, url, width):
             expect(queue).to_be_visible()
             row = queue.get_by_role("button", name=re.compile(re.escape(title)))
             if next_status == "reviewing":
-                expect(row).to_contain_text("đang duyệt")
+                expect(row).to_contain_text("Đang xét duyệt")
             else:
                 expect(row).to_have_count(0)
             for read in list_reads:
@@ -128,6 +136,28 @@ def check(browser, url, width):
                 page.get_by_test_id("language-settings").click()
                 page.get_by_test_id("language-en").click()
                 page.get_by_role("button", name="Close", exact=True).click()
+            page.goto(url + "/?frame=230-1379", wait_until="domcontentloaded")
+            history = page.get_by_test_id("frame-230:1379")
+            expect(history.get_by_test_id(re.compile("^report-status-"))).to_have_count(4)
+            colors = set()
+            for key, index, vi, en in [
+                ("submitted", 3, "Chờ xét duyệt", "Pending review"),
+                ("reviewing", 2, "Đang xét duyệt", "Under review"),
+                ("resolved", 0, "Đã xử lý", "Resolved"),
+                ("rejected", 1, "Đã từ chối", "Rejected"),
+            ]:
+                label = vi if locale == "vi" else en
+                chip = history.get_by_role("button", name=label, exact=True)
+                chip.click()
+                expect(history.get_by_test_id(re.compile("^report-status-"))).to_have_count(1)
+                badge = history.get_by_test_id("report-status-" + key)
+                expect(badge).to_have_text(label)
+                expect(badge.locator("svg")).to_have_count(1)
+                colors.add(badge.evaluate("el => getComputedStyle(el).backgroundColor"))
+                expect(history.get_by_text(titles[index], exact=True)).to_be_visible()
+            assert len(colors) == 4
+            history.get_by_test_id("253:465").click()
+            expect(history.get_by_test_id(re.compile("^report-status-"))).to_have_count(4)
             page.goto(url + "/?frame=230-2075", wait_until="domcontentloaded")
             seen = page.get_by_role(
                 "button", name=re.compile(re.escape(titles[0]) + ".*" + resolved, re.I)
@@ -146,7 +176,7 @@ def check(browser, url, width):
                 page.get_by_test_id("frame-1249:216").get_by_text(re.compile(reason))
             ).to_be_visible()
         print(
-            f"{width}pt · localized approval, resolution and rejection recorded; reporter read the same reason in two languages.",
+            f"{width}pt · reviewer search, four localized filters, icon and color checks, and rejection reason passed in both languages.",
             flush=True,
         )
     finally:

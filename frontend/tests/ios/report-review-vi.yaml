@@ -13,6 +13,7 @@ appId: host.exp.Exponent
 - tapOn: ".*Shoreline field observation.*"
 - assertVisible:
     id: "frame-692:816"
+- assertVisible: "Chờ xét duyệt"
 - takeScreenshot: flow-692-816
 - tapOn:
     id: "692:915"
@@ -29,8 +30,8 @@ appId: host.exp.Exponent
     visible:
       id: "frame-292:4022"
     timeout: 20000
-- assertVisible: ".*Shoreline field observation.*đang duyệt.*"
-- tapOn: ".*Shoreline field observation.*đang duyệt.*"
+- assertVisible: ".*Shoreline field observation.*Đang xét duyệt.*"
+- tapOn: ".*Shoreline field observation.*Đang xét duyệt.*"
 - tapOn:
     id: "692:912"
 - tapOn:
