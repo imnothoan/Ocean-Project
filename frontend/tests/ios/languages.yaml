@@ -5,16 +5,26 @@ appId: host.exp.Exponent
     visible:
       id: "frame-666:3592"
     timeout: 30000
+- tapOn:
+    id: "759:518"
+- extendedWaitUntil:
+    visible:
+      id: "^(auth-email|frame-666:4366)$"
+    timeout: 30000
 - runFlow:
     when:
-      visible: "Sign out"
+      visible:
+        id: "frame-666:4366"
     commands:
-      - tapOn: "Sign out"
-      - extendedWaitUntil:
-          visible:
-            id: "frame-403:2759"
-          timeout: 30000
-      - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+      - runFlow: sign-out-editor.yaml
+- runFlow:
+    when:
+      visible:
+        id: "auth-back"
+    commands:
+      - tapOn:
+          id: "auth-back"
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
 - runFlow: open-profile-language.yaml
 - tapOn:
     id: "language-vi"

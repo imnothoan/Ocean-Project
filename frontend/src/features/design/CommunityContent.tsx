@@ -8,6 +8,9 @@ import { api } from '../../lib/api';
 import { result } from './workflow';
 import { useCommunity } from './CommunityContext';
 import { levelFor } from './activity';
+import { formatInterest } from './FormChoices';
+import { BadgeMedal } from './BadgeCollection';
+import { publicBadges } from './badges';
 import { useLiveData } from './live';
 import type { CommunityItem } from './data';
 import type { Photo } from './media';
@@ -647,6 +650,7 @@ export function PublicProfile() {
   const id = c.values.publicUserId;
   const activity = memberActivity.data;
   const posts = activity?.posts ?? [];
+  const highlights = publicBadges(activity?.total, activity?.standing?.points);
   const person = profiles.find(profile => profile.id === id) ?? items.find(item => item.post.author_id === id)?.profile;
   const level = activity?.standing ? levelFor(activity.standing.points) : undefined;
   const name = person?.display_name || tr('Community member');
@@ -710,8 +714,21 @@ export function PublicProfile() {
       {!!person?.interests?.length && (
         <View style={s.profileSection}>
           <Text accessibilityRole="header" style={s.title}>{tr('Interests')}</Text>
-          <View style={s.tabs}>
-            {person.interests.map(interest => <Text key={interest} style={s.interest}>{tr(interest)}</Text>)}
+          <View style={s.tabs} testID="public-interests">
+            {person.interests.map(interest => <Text key={interest} style={s.interest}>{formatInterest(interest)}</Text>)}
+          </View>
+        </View>
+      )}
+      {!!highlights.length && (
+        <View testID="public-badges" style={s.profileSection}>
+          <Text accessibilityRole="header" style={s.title}>{tr('Public badges')}</Text>
+          <View style={s.badgeGrid}>
+            {highlights.map(badge => (
+              <View key={badge.title} style={s.earnedBadge} accessible accessibilityLabel={tr(badge.title)}>
+                <View style={s.badgeMedal}><BadgeMedal badge={badge} /></View>
+                <Text style={s.badgeName}>{tr(badge.title)}</Text>
+              </View>
+            ))}
           </View>
         </View>
       )}
@@ -750,6 +767,11 @@ const s = StyleSheet.create({
   publisherAvatar: { width: 36, height: 36, borderRadius: 18 },
   sources: { gap: 6, alignItems: 'flex-start', paddingVertical: 6 },
   profile: { alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 14 },
+  badgeGrid: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  earnedBadge: { flexGrow: 1, flexBasis: 128, gap: 7, padding: 8, borderRadius: 14,
+    backgroundColor: '#edf9fc', flexDirection: 'row', alignItems: 'center' },
+  badgeMedal: { width: 40, height: 40 },
+  badgeName: { flex: 1, color: '#104557', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 16, lineHeight: 19 },
   profileSection: { gap: 8, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.line },
   interest: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 14, color: '#245263',
     backgroundColor: '#e6f4f8', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' },

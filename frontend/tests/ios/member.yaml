@@ -17,13 +17,7 @@ appId: host.exp.Exponent
       visible:
         id: "frame-666:4366"
     commands:
-      - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
-      - tapOn:
-          id: "666:3961"
-      - extendedWaitUntil:
-          visible:
-            id: "frame-403:2759"
-          timeout: 40000
+      - runFlow: sign-out-editor.yaml
       - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - extendedWaitUntil:
     visible:

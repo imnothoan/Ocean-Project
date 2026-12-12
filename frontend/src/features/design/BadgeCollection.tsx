@@ -6,11 +6,11 @@ import { FlowSection, useLiveData } from './live';
 
 const artwork = [
   require('../../../assets/figma/mobile/badge-218-2621.png'),
-  require('../../../assets/figma/mobile/89052.svg'),
+  require('../../../assets/badges/report-guardian.png'),
   require('../../../assets/figma/mobile/badge-218-2624.png'),
   require('../../../assets/figma/mobile/badge-218-2627.png'),
   require('../../../assets/figma/mobile/badge-218-2630.png'),
-  require('../../../assets/figma/mobile/c9778.svg'),
+  require('../../../assets/badges/community-builder.png'),
   require('../../../assets/badges/first-cleanup.png'),
   require('../../../assets/badges/field-observer.png'),
   require('../../../assets/badges/wildlife-friend.png'),
@@ -36,7 +36,7 @@ const ink = '#091727',
   bold = 'AfacadFlux_700Bold',
   regular = 'AfacadFlux_400Regular';
 export function BadgeMedal({ badge }: { badge: Badge }) {
-  const size = badge.art < 6 ? (badge.art === 1 || badge.art === 5 ? '52%' : '100%') : '82%';
+  const size = [0, 2, 3, 4].includes(badge.art) ? '100%' : '82%';
   return (
     <View
       style={{

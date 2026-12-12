@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from fixtures import call, signup
 from playwright.sync_api import expect, sync_playwright
 
-PHOTO = Path(__file__).resolve().parents[2] / 'assets/community/marine-debris.jpg'
+PHOTO = Path(__file__).resolve().parents[2] / 'assets/community/blue-whale.jpg'
 
 
 def verify(browser, base, width, capture):
@@ -54,6 +54,7 @@ def verify(browser, base, width, capture):
         target('auth-password').fill(credentials['password'])
         target('auth-submit').click()
         frame('666:4366')
+        expect(target('ocean-tab-bar')).to_have_count(0)
         target('666:4384').fill('Hải An')
         target('666:4387').fill('an_' + secrets.token_hex(4))
         target('666:4392').fill('Đà Nẵng')
@@ -73,7 +74,24 @@ def verify(browser, base, width, capture):
         page.goto(base + '/?frame=666-3592', wait_until='domcontentloaded')
         frame('666:3592')
         expect(target('profile-bio')).to_have_text('Mình thích ghi lại các loài chim ven biển.')
-        expect(target('profile-interests')).to_contain_text('Sinh vật biển')
+        expect(target('profile-interests')).to_have_count(0)
+        expect(target('profile-sign-out')).to_have_count(0)
+        expect(target('profile-card').get_by_test_id('profile-level')).to_be_visible()
+        expect(target('profile-card').get_by_test_id('profile-stats')).to_be_visible()
+        expect(target('brand-666:3592').get_by_test_id('721:900')).to_be_visible()
+        expect(page.get_by_role('progressbar')).to_have_count(1)
+        level = target('profile-level').bounding_box()
+        title = page.get_by_text('Cấp 1 · Mầm non', exact=True).bounding_box()
+        progress = page.get_by_role('progressbar').bounding_box()
+        assert title['y'] >= level['y'] + 8
+        assert progress['y'] + progress['height'] <= level['y'] + level['height'] - 8
+        expect(target('profile-name')).to_have_text('Hải An')
+        expect(target('public-badges')).to_have_count(0)
+        for node in ['759:518', '759:521', '721:900']:
+            hit = target(node).bounding_box()
+            assert min(hit['width'], hit['height']) >= 44
+            count = target(node).locator('img')
+            assert count.evaluate_all('async nodes => nodes.length > 0 && (await Promise.all(nodes.map(async el => {await el.decode(); return el.naturalWidth > 0}))).every(Boolean)')
         expect(target('profile-avatar')).to_be_visible()
         image = target('profile-avatar').locator('img')
         expect(image).to_have_count(1)
@@ -86,7 +104,12 @@ def verify(browser, base, width, capture):
         frame('666:4366')
         target('666:4384').fill('Bản nháp')
         target('removeAvatar').click()
-        tab('Hồ sơ').click()
+        target('profile-sign-out').click()
+        expect(target('confirm-sign-out')).to_be_visible()
+        snap('confirm')
+        target('cancel-sign-out').click()
+        expect(target('666:4384')).to_have_value('Bản nháp')
+        target('666:4369').click()
         frame('666:3592')
         expect(target('profile-avatar')).to_be_visible()
         target('759:518').click()
@@ -100,6 +123,7 @@ def verify(browser, base, width, capture):
         top = target('brand-666:3592').bounding_box()
         scroll_to_end('666:3592')
         assert target('brand-666:3592').bounding_box() == top
+        snap('journey')
         tab('Hồ sơ').click()
         expect(target('759:518')).to_be_in_viewport()
         tab('Sự kiện').click()
@@ -126,6 +150,17 @@ def verify(browser, base, width, capture):
         frame('230:2075')
         tab('Cộng đồng').click()
         frame('101:2769')
+        tab('Hồ sơ').click()
+        target('profile-level').click()
+        frame('240:442')
+        snap('levels')
+        target('240:445').click()
+        target('759:518').click()
+        target('profile-sign-out').click()
+        target('confirm-sign-out').click()
+        frame('403:2759')
+        page.goto(base + '/?frame=666-4366', wait_until='domcontentloaded')
+        expect(target('auth-email')).to_be_visible()
         assert not errors, errors
         print(f'{width}pt · saved and decoded avatar, reloaded profile, discarded draft, removed avatar, pinned headers and tab reset passed.', flush=True)
     finally:

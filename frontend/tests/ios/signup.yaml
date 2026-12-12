@@ -16,6 +16,10 @@ appId: host.exp.Exponent
 - assertVisible: "Create an account"
 - takeScreenshot: signup-form
 - tapOn:
+    id: "auth-name"
+- inputText: "Coastal volunteer"
+- hideKeyboard
+- tapOn:
     id: "auth-email"
 - waitForAnimationToEnd
 - eraseText: 128

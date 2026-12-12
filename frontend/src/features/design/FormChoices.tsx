@@ -77,14 +77,6 @@ export function ProfileInterests() {
           />
         ))}
       </View>
-      <Pressable
-        testID="666:4411"
-        accessibilityRole="button"
-        onPress={c.binding.actions['666:4411']}
-        style={s.save}
-      >
-        <Text style={[s.heading, s.white]}>{tr('Save changes')}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -125,12 +117,4 @@ const s = StyleSheet.create({
   label: { fontSize: 16, fontFamily: 'AfacadFlux_700Bold', color: '#0a6379' },
   white: { color: '#fff' },
   heading: { fontSize: 17, fontFamily: 'AfacadFlux_700Bold', color: '#3f596b' },
-  save: {
-    marginTop: 9,
-    minHeight: 50,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 16,
-    backgroundColor: '#076e85',
-  },
 });

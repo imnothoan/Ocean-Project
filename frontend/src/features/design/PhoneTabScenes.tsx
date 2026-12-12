@@ -132,17 +132,18 @@ export function PhoneTabScenes({ tab, content, detailInset, profileInHistory, pr
       {profileInHistory && (
         <View key={memberId ?? 'directory'} pointerEvents={profileVisible ? 'auto' : 'none'}
           accessibilityElementsHidden={!profileVisible} importantForAccessibility={profileVisible ? 'auto' : 'no-hide-descendants'}
-          aria-hidden={!profileVisible} style={[StyleSheet.absoluteFill, { bottom: detailInset }, !profileVisible && styles.hiddenDetail]}>
+          aria-hidden={!profileVisible} style={[styles.detail, { bottom: detailInset }, !profileVisible && styles.hiddenDetail]}>
           <SceneActive.Provider value={profileVisible}>
             <TabContent active={profileVisible} content={content} />
           </SceneActive.Provider>
         </View>
       )}
-      {!tab && !profileVisible && <View style={[StyleSheet.absoluteFill, { bottom: detailInset }]}>{content}</View>}
+      {!tab && !profileVisible && <View style={[styles.detail, { bottom: detailInset }]}>{content}</View>}
     </View>
   );
 }
 const styles = StyleSheet.create({
+  detail: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   viewport: { flex: 1, overflow: 'hidden' },
   track: { position: 'absolute', top: 0, bottom: 0 },
   scene: { flex: 1 },

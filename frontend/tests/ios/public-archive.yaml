@@ -29,6 +29,7 @@ appId: host.exp.Exponent
     element:
       id: "open-post-${QA_ARCHIVE_POST}"
     direction: DOWN
+    centerElement: true
     visibilityPercentage: 100
 - assertVisible:
     id: "666:4128"

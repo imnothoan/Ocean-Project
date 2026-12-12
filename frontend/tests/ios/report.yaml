@@ -39,10 +39,20 @@ appId: host.exp.Exponent
 - tapOn: "Confirm location"
 - tapOn:
     id: "242:4827"
+- scrollUntilVisible:
+    element:
+      id: "242:4855"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "242:4855"
 - tapOn:
     id: "242:4882"
+- scrollUntilVisible:
+    element:
+      id: "242:4927"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "242:4927"
 - tapOn:
@@ -50,9 +60,19 @@ appId: host.exp.Exponent
 - inputText: "Shoreline field observation"
 - tapOn:
     id: "report-finish-notes"
+- scrollUntilVisible:
+    element:
+      id: "242:4988"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "242:4988"
 - takeScreenshot: flow-230-1425
+- scrollUntilVisible:
+    element:
+      id: "1253:3038"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "1253:3038"
 - extendedWaitUntil:

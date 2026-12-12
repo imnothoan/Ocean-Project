@@ -1,22 +1,27 @@
-import { tr, uiLocale } from '../../../i18n/messages';
+import { tr } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { levelFor, levels, lifetimeXp } from '../activity';
-import { ProgressTrack } from '../BadgeCollection';
+import { levels } from '../activity';
+import { LevelSummary, useMemberLevel } from '../LevelSummary';
 import { Frame } from '../components';
 import { LevelJourney } from '../LevelJourney';
 import { FlowSection, useLiveData } from '../live';
 
 // Figma 240:442. The card and the journey grow with the member's font setting.
 export function Frame16UiLevelsRewardsScreen() {
-  const { c, data, loading } = useLiveData();
+  const { c } = useLiveData();
   const { width, fontScale } = useWindowDimensions();
-  const xp = lifetimeXp(data.earnings);
-  const level = levelFor(xp);
-  const ready = !c.user || data.earnings !== null;
+  const member = useMemberLevel();
+  const { level, ready } = member;
   const reward = () => c.go('670:4692');
   return (
-    <Frame toolbar={{ title: 'Levels & rewards', backId: '240:445' }} id="240:442" width={393} height={852} background="#ffffff">
+    <Frame
+      toolbar={{ title: 'Levels & rewards', backId: '240:445' }}
+      id="240:442"
+      width={393}
+      height={852}
+      background="#ffffff"
+    >
       <FlowSection top={130}>
         <View style={s.hero}>
           <Image
@@ -30,56 +35,7 @@ export function Frame16UiLevelsRewardsScreen() {
             source={require('../../../../assets/figma/mobile/99c5d.svg')}
             style={s.sun}
           />
-          <View style={s.medal}>
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/ff801.svg')}
-              style={StyleSheet.absoluteFill}
-            />
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/d40bb.svg')}
-              style={s.leaf}
-            />
-          </View>
-          <View style={s.summary}>
-            <Text style={s.eyebrow}>{tr('YOUR CURRENT LEVEL')}</Text>
-            <Text style={s.level}>
-              {ready
-                ? tr('Level {number}', { number: level.number })
-                : loading
-                  ? tr('Loading level…')
-                  : tr('Level unavailable')}
-            </Text>
-            {ready && (
-              <>
-                <Text style={s.name}>{tr(level.name)}</Text>
-                <Text style={s.xp}>
-                  {level.target
-                    ? tr('{earned} / {needed} XP this level', {
-                        earned: (xp - level.start).toLocaleString(uiLocale()),
-                        needed: (level.target - level.start).toLocaleString(uiLocale()),
-                      })
-                    : tr('{points} XP earned', { points: xp.toLocaleString(uiLocale()) })}
-                </Text>
-                <View style={s.progress}>
-                  <ProgressTrack
-                    fraction={level.fraction}
-                    track="#d7eff1"
-                    fill="#16667b"
-                  />
-                </View>
-                <Text style={s.xp}>
-                  {level.next
-                    ? tr('{value} XP to {next}', {
-                        value: level.remaining.toLocaleString(uiLocale()),
-                        next: tr(level.next),
-                      })
-                    : tr('Highest level')}
-                </Text>
-              </>
-            )}
-          </View>
+          <LevelSummary member={member} />
           <Pressable
             testID="levelProgressLink"
             accessibilityRole="button"
@@ -91,7 +47,9 @@ export function Frame16UiLevelsRewardsScreen() {
         <View style={s.row}>
           <Text style={s.heading}>{tr('Your level journey')}</Text>
           <Text style={s.secondary}>
-            {ready ? tr('{number} of {length}', { number: level.number, length: levels.length }) : '—'}
+            {ready
+              ? tr('{number} of {length}', { number: level.number, length: levels.length })
+              : '—'}
           </Text>
         </View>
         {ready && <LevelJourney level={level.number} />}
@@ -144,15 +102,7 @@ const s = StyleSheet.create({
     gap: 18,
     padding: 17,
   },
-  medal: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
-  leaf: { width: 29, height: 31 },
   sun: { position: 'absolute', width: 65, height: 65, top: 0, right: 0 },
-  summary: { flex: 1, minWidth: 0, gap: 3 },
-  eyebrow: { fontFamily: bold, fontSize: 14, color: '#154d60' },
-  level: { fontFamily: bold, fontSize: 23, color: '#093342' },
-  name: { fontFamily: bold, fontSize: 16, color: '#163d4c' },
-  xp: { fontFamily: regular, fontSize: 15, color: '#163d4c' },
-  progress: { height: 7, marginVertical: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

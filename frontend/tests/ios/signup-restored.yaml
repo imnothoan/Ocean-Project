@@ -4,12 +4,12 @@ appId: host.exp.Exponent
     visible:
       id: "frame-666:4366"
     timeout: 60000
+- assertNotVisible:
+    id: "ocean-tab-bar"
+- extendedWaitUntil:
+    visible: "Coastal volunteer"
+    timeout: 30000
 - takeScreenshot: direct-signup-member
-- tapOn:
-    id: "666:4384"
-- eraseText: 100
-- inputText: "Coastal volunteer"
-- hideKeyboard
 - scrollUntilVisible:
     element:
       id: "666:4402"
@@ -22,6 +22,7 @@ appId: host.exp.Exponent
     element:
       id: "666:4411"
     direction: DOWN
+    visibilityPercentage: 100
 - takeScreenshot: profile-interests
 - tapOn:
     id: "666:4411"
@@ -29,6 +30,13 @@ appId: host.exp.Exponent
     visible:
       id: "frame-666:3592"
     timeout: 30000
+- assertVisible:
+    id: "profile-level"
+- assertVisible:
+    id: "759:518"
+- assertNotVisible:
+    id: "profile-sign-out"
+- takeScreenshot: combined-profile
 - tapOn: "Community"
 - tapOn:
     id: "101:2785"
@@ -74,10 +82,14 @@ appId: host.exp.Exponent
       id: "public-member-name"
     timeout: 30000
 - extendedWaitUntil:
-    visible:
-      id: "open-post-.*"
+    visible: "First Voice"
     timeout: 30000
 - takeScreenshot: flow-666-4125
+- scrollUntilVisible:
+    element:
+      id: "open-post-.*"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "open-post-.*"
 - extendedWaitUntil:
@@ -92,8 +104,6 @@ appId: host.exp.Exponent
 - assertVisible:
     id: "public-member-name"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
-- tapOn: "Sign out"
-- extendedWaitUntil:
-    visible:
-      id: "frame-403:2759"
-    timeout: 30000
+- tapOn:
+    id: "759:518"
+- runFlow: sign-out-editor.yaml

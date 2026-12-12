@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
 import { ProfileInterests } from '../FormChoices';
+import { SlidingSheet } from '../SlidingSheet';
 import { Frame } from '../components';
 import { FlowSection, useLiveData } from '../live';
 
@@ -16,6 +17,7 @@ const fields = [
 // Figma 666:4366 · 11_UI_Edit_Profile
 export function Frame11UiEditProfileScreen() {
   const { c } = useLiveData();
+  const [confirming, setConfirming] = useState(false);
   const b = c.binding;
   const [focus, setFocus] = useState('');
   const uri = b.images['666:4376'];
@@ -89,7 +91,9 @@ export function Frame11UiEditProfileScreen() {
                 placeholderTextColor="#576f7d"
                 maxLength={limit}
                 autoCorrect={label !== 'Username'}
-                autoCapitalize={label === 'Username' ? 'none' : label === 'Bio' ? 'sentences' : 'words'}
+                autoCapitalize={
+                  label === 'Username' ? 'none' : label === 'Bio' ? 'sentences' : 'words'
+                }
                 multiline={field.multiline}
                 returnKeyType={field.multiline ? 'default' : 'done'}
                 onFocus={() => setFocus(id)}
@@ -100,11 +104,88 @@ export function Frame11UiEditProfileScreen() {
           );
         })}
         <ProfileInterests />
+        <View style={s.actions}>
+          <Pressable
+            testID="666:4411"
+            accessibilityRole="button"
+            onPress={b.actions['666:4411']}
+            style={({ pressed }) => [s.button, s.save, pressed && s.pressed]}
+          >
+            <Text style={s.primaryLabel}>{tr('Save changes')}</Text>
+          </Pressable>
+          <Pressable
+            testID="profile-sign-out"
+            accessibilityRole="button"
+            onPress={() => setConfirming(true)}
+            style={({ pressed }) => [s.button, s.logout, pressed && s.pressed]}
+          >
+            <Text style={[s.primaryLabel, s.red]}>{tr('Sign out')}</Text>
+          </Pressable>
+        </View>
+        {confirming && (
+          <SlidingSheet
+            id="sign-out"
+            edge="bottom"
+            title={tr('Sign out?')}
+            onClose={() => setConfirming(false)}
+          >
+            {(dismiss) => (
+              <View style={s.confirm}>
+                <Text style={s.note}>
+                  {tr('You’ll need to sign in again. Unsaved changes will be lost.')}
+                </Text>
+                <Pressable
+                  testID="confirm-sign-out"
+                  accessibilityRole="button"
+                  onPress={() => dismiss(b.actions.signOut)}
+                  style={[s.button, s.danger]}
+                >
+                  <Text style={s.primaryLabel}>{tr('Sign out')}</Text>
+                </Pressable>
+                <Pressable
+                  testID="cancel-sign-out"
+                  accessibilityRole="button"
+                  onPress={() => dismiss()}
+                  style={s.button}
+                >
+                  <Text style={s.change}>{tr('Cancel')}</Text>
+                </Pressable>
+              </View>
+            )}
+          </SlidingSheet>
+        )}
       </FlowSection>
     </Frame>
   );
 }
 const s = StyleSheet.create({
+  actions: { gap: 12, marginTop: 12, paddingBottom: 6 },
+  button: {
+    minHeight: 52,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 10,
+  },
+  save: { backgroundColor: '#076e85' },
+  primaryLabel: {
+    color: '#fff',
+    fontSize: 18,
+    fontFamily: 'AfacadFlux_700Bold',
+    textAlign: 'center',
+  },
+  logout: { borderColor: '#af3247', borderWidth: 1.5, backgroundColor: 'rgba(199, 44, 68, 0.06)' },
+  pressed: { opacity: 0.72 },
+  red: { color: '#9e2138' },
+  confirm: { gap: 10, paddingBottom: 6 },
+  note: {
+    fontSize: 18,
+    lineHeight: 24,
+    fontFamily: 'AfacadFlux_400Regular',
+    color: '#354e5e',
+    marginBottom: 7,
+  },
+  danger: { backgroundColor: '#a02038' },
   avatarRow: { alignItems: 'center', gap: 4 },
   avatar: {
     width: 92,

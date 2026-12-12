@@ -45,7 +45,8 @@ def check(browser, url, width):
         page.get_by_test_id('auth-password').fill(password)
         page.get_by_test_id('auth-submit').click()
         screen(page, '666:3592')
-        expect(button(page, 'Sign out').first).to_be_visible()
+        expect(page.get_by_test_id('666:3961')).to_have_count(0)
+        expect(page.get_by_test_id('759:518')).to_be_visible()
 
     try:
         enter(applicant, email, password)

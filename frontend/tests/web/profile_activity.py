@@ -90,7 +90,7 @@ def check(browser, url, width):
         expect(btn('View my reports')).to_be_visible()
         tap('1335:4003', '1358:343')
         tap('1358:345', '666:3592')
-        expect(page.get_by_text('100 XP to next level', exact=True)).to_be_visible()
+        expect(page.get_by_test_id('profile-level')).to_contain_text('0 / 100 XP this level')
         tap('721:342', '218:2549')
         badges = page.get_by_test_id(re.compile('^badge-\\d+$'))
         expect(badges).to_have_count(24)
@@ -105,9 +105,8 @@ def check(browser, url, width):
         progress = page.get_by_role('progressbar').first
         expect(progress).to_have_attribute('aria-valuenow', '0')
         expect(progress.locator(':scope > *')).to_have_count(0)
-        expect(
-            page.get_by_text(re.compile('100 XP to Sprout', re.IGNORECASE)).first
-        ).to_be_visible()
+        expect(page.get_by_text('0 / 100 XP this level', exact=True).last).to_be_visible()
+        expect(page.get_by_text('100 XP to Sprout', exact=True)).to_have_count(0)
         tap('levelProgressLink', '670:5193')
         tap('670:5248', '240:442')
         tap('759:542', '670:4692')

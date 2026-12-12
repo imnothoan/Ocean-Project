@@ -9,7 +9,8 @@ appId: host.exp.Exponent
     visible:
       id: "frame-240:442"
     timeout: 30000
-- assertVisible: "100 XP to Sprout"
+- assertVisible: "0 / 100 XP this level"
+- assertNotVisible: "100 XP to Sprout"
 - takeScreenshot: levels
 - openLink: "exp://127.0.0.1:8081/--/frame/218-2549"
 - assertVisible: "Achievements"
@@ -83,16 +84,25 @@ appId: host.exp.Exponent
     id: "frame-666:3592"
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Welcome back"
+- assertNotVisible:
+    id: "language-settings"
 - tapOn:
     id: "auth-to-signup"
 - assertVisible: "Create an account"
 - assertNotVisible: "Confirmation link or code"
+- assertNotVisible:
+    id: "language-settings"
+- assertVisible:
+    id: "auth-name"
 - tapOn:
     id: "auth-email"
 - inputText: "invalid"
+- hideKeyboard
 - tapOn:
     id: "auth-submit"
 - assertVisible: "Enter a valid email address."
 - tapOn:
     id: "auth-to-signin"
 - assertVisible: "Welcome back"
+- assertNotVisible:
+    id: "language-settings"

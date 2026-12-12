@@ -1,5 +1,4 @@
 import { tr } from '../../i18n/messages';
-import { Image } from 'expo-image';
 import { api, auth } from '../../lib/api';
 import { fileBytes, pickPhoto, type Photo } from './media';
 import type { ProjectData } from './useProjectData';
@@ -17,39 +16,18 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
   const profile = data.profile;
   const name = profile.display_name || tr(user ? 'Community member' : 'Guest');
   if (id === '666:3592') {
-    Object.assign(b.labels, {
-      '666:3898': name,
-      '666:3897': name[0],
-      '666:3960': name[0],
-      '666:3899': user ? tr('Sign out') : tr('Sign in or create an account'),
-      '666:3961': user ? tr('Sign out') : tr('Sign in or create an account'),
-    });
-    action(
-      c,
-      ['666:3899', '666:3961'],
-      user
-        ? () =>
-            c.run(async () => {
-              const { error } = await auth.signOut();
-              if (error) throw error;
-            })
-        : signIn,
-    );
-    if (!user || user.app_metadata?.role !== 'admin') b.hidden.add('737:908');
-    if (data.avatarUrl) {
-      for (const n of ['666:3896', '666:3959'])
-        b.replacements[n] = (
-          <Image
-            source={{ uri: data.avatarUrl }}
-            style={{ flex: 1, borderRadius: 99 }}
-            cachePolicy="memory"
-            contentFit="cover"
-          />
-        );
-      for (const n of ['666:3897', '666:3960']) b.hidden.add(n);
+    b.labels['666:3898'] = name;
+    if (!user) {
+      b.labels['666:3961'] = tr('Sign in or create an account');
+      action(c, ['666:3961'], signIn);
     }
+    if (user?.app_metadata?.role !== 'admin') b.hidden.add('737:908');
   }
   if (id !== '666:4366' || !user) return;
+  action(c, ['signOut'], () => c.run(async () => {
+    const { error } = await auth.signOut();
+    if (error) throw error;
+  }, true));
   const cols = { name: 'display_name', handle: 'handle', place: 'location', bio: 'bio' } as const;
   const fields = [
     ['666:4384', 'name', 'Full name'],

@@ -25,7 +25,7 @@ export function SearchHeader({ children }: { children: ReactNode }) {
   return <View style={s.brandHeader}>{children}</View>;
 }
 
-export function BrandHeader({ children }: { children?: ReactNode }) {
+export function BrandHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { c, data } = useLiveData();
   const unread = data.notifications.filter((n) => !n.read_at).length;
   const id = c.id === '403:2759' ? '1378:689' : c.id === '230:1093' ? '892:2992' : 'inbox-' + c.id;
@@ -35,20 +35,23 @@ export function BrandHeader({ children }: { children?: ReactNode }) {
         <Text accessibilityRole="header" style={s.brand}>
           <Text style={{ color: '#007f9d' }}>Blue</Text>Citizen
         </Text>
-        <Pressable
-          testID={id}
-          accessibilityRole="button"
-          accessibilityLabel={tr('Notifications')}
-          accessibilityValue={{ text: tr('{unread} alerts', { unread }) }}
-          onPress={() => {
-            Keyboard.dismiss();
-            c.go('230:2075');
-          }}
-          style={({ pressed }) => [s.circle, s.outline, pressed && s.pressed]}
-        >
-          <Bell />
-          {unread > 0 && <View style={s.dot} />}
-        </Pressable>
+        <View style={s.icons}>
+          {action}
+          <Pressable
+            testID={id}
+            accessibilityRole="button"
+            accessibilityLabel={tr('Notifications')}
+            accessibilityValue={{ text: tr('{unread} alerts', { unread }) }}
+            onPress={() => {
+              Keyboard.dismiss();
+              c.go('230:2075');
+            }}
+            style={({ pressed }) => [s.circle, s.outline, pressed && s.pressed]}
+          >
+            <Bell />
+            {unread > 0 && <View style={s.dot} />}
+          </Pressable>
+        </View>
       </View>
       {children}
     </View>
@@ -142,7 +145,12 @@ export function SearchRow({
             Keyboard.dismiss();
             filter.open();
           }}
-          style={({ pressed }) => [s.circle, s.outline, filter.active && s.active, pressed && s.pressed]}
+          style={({ pressed }) => [
+            s.circle,
+            s.outline,
+            filter.active && s.active,
+            pressed && s.pressed,
+          ]}
         >
           <Svg
             width={22}
@@ -248,8 +256,15 @@ const s = StyleSheet.create({
     backgroundColor: '#fff',
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  icons: { flexDirection: 'row', gap: 8 },
   brand: { fontFamily: 'AfacadFlux_700Bold', fontSize: 31, color: '#144957', flexShrink: 1 },
-  circle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  circle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   outline: { borderWidth: 1, borderColor: '#bdd0da', backgroundColor: '#fff' },
   dot: {
     position: 'absolute',
@@ -270,7 +285,13 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  query: { flex: 1, minWidth: 0, fontFamily: 'AfacadFlux_400Regular', fontSize: 16, color: '#385565' },
+  query: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 16,
+    color: '#385565',
+  },
   input: { color: '#132f3d', paddingVertical: 8, minHeight: 44 },
   close: { fontSize: 25, color: '#284c60' },
   active: { backgroundColor: '#a0e3e8', borderColor: '#3d96a2' },

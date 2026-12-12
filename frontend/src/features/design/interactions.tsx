@@ -20,7 +20,6 @@ export function additionalBindings(
     b.labels['666:3959'] = data.profile.display_name || tr(c.user ? 'Community member' : 'Guest');
     for (const node of ['666:3905', '666:3967']) b.labels[node] = String(data.points);
     b.labels['721:365'] = trCount(data.saved.length, '{count} saved guide', '{count} saved guides');
-    b.labels['721:373'] = data.points + ' XP';
     for (const node of ['666:3907', '666:3969']) b.labels[node] = '—';
     for (const node of ['666:3909', '666:3971', '666:3930', '666:3992'])
       b.labels[node] = String(data.registrations.filter((r) => r.status === 'approved').length);

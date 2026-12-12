@@ -5,7 +5,7 @@ import { api } from '../../lib/api';
 import { action, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { SlidingSheet } from './SlidingSheet';
-import { activityKinds, dayStreak, levelFor, lifetimeXp, memberActivity } from './activity';
+import { activityKinds, dayStreak, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
 import { BadgeMedal, ProgressTrack } from './BadgeCollection';
 import { guideNames } from './account';
@@ -115,8 +115,6 @@ export function learning(c: Controller, data: ProjectData) {
   if (!['666:3592', '263:2756', '218:2549', '670:4529'].includes(id))
     return;
   const activity = memberActivity(data, user?.id);
-  const xp = lifetimeXp(data.earnings),
-    level = levelFor(xp);
   const verified = data.reports.filter((r) => r.owner_id === user?.id && r.status === 'resolved');
   const completed = data.checkins.length;
   const streak = dayStreak(activity);
@@ -124,10 +122,6 @@ export function learning(c: Controller, data: ProjectData) {
   const known = !user || data.badgeMetrics !== null;
   const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
   if (id === '666:3592') {
-    b.replacements['721:374'] = (
-      <ProgressTrack fraction={level.fraction} track="#d2ebee" fill="#16667b" />
-    );
-    b.hidden.add('721:375');
     for (const n of ['666:3907', '666:3969']) b.labels[n] = trCount(streak, '{count} day', '{count} days');
     for (const n of ['666:3909', '666:3971', '666:3930', '666:3992']) b.labels[n] = String(completed);
     for (const n of ['666:3918', '666:3980']) b.labels[n] = '—';
@@ -137,13 +131,6 @@ export function learning(c: Controller, data: ProjectData) {
     Object.assign(b.labels, {
       '721:345': known ? tr('{earned} earned', { earned }) : '…',
       '721:357': data.points >= 300 ? tr('1 available') : tr('0 available'),
-      '721:371': tr('LEVEL {number}', { number: level.number }),
-      '721:372': tr(level.name),
-      '721:373': xp + ' XP',
-      '721:376': level.remaining
-        ? tr('{remaining} XP to next level', { remaining: level.remaining })
-        : tr('Top level'),
-      '721:338': tr('Level {number}', { number: level.number }),
       '721:315': tr('Wildlife reports'),
       '721:316': tr('{length} verified sightings', {
         length: verified.filter((r) => r.category === 'animal').length,

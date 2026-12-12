@@ -498,7 +498,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen;
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366';
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {
@@ -524,7 +524,7 @@ function Navigation() {
       )}
       <TabScrolls.Provider value={scrolls.current}>
         <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)}
-          detailInset={showTabs && id !== '564:290' ? clearance - insets.bottom : 0}
+          detailInset={showTabs && id !== '564:290' ? clearance : 0}
           profileInHistory={stack.includes('666:4125')} profileVisible={id === '666:4125'}
           memberId={values.publicUserId} />
       </TabScrolls.Provider>

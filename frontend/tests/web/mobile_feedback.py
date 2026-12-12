@@ -110,7 +110,12 @@ def verify(browser, url, capture, cleanup):
     call('POST', '/api/community/posts', peers[0], {'body': note})
     page.get_by_test_id('rank-podium').get_by_role('button', name=re.compile(member_name)).click()
     expect(page.get_by_test_id('public-member-name')).to_have_text(member_name)
-    expect(page.get_by_text('Zero waste', exact=True)).to_be_visible()
+    expect(page.get_by_test_id('public-interests')).to_contain_text('Zero waste')
+    highlights = page.get_by_test_id('public-badges')
+    for title in ('First Voice', 'Community Builder', 'Community Reporter', 'First Step'):
+        expect(highlights).to_contain_text(title)
+    expect(highlights).not_to_contain_text('Report Guardian')
+    snap('public-badges')
     expect(page.get_by_label('Eco points, 30', exact=True)).to_be_visible()
     expect(page.get_by_label('Posts, 14', exact=True)).to_be_visible()
     expect(page.get_by_text(earlier, exact=True)).to_have_count(0)
@@ -198,7 +203,8 @@ def verify(browser, url, capture, cleanup):
     expect(page.get_by_test_id('670:5072')).to_contain_text('Earned · 10 XP')
     goto('240:442')
     expect(page.get_by_text('10 / 400 XP this level', exact=True)).to_be_visible()
-    expect(page.get_by_text('390 XP to Green Friend', exact=True)).to_be_visible()
+    expect(page.get_by_text('390 XP to Green Friend', exact=True)).to_have_count(0)
+    expect(page.get_by_role('progressbar').first).to_have_attribute('aria-valuenow', '3')
 
     for width in [320, 375, 414]:
         page.set_viewport_size({'width': width, 'height': 896 if width == 414 else 690})
@@ -218,7 +224,7 @@ def verify(browser, url, capture, cleanup):
         goto('666:3592')
         metric = page.get_by_test_id('impact-Wildlife reports')
         expect(metric).to_be_visible()
-        expect(page.get_by_role('button', name='View levels and rewards')).to_contain_text('110 XP')
+        expect(page.get_by_role('button', name='View levels and rewards')).to_contain_text('10 / 400 XP this level')
         assert metric.evaluate("el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor")
         snap('profile-' + str(width))
         under = page.get_by_test_id('721:342').evaluate("""target => {
@@ -280,6 +286,8 @@ def verify(browser, url, capture, cleanup):
     expect(page.get_by_test_id('public-stat-posts')).to_have_accessible_name('Posts, 14')
     expect(page.get_by_test_id('public-stat-eco-points')).to_have_count(0)
     expect(page.get_by_test_id('public-member-ranking')).to_have_count(0)
+    expect(page.get_by_test_id('public-badges')).to_contain_text('First Voice')
+    expect(page.get_by_test_id('public-badges')).not_to_contain_text('First Step')
     goto('101:2769')
     snap('community-feed')
     page.get_by_test_id('101:2785').click()

@@ -1,0 +1,29 @@
+appId: host.exp.Exponent
+---
+- extendedWaitUntil:
+    visible:
+      id: "frame-666:4366"
+    timeout: 30000
+- assertNotVisible:
+    id: "ocean-tab-bar"
+- scrollUntilVisible:
+    element:
+      id: "profile-sign-out"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
+- takeScreenshot: editor-actions
+- tapOn:
+    id: "profile-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "confirm-sign-out"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: confirm-sign-out
+- tapOn:
+    id: "confirm-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "frame-403:2759"
+    timeout: 40000

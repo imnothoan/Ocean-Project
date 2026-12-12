@@ -71,3 +71,12 @@ export const badges = [
 export function badgeProgress(b: Badge, metrics: BadgeMetrics) {
   return Math.min(b.target, Math.max(0, metrics[b.metric] ?? 0));
 }
+
+// Public activity provides a post count and, only for members who opted in, a standing.
+// Never reuse the signed-in viewer’s metrics or expose another member’s private reports.
+export function publicBadges(totalPosts: number | undefined, rankingPoints?: number) {
+  return badges.filter(badge =>
+    (badge.metric === 'posts' && (totalPosts ?? 0) >= badge.target) ||
+    (badge.metric === 'actions' && badge.target === 1 && (rankingPoints ?? 0) > 0)
+  );
+}

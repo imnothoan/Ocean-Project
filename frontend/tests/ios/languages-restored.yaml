@@ -3,12 +3,19 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "Chào mừng trở lại"
     timeout: 75000
-- tapOn:
+- assertNotVisible:
     id: "language-settings"
+- tapOn:
+    id: "auth-back"
+- openLink: "exp://127.0.0.1:8081/--/frame/666-3592"
+- runFlow: open-profile-language.yaml
 - tapOn:
     id: "language-en"
 - tapOn: "Close"
+- openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
 - assertVisible: "Welcome back"
+- tapOn:
+    id: "auth-back"
 - openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
 - extendedWaitUntil:
     visible: "^Filter$"

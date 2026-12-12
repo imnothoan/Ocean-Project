@@ -5,8 +5,12 @@ appId: host.exp.Exponent
     visible:
       id: "403:2843"
     timeout: 30000
-- tapOn:
-    id: "403:2843"
+- waitForAnimationToEnd
+- tapOn: "Community"
+- extendedWaitUntil:
+    visible:
+      id: "frame-101:2769"
+    timeout: 20000
 - tapOn:
     id: "101:2785"
 - assertVisible: "No recent posts from people you follow"
