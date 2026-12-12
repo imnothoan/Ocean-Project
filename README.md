@@ -8,7 +8,11 @@ Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 m�
 
 Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc tên khoa học trong thư viện, kiểm tra lại ảnh và chọn có chia sẻ vị trí gần đúng sau khi duyệt hay không. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
-[Xem 116 màn trên iPhone 11 và mở từng frame Figma](docs/implementation/PHONE_REVIEW.pdf) · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [Bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv)
+**[Xem 21 ảnh giao diện sau khi nhóm dùng thử](docs/implementation/PHONE_FEEDBACK.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md)
+
+Chạm lại tab đang chọn để trở về màn hình gốc của tab. Nếu đã ở màn hình gốc, chạm lại để cuộn lên đầu. Trong **Hồ sơ → Sửa hồ sơ**, bạn có thể xem trước ảnh, đổi tên, viết giới thiệu và chọn sở thích. Trong **Báo cáo → Xem báo cáo của tôi**, chạm vào một trạng thái để lọc danh sách. Với sự kiện mình tạo, mở **Quản lý sự kiện → Sửa sự kiện** để cập nhật các vật dụng cần chuẩn bị.
+
+Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trên iPhone 11 và liên kết Figma](docs/implementation/PHONE_REVIEW.pdf) cùng [bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv).
 
 ## Ngôn ngữ trên điện thoại
 

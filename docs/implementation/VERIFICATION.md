@@ -1,5 +1,28 @@
 # Kiểm thử Ocean Project trên điện thoại
 
+## Phản hồi sau khi dùng thử ngày 12/12/2026
+
+[Xem 21 ảnh giao diện](PHONE_FEEDBACK.pdf) · [Bản ứng dụng đã kiểm tra](https://github.com/imnothoan/Ocean-Project/commit/ed8d2901de3c295ba5efe3365e854038b59bd436)
+
+Trang đầu của PDF có ba ảnh Expo Go trên Pixel 6 mô phỏng ở 1080 × 2400 px. Ứng dụng đọc dữ liệu công khai của dự án Supabase qua Express. [Lượt Android tại `9d4d449`](https://github.com/imnothoan/Ocean-Project/actions/runs/48936764013) đã đạt sau khi đưa hai nút chỉ đường và chia sẻ lên trên thanh tab. [Lượt iPhone 11 mô phỏng tại `09a1931`](https://github.com/imnothoan/Ocean-Project/actions/runs/48937279450) có kết quả riêng trên GitHub Actions. Hai lượt này chạy trước bản chỉnh cuối cho phần sửa báo cáo và bổ sung minh chứng.
+
+Sáu trang còn lại có 18 ảnh từ Expo Web trên Chromium ở 414 × 896 điểm. Nhóm dùng [bản giao diện đầu tiên](https://github.com/imnothoan/Ocean-Project/commit/3426b100b23b62afc62f3527217ef92bd0567885) và bản chỉnh báo cáo ở trên. Ảnh cá voi xanh do [NOAA Fisheries](https://www.fisheries.noaa.gov/species/blue-whale) cung cấp. [Nguồn ảnh](../../frontend/assets/community/PHOTO_CREDITS.md)
+
+Các bài thử có ghi dữ liệu dùng tài khoản riêng, Express và PostgreSQL trong [môi trường kiểm thử tách biệt](../../frontend/tests/ios/backend/start.py). Các thao tác dưới đây đều đạt trên Chromium ở 320 × 690 và 414 × 896 điểm.
+
+| Thao tác | Kết quả quan sát được |
+| --- | --- |
+| [Đổi tab và cuộn](../../frontend/tests/web/navigation_profile.py) | Logo, thanh tìm kiếm và tiêu đề ở nguyên vị trí khi cuộn. Từ Lịch, chạm lại Sự kiện mở danh sách. Tại danh sách, chạm lại để cuộn lên đầu. |
+| [Lưu và mở lại hồ sơ](../../frontend/tests/web/navigation_profile.py) | Sau khi tải lại, ảnh mở được và các trường khớp với dữ liệu đã lưu. Bỏ bản sửa giữ nguyên ảnh cũ. Gỡ ảnh rồi lưu sẽ xóa ảnh khỏi thẻ cá nhân. |
+| [Đọc kết quả duyệt báo cáo](../../frontend/tests/web/review_language.py) | Cả bốn bộ lọc trả đúng kết quả. Từng trạng thái có nhãn, biểu tượng và màu riêng. Người gửi đọc được lý do từ chối bằng tiếng Việt và tiếng Anh. |
+| [Sửa báo cáo và bổ sung ảnh](../../frontend/tests/web/fieldwork.py) | Mở lại vẫn thấy mức độ đã lưu. Người gửi có thể bỏ bản sửa, gỡ ảnh đang chọn, gửi riêng ảnh hoặc gửi kèm ghi chú. Người duyệt xem được ảnh gốc và cả hai ảnh bổ sung. |
+| [Sửa vật dụng của sự kiện đã tạo](../../frontend/tests/web/event_campaign.py) | Chủ sự kiện thêm, đổi tên và xóa vật dụng, kể cả món cuối cùng. Khi danh sách trống, các vật dụng mặc định có nhãn gợi ý. |
+| [Mở chỉ đường](../../frontend/tests/web/map_events.py) | Cả hai nút chỉ đường và chia sẻ đều nằm trong vùng nhìn phía trên thanh tab. Bốn phương thức di chuyển đều chọn được trên màn hình rộng 320 điểm. |
+
+[Bài kiểm tra chữ](../../frontend/tests/web/phone_typography.py) chạy qua 109 màn mở được bằng liên kết ở cả hai cỡ và cả hai ngôn ngữ. Cả bốn lượt đều qua. Sáu nhãn nằm ngoài vùng nhìn ban đầu trong mỗi ngôn ngữ đều đọc được khi cuộn ngang. [Bảy màn cần kết quả của một thao tác](../../frontend/tests/ios/sweep.py) và năm trạng thái logo nằm ngoài phép đo này.
+
+TypeScript, 55 bài kiểm thử ứng dụng và 58 bài kiểm thử máy chủ đều đạt. Expo Doctor đạt 20/20. Đã xuất gói cho iOS, Android và Web. Cần thử thêm bàn phím, camera, vùng an toàn và tốc độ tải qua Wi-Fi trên điện thoại thật.
+
 ## Hồ sơ thành viên và bài viết công khai
 
 Sau khi mở bài đầu tiên của một thành viên có 14 bài rồi bấm **Quay lại**, bài đó giữ nguyên vị trí trên màn hình. Trong Chromium ở 320 × 690 điểm, mép trên của dòng bài viết ở vị trí 625 điểm cả trước và sau khi quay lại. Ở 414 × 896 điểm, hai lần đo đều được 831 điểm. Nút quay lại luôn hiện khi cuộn. [Mã nguồn đã đo](https://github.com/imnothoan/Ocean-Project/commit/6c8ebf44787230326213e7fb49fbccf5ca7ab475) · [Thao tác được kiểm tra](../../frontend/tests/web/mobile_feedback.py)
