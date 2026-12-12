@@ -1,5 +1,6 @@
+import { SearchHeader, SearchRow } from '../ScreenHeader';
 import { tr } from '../../../i18n/messages';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Frame } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
@@ -35,32 +36,11 @@ export function Q3Screen() {
     c.go('403:2866');
   }
   return (
-    <Frame id="292:3681" width={393} height={852} background="#fff">
-      <FlowSection top={65}>
-        <View style={s.row}>
-          <SmallButton label={tr('Back')} onPress={c.back} />
-          <TextInput
-            accessibilityLabel={tr('Search locations or activities')}
-            testID="292:3688"
-            placeholder={tr('Search locations or activities…')}
-            returnKeyType="search"
-            value={v.mapQuery || ''}
-            onChangeText={(q) => c.setValue('mapQuery', q)}
-            onSubmitEditing={() => submit(v.mapQuery || '')}
-            style={s.search}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Search')}
-            style={s.icon}
-            onPress={() => submit(v.mapQuery || '')}
-          >
-            <Image
-              source={require('../../../../assets/figma/mobile/02e4c.svg')}
-              style={{ width: 21, height: 21 }}
-            />
-          </Pressable>
-        </View>
+    <Frame toolbar={{ title: 'Search map' }} id="292:3681" width={393} height={852} background="#fff"
+      header={<SearchHeader><SearchRow id="292:3688" label={tr('Search locations or activities')}
+        placeholder={tr('Search locations or activities…')} value={v.mapQuery} change={q => c.setValue('mapQuery',q)}
+        submit={()=>submit(v.mapQuery || '')} /></SearchHeader>}>
+      <FlowSection top={120}>
         <View style={s.row}>
           <Text style={[styles.heading, { flex: 1 }]}>{tr('Recent searches')}</Text>
           {recent.length > 0 && (
@@ -98,17 +78,6 @@ export function Q3Screen() {
 }
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  search: {
-    flex: 1,
-    paddingHorizontal: 12,
-    minHeight: 44,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#beced2',
-    fontFamily: 'AfacadFlux_400Regular',
-    fontSize: 16,
-  },
-  icon: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   cards: { flexDirection: 'row', gap: 7, flexWrap: 'wrap' },
   card: {
     flexBasis: '47%',

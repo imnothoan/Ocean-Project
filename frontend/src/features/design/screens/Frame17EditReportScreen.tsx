@@ -3,7 +3,7 @@ import { Artwork, Copy, Frame, Link, Surface } from '../components';
 // Figma 1253:343 · 17. Edit Report
 export function Frame17EditReportScreen() {
   return (
-    <Frame id="1253:343" width={394.61053466796875} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Edit Report', backId: '1253:389' }} id="1253:343" width={394.61053466796875} height={852} background={"#ffffff"}>
       <Copy node="1253:354" box={[20, 133, 203, 23]} text={"Edit your report"} typeStyle={{"fontFamily":"Inter_700Bold","fontSize":22.421052932739258,"lineHeight":26.91,"color":"#183044","textAlign":"left"}} />
       <Copy node="1253:355" box={[20, 166, 232, 22]} text={"Update details before verification."} typeStyle={{"fontFamily":"Inter_400Regular","fontSize":13.452630996704102,"lineHeight":16.14,"color":"#637b89","textAlign":"left"}} />
       <Copy node="1253:356" box={[20, 206, 83, 23]} text={"REPORT ID"} typeStyle={{"fontFamily":"Inter_700Bold","fontSize":12.331579208374023,"lineHeight":14.8,"color":"#183044","textAlign":"left"}} />
@@ -30,17 +30,11 @@ export function Frame17EditReportScreen() {
       <Copy node="1253:383" box={[307, 699, 50.45, 22.42]} text={"+"} typeStyle={{"fontFamily":"Inter_700Bold","fontSize":24.663158416748047,"lineHeight":29.6,"color":"#43c1d0","textAlign":"center"}} />
       <Surface node="1253:384" box={[20.18, 771.28, 354.25, 47.08]} fill={"#43c1d0"} radius={24.663} />
       <Copy node="1253:385" box={[143, 784, 100, 22]} text={"Save changes"} typeStyle={{"fontFamily":"Inter_700Bold","fontSize":14.573683738708496,"lineHeight":17.49,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="1253:388" box={[129, 67, 139, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="1253:389" box={[23.31, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/7330f.svg')} />
-      <Artwork node="1253:392" box={[332.31, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/9fd81.svg')} />
-      <Artwork node="1253:394" box={[340.31, 75, 26.27, 24]} source={require('../../../../assets/figma/mobile/c9b94.svg')} />
-      <Copy node="1253:395" box={[129.31, 75, 139, 27]} text={"Edit Report"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
       <Artwork node="1253:419" box={[339, 428, 18, 18]} source={require('../../../../assets/figma/mobile/23a5d.svg')} />
       <Artwork node="1253:422" box={[21, 670, 82, 80]} radius={10} fit="cover" source={require('../../../../assets/figma/mobile/22050.png')} />
       <Artwork node="1253:423" box={[111, 670, 82, 80]} radius={10} fit="cover" source={require('../../../../assets/figma/mobile/2f6f8.png')} />
       <Artwork node="1253:425" box={[201, 670, 82, 80]} radius={10} fit="cover" source={require('../../../../assets/figma/mobile/96f80.png')} />
       <Link node="1253:384" box={[20, 771, 354, 47]} to="230:1402" label={"8. Pollution Submitted"} />
-      <Link node="1253:389" box={[23, 66, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

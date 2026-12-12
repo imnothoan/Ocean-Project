@@ -1,9 +1,10 @@
+import { ScreenHeader } from '../ScreenHeader';
 import { Artwork, Copy, Frame, Link, Surface } from '../components';
 
 // Figma 722:6967 · Q - 37
 export function Q37Screen() {
   return (
-    <Frame id="722:6967" width={393.0} height={1014} background={"#ffffff"}>
+    <Frame header={<ScreenHeader title="Admin dashboard" />} id="722:6967" width={393.0} height={1014} background={"#ffffff"}>
       <Surface node="722:7102" box={[0, 194, 393, 820]} fill={"#f2f4f5"} radius={16} />
       <Surface node="722:7079" box={[0, 59, 393, 175]} fill={"#40c1d4"} shadow={[0,4,4,0,"rgba(0,0,0,0.25)"]} />
       <Copy node="722:7083" box={[118, 82, 213, 32]} text={""} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#ffffff","textAlign":"left"}} />

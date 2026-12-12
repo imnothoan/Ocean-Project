@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { levelFor, levels, lifetimeXp } from '../activity';
 import { ProgressTrack } from '../BadgeCollection';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { LevelJourney } from '../LevelJourney';
 import { FlowSection, useLiveData } from '../live';
 
@@ -16,26 +16,7 @@ export function Frame16UiLevelsRewardsScreen() {
   const ready = !c.user || data.earnings !== null;
   const reward = () => c.go('670:4692');
   return (
-    <Frame id="240:442" width={393} height={852} background="#ffffff">
-      <Surface node="240:444" box={[112, 69, 167, 43]} fill="#a5e0f2" radius={20} />
-      <Copy
-        node="240:451"
-        box={[123, 77, 145, 28]}
-        text="Levels & rewards"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          lineHeight: 24,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Artwork
-        node="240:445"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
-      />
-      <Link node="240:445" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Levels & rewards', backId: '240:445' }} id="240:442" width={393} height={852} background="#ffffff">
       <FlowSection top={130}>
         <View style={s.hero}>
           <Image

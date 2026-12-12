@@ -1,3 +1,5 @@
+import { formatInterest } from '../FormChoices';
+import { BrandHeader } from '../ScreenHeader';
 import { tr, trCount } from '../../../i18n/messages';
 import { LanguageSettings } from '../LanguageSettings';
 import { ProfileImpactChart } from '../ProfileImpactChart';
@@ -53,69 +55,51 @@ export function Frame10UiMyProfileEcoImpactScreen() {
     },
   ];
   return (
-    <Frame id="666:3592" width={393.0} height={1189.4} background={'#ffffff'}>
+    <Frame header={<BrandHeader />} id="666:3592" width={393.0} height={1189.4} background={'#ffffff'}>
       <FlowSection top={65} padding={20}>
         <View style={s.identity}>
-          <View style={s.avatar}>
-            {data.avatarUrl ? (
-              <Image
-                source={{ uri: data.avatarUrl }}
-                cachePolicy="memory"
-                contentFit="cover"
-                accessible={false}
-                style={StyleSheet.absoluteFill}
-              />
-            ) : (
-              <Text style={s.rowTitle}>{labels['666:3960']}</Text>
-            )}
-          </View>
-          <View style={s.copy}>
-            <Text accessibilityRole="header" style={s.memberName}>
-              {labels['666:3898']}
-            </Text>
-            <Pressable
-              testID="666:3961"
-              accessibilityRole="button"
-              onPress={actions['666:3961']}
-              style={s.textButton}
-            >
-              <Text style={s.linkText}>{labels['666:3961']}</Text>
+          <View style={s.person}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr('Profile picture')}
+              style={s.avatar} onPress={actions['666:3963']}>
+              {data.avatarUrl ? (
+                <Image testID="profile-avatar" source={{ uri: data.avatarUrl }} cachePolicy="memory"
+                  contentFit="cover" accessible={false} style={StyleSheet.absoluteFill} />
+              ) : <Text style={s.rowTitle}>{labels['666:3960']}</Text>}
             </Pressable>
-            <Pressable
-              testID="759:518"
-              accessibilityRole="button"
-              onPress={actions['666:3963']}
-              style={s.edit}
-            >
-              <Text style={s.smallAction}>{tr('Edit profile')}</Text>
+            <View style={s.copy}>
+              <Text accessibilityRole="header" style={s.memberName}>{labels['666:3898']}</Text>
+              {!!data.profile.handle && <Text style={s.metadata}>@{data.profile.handle}</Text>}
+              {!!data.profile.location && <Text style={s.metadata}>{data.profile.location}</Text>}
+            </View>
+            <Pressable testID="721:900" accessibilityRole="button" accessibilityLabel={tr('Export and share')}
+              onPress={() => c.go('311:1506')} style={s.share}>
+              <Image accessible={false} contentFit="contain"
+                source={require('../../../../assets/figma/mobile/91f35.svg')} style={{ width: 24, height: 25 }} />
             </Pressable>
           </View>
-          <View style={s.sideActions}>
-            <Pressable
-              testID="759:521"
-              accessibilityRole="button"
-              accessibilityLabel={tr('View public rankings')}
-              onPress={() => c.go('238:299')}
-              style={s.ranking}
-            >
+          {!!data.profile.bio && <Text testID="profile-bio" style={s.bio}>{data.profile.bio}</Text>}
+          {!!data.profile.interests.length && (
+            <View style={s.interests} testID="profile-interests">
+              {data.profile.interests.map((interest) => (
+                <View style={s.interest} key={interest}>
+                  <Text style={s.smallAction}>{formatInterest(interest)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={s.actions}>
+            <Pressable testID="759:518" accessibilityRole="button" onPress={actions['666:3963']} style={s.edit}>
+              <Text style={s.editLabel}>{tr('Edit profile')}</Text>
+            </Pressable>
+            <Pressable testID="759:521" accessibilityRole="button" accessibilityLabel={tr('View public rankings')}
+              onPress={() => c.go('238:299')} style={s.ranking}>
               <Text style={s.smallAction}>{labels['666:3965']}</Text>
-            </Pressable>
-            <Pressable
-              testID="721:900"
-              accessibilityRole="button"
-              accessibilityLabel={tr('Export and share')}
-              onPress={() => c.go('311:1506')}
-              style={s.share}
-            >
-              <Image
-                accessible={false}
-                contentFit="contain"
-                source={require('../../../../assets/figma/mobile/91f35.svg')}
-                style={{ width: 24, height: 25 }}
-              />
             </Pressable>
           </View>
         </View>
+        <Pressable testID="666:3961" accessibilityRole="button" onPress={actions['666:3961']} style={s.textButton}>
+          <Text style={s.linkText}>{labels['666:3961']}</Text>
+        </Pressable>
         <LanguageSettings />
         <View style={s.stats}>
           {(
@@ -306,40 +290,23 @@ export function Frame10UiMyProfileEcoImpactScreen() {
 }
 
 const s = StyleSheet.create({
-  identity: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    overflow: 'hidden',
-    backgroundColor: '#d8e3e8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  memberName: { fontSize: 20, lineHeight: 24, fontFamily: 'AfacadFlux_700Bold', color: '#091727' },
-  sideActions: { alignItems: 'flex-end', gap: 3 },
-  edit: {
-    alignSelf: 'flex-start',
-    minHeight: 44,
-    paddingHorizontal: 12,
-    justifyContent: 'center',
-    borderRadius: 16,
-    backgroundColor: '#eef4f6',
-  },
-  smallAction: {
-    fontSize: 14,
-    textAlign: 'center',
-    fontFamily: 'AfacadFlux_600SemiBold',
-    color: '#345567',
-  },
-  ranking: {
-    minHeight: 44,
-    paddingHorizontal: 9,
-    justifyContent: 'center',
-    borderRadius: 18,
-    backgroundColor: '#fff6de',
-  },
-  share: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  identity: { backgroundColor: '#eef9fc', padding: 14, gap: 12, borderRadius: 20 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 64, height: 64, borderRadius: 32, overflow: 'hidden',
+    backgroundColor: '#cce8f0', alignItems: 'center', justifyContent: 'center' },
+  memberName: { fontSize: 22, lineHeight: 26, fontFamily: 'AfacadFlux_700Bold', color: '#103345' },
+  metadata: { color: '#426171', fontSize: 16, lineHeight: 21, fontFamily: 'AfacadFlux_400Regular' },
+  bio: { color: '#213e4d', fontSize: 17, lineHeight: 23, fontFamily: 'AfacadFlux_400Regular' },
+  interests: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  interest: { maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: '#d5edf4' },
+  actions: { flexWrap: 'wrap', gap: 8, flexDirection: 'row' },
+  edit: { flexGrow: 1, minHeight: 44, paddingHorizontal: 12, justifyContent: 'center',
+    borderRadius: 15, backgroundColor: '#006f86' },
+  editLabel: { fontFamily: 'AfacadFlux_700Bold', fontSize: 17, textAlign: 'center', color: '#fff' },
+  smallAction: { fontSize: 16, textAlign: 'center', fontFamily: 'AfacadFlux_600SemiBold', color: '#20485d' },
+  ranking: { minHeight: 44, flexGrow: 1, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 15,
+    borderWidth: 1, borderColor: '#abcbd5', backgroundColor: '#fff' },
+  share: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   stats: {
     flexDirection: 'row',
     flexWrap: 'wrap',

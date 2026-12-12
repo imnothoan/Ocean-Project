@@ -1,17 +1,14 @@
 import { BadgeDetailBody } from '../BadgeCollection';
 import { badges } from '../badges';
 import { useLiveData } from '../live';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame } from '../components';
 
 // Figma 670:4529 · 13_UI_Badge_Details
 export function Frame13UiBadgeDetailsScreen() {
   const { c } = useLiveData();
   const badge = badges.find(item=>item.title===c.values.badgeTitle) ?? badges[2];
   return (
-    <Frame id="670:4529" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="670:4531" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="670:4538" box={[143, 77, 107, 27]} text={"Badge details"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="670:4532" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
+    <Frame toolbar={{ title: 'Badge details', backId: '670:4532' }} id="670:4529" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="670:4539" box={[19, 132, 353, 212]} source={require('../../../../assets/figma/mobile/ec9a4.svg')} />
       <Artwork node="670:4540" box={[137.5, 154, 116, 116]} source={require('../../../../assets/figma/mobile/9b885.svg')} />
       <Copy node="670:4545" box={[37, 280.02, 318, 27]} text={"Team Player"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#ffffff","textAlign":"center"}} />
@@ -21,7 +18,6 @@ export function Frame13UiBadgeDetailsScreen() {
       <Artwork node="1425:493" box={[312, 284, 8, 8]} source={require('../../../../assets/figma/mobile/3d944.svg')} />
       <Artwork node="1425:499" box={[115, 129, 168, 168]} source={require('../../../../assets/figma/mobile/5dd45.svg')} />
       <Artwork node="670:4544" box={[141.5, 158, 108, 108]} radius={54} source={require('../../../../assets/figma/mobile/ff600.jpg')} />
-      <Link node="670:4532" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

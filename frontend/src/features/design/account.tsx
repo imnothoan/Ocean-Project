@@ -1,7 +1,7 @@
 import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { api, auth } from '../../lib/api';
-import { fileBytes, pickPhoto } from './media';
+import { fileBytes, pickPhoto, type Photo } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
 import { storage } from '../../lib/storage';
@@ -63,37 +63,19 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       multiline: key === 'bio',
     });
   b.labels['666:4397'] = (v['profile:bio'] ?? profile.bio).length + ' / 150';
-  const selected = (v['profile:interests'] ?? profile.interests.join('|')).split('|').filter(Boolean);
-  b.labels['666:4377'] = name[0];
-  if (data.avatarUrl) {
-    b.images['666:4376'] = data.avatarUrl;
-    b.hidden.add('666:4377');
-  }
-  action(c, ['666:4381', '666:4376', '666:4378', '666:4379'], () =>
+  const selected: string[] = v['profile:interests']
+    ? JSON.parse(v['profile:interests'])
+    : profile.interests;
+  const avatar = v['profile:avatar'];
+  b.images['666:4376'] =
+    avatar === 'remove' ? '' : avatar ? (JSON.parse(avatar) as Photo).uri : data.avatarUrl;
+  action(c, ['666:4381', '666:4376'], () =>
     c.run(async () => {
       const photo = await pickPhoto(false);
-      if (!photo) return;
-      const bytes = await fileBytes(photo.uri);
-      if (!bytes.byteLength || bytes.byteLength > 10485760) throw new Error('Chọn ảnh nhỏ hơn 10 MB.');
-      result(
-        await storage
-          .from('profile-photos')
-          .upload(user.id + '/avatar', bytes, {
-            contentType: photo.mime,
-            upsert: true,
-            cacheControl: '0',
-          }),
-      );
-      c.refresh();
+      if (photo) c.setValue('profile:avatar', JSON.stringify(photo));
     }, true),
   );
-  if (!data.avatarUrl) b.hidden.add('removeAvatar');
-  action(c, ['removeAvatar'], () =>
-    c.run(async () => {
-      result(await storage.from('profile-photos').remove([user.id + '/avatar']));
-      c.refresh();
-    }, true),
-  );
+  action(c, ['removeAvatar'], () => c.setValue('profile:avatar', data.avatarUrl ? 'remove' : ''));
   action(c, ['666:4411', '666:4412'], () =>
     c.run(async () => {
       const display_name = required(v['profile:name'] ?? profile.display_name, 'Nhập tên hiển thị.');
@@ -107,6 +89,10 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
         throw new Error('Tên tối đa 80 ký tự. Tiểu sử và địa điểm tối đa 150 ký tự.');
       if (handle && !/^[a-z0-9_]{3,30}$/.test(handle))
         throw new Error('Tên người dùng cần 3–30 chữ thường, số hoặc dấu gạch dưới.');
+      const photo: Photo | undefined = avatar && avatar !== 'remove' ? JSON.parse(avatar) : undefined;
+      const bytes = photo && (await fileBytes(photo.uri));
+      if (photo && (!bytes?.byteLength || bytes.byteLength > 10485760))
+        throw new Error('Chọn ảnh nhỏ hơn 10 MB.');
       const saved = await api.put('/api/profiles/me', {
         display_name,
         handle: handle || null,
@@ -116,6 +102,22 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       });
       if (saved.error?.code === '23505') throw new Error('Tên người dùng này đã có người sử dụng.');
       result(saved);
+      if (avatar) {
+        const bucket = storage.from('profile-photos');
+        const path = user.id + '/avatar';
+        const change =
+          photo && bytes
+            ? await bucket.upload(path, bytes, {
+                contentType: photo.mime,
+                upsert: true,
+                cacheControl: '0',
+              })
+            : await bucket.remove([path]);
+        if (change.error) {
+          c.refresh();
+          throw new Error(tr('Your details were saved. The photo could not be updated. Try again.'));
+        }
+      }
       c.refresh();
       c.go('666:3592');
     }, true),

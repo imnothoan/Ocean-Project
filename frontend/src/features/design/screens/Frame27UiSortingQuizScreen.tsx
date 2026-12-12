@@ -1,12 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame } from '../components';
 
 // Figma 682:5716 · 27_UI_Sorting_Quiz
 export function Frame27UiSortingQuizScreen() {
   return (
-    <Frame id="682:5716" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="682:5718" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="682:5725" box={[150, 77, 93, 27]} text={"Sorting quiz"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="682:5719" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
+    <Frame toolbar={{ title: 'Sorting quiz', backId: '682:5719' }} id="682:5716" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="682:5726" box={[15, 136, 353, 8]} source={require('../../../../assets/figma/mobile/d1bb1.svg')} />
       <Artwork node="682:5727" box={[15, 136, 105.9, 8]} source={require('../../../../assets/figma/mobile/e6dab.svg')} />
       <Copy node="682:5728" box={[15, 156.01, 79, 16]} text={"Question 3 of 10"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
@@ -39,7 +36,6 @@ export function Frame27UiSortingQuizScreen() {
       <Copy node="682:5757" box={[33, 686.03, 220, 16]} text={"Rinse the bottle and flatten it before recycling."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="682:5758" box={[15, 742, 353, 52]} source={require('../../../../assets/figma/mobile/a41f8.svg')} />
       <Copy node="682:5759" box={[154, 759, 76, 19]} text={"Next question"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#ffffff","textAlign":"center"}} />
-      <Link node="682:5719" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

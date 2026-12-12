@@ -4,7 +4,7 @@ import { tr, uiLocale } from '../../../i18n/messages';
 import { levelFor, lifetimeXp } from '../activity';
 import { badgeProgress, badges } from '../badges';
 import { ProgressTrack } from '../BadgeCollection';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, useLiveData } from '../live';
 
 const stars = [
@@ -52,25 +52,7 @@ export function Frame19UiLevelUpScreen() {
     ],
   ] as const;
   return (
-    <Frame id="670:5193" width={393} height={852} background="#fff">
-      <Surface node="670:5195" box={[101, 69, 191, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="670:5196"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
-      />
-      <Link node="670:5196" box={[23, 69, 43, 43]} to="back" label="Back" />
-      <Copy
-        node="670:5202"
-        box={[105, 77, 183, 27]}
-        text="Your level"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#294858',
-          textAlign: 'center',
-        }}
-      />
+    <Frame toolbar={{ title: 'Your level', backId: '670:5196' }} id="670:5193" width={393} height={852} background="#fff">
       <FlowSection top={132}>
         <View style={s.hero}>
           <Image

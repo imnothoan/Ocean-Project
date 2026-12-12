@@ -101,7 +101,7 @@ export function OceanTabBar({
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <View
             style={[box(22, 25, 350, 49), {
-              backgroundColor: 'rgba(123,209,236,0.68)',
+              backgroundColor: '#a5e0f2',
               borderRadius: 18 * scale,
             }]}
           />
@@ -116,8 +116,7 @@ export function OceanTabBar({
           <View
             style={[box(159, 0, 75, 75), {
               borderRadius: 38 * scale,
-              borderWidth: 5 * scale,
-              borderColor: 'rgba(255,255,255,0.52)',
+              backgroundColor: '#fff',
             }]}
           />
           <Image
@@ -128,7 +127,7 @@ export function OceanTabBar({
                 : require('../../../assets/figma/mobile/19ec0.svg')
             }
             contentFit="fill"
-            style={box(164, 6, 65, 65)}
+            style={box(164, 5, 65, 65)}
           />
         </View>
         {tabs.map((tab, i) => {
@@ -142,6 +141,7 @@ export function OceanTabBar({
               accessibilityLabel={tr(tab.label)}
               accessibilityState={{ selected: tab === selected }}
               onPress={() => navigate(tab.id, id)}
+              hitSlop={{ top: 3, bottom: 3 }}
               style={box(tab.x, center ? 0 : 25, tab.width, center ? 75 : 49)}
             >
               <Image

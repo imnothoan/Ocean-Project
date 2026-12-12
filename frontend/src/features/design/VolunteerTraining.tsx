@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Frame } from './components';
-import { FlowSection, SmallButton, useLiveData } from './live';
+import { FlowSection, useLiveData } from './live';
 import { VolunteerQuiz } from './VolunteerLists';
 import { lessons } from './volunteer';
 import { volunteerLessons } from './volunteerLessonContent';
@@ -21,14 +21,6 @@ const checklist = [
   ['1335:5045', 'Know the first-aid spot and assembly point'],
   ['1335:5054', 'Know whom to contact in an emergency'],
 ];
-function Header({ title, back }: { title: string; back: () => void }) {
-  return (
-    <View style={s.header}>
-      <SmallButton label={tr('Back')} onPress={back} />
-      <Text style={s.tag}>{tr(title)}</Text>
-    </View>
-  );
-}
 function Hero({
   title,
   body,
@@ -91,9 +83,8 @@ export function VolunteerTraining() {
   const showQuiz = overview && approved && done === 3 && v.showTrainingQuiz === 'yes';
   const back = showQuiz ? () => c.setValue('showTrainingQuiz', '') : c.back;
   return (
-    <Frame id={c.id} width={393} height={852} background="#fff">
-      <FlowSection top={68}>
-        <Header title={tr(name)} back={back} />
+    <Frame toolbar={{ title: tr(name), back }} id={c.id} width={393} height={852} background="#fff">
+      <FlowSection top={128}>
         {status ? (
           <>
             <Hero
@@ -261,16 +252,6 @@ export function VolunteerTraining() {
   );
 }
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 4 },
-  tag: {
-    fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 19,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 17,
-    color: '#345968',
-    backgroundColor: '#a5e0f2',
-  },
   hero: {
     minHeight: 155,
     borderRadius: 20,

@@ -49,7 +49,10 @@ function isFrame(id: string): id is FrameId {
   return Object.prototype.hasOwnProperty.call(frames, id);
 }
 import { PhoneTabScenes } from './PhoneTabScenes';
-import { OceanTabBar } from './OceanTabBar';
+import { entryTab, pushFrame } from './navigation';
+import { TabScrolls, type TabScrollRefs } from './TabScrolls';
+import { useReducedMotion } from './useReducedMotion';
+import { OceanTabBar, useTabLayout } from './OceanTabBar';
 import { useKeyboardOpen } from './components';
 
 import { phoneTabs } from './tabMotion';
@@ -105,7 +108,7 @@ const receipts = new Set([
   '670:5193',
 ]);
 const intro: readonly FrameId[] = openingFrames;
-const interReports = new Set<FrameId>(['1249:216', '1253:343', '1253:427']);
+const interReports = new Set<FrameId>(['1253:343', '1253:427']);
 const fonts = {
   AfacadFlux_400Regular,
   AfacadFlux_500Medium,
@@ -122,6 +125,9 @@ function sheetBase(id: FrameId): FrameId | undefined {
 function Navigation() {
   useAppLanguage();
   const [bodyFontsReady] = useFonts(fonts);
+  const scrolls = useRef<TabScrollRefs>({});
+  const reducedMotion = useReducedMotion();
+  const { clearance } = useTabLayout();
   const [stack, setStack] = useState<FrameId[]>([intro[0]]);
   const route = stack[stack.length - 1];
   const base = sheetBase(route);
@@ -134,6 +140,7 @@ function Navigation() {
   const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
   const [auth, setAuth] = useState(false);
   const [saved, setSaved] = useState(false);
+  const pendingLink = useRef(false);
   const pending = useRef<FrameId | null>(null);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -194,7 +201,7 @@ function Navigation() {
     drafts.current = { ...drafts.current, [key]: value };
     setValues(drafts.current);
   }
-  const open = useCallback((to: FrameId) => {
+  const open = useCallback((to: FrameId, linked = false) => {
     setNotice('');
     if (to === '666:4366') {
       drafts.current = Object.fromEntries(
@@ -203,16 +210,9 @@ function Navigation() {
       setValues(drafts.current);
     }
     setStack((old) => {
-      const base = sheetBase(to);
-      if (base && old[old.length - 1] !== to) {
-        const start = old.lastIndexOf(base);
-        return start >= 0 ? [...old.slice(0, start + 1), to] : [base, to];
-      }
-      if (old[old.length - 1] === to) return old;
-      if (tabs.has(to)) return [to];
-      if (intro.includes(old[old.length - 1]) && !intro.includes(to)) return ['403:2759', to];
-      const index = old.lastIndexOf(to);
-      return index >= 0 ? old.slice(0, index + 1) : [...old, to];
+      const entry = (linked || intro.includes(old[old.length - 1])) && !intro.includes(to)
+        ? entryTab(to) : undefined;
+      return pushFrame(old, to, sheetBase(to), entry && isFrame(entry) ? entry : undefined);
     });
   }, []);
   const back = useCallback(() => {
@@ -296,7 +296,7 @@ function Navigation() {
     setStack((old) => intro.includes(old[old.length - 1]) ? ['403:2759'] : old);
   }, []);
 
-  function go(to: string) {
+  function go(to: string, source?: string) {
     if (currentUser.current !== uid) return;
     if (to === 'back') {
       back();
@@ -304,6 +304,7 @@ function Navigation() {
     }
     if (!isFrame(to)) return;
     if ((guarded.has(to) || adminScreens.has(to)) && !session) {
+      pendingLink.current = source === 'deep-link';
       pending.current = to;
       setAuth(true);
       return;
@@ -336,7 +337,7 @@ function Navigation() {
     pending.current = null;
     setAuth(false);
     setSaved(false);
-    open(to);
+    open(to, source === 'deep-link');
   }
   const navigateRef = useRef(go);
   navigateRef.current = go;
@@ -344,7 +345,8 @@ function Navigation() {
     if (session && pending.current) {
       const dest = pending.current;
       pending.current = null;
-      navigateRef.current(dest);
+      navigateRef.current(dest, pendingLink.current ? 'deep-link' : undefined);
+      pendingLink.current = false;
     }
   }, [uid, session]);
   useEffect(() => {
@@ -373,7 +375,7 @@ function Navigation() {
   useEffect(() => {
     if (restored && linkedFrame) {
       setLinkedFrame(null);
-      navigateRef.current(linkedFrame);
+      navigateRef.current(linkedFrame, 'deep-link');
     }
   }, [restored, linkedFrame]);
   function run(task: () => Promise<void>, needsUser = false) {
@@ -465,13 +467,12 @@ function Navigation() {
     </Interaction.Provider>
   );
   const screen = campaignMissing ? (
-    <Frame id={id} width={393} height={852} background="#fff">
+    <Frame toolbar={{ title: 'Campaign details' }} id={id} width={393} height={852} background="#fff">
       <FlowSection top={80}>
         <Text style={styles.title}>
           {loading ? tr('Loading campaign…') : tr('Choose a published campaign')}
         </Text>
         <SmallButton label={tr('Browse campaigns')} onPress={() => go('1581:1359')} />
-        <SmallButton label={tr('Back')} onPress={back} />
       </FlowSection>
     </Frame>
   ) : id === '258:614' ? (
@@ -486,6 +487,15 @@ function Navigation() {
     <FinishOpening.Provider value={finishOpening}><Screen /></FinishOpening.Provider>
   ) : <Screen />;
   const isTab = tabs.has(id);
+  const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
+  const showTabs = introIndex < 0 && !keyboardOpen;
+  function selectTab(target: string) {
+    if (busy || base) return;
+    if (target === root) {
+      scrolls.current[root]?.scrollTo({ y: 0, animated: isTab && reducedMotion === false });
+    }
+    go(target);
+  }
   return (
     <View style={styles.app}>
       <StatusBar style="dark" />
@@ -502,10 +512,13 @@ function Navigation() {
           </Text>
         </Pressable>
       )}
-      <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)}
-        profileInHistory={stack.includes('666:4125')} profileVisible={id === '666:4125'}
-        memberId={values.publicUserId} />
-      {(isTab || id === '564:290') && !keyboardOpen && <OceanTabBar screen={id} navigate={go} />}
+      <TabScrolls.Provider value={scrolls.current}>
+        <PhoneTabScenes key={uid ?? 'guest'} tab={isTab ? id : undefined} content={withData(screen)}
+          detailInset={showTabs && id !== '564:290' ? clearance - insets.bottom : 0}
+          profileInHistory={stack.includes('666:4125')} profileVisible={id === '666:4125'}
+          memberId={values.publicUserId} />
+      </TabScrolls.Provider>
+      {showTabs && <OceanTabBar screen={id === '564:290' ? id : root} navigate={selectTab} />}
       {Overlay && withData(<Overlay key={route} />)}
       {loading && !busy && introIndex < 0 && (
         <View pointerEvents="none" style={[styles.loading, { top: insets.top + 2 }]}>

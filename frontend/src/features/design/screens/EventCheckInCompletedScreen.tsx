@@ -1,9 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Link } from '../components';
 
 // Figma 258:1177 · Event Check-in Completed
 export function EventCheckInCompletedScreen() {
   return (
-    <Frame id="258:1177" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Check-in', backId: '258:1197' }} id="258:1177" width={393.0} height={852} background={"#ffffff"}>
       <Copy node="258:1181" box={[96.5, 294, 198, 37]} text={"You're checked in!"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":28,"lineHeight":33.6,"color":"#202326","textAlign":"center"}} />
       <Copy node="258:1182" box={[87, 336, 219, 21]} text={"Have a meaningful day by the sea."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
       <Artwork node="258:1183" box={[19.5, 402.5, 354, 116]} source={require('../../../../assets/figma/mobile/17966.svg')} />
@@ -18,15 +18,8 @@ export function EventCheckInCompletedScreen() {
       <Copy node="258:1192" box={[36, 618, 245, 21]} text={"Together, we can keep the coast clean."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
       <Artwork node="258:1193" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/fbbd3.svg')} />
       <Copy node="258:1194" box={[142, 780, 110, 24]} text={"View certificate"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="258:1196" box={[146, 69, 101, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:1197" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Artwork node="258:1200" box={[324, 69, 43, 43]} source={require('../../../../assets/figma/mobile/acbd8.svg')} />
-      <Artwork node="258:1202" box={[334, 79, 24, 24]} source={require('../../../../assets/figma/mobile/57e4f.svg')} />
-      <Copy node="258:1203" box={[163, 72, 68, 27]} text={"Check-in"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="1704:2755" box={[139, 162, 114, 114]} source={require('../../../../assets/figma/mobile/456fb.svg')} />
-      <Copy node="258:1205" box={[174, 94, 45, 13]} text={"Completed"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":10,"lineHeight":12.0,"color":"#3f596b","textAlign":"left"}} />
       <Link node="258:1193" box={[20, 768, 353, 50]} to="258:1450" label={"Event Certificate"} />
-      <Link node="258:1197" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

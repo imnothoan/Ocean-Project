@@ -1,9 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Link } from '../components';
 
 // Figma 258:792 · Event Registration
 export function EventRegistrationScreen() {
   return (
-    <Frame id="258:792" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Event Registration', backId: '258:818' }} id="258:792" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="258:793" box={[1, 0, 392, 852]} source={require('../../../../assets/figma/mobile/58c51.svg')} />
       <Artwork node="258:794" box={[20, 152, 353, 76]} source={require('../../../../assets/figma/mobile/72e62.svg')} />
       <Copy node="258:795" box={[35, 164, 181, 27]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#202326","textAlign":"left"}} />
@@ -27,11 +27,7 @@ export function EventRegistrationScreen() {
       <Copy node="258:813" box={[280, 600, 76, 21]} text={"Take photos"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#3f596b","textAlign":"center"}} />
       <Artwork node="258:814" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/c4cb4.svg')} />
       <Copy node="258:815" box={[125, 781, 143, 24]} text={"Confirm registration"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="258:817" box={[95, 69, 201, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:818" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Copy node="258:821" box={[124, 76, 142, 27]} text={"Event Registration"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
       <Link node="258:814" box={[20, 768, 353, 50]} to="258:906" label={"My Event"} />
-      <Link node="258:818" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

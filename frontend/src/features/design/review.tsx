@@ -105,9 +105,6 @@ export function review(c: Controller, rows: OceanReport[]) {
       });
     }
   }
-  if (id === '1249:216') {
-    photo('1249:335', report?.report_evidence?.[0]?.storage_path);
-  }
   if (id === '1253:343') {
     ['1253:422', '1253:423', '1253:425'].forEach((n, i) =>
       photo(n, report?.report_evidence?.[i]?.storage_path),

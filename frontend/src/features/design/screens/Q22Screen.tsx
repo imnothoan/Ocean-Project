@@ -1,3 +1,4 @@
+import { ScreenHeader } from '../ScreenHeader';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Image } from 'expo-image';
@@ -110,18 +111,9 @@ export function Q22Screen() {
   }
   const originLabel = tr('Your current location');
   const targetLabel = title || place || '';
-  const back = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={tr('Back')}
-      onPress={c.back}
-      style={s.iconButton}
-    >
-      <Image source={require('../../../../assets/figma/mobile/0e395.svg')} style={s.icon} />
-    </Pressable>
-  );
   return (
     <SafeAreaView testID="frame-403:3026" style={s.page}>
+      <ScreenHeader title={tr('Directions')} />
       {target && place && !wildlifeArea ? (
         <ScrollView
           scrollEnabled={!dragging}
@@ -129,7 +121,6 @@ export function Q22Screen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={s.header}>
-            {back}
             <View style={s.endpoints}>
               <Text
                 accessibilityLabel={tr('From: {value}', { value: reversed ? targetLabel : originLabel })}
@@ -265,10 +256,6 @@ export function Q22Screen() {
         </ScrollView>
       ) : (
         <View style={s.empty}>
-          {back}
-          <Text accessibilityRole="header" style={s.heading}>
-            {tr('Directions')}
-          </Text>
           <Text style={s.body}>
             {loading
               ? tr('Loading location…')

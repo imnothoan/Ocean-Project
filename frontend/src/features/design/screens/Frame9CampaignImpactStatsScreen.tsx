@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
 import { RecapPhotos } from '../Impact';
 import { SlidingSheet } from '../SlidingSheet';
@@ -53,26 +53,7 @@ export function Frame9CampaignImpactStatsScreen() {
     [icons.carbon, 'Estimated CO₂ saved', '—'],
   ] as const;
   return (
-    <Frame id="311:1159" width={393} height={852} background="#fff">
-      <Surface node="311:1255" box={[107, 69, 180, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="311:1256"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/9e88c.svg')}
-      />
-      <Copy
-        node="311:1259"
-        box={[116, 77, 162, 26]}
-        text="Campaign Impact"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_600SemiBold',
-          fontSize: 20,
-          lineHeight: 25.4,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Link node="311:1256" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Campaign Impact', backId: '311:1256' }} id="311:1159" width={393} height={852} background="#fff">
       <FlowSection top={132}>
         <View style={[s.controls, stacked && s.vertical]}>
           {(

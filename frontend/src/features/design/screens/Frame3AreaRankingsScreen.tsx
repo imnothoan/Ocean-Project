@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AreaList } from '../Impact';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, useLiveData } from '../live';
 
 // Figma 311:579 · Frame 3 - Area Rankings
@@ -13,26 +13,7 @@ export function Frame3AreaRankingsScreen() {
   const sort = c.values.areaSort || 'reports';
   const filter = c.values.areaFilter || 'All locations';
   return (
-    <Frame id="311:579" width={393} height={887.77} background="#fff">
-      <Surface node="311:691" box={[119, 69, 155, 43]} fill={'#a5e0f2'} radius={20} />
-      <Artwork
-        node="311:692"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/9e88c.svg')}
-      />
-      <Copy
-        node="311:695"
-        box={[140, 77, 114, 26]}
-        text={'Area Rankings'}
-        typeStyle={{
-          fontFamily: 'AfacadFlux_600SemiBold',
-          fontSize: 20,
-          lineHeight: 25.4,
-          color: '#3f596b',
-          textAlign: 'left',
-        }}
-      />
-      <Link node="311:692" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Area Rankings', backId: '311:692' }} id="311:579" width={393} height={887.77} background="#fff">
       <FlowSection top={137}>
         <View style={s.segment}>
           {(

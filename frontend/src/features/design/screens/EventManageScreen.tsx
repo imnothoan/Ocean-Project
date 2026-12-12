@@ -1,10 +1,10 @@
 import { CodeDialog } from '../CheckInTools';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Link } from '../components';
 
 // Figma 258:1389 · Event Manage
 export function EventManageScreen() {
   return (
-    <Frame id="258:1389" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Manage Event', backId: '258:1421', shortcut: { id: '258:1424', kind: 'chat' } }} id="258:1389" width={393.0} height={852} background={"#ffffff"}>
       <Copy node="258:1391" box={[70, 145, 254, 37]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":28,"lineHeight":33.6,"color":"#202326","textAlign":"left"}} />
       <Copy node="258:1392" box={[120, 181, 154, 21]} text={"Oct 20 · 6:30 AM · Draft"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
       <Artwork node="258:1393" box={[19.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/4498f.svg')} />
@@ -35,17 +35,10 @@ export function EventManageScreen() {
       <Copy node="258:1418" box={[152, 782, 90, 24]} text={"Delete event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#cf3810","textAlign":"center"}} />
       <Artwork node="1356:2950" box={[20, 711, 353, 50]} source={require('../../../../assets/figma/mobile/8d4af.svg')} />
       <Copy node="1356:2951" box={[162, 725, 70, 24]} text={"Edit event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="258:1420" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:1421" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/15b6b.svg')} />
-      <Artwork node="258:1424" box={[324, 69, 43, 43]} source={require('../../../../assets/figma/mobile/0656d.svg')} />
-      <Copy node="258:1427" box={[139, 76, 112, 27]} text={"Manage Event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="1356:2716" box={[334, 78, 24, 24]} source={require('../../../../assets/figma/mobile/34086.svg')} />
       <Artwork node="258:1428" box={[341, 439, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />
       <Artwork node="258:1429" box={[341, 560, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />
       <Link node="258:1399" box={[262, 228, 111, 79]} to="1356:347" label={"Approve Participants"} />
       <Link node="1356:2950" box={[20, 711, 353, 50]} to="564:441" label={"Edit Event"} />
-      <Link node="258:1421" box={[23, 69, 43, 43]} to="564:290" label={"Event Home - CTV"} />
-      <Link node="258:1424" box={[324, 69, 43, 43]} to="258:1078" label={"Event Group Chat"} />
       <CodeDialog/>
     </Frame>
   );

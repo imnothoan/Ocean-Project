@@ -1,7 +1,7 @@
 import { tr } from '../../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLiveData } from '../live';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Surface } from '../components';
 
 function ReviewActions() {
   const { c, data } = useLiveData();
@@ -74,7 +74,7 @@ const s = StyleSheet.create({
 // Figma 692:816 · Q - 26
 export function Q26Screen() {
   return (
-    <Frame id="692:816" width={393.0} height={1638} background="#ffffff" bottomControls={<ReviewActions />}>
+    <Frame toolbar={{ title: 'Report Details', backId: '692:903' }} id="692:816" width={393.0} height={1638} background="#ffffff" bottomControls={<ReviewActions />}>
       <Surface node="692:817" box={[20, 66, 353, 1572]} fill={"#ffffff"} radius={24} />
       <Surface node="692:819" box={[20, 1312, 347, 208]} fill={"#ffffff"} radius={12} stroke={[0.5,"rgba(0,0,0,0.3)"]} />
       <Copy node="692:821" box={[42.88, 1324, 105, 25]} text={"Internal Notes"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#222222e5","textAlign":"left"}} />
@@ -131,10 +131,6 @@ export function Q26Screen() {
       <Artwork node="692:899" box={[251, 408, 96, 44]} radius={5} fit="cover" source={require('../../../../assets/figma/mobile/d0fe7.jpg')} />
       <Artwork node="692:900" box={[148, 408, 96, 44]} radius={5} fit="cover" source={require('../../../../assets/figma/mobile/6e400.jpg')} />
       <Artwork node="692:901" box={[43, 408, 96, 44]} radius={5} fit="cover" source={require('../../../../assets/figma/mobile/7120a.jpg')} />
-      <Artwork node="692:903" box={[21, 67, 43, 43]} source={require('../../../../assets/figma/mobile/ac3a3.svg')} />
-      <Surface node="692:907" box={[95, 66, 200, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="692:908" box={[125, 73, 152, 27]} text={"\rReport Details\r"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="692:903" box={[21, 67, 43, 43]} to="722:6967" label={"Q - 37"} />
     </Frame>
   );
 }

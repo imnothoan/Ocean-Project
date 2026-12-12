@@ -40,12 +40,8 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
     });
   }
   return (
-    <Frame id={c.id} width={393} height={852} background="#fff">
-      <FlowSection top={68}>
-        <View style={s.row}>
-          <SmallButton label={tr('Back')} onPress={c.back} />
-          <Text style={s.tag}>{animal ? tr('Report rare species') : tr('Report pollution')}</Text>
-        </View>
+    <Frame toolbar={{ title: animal ? tr('Report rare species') : tr('Report pollution') }} id={c.id} width={393} height={852} background="#fff">
+      <FlowSection top={128}>
         <Text style={s.label}>{animal ? tr('STEP 3 / 4') : tr('STEP 2 / 6')}</Text>
         <View style={s.track}>
           <View style={[s.progress, { width: animal ? '75%' : '33%' }]} />
@@ -123,15 +119,6 @@ export function ReportLocationStep({ animal = false }: { animal?: boolean }) {
 }
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
-  tag: {
-    backgroundColor: '#a5e0f2',
-    paddingHorizontal: 17,
-    paddingVertical: 8,
-    borderRadius: 17,
-    color: '#284e60',
-    fontSize: 18,
-    fontFamily: 'AfacadFlux_700Bold',
-  },
   label: { fontSize: 15, color: '#395969', fontFamily: 'AfacadFlux_600SemiBold' },
   track: { height: 5, borderRadius: 4, backgroundColor: '#e1f1f5' },
   progress: { height: 5, borderRadius: 4, backgroundColor: '#43c4d6' },

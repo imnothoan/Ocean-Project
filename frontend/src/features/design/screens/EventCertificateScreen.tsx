@@ -1,9 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame } from '../components';
 
 // Figma 258:1450 · Event Certificate
 export function EventCertificateScreen() {
   return (
-    <Frame id="258:1450" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Contribution Certificate', backId: '258:1475' }} id="258:1450" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="258:1452" box={[19.25, 132.25, 354.5, 501.5]} source={require('../../../../assets/figma/mobile/93009.svg')} />
       <Artwork node="258:1453" box={[30.5, 143.5, 332, 479]} source={require('../../../../assets/figma/mobile/f1c9d.svg')} />
       <Copy node="258:1454" box={[147.5, 174, 97, 24]} text={"OCEAN CARE"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#73787d","textAlign":"center"}} />
@@ -25,11 +25,7 @@ export function EventCertificateScreen() {
       <Copy node="258:1470" box={[123, 708, 148, 24]} text={"Download certificate"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
       <Artwork node="258:1471" box={[19.5, 755.5, 354, 51]} source={require('../../../../assets/figma/mobile/55db7.svg')} />
       <Copy node="258:1472" box={[139, 768, 116, 24]} text={"Share certificate"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#73787d","textAlign":"center"}} />
-      <Surface node="258:1474" box={[84, 69, 234, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:1475" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Copy node="258:1478" box={[109, 77, 186, 27]} text={"Contribution Certificate"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="258:1479" box={[178, 322, 36, 36]} source={require('../../../../assets/figma/mobile/5d642.svg')} />
-      <Link node="258:1475" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

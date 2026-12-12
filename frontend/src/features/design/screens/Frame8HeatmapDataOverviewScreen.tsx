@@ -27,12 +27,8 @@ export function Frame8HeatmapDataOverviewScreen() {
     c.go('562:828');
   };
   return (
-    <Frame id="311:1093" width={393} height={852} background="#fff">
-      <FlowSection top={69}>
-        <View style={styles.actions}>
-          <SmallButton label={tr('Back')} onPress={c.back} />
-          <Text style={styles.heading}>{tr('Pollution heatmap')}</Text>
-        </View>
+    <Frame toolbar={{ title: tr('Pollution heatmap') }} id="311:1093" width={393} height={852} background="#fff">
+      <FlowSection top={128}>
         <View style={styles.actions}>
           {[
             ['7', '7 days'],

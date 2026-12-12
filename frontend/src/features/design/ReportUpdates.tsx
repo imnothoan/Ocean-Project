@@ -2,18 +2,11 @@ import { tr, uiLocale } from '../../i18n/messages';
 import { notificationBody } from './notificationCopy';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { OceanReport } from '../../lib/services';
+import { StatusBadge } from './ReportStatus';
 import { DetailPage } from './DetailPage';
 import { ReportEvidence } from './ReportEvidence';
 import { styles, useLiveData } from './live';
 import { shareText } from './share';
-
-const statusLabel: Record<OceanReport['status'], string> = {
-  submitted: 'Pending review',
-  reviewing: 'Under review',
-  resolved: 'Resolved',
-  rejected: 'Rejected',
-};
 
 function Action({
   label,
@@ -76,7 +69,7 @@ export function NotificationDetail() {
               <View style={styles.row}>
                 <Text style={styles.title}>{report.title}</Text>
                 <Text style={styles.body}>{report.location}</Text>
-                <Text style={s.caption}>{tr(statusLabel[report.status])}</Text>
+                <StatusBadge status={report.status} />
               </View>
               <Action id="264:1167" label={tr('Track this report')} onPress={() => open('1249:216')} />
               <Action label={tr('View location')} secondary onPress={() => open('403:3026')} />
@@ -135,7 +128,7 @@ export function ReportReceipt() {
             />
             {!!title && <Text style={styles.title}>{title}</Text>}
             {!!location && <Text style={styles.body}>{location}</Text>}
-            <Text style={s.caption}>{tr(statusLabel[report?.status ?? 'submitted'])}</Text>
+            <StatusBadge status={report?.status ?? 'submitted'} />
           </View>
           <Text style={styles.body}>
             {tr('You can track the review, add evidence and read status updates in My reports.')}

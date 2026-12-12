@@ -49,14 +49,5 @@ export function community(c: Controller, profile: Profile, showPublishedPost: (p
       }, true),
     );
   }
-  if (id === '666:2965') {
-    field(c, '666:2990', 'search', tr('Search posts, groups or people'));
-    action(c, ['666:2968'], c.back);
-  }
-  if (id === '105:2895') action(c, ['105:2898'], c.back);
-  if (id === '666:4125') action(c, ['666:4128'], c.back);
   if (id === '666:3366') field(c, '666:3387', 'memberSearch', tr('Search members'));
-  if (id === '115:2686') field(c, '115:2700', 'groupSearch', tr('Search groups or causes'));
-  if (id === '119:3037' || id === '666:3366')
-    action(c, [id === '119:3037' ? '119:3040' : '666:3369'], c.back);
 }

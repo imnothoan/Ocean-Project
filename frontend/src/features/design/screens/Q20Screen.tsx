@@ -1,3 +1,5 @@
+import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
+import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -14,11 +16,8 @@ import { eventPhotoUrl } from '../eventPhotos';
 import type { CameraFocus } from '../mapViewTypes';
 
 const icons = {
-  search: require('../../../../assets/figma/mobile/02e4c.svg'),
-  filters: require('../../../../assets/figma/mobile/1ad76.svg'),
   layers: require('../../../../assets/figma/mobile/6d937.svg'),
   legend: require('../../../../assets/figma/mobile/cdd96.svg'),
-  bell: require('../../../../assets/figma/mobile/c0283.svg'),
 };
 export function Q20Screen() {
   const { c, data, loading } = useLiveData();
@@ -61,45 +60,23 @@ export function Q20Screen() {
         onPress={onPress}
         style={[s.tool, highlight && s.highlight]}
       >
-        {art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
+        {id === '403:2814' ? <Bell size={19} /> : art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
         <Text style={s.toolText}>{tr(label)}</Text>
       </Pressable>
     );
   }
   return (
-    <PhoneTabPage id="403:2759" scroll={false}>
-      <View style={s.row}>
-        <Text accessibilityRole="header" style={s.brand}>
-          <Text style={{ color: '#0186a8' }}>Blue</Text>Citizen
-        </Text>
-        <Pressable
-          testID="1378:689"
-          accessibilityRole="button"
-          accessibilityLabel={tr('Notifications')}
-          onPress={() => c.go('230:2075')}
-          style={s.circle}
-        >
-          <Image source={icons.bell} style={s.smallIcon} />
-        </Pressable>
-      </View>
-      <View style={[s.row, { marginVertical: 8 }]}>
-        <Pressable
-          testID="403:2823"
-          accessibilityRole="button"
-          accessibilityLabel={tr('Search map')}
-          style={s.search}
-          onPress={() => {
+    <PhoneTabPage id="403:2759" scroll={false} header={
+      <BrandHeader>
+        <SearchRow id="403:2823" label={tr('Search map')} placeholder={tr('Search the map')}
+          value={v.mapSearch} open={() => {
             c.setValue('mapQuery', v.mapSearch || '');
             c.go('292:3681');
           }}
-        >
-          <Image source={icons.search} style={s.smallIcon} />
-          <Text numberOfLines={1} style={[s.body, { flex: 1 }]}>
-            {v.mapSearch || tr('Search the map')}
-          </Text>
-        </Pressable>
-        {button(tr('Filter'), () => c.go('292:3312'), icons.filters, '403:2819', true)}
-      </View>
+          filter={{ id: '403:2819', label: tr('Filter'),
+            active: mapFilterKeys.some(key => !!v[key]), open: () => c.go('292:3312') }} />
+      </BrandHeader>
+    }>
       <View style={s.map}>
         <OceanMap
           places={pins}
@@ -130,7 +107,7 @@ export function Q20Screen() {
           </Pressable>
         </View>
         <View pointerEvents="box-none" style={s.mapBottom}>
-          {button(tr('{unread} alerts', { unread }), () => c.go('230:2075'), icons.bell, '403:2814')}
+          {button(tr('{unread} alerts', { unread }), () => c.go('230:2075'), undefined, '403:2814')}
           {button(
             tr('List view'),
             () => {
@@ -259,8 +236,6 @@ export function Q20Screen() {
   );
 }
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  brand: { fontSize: 31, fontFamily: 'AfacadFlux_700Bold', color: '#144957' },
   circle: {
     width: 42,
     height: 42,
@@ -272,17 +247,6 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   smallIcon: { width: 19, height: 19 },
-  search: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: '#c7d4d8',
-    minHeight: 42,
-    paddingHorizontal: 12,
-    borderRadius: 24,
-  },
   tool: {
     flexDirection: 'row',
     alignItems: 'center',

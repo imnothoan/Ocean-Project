@@ -1,3 +1,4 @@
+import { ScreenHeader } from '../ScreenHeader';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -21,7 +22,6 @@ import { SlidingSheet } from '../SlidingSheet';
 import { useEventConversation } from '../useEventConversation';
 import { result } from '../workflow';
 
-const backIcon = require('../../../../assets/figma/mobile/ecd92.svg');
 const menuIcon = require('../../../../assets/figma/mobile/57e4f.svg');
 const sendIcon = require('../../../../assets/figma/mobile/b9588.svg');
 
@@ -179,42 +179,32 @@ export function EventGroupChatScreen() {
           },
         ]}
       >
-        <View style={s.header}>
-          <Pressable
-            testID="258:1098"
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
-            onPress={c.back}
-            style={s.iconButton}
-          >
-            <Image source={backIcon} contentFit="contain" style={s.backArt} />
-          </Pressable>
-          <View style={s.heading}>
-            <Text accessibilityRole="header" style={s.title}>
-              {tr('Group Chat')}
-            </Text>
-            {event && (
-              <Text style={s.subtitle} numberOfLines={2}>
-                {event.title}
-              </Text>
-            )}
-          </View>
-          {event ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('Conversation options')}
-              onPress={() => {
-                Keyboard.dismiss();
-                setMenu(true);
-              }}
-              style={[s.iconButton, s.menu]}
-            >
-              <Image source={menuIcon} style={s.menuArt} contentFit="contain" />
-            </Pressable>
-          ) : (
-            <View style={s.iconButton} />
-          )}
-        </View>
+        <ScreenHeader
+          title={tr('Group Chat')}
+          backId="258:1098"
+          trailing={
+            event ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('Conversation options')}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setMenu(true);
+                }}
+                style={[s.iconButton, s.menu]}
+              >
+                <Image source={menuIcon} style={s.menuArt} contentFit="contain" />
+              </Pressable>
+            ) : (
+              <View style={s.iconButton} />
+            )
+          }
+        />
+        {event && (
+          <Text style={[s.subtitle, { textAlign: 'center' }]} numberOfLines={2}>
+            {event.title}
+          </Text>
+        )}
         {member && event ? (
           <Conversation key={c.user!.id + event.id} event={event} />
         ) : (
@@ -262,30 +252,9 @@ export function EventGroupChatScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff', alignItems: 'center' },
   page: { width: '100%', maxWidth: 600, flex: 1, minHeight: 0 },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  backArt: { width: 43, height: 43 },
   menu: { backgroundColor: '#a5e0f2', borderRadius: 22 },
   menuArt: { width: 24, height: 24 },
-  heading: {
-    flexShrink: 1,
-    minWidth: 96,
-    minHeight: 44,
-    paddingHorizontal: 15,
-    paddingVertical: 3,
-    borderRadius: 21,
-    backgroundColor: '#a5e0f2',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: { fontFamily: 'AfacadFlux_700Bold', color: '#3f596b', fontSize: 20 },
   subtitle: {
     fontFamily: 'AfacadFlux_400Regular',
     color: '#334e5b',

@@ -20,9 +20,10 @@ type Transition = NonNullable<ReturnType<typeof tabMotion>> & {
 };
 type History = { tab?: string; visited: string[]; page: number; transition?: Transition; laidOut?: boolean };
 
-export function PhoneTabScenes({ tab, content, profileInHistory, profileVisible, memberId }: {
+export function PhoneTabScenes({ tab, content, detailInset, profileInHistory, profileVisible, memberId }: {
   tab?: string;
   content: ReactNode;
+  detailInset: number;
   profileInHistory: boolean;
   profileVisible: boolean;
   memberId?: string;
@@ -131,13 +132,13 @@ export function PhoneTabScenes({ tab, content, profileInHistory, profileVisible,
       {profileInHistory && (
         <View key={memberId ?? 'directory'} pointerEvents={profileVisible ? 'auto' : 'none'}
           accessibilityElementsHidden={!profileVisible} importantForAccessibility={profileVisible ? 'auto' : 'no-hide-descendants'}
-          aria-hidden={!profileVisible} style={[StyleSheet.absoluteFill, !profileVisible && styles.hiddenDetail]}>
+          aria-hidden={!profileVisible} style={[StyleSheet.absoluteFill, { bottom: detailInset }, !profileVisible && styles.hiddenDetail]}>
           <SceneActive.Provider value={profileVisible}>
             <TabContent active={profileVisible} content={content} />
           </SceneActive.Provider>
         </View>
       )}
-      {!tab && !profileVisible && <View style={StyleSheet.absoluteFill}>{content}</View>}
+      {!tab && !profileVisible && <View style={[StyleSheet.absoluteFill, { bottom: detailInset }]}>{content}</View>}
     </View>
   );
 }

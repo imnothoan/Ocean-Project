@@ -1,10 +1,10 @@
+import { ScreenHeader } from '../ScreenHeader';
 import { tr, uiLocale } from '../../../i18n/messages';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { OceanEvent } from '../../../lib/services';
-import { Interaction } from '../components';
 import { calendarMonth } from '../eventDates';
 
 const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -12,7 +12,6 @@ const chevron = require('../../../../assets/figma/mobile/6c8b5.svg');
 const dayFill = require('../../../../assets/figma/mobile/5624a.svg');
 const selectedFill = require('../../../../assets/figma/mobile/d7dcd.svg');
 const marker = require('../../../../assets/figma/mobile/5ff95.svg');
-const back = require('../../../../assets/figma/mobile/ecd92.svg');
 const selectedPhoto = require('../../../../assets/figma/mobile/7e54a.jpg');
 const otherPhoto = require('../../../../assets/figma/mobile/5047d.jpg');
 
@@ -20,7 +19,6 @@ type CalendarProps = { events?: OceanEvent[]; onSelectEvent?: (id: string) => vo
 
 export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProps = {}) {
   const [selected, setSelected] = useState(() => new Date());
-  const interaction = useContext(Interaction);
   const { leading, days, markedDays, selectedEvents, otherEvents } = calendarMonth(selected, events);
   const goMonth = (offset: number) =>
     setSelected(new Date(selected.getFullYear(), selected.getMonth() + offset, 1));
@@ -47,20 +45,8 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
   );
   return (
     <SafeAreaView testID="frame-258:614" style={s.page}>
+      <ScreenHeader title={tr('Calendar')} backId="258:698" />
       <ScrollView contentContainerStyle={s.content}>
-        <View style={s.header}>
-          <Pressable
-            style={s.back}
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
-            onPress={() => interaction.navigate('back', '258:698')}
-          >
-            <Image source={back} style={s.backIcon} />
-          </Pressable>
-          <View style={s.titlePill}>
-            <Text style={s.title}>{tr('Calendar')}</Text>
-          </View>
-        </View>
         <View style={s.month}>
           <Pressable
             accessibilityRole="button"
@@ -142,18 +128,6 @@ const bold = 'AfacadFlux_700Bold';
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#fff' },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingBottom: 24 },
-  header: { marginTop: 10, alignItems: 'center', justifyContent: 'center', height: 43 },
-  back: { position: 'absolute', left: 23, width: 44, height: 44 },
-  backIcon: { width: 43, height: 43 },
-  titlePill: {
-    minWidth: 128,
-    height: 43,
-    borderRadius: 20,
-    backgroundColor: '#a5e0f2',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: { fontFamily: bold, fontSize: 20, color: '#3f596b' },
   month: {
     marginTop: 17,
     marginBottom: 8,

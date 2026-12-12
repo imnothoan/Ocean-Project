@@ -1,7 +1,7 @@
 import { tr } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, styles, useLiveData } from '../live';
 
 const measurements = [
@@ -18,25 +18,7 @@ export function PostingEventRecapScreen() {
   const event = data.events.find((row) => row.id === c.values.eventId);
   const body = fields['1356:3014'];
   return (
-    <Frame id="1356:310" width={393} height={852} background="#fff">
-      <Surface node="1356:312" box={[112, 69, 169, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="1356:313"
-        box={[25, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/5110e.svg')}
-      />
-      <Copy
-        node="1356:319"
-        box={[112, 76, 169, 29]}
-        text="Post Event Recap"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Link node="1356:313" box={[25, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Post Event Recap', backId: '1356:313' }} id="1356:310" width={393} height={852} background="#fff">
       <FlowSection top={137}>
         <Text accessibilityRole="header" style={s.title}>
           {event?.title || (loading ? tr('Loading event…') : tr('Choose an event'))}

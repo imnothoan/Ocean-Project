@@ -1,9 +1,10 @@
+import { supplyLabel } from '../preparation';
 import { tr } from '../../../i18n/messages';
 import { useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
 import { type OceanEvent } from '../../../lib/services';
 import { api } from '../../../lib/api';
@@ -127,7 +128,7 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
               key={name}
               testID={'checklist-item-' + index}
               accessibilityRole="checkbox"
-              accessibilityLabel={tr(name)}
+              accessibilityLabel={supplies.length ? supplyLabel(name) : tr(name)}
               accessibilityState={{ checked, disabled: !ready }}
               aria-checked={checked}
               disabled={!ready}
@@ -149,7 +150,7 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
                 {checked && <Image accessible={false} source={art.tick} style={s.tick} />}
               </View>
               <View style={s.copy}>
-                <Text style={[s.item, checked && s.selected]}>{tr(name)}</Text>
+                <Text style={[s.item, checked && s.selected]}>{supplies.length ? supplyLabel(name) : tr(name)}</Text>
                 {!!note && <Text style={s.note}>{tr(note)}</Text>}
               </View>
             </Pressable>
@@ -228,33 +229,7 @@ export function EventChecklistScreen() {
   const event = data.events.find((item) => item.id === c.values.eventId);
   const storageKey = 'ocean:packing:' + (c.user?.id || 'guest') + ':' + c.values.eventId;
   return (
-    <Frame id="258:842" width={393} height={852} background="#fff">
-      <Surface node="258:875" box={[95, 69, 203, 43]} fill="#a5e0f2" radius={20} />
-      <Copy
-        node="258:882"
-        box={[101, 76, 191, 27]}
-        text="Preparation Checklist"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Artwork
-        node="258:876"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/ecd92.svg')}
-      />
-      <Link node="258:876" box={[23, 69, 43, 43]} to="back" label="Back" />
-      {event && (
-        <Artwork
-          node="258:879"
-          box={[330, 69, 43, 43]}
-          source={require('../../../../assets/figma/mobile/520e5.svg')}
-        />
-      )}
-      {event && <Link node="258:879" box={[330, 69, 43, 43]} to="258:978" label="Event participants" />}
+    <Frame toolbar={{ title: 'Preparation Checklist', backId: '258:876', shortcut: event ? { id: '258:879', kind: 'people' } : undefined }} id="258:842" width={393} height={852} background="#fff">
       {event ? (
         <PackingList key={storageKey} event={event} storageKey={storageKey} />
       ) : (

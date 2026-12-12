@@ -16,6 +16,8 @@ export function useLiveData() {
   if (!state) throw new Error('Missing project data');
   return state;
 }
+// Y coordinate just below the original Figma toolbar, now outside the scroll view.
+export const ContentOrigin = createContext(59);
 export function FlowSection({
   top,
   padding = 20,
@@ -25,12 +27,13 @@ export function FlowSection({
   padding?: number;
   children: ReactNode;
 }) {
+  const origin = useContext(ContentOrigin);
   const scale = Math.min(useWindowDimensions().width, 600) / 393;
   return (
     <View
       pointerEvents="box-none"
       style={{
-        marginTop: (top - 59) * scale,
+        marginTop: Math.max(0, top - origin) * scale,
         paddingHorizontal: padding * scale,
         paddingBottom: 12,
         gap: 8,

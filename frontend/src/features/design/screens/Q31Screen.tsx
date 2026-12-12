@@ -1,3 +1,4 @@
+import { StatusBadge } from '../ReportStatus';
 import { tr } from '../../../i18n/messages';
 import { observedDate } from '../observationDate';
 import { Linking, StyleSheet, Switch, Text, View } from 'react-native';
@@ -14,6 +15,8 @@ export function Q31Screen() {
   const v = c.values;
   const report = data.reports.find((r) => r.id === v.reportId);
   const shared = data.sharedPins.find((r) => r.id === v.reportId);
+  const status = report?.status ?? shared?.status;
+  const severity = report?.details?.severity ?? shared?.severity;
   const title = report?.title || (shared ? sharedTitle(shared) : 'Report details');
   const location = report?.location || (shared ? formatCoordinates(shared) : '');
   const photos = [
@@ -24,12 +27,8 @@ export function Q31Screen() {
   const observation = data.observations.find((o) => o.id === v.reportId);
   if (observation)
     return (
-      <Frame id="562:828" width={393} height={852} background="#fff">
-        <FlowSection top={69}>
-          <View style={s.row}>
-            <SmallButton label={tr('Back')} onPress={c.back} />
-            <Text style={s.tag}>{tr('Published observation')}</Text>
-          </View>
+      <Frame toolbar={{ title: tr('Published observation') }} id="562:828" width={393} height={852} background="#fff">
+        <FlowSection top={128}>
           <Text style={styles.heading}>{observation.title}</Text>
           <Text style={styles.title}>{observation.subtitle}</Text>
           <Text style={styles.body}>
@@ -75,12 +74,8 @@ export function Q31Screen() {
       </Frame>
     );
   return (
-    <Frame id="562:828" width={393} height={852} background="#fff">
-      <FlowSection top={69}>
-        <View style={s.row}>
-          <SmallButton label={tr('Back')} onPress={c.back} />
-          <Text style={s.tag}>{tr('Report detail')}</Text>
-        </View>
+    <Frame toolbar={{ title: tr('Report detail') }} id="562:828" width={393} height={852} background="#fff">
+      <FlowSection top={128}>
         {report || shared ? (
           <>
             {photos[i] && (
@@ -102,13 +97,8 @@ export function Q31Screen() {
             )}
             <Text style={styles.heading}>{title}</Text>
             <View style={s.row}>
-              {[report?.status || shared?.status, report?.details?.severity || shared?.severity]
-                .filter(Boolean)
-                .map((t) => (
-                  <Text key={t} style={s.tag}>
-                    {tr(t ?? '')}
-                  </Text>
-                ))}
+              {status && <StatusBadge status={status} />}
+              {!!severity && <Text style={s.tag}>{tr(severity)}</Text>}
             </View>
             <Text style={styles.body}>
               {report ? location : tr('Approximate area · {location}', { location })}

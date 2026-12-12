@@ -1,17 +1,10 @@
 import { RegistrationReview } from '../EventLists';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 
 // Figma 1356:347 · Approve Participants
 export function ApproveParticipantsScreen() {
   return (
-    <Frame id="1356:347" width={393.0} height={1099} background={"#ffffff"}>
-      <Surface node="1356:380" box={[99, 69, 196, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="1356:381" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Artwork node="1356:384" box={[324, 69, 43, 43]} source={require('../../../../assets/figma/mobile/acbd8.svg')} />
-      <Artwork node="1356:386" box={[334, 79, 24, 24]} source={require('../../../../assets/figma/mobile/57e4f.svg')} />
-      <Copy node="1356:387" box={[117, 76, 164, 27]} text={"Approve Participants"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="1356:381" box={[23, 69, 43, 43]} to="back" label={"Back"} />
-      <Link node="1356:384" box={[324, 69, 43, 43]} to="258:978" label="View event team" />
+    <Frame toolbar={{ title: 'Approve Participants', backId: '1356:381', shortcut: { id: '1356:384', kind: 'people' } }} id="1356:347" width={393.0} height={1099} background={"#ffffff"}>
       <RegistrationReview/>
     </Frame>
   );

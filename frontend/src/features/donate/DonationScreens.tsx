@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { createDonation } from '../../lib/services';
-import { colors, radii, spacing } from '../../theme/tokens';
+import { colors, spacing } from '../../theme/tokens';
 
 const campaignImage = require('../../../assets/community/cleanup-beach.png');
 

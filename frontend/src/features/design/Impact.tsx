@@ -390,7 +390,7 @@ export function AdminFinance() {
   );
 }
 export function impactBindings(c: Controller, data: ProjectData) {
-  const { id, binding: b, values: v } = c;
+  const { id, binding: b } = c;
   const total = totals(data);
   if (id === '311:488') {
     const areas = coastlineAreas(data);

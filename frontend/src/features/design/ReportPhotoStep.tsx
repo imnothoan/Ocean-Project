@@ -70,20 +70,10 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
   }
 
   return (
-    <Frame id={step.frame} width={393} height={852} background="#fff">
-      <FlowSection top={66} padding={24}>
-        <View style={s.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
-            onPress={c.back}
-            style={s.iconButton}
-          >
-            <Image source={require('../../../assets/figma/mobile/7330f.svg')} style={s.headerArt} />
-          </Pressable>
-          <Text accessibilityRole="header" style={s.headerTitle}>
-            {tr(step.title)}
-          </Text>
+    <Frame
+      toolbar={{
+        title: tr(step.title),
+        trailing: (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr('Photo privacy')}
@@ -94,7 +84,14 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
             <Image source={require('../../../assets/figma/mobile/9fd81.svg')} style={s.headerArt} />
             <Image source={require('../../../assets/figma/mobile/c9b94.svg')} style={s.info} />
           </Pressable>
-        </View>
+        ),
+      }}
+      id={step.frame}
+      width={393}
+      height={852}
+      background="#fff"
+    >
+      <FlowSection top={128} padding={24}>
         {showPrivacy && (
           <Text style={styles.body}>
             {tr('Your original photos are visible to you and the report reviewers.')}
@@ -215,28 +212,9 @@ export function ReportPhotoStep({ animal = false }: { animal?: boolean }) {
 }
 
 const s = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 4,
-  },
   iconButton: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   headerArt: { width: 43, height: 43 },
   info: { position: 'absolute', width: 26, height: 24 },
-  headerTitle: {
-    flexShrink: 1,
-    textAlign: 'center',
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-    borderRadius: 22,
-    overflow: 'hidden',
-    backgroundColor: '#a5e0f2',
-    color: '#314e61',
-    fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 20,
-  },
   meta: {
     flexDirection: 'row',
     alignItems: 'center',

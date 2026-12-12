@@ -1,13 +1,10 @@
 import { BadgeCollection } from '../BadgeCollection';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame } from '../components';
 
 // Figma 218:2549 · 12_UI_Achievements_Badges
 export function Frame12UiAchievementsBadgesScreen() {
   return (
-    <Frame id="218:2549" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="218:2551" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="218:2558" box={[142, 77, 109, 27]} text={"Achievements"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="218:2552" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
+    <Frame toolbar={{ title: 'Achievements', backId: '218:2552' }} id="218:2549" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="218:2559" box={[15, 117, 353, 124]} source={require('../../../../assets/figma/mobile/f678f.svg')} />
       <Artwork node="1278:234" box={[267, 98, 100, 100]} source={require('../../../../assets/figma/mobile/2d12f.svg')} />
       <Copy node="218:2562" box={[33, 135, 99, 16]} text={"YOUR ECO JOURNEY"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a5e0f2","textAlign":"left"}} />
@@ -27,7 +24,6 @@ export function Frame12UiAchievementsBadgesScreen() {
       <Copy node="218:2576" box={[318, 299.5, 50, 16]} text={"12 earned"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"right"}} />
       <BadgeCollection />
       <Artwork node="1278:253" box={[280, 122, 82, 82]} source={require('../../../../assets/figma/mobile/1886a.svg')} />
-      <Link node="218:2552" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

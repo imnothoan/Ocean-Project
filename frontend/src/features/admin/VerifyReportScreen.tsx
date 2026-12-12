@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radii, spacing } from '../../theme/tokens';
+import { colors, spacing } from '../../theme/tokens';
 
 export function VerifyReportScreen({ onBack }: { onBack: () => void }) {
   const [lesson, setLesson] = useState(1);

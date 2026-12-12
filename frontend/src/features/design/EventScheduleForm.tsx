@@ -1,3 +1,4 @@
+import { EventPreparation } from './EventPreparation';
 import { tr } from '../../i18n/messages';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PhoneDatePicker } from './PhoneDatePicker';
@@ -12,7 +13,7 @@ import { localDateKey, localTime } from './eventDates';
 export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
   const { c, data } = useLiveData();
   const v = c.values;
-  const event = edit ? data.events.find((e) => e.id === v.eventId) : undefined;
+  const event = edit ? data.events.find((e) => e.id === v.eventId && !!c.user && e.owner_id === c.user.id) : undefined;
   const key = (create: string, update: string) => (edit ? update : create);
   const pointKey = key('eventPoint', 'editPoint'),
     placeKey = key('eventPlace', 'editPlace'),
@@ -63,12 +64,8 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
   }
   const save = edit ? '564:454' : '258:1298';
   return (
-    <Frame id={c.id} width={393} height={852} background="#fff">
-      <FlowSection top={69}>
-        <View style={s.header}>
-          <SmallButton label={tr('Back')} onPress={c.back} />
-          <Text style={s.title}>{edit ? tr('Edit event') : tr('Create event')}</Text>
-        </View>
+    <Frame toolbar={{ title: edit ? tr('Edit event') : tr('Create event') }} id={c.id} width={393} height={852} background="#fff">
+      <FlowSection top={128}>
         {(!edit || event) && (
           <>
             {!edit && (
@@ -144,6 +141,7 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
             </View>
             {edit && (
               <>
+                <EventPreparation stored={event?.preparation ?? []} />
                 <Text style={s.label}>{tr('Pledge campaign')}</Text>
                 <EventCampaignOptions
                   value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
@@ -170,7 +168,6 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
 }
 const s = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  header: { flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 8 },
   title: { fontSize: 24, fontFamily: 'AfacadFlux_700Bold', color: '#152a34' },
   label: { fontSize: 17, fontFamily: 'AfacadFlux_600SemiBold', color: '#314e5b' },
   body: { fontSize: 15, lineHeight: 20, fontFamily: 'AfacadFlux_400Regular', color: '#49606a' },

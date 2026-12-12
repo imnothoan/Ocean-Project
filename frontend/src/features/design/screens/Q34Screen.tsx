@@ -1,13 +1,10 @@
 import { ApplicationQueue } from '../VolunteerLists';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Surface } from '../components';
 
 // Figma 605:523 · Q - 34
 export function Q34Screen() {
   return (
-    <Frame id="605:523" width={393.0} height={852} background={"#ffffff"}>
-      <Artwork node="605:599" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/a3c75.svg')} />
-      <Surface node="605:598" box={[97, 69, 206, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="605:602" box={[152, 76, 97, 27]} text={"Applications"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
+    <Frame toolbar={{ title: 'Applications', backId: '605:599', titleId: '605:602' }} id="605:523" width={393.0} height={852} background={"#ffffff"}>
       <Copy node="606:626" box={[23, 136, 82, 23]} text={"Pending (12)"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":22.8,"color":"#43c4d6","textAlign":"left"}} />
       <Copy node="606:636" box={[314, 136, 56, 23]} text={"Rejected"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":22.8,"color":"#00000099","textAlign":"left"}} />
       <Copy node="606:638" box={[164, 136, 62, 23]} text={"Approved"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":22.8,"color":"#00000099","textAlign":"left"}} />
@@ -20,7 +17,6 @@ export function Q34Screen() {
       <Copy node="606:661" box={[247, 195, 80, 19]} text={"Ngu Hanh Son"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#666666","textAlign":"left"}} />
       <Artwork node="606:663" box={[347, 202, 10.54, 6.25]} source={require('../../../../assets/figma/mobile/243a4.svg')} />
       <Artwork node="1309:2845" box={[404, 30, 171, 118]} fit="cover" source={require('../../../../assets/figma/mobile/abf1d.png')} />
-      <Link node="605:599" box={[23, 69, 43, 43]} to="722:6967" label={"Q - 37"} />
       <ApplicationQueue/>
     </Frame>
   );

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import { Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, SmallButton } from '../live';
 import { useCommunity } from '../CommunityContext';
 import { communityPhoto } from '../communityPhotos';
@@ -73,25 +73,7 @@ export function Frame09UiShareActivityScreen() {
     });
   }
   return (
-    <Frame id="666:3173" width={393} height={852} background="#fff">
-      <Surface node="666:3175" box={[121, 69, 151, 43]} fill="#a5e0f2" radius={20} />
-      <Copy
-        node="666:3182"
-        box={[130, 77, 133, 27]}
-        text="Share"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Artwork
-        node="666:3176"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/a84e1.svg')}
-      />
-      <Link node="666:3176" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Share', backId: '666:3176' }} id="666:3173" width={393} height={852} background="#fff">
       <FlowSection top={130}>
         {item ? (
           <>

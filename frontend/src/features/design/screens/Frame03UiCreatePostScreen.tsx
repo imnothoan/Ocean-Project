@@ -3,7 +3,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PostTopics } from '../FormChoices';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, styles, useLiveData } from '../live';
 
 // Figma 115:422 · 03_UI_Create_Post
@@ -18,25 +18,7 @@ export function Frame03UiCreatePostScreen() {
     Keyboard.dismiss();
   }
   return (
-    <Frame id="115:422" width={393} height={852} background="#fff">
-      <Surface node="115:424" box={[121, 69, 151, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="115:425"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/60e00.svg')}
-      />
-      <Copy
-        node="115:444"
-        box={[121, 77, 151, 28]}
-        text="Create a post"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Link node="115:425" box={[23, 69, 43, 43]} to="101:2769" label="Back to community" />
+    <Frame toolbar={{ title: 'Create a post', backId: '115:425' }} id="115:422" width={393} height={852} background="#fff">
       <FlowSection top={126}>
         <View style={s.byline}>
           <View style={s.avatar}>

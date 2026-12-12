@@ -33,7 +33,13 @@ function url(path: string) {
 function Icon({ source, size = 16 }: { source: number; size?: number }) {
   return <Image source={source} contentFit="contain" style={{ width: size, height: size }} />;
 }
-function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 36, userId }: { name: string; size?: number; userId?: string | null }) {
+  const {c, data} = useLiveData();
+  const [failed,setFailed]=useState('');
+  if(userId && c.user?.id===userId && data.avatarUrl && failed!==data.avatarUrl) {
+    return <Image accessible={false} source={{uri:data.avatarUrl}} cachePolicy="memory" contentFit="cover"
+      style={{width:size,height:size,borderRadius:size/2}} onError={()=>setFailed(data.avatarUrl)}/>;
+  }
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Image source={assets.avatar} style={StyleSheet.absoluteFill} />
@@ -177,7 +183,7 @@ function PostCard({
         }
         style={s.author}
       >
-        {item.publisher && picture ? <Image source={picture.source} contentFit="cover" style={s.publisherAvatar} /> : <Avatar name={name} />}
+        {item.publisher && picture ? <Image source={picture.source} contentFit="cover" style={s.publisherAvatar} /> : <Avatar name={name} userId={item.post.author_id} />}
         <View style={s.flex}>
           <Text style={s.title}>{name}</Text>
           <Text style={s.meta}>
@@ -326,7 +332,7 @@ export function PostDetail() {
                   : item.publisher && routes.group(item.publisher.id)
               }
             >
-              <Avatar name={name} size={30} />
+              <Avatar name={name} userId={comment.author_id} size={30} />
             </Pressable>
             <View style={s.flex}>
               <Text style={s.title}>{name}</Text>
@@ -337,7 +343,7 @@ export function PostDetail() {
         );
       })}
       <View style={s.composer}>
-        <Avatar name={profile.display_name || tr(c.user ? 'Community member' : 'Guest')} size={26} />
+        <Avatar userId={c.user?.id} name={profile.display_name || tr(c.user ? 'Community member' : 'Guest')} size={26} />
         <TextInput
           ref={input}
           accessibilityLabel={tr('Write a comment')}
@@ -389,6 +395,23 @@ export function PhotoSelection() {
         <Text style={s.activeText}>{tr('×')}</Text>
       </Pressable>
     </View>
+  );
+}
+
+export function DirectoryFilters() {
+  const { controller: c } = useCommunity();
+  const tab = c.values.searchTab || 'All';
+  return (
+      <View style={s.tabs}>
+        {['All', 'Posts', 'Groups', 'People', 'Hashtags'].map((name) => (
+          <Button
+            key={name}
+            label={tr(name)}
+            selected={tab === name}
+            onPress={() => c.setValue('searchTab', name)}
+          />
+        ))}
+      </View>
   );
 }
 
@@ -451,16 +474,6 @@ export function SearchDirectory() {
   ].filter((group) => tab === 'All' || group.name === tab);
   return (
     <>
-      <View style={s.tabs}>
-        {['All', 'Posts', 'Groups', 'People', 'Hashtags'].map((name) => (
-          <Button
-            key={name}
-            label={tr(name)}
-            selected={tab === name}
-            onPress={() => c.setValue('searchTab', name)}
-          />
-        ))}
-      </View>
       <DirectoryStatus />
       {sections
         .filter((g) => g.rows.length)
@@ -602,7 +615,7 @@ export function GroupMembers() {
             style={[s.author, s.flex]}
             onPress={() => routes.profile(m.user_id)}
           >
-            <Avatar name={p?.display_name || tr('Community member')} />
+            <Avatar userId={m.user_id} name={p?.display_name || tr('Community member')} />
             <Text style={s.title}>{p?.display_name || tr('Community member')}</Text>
           </Pressable>
           {m.user_id !== c.user?.id && (
@@ -664,7 +677,7 @@ export function PublicProfile() {
   return (
     <>
       <View style={s.profile}>
-        <Avatar name={name} size={88} />
+        <Avatar name={name} userId={id} size={88} />
         <Text accessibilityRole="header" testID="public-member-name" style={s.profileName}>{name}</Text>
         {level && activity?.standing && (
           <Pressable accessibilityRole="button" testID="public-member-ranking"

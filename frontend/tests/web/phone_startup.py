@@ -43,6 +43,10 @@ async def check(args):
             await page.get_by_test_id('auth-password').fill(os.environ['QA_PASSWORD'])
             await page.get_by_test_id('auth-submit').click()
             await expect(page.get_by_test_id('frame-1249:216')).to_be_visible(timeout=15000)
+            # Status tracking now uses the common body face. Only the editing forms need Inter.
+            assert not any(name.startswith('Inter_') for name in requested)
+            await page.goto(args.url+'/?frame=1253-343',wait_until='domcontentloaded')
+            await expect(page.get_by_test_id('frame-1253:343')).to_be_visible(timeout=15000)
             await page.wait_for_function('["Inter_700Bold", "Inter_400Regular"].every(name => [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded"))')
             assert {'Inter_400Regular','Inter_700Bold'}.issubset(requested), requested
             # Use the real saved refresh token. Expire only the locally cached expiry time.

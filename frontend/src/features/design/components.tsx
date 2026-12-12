@@ -8,6 +8,9 @@ import {
   type Box,
   type ControlLayer,
 } from './controlGeometry';
+import { ContentOrigin } from './live';
+import { ScreenHeader, type ToolbarProps } from './ScreenHeader';
+import { TabScrolls } from './TabScrolls';
 import { useTabLayout } from './OceanTabBar';
 import { Image } from 'expo-image';
 import {
@@ -332,13 +335,16 @@ export function useKeyboardOpen() {
 
 export function PhoneTabPage({
   id,
+  header,
   scroll = true,
   children,
 }: {
   id: string;
+  header: React.ReactNode;
   scroll?: boolean;
   children: React.ReactNode;
 }) {
+  const scrolls = useContext(TabScrolls);
   const { clearance } = useTabLayout();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, 600);
@@ -354,8 +360,10 @@ export function PhoneTabPage({
         paddingTop: insets.top,
       }}
     >
+      {header}
       {scroll ? (
         <ScrollView
+          ref={el => { scrolls[id] = el; }}
           style={{ width, flex: 1 }}
           scrollIndicatorInsets={{ bottom: keyboard ? 0 : clearance }}
           keyboardShouldPersistTaps="handled"
@@ -390,6 +398,8 @@ export function Frame({
   width,
   height,
   background,
+  toolbar,
+  header,
   bottomControls,
   children,
 }: {
@@ -397,9 +407,12 @@ export function Frame({
   width: number;
   height: number;
   background: string;
+  toolbar?: ToolbarProps;
+  header?: React.ReactNode;
   bottomControls?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const scrolls = useContext(TabScrolls);
   const { clearance } = useTabLayout();
   const binding = useContext(Interaction);
   const { navigate } = binding;
@@ -480,12 +493,12 @@ export function Frame({
   }
   const centered = new Set<string>();
   const texts = logo ? {} : textSlots(layers, width, displayed, centered);
-  const offset = logo ? 0 : 59;
+  const offset = logo ? 0 : toolbar ? 116 : 59;
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
   const bottomInset = logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom;
   // Tell UIKit where the floating controls start so it can reveal a focused row
-  // above them while content continues to scroll behind the transparent dock.
+  // above them while content continues to scroll behind the floating dock.
   const dockInset = footer && Platform.OS === 'ios' ? bottomInset : 0;
   const bottomPadding = bottomInset - dockInset;
   return (
@@ -499,7 +512,10 @@ export function Frame({
         alignItems: 'center',
       }}
     >
+      {toolbar && <ScreenHeader {...toolbar} />}
+      {header}
       <ScrollView
+        ref={footer ? el => { scrolls[id] = el; } : undefined}
         key={id}
         style={{ width: width * scale, flex: 1 }}
         keyboardShouldPersistTaps="handled"
@@ -524,7 +540,7 @@ export function Frame({
               logo,
             }}
           >
-            {content}
+            <ContentOrigin.Provider value={offset}>{content}</ContentOrigin.Provider>
           </Geometry.Provider>
         </Interaction.Provider>
       </ScrollView>

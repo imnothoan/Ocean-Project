@@ -3,7 +3,7 @@ import { Artwork, Copy, Frame, Link, Surface } from '../components';
 // Figma 230:1261 · 4. Pollution Severity
 export function Frame4PollutionSeverityScreen() {
   return (
-    <Frame id="230:1261" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Report Pollution', backId: '892:3059' }} id="230:1261" width={393.0} height={852} background={"#ffffff"}>
       <Surface node="242:4792" box={[24, 143, 345, 5]} fill={"#e6f3f8"} radius={3} />
       <Surface node="242:4794" box={[24, 143, 172.5, 5]} fill={"#43c4d6"} radius={3} />
       <Copy node="230:1263" box={[46.5, 400, 11, 15]} text={"All"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":11,"lineHeight":13.2,"color":"#ffffff","textAlign":"center"}} />
@@ -43,13 +43,7 @@ export function Frame4PollutionSeverityScreen() {
       <Copy node="242:4853" box={[89, 629, 247, 39]} text={"A reviewer may update the severity after checking."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":15,"color":"#3f596b","textAlign":"left"}} />
       <Surface node="242:4855" box={[24, 728, 345, 47]} fill={"#43c4d6"} radius={23} />
       <Copy node="242:4856" box={[36, 740, 321, 28]} text={"Continue"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":16,"lineHeight":20,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="892:3058" box={[113, 67, 175, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="892:3059" box={[23, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/7330f.svg')} />
-      <Artwork node="892:3062" box={[332, 66, 43.3, 43.3]} source={require('../../../../assets/figma/mobile/9fd81.svg')} />
-      <Artwork node="892:3064" box={[340, 75, 26.27, 24]} source={require('../../../../assets/figma/mobile/c9b94.svg')} />
-      <Copy node="892:3065" box={[129, 75, 139, 27]} text={"Report Pollution"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
       <Link node="242:4855" box={[24, 728, 345, 47]} to="230:1285" label={"5. Pollution Waste Type"} />
-      <Link node="892:3059" box={[23, 66, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

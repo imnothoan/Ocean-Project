@@ -1,3 +1,4 @@
+import { draftItems, preparation } from './preparation';
 import { tr, uiLocale } from '../../i18n/messages';
 import { recordReference, shareText } from './share';
 import {
@@ -39,9 +40,8 @@ const draftKeys = [
   'safety',
   'eventPhoto',
   'eventCampaign',
-  'bring',
+  'createPreparation',
 ];
-const defaultItems = ['Reusable gloves', 'Reusable water bottle', 'Hat / sunscreen'];
 
 function recapNumber(value: string | undefined, label: string, integer = false) {
   const input = value?.trim().replace(',', '.');
@@ -79,7 +79,6 @@ export function events(
       if (p) c.setValue(key, JSON.stringify(p));
     }, true);
   const getPhoto = (key: string): Photo | undefined => (v[key] ? JSON.parse(v[key]) : undefined);
-  if (id === '564:290') action(c, ['organizerBack'], c.back);
   if (id === '258:735') {
     const closed = !!selected && (!!selected.ended_at || Date.parse(selected.event_date) <= Date.now());
     b.labels['258:752'] = owner
@@ -173,18 +172,6 @@ export function events(
   if (id === '700:264') {
     field(c, '700:273', 'capacity', tr('Maximum participants'), { keyboardType: 'numeric' });
     field(c, '700:301', 'safety', tr('Safety notes'), { multiline: true });
-    const bring = (v.bring ?? defaultItems.join('|')).split('|').filter(Boolean);
-    for (const [i, node] of ['700:276', '700:279', '700:282'].entries()) {
-      const item = defaultItems[i];
-      b.labels[node] = (bring.includes(item) ? '✓ ' : '') + item;
-      action(c, [node], () =>
-        c.setValue(
-          'bring',
-          (bring.includes(item) ? bring.filter((s) => s !== item) : [...bring, item]).join('|'),
-        ),
-      );
-    }
-    field(c, '700:294', 'extraItem', tr('Add an item'));
     b.labels['700:285'] = tr('Publish event');
     action(c, ['700:284', '700:285'], () =>
       c.run(async () => {
@@ -194,6 +181,7 @@ export function events(
         const start = eventStart(v.eventDate || '', v.eventTime || '');
         if (start.getTime() <= Date.now()) throw new Error('Chọn thời điểm trong tương lai.');
         const point = parseReportCoordinates(v.eventPoint || v.eventPlace || '');
+        const supplies = preparation(draftItems(v.createPreparation));
         const created = await withEventPhoto(c.user!.id, getPhoto('eventPhoto'), async (path) =>
           result(
             await createEvent({
@@ -204,7 +192,7 @@ export function events(
               category: v.activityType || 'Cleanup',
               duration_minutes: v.duration ? Number(v.duration) : null,
               safety: v.safety || '',
-              preparation: [...new Set([...bring, ...(v.extraItem?.trim() ? [v.extraItem.trim()] : [])])],
+              preparation: supplies,
               cover_path: path,
               pledge_campaign_id: v.eventCampaign || null,
               event_date: start.toISOString(),
@@ -213,7 +201,7 @@ export function events(
           ),
         );
         if (!created) throw new Error('Chưa tạo được sự kiện.');
-        for (const key of [...draftKeys, 'extraItem']) c.setValue(key, '');
+        for (const key of draftKeys) c.setValue(key, '');
         c.setValue('eventId', created.id);
         c.refresh();
         c.go('258:1389');
@@ -267,12 +255,13 @@ export function events(
         editDifficulty: selected.difficulty || '',
         editCampaign: selected.pledge_campaign_id || '',
         editCapacity: String(selected.capacity),
+        editPreparation: '',
       }))
         c.setValue(key, value);
       c.go('564:441');
     });
   }
-  if (id === '564:441' && selected) {
+  if (id === '564:441' && selected && owner) {
     const date = new Date(selected.event_date);
     action(c, ['564:454', '564:456'], () =>
       c.run(async () => {
@@ -281,6 +270,7 @@ export function events(
         const coordinate = v.editPoint === undefined ? eventCoordinates(selected) : parseReportCoordinates(v.editPoint);
         result(
           await updateEvent(eid(), {
+            ...(v.editPreparation ? { preparation: preparation(draftItems(v.editPreparation)) } : {}),
             latitude: coordinate?.latitude ?? null, longitude: coordinate?.longitude ?? null,
             difficulty: (v.editDifficulty ?? selected.difficulty) || null,
             pledge_campaign_id: (v.editCampaign ?? selected.pledge_campaign_id) || null,

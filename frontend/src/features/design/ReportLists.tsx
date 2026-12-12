@@ -1,6 +1,7 @@
+import { StatusBadge, states } from './ReportStatus';
 import { tr, uiLocale } from '../../i18n/messages';
 import { notificationBody, reviewNote } from './notificationCopy';
-import { Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { ReportEvidence } from './ReportEvidence';
 import { matchesQuery } from './communityView';
@@ -22,12 +23,8 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
               ? ['High', 'Critical'].includes(r.details?.severity || '')
               : r.details?.severity === v.modSeverity)),
       )
-    : usersReports.filter((r) =>
-        v.historyFilter === 'Verified'
-          ? r.status === 'resolved'
-          : v.historyFilter === 'Pending'
-            ? ['submitted', 'reviewing'].includes(r.status)
-            : true,
+    : usersReports.filter(
+        (r) => !v.historyFilter || v.historyFilter === 'All' || r.status === v.historyFilter,
       );
   const open = (row: OceanReport) => {
     c.setValue('reportId', row.id);
@@ -36,7 +33,31 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
     c.go(moderation ? '692:816' : '1249:216');
   };
   return (
-    <FlowSection top={moderation ? 235 : 265}>
+    <FlowSection top={moderation ? 235 : 124}>
+      {!moderation && (
+        <>
+          <Text style={s.kicker}>{tr('FILTER BY STATUS')}</Text>
+          <View style={styles.actions}>
+            {(['All', 'submitted', 'reviewing', 'resolved', 'rejected'] as const).map((key, i) => {
+              const chosen = (v.historyFilter || 'All') === key;
+              return (
+                <Pressable
+                  key={key}
+                  testID={['253:465', '253:468', 'filter-reviewing', '253:471', 'filter-rejected'][i]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: chosen }}
+                  onPress={() => c.setValue('historyFilter', key)}
+                  style={[s.filter, chosen && s.selected]}
+                >
+                  <Text style={[s.label, chosen && s.on]}>
+                    {tr(key === 'All' ? key : states[key].label)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      )}
       {moderation && (
         <Text style={styles.body}>
           {tr('{length} reports awaiting review', { length: rows.length })}
@@ -49,10 +70,12 @@ export function ReportHistory({ moderation = false }: { moderation?: boolean }) 
           description={[
             r.location,
             new Date(r.created_at).toLocaleDateString(uiLocale()),
-            tr(r.status),
+            ...(moderation ? [tr(r.status)] : []),
           ].join(' · ')}
           onPress={() => open(r)}
-        />
+        >
+          {!moderation && <StatusBadge status={r.status} />}
+        </ListRow>
       ))}
       {!rows.length && (
         <Text style={styles.body}>
@@ -73,22 +96,57 @@ export function ReportTimeline() {
   const report = data.reports.find((r) => r.id === c.values.reportId);
   if (!report)
     return (
-      <FlowSection top={280}>
+      <FlowSection top={128}>
         <Text style={styles.body}>{loading ? tr('Loading report…') : tr('Report unavailable.')}</Text>
       </FlowSection>
     );
-  const history = (report.report_status_history || [])
-    .slice()
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const history = [...(report.report_status_history || [])].sort(
+    (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at),
+  );
+  const path = report.report_evidence?.[0]?.storage_path;
   return (
-    <FlowSection top={315}>
-      <Text style={styles.heading}>{tr('Status history')}</Text>
+    <FlowSection top={128}>
+      <View style={s.summary}>
+        <View style={s.row}>
+          {!!path && (
+            <View style={s.evidence}>
+              <ReportEvidence path={path} />
+            </View>
+          )}
+          <View style={s.details}>
+            <Text style={s.name}>{report.title}</Text>
+            <Text style={styles.body}>{report.location}</Text>
+          </View>
+        </View>
+        <StatusBadge status={report.status} />
+        <Text style={s.message}>{tr(states[report.status].hint)}</Text>
+        <Pressable
+          accessibilityRole="button"
+          testID="1249:233"
+          onPress={c.binding.actions['1249:233']}
+          style={s.reference}
+        >
+          <Text style={s.label}>
+            {tr('Report ID')} · {c.binding.labels['1249:233']}
+          </Text>
+          <Text style={styles.body}>{new Date(report.created_at).toLocaleString(uiLocale())}</Text>
+        </Pressable>
+      </View>
+      {!!history.length && <Text style={styles.heading}>{tr('Status history')}</Text>}
       {history.map((step, i) => (
-        <ListRow
-          key={step.created_at + step.status + i}
-          title={tr(step.status)}
-          description={new Date(step.created_at).toLocaleString(uiLocale()) + ' · ' + reviewNote(step.note)}
-        />
+        <View key={step.created_at + step.status + i} style={s.step}>
+          <View style={s.rail}>
+            {i < history.length - 1 && <View style={s.line} />}
+            <View style={[s.marker, { backgroundColor: states[step.status].ink }]} />
+          </View>
+          <View style={s.event}>
+            <Text style={[styles.title, { color: states[step.status].ink }]}>
+              {tr(step.status === 'submitted' ? 'Submitted' : states[step.status].label)}
+            </Text>
+            <Text style={styles.body}>{new Date(step.created_at).toLocaleString(uiLocale())}</Text>
+            {!!step.note && <Text style={s.message}>{reviewNote(step.note)}</Text>}
+          </View>
+        </View>
       ))}
       <View style={styles.actions}>
         {report.owner_id === c.user?.id && (
@@ -103,6 +161,7 @@ export function ReportTimeline() {
           <SmallButton label={tr('View impact')} onPress={() => c.go('1253:517')} />
         )}
       </View>
+      {!!report.report_followups?.length && <Text style={styles.heading}>{tr('Follow-up')}</Text>}
       {(report.report_followups || []).map((f, i) => (
         <ListRow
           key={f.created_at + i}
@@ -123,7 +182,7 @@ export function ReportTimeline() {
 export function ReportInbox() {
   const { c, data, loading } = useLiveData();
   const filter = c.values.inboxFilter;
-  const titles = new Map(data.reports.map(r => [r.id, r.title]));
+  const titles = new Map(data.reports.map((r) => [r.id, r.title]));
   const rows = data.notifications.filter((n) =>
     filter === 'Unread' ? !n.read_at : filter === 'Alerts' ? !!n.report_id : true,
   );
@@ -161,3 +220,36 @@ export function ReportInbox() {
     </FlowSection>
   );
 }
+
+const s = StyleSheet.create({
+  kicker: { fontSize: 14, fontFamily: 'AfacadFlux_700Bold', color: '#426171', letterSpacing: 0.5 },
+  filter: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 13,
+    borderRadius: 22,
+    backgroundColor: '#eaf4f7',
+  },
+  selected: { backgroundColor: '#046e84' },
+  label: { color: '#14546a', fontFamily: 'AfacadFlux_700Bold', fontSize: 16 },
+  on: { color: '#fff' },
+  summary: { padding: 16, borderRadius: 20, gap: 12, backgroundColor: '#f0f8fb' },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  details: { flex: 1, gap: 4 },
+  name: { fontFamily: 'AfacadFlux_700Bold', color: '#123144', fontSize: 21, lineHeight: 26 },
+  evidence: {
+    width: 72,
+    height: 76,
+    overflow: 'hidden',
+    borderRadius: 14,
+    backgroundColor: '#deedf3',
+    justifyContent: 'center',
+  },
+  message: { color: '#244858', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
+  reference: { minHeight: 44, gap: 2, borderTopWidth: 1, borderTopColor: '#cce0e9', paddingTop: 10 },
+  step: { flexDirection: 'row', gap: 12 },
+  rail: { width: 18, alignItems: 'center', paddingTop: 5 },
+  marker: { width: 12, height: 12, borderRadius: 6 },
+  line: { position: 'absolute', top: 10, bottom: -18, width: 2, backgroundColor: '#c5dce3' },
+  event: { flex: 1, gap: 4, paddingBottom: 12 },
+});

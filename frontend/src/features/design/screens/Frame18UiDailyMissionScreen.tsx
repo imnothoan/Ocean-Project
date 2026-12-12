@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr, trCount, uiLocale } from '../../../i18n/messages';
 import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay, missionTimeZone } from '../activity';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { ProgressTrack } from '../BadgeCollection';
 import { FlowSection, useLiveData } from '../live';
 
@@ -81,25 +81,7 @@ export function Frame18UiDailyMissionScreen() {
   ];
   const done = missions.filter((m) => m.done).length;
   return (
-    <Frame id="670:5000" width={393} height={852} background="#fff">
-      <Surface node="670:5002" box={[96, 69, 201, 43]} fill="#a5e0f2" radius={20} />
-      <Copy
-        node="670:5009"
-        box={[98, 77, 197, 27]}
-        text="Daily mission"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#294858',
-          textAlign: 'center',
-        }}
-      />
-      <Artwork
-        node="670:5003"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
-      />
-      <Link node="670:5003" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Daily mission', backId: '670:5003' }} id="670:5000" width={393} height={852} background="#fff">
       <FlowSection top={132}>
         <View style={s.hero}>
           <Image

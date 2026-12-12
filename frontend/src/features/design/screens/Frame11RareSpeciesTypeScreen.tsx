@@ -67,32 +67,18 @@ export function Frame11RareSpeciesTypeScreen() {
     ...suggested,
     ...catalog.filter((item) => showAll || searching || item.title === selected),
   ].filter((item) => matchesQuery(query, item.title, item.displayTitle, tr(item.title), item.subtitle));
-  const canContinue =
-    selected === unsure.title || choices.some((choice) => choice.title === selected);
+  const canContinue = selected === unsure.title || choices.some((choice) => choice.title === selected);
 
   function select(choice: Choice) {
     Keyboard.dismiss();
     c.setValue('species', choice.title);
   }
   return (
-    <Frame id="230:2029" width={393} height={852} background="#fff">
-      <FlowSection top={66} padding={24}>
-        <View style={s.header}>
-          <Pressable
-            testID="892:2903"
-            accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
-            onPress={c.back}
-            style={s.headerButton}
-          >
-            <Image
-              source={require('../../../../assets/figma/mobile/7330f.svg')}
-              style={s.headerArt}
-            />
-          </Pressable>
-          <Text accessibilityRole="header" style={s.headerTitle}>
-            {tr('Report Rare Species')}
-          </Text>
+    <Frame
+      toolbar={{
+        title: tr('Report Rare Species'),
+        backId: '892:2903',
+        trailing: (
           <Pressable
             testID="892:2906"
             accessibilityRole="button"
@@ -106,16 +92,17 @@ export function Frame11RareSpeciesTypeScreen() {
             }}
             style={s.headerButton}
           >
-            <Image
-              source={require('../../../../assets/figma/mobile/9fd81.svg')}
-              style={s.headerArt}
-            />
-            <Image
-              source={require('../../../../assets/figma/mobile/c9b94.svg')}
-              style={s.menuIcon}
-            />
+            <Image source={require('../../../../assets/figma/mobile/9fd81.svg')} style={s.headerArt} />
+            <Image source={require('../../../../assets/figma/mobile/c9b94.svg')} style={s.menuIcon} />
           </Pressable>
-        </View>
+        ),
+      }}
+      id="230:2029"
+      width={393}
+      height={852}
+      background="#fff"
+    >
+      <FlowSection top={128} padding={24}>
         <View style={s.header}>
           <Text style={s.tag}>{tr('STEP 2 / 4')}</Text>
           <Text style={s.tag}>{tr('RARE SPECIES')}</Text>
@@ -183,10 +170,7 @@ export function Frame11RareSpeciesTypeScreen() {
                 ) : choice.slug ? (
                   <GuideThumbnail slug={choice.slug} compact />
                 ) : (
-                  <Image
-                    source={require('../../../../assets/figma/mobile/4c6dd.svg')}
-                    style={s.icon}
-                  />
+                  <Image source={require('../../../../assets/figma/mobile/4c6dd.svg')} style={s.icon} />
                 )}
               </View>
               <View style={s.copy}>
@@ -195,9 +179,7 @@ export function Frame11RareSpeciesTypeScreen() {
                   {choice === unsure ? tr(choice.subtitle) : choice.subtitle}
                 </Text>
               </View>
-              <View style={[s.radio, checked && s.checked]}>
-                {checked && <View style={s.dot} />}
-              </View>
+              <View style={[s.radio, checked && s.checked]}>{checked && <View style={s.dot} />}</View>
             </Pressable>
           );
         })}
@@ -235,17 +217,6 @@ const s = StyleSheet.create({
   headerButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   headerArt: { width: 43, height: 43 },
   menuIcon: { width: 26, height: 24, position: 'absolute' },
-  headerTitle: {
-    flexShrink: 1,
-    overflow: 'hidden',
-    borderRadius: 22,
-    backgroundColor: '#a5e0f2',
-    paddingHorizontal: 15,
-    paddingVertical: 9,
-    textAlign: 'center',
-    ...styles.title,
-    color: '#3f596b',
-  },
   tag: { fontSize: 14, fontFamily: 'AfacadFlux_600SemiBold', color: '#3f596b' },
   track: { height: 5, borderRadius: 3, backgroundColor: '#e6f3f8' },
   progress: { width: '50%', height: 5, borderRadius: 3, backgroundColor: '#43c4d6' },

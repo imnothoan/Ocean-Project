@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { createCommunityPost, loadCommunityPosts, type CommunityPost } from '../../lib/services';
-import { colors, radii, spacing } from '../../theme/tokens';
+import { colors, spacing } from '../../theme/tokens';
 
 const cleanupImage = require('../../../assets/community/cleanup-beach.png');
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createEvent, createEventRecap, loadEventMessages, loadEventParticipants, loadEventRecaps, loadEvents, moderateEventParticipant, recordEventCheckIn, registerForEvent, sendEventMessage, submitEventFeedback, updateEvent } from '../../lib/services';
-import { colors, radii, spacing } from '../../theme/tokens';
+import { colors, spacing } from '../../theme/tokens';
 
 const eventImage = require('../../../assets/events/my-khe-beach.png');
 const sonTraImage = require('../../../assets/events/son-tra-cleanup.png');
@@ -235,7 +235,6 @@ export function EventsHomeScreen({ onOpenDetail }: { onOpenDetail: () => void })
     });
   }, []);
 
-  const featured = events[0];
   const visibleEvents = events.filter((event) => {
     const matchesQuery = `${event.title} ${event.location}`.toLowerCase().includes(query.toLowerCase());
     const matchesFilter = activeFilter === 'All' || event.title.toLowerCase().includes(activeFilter.toLowerCase());
@@ -277,18 +276,6 @@ export function EventDetailScreen({ onBack }: { onBack: () => void }) {
   }, []);
   if (registrationOpen) {
     return <EventRegistrationScreen eventId={eventId} onBack={() => setRegistrationOpen(false)} onRegistered={() => { setRegistered(true); setRegistrationOpen(false); }} />;
-  }
-  async function register() {
-    if (!eventId) {
-      Alert.alert('Registration unavailable', 'No event is currently available.');
-      return;
-    }
-    const result = await registerForEvent(eventId, 'Hoan', 'hoan@example.com');
-    if (result.error) {
-      Alert.alert('Registration unavailable', result.error.message);
-      return;
-    }
-    setRegistered(true);
   }
   return (
     <ScrollView contentContainerStyle={styles.screen}>

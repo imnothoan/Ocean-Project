@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { api } from '../../../lib/api';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import { result } from '../workflow';
 import { initials } from '../communityView';
@@ -139,25 +139,7 @@ export function Frame14UiLeaderboardScreen() {
       retry((i) => i + 1);
     }, true);
   return (
-    <Frame id="238:299" width={393} height={852} background="#fff">
-      <Surface node="238:301" box={[108, 69, 177, 43]} fill="#a5e0f2" radius={20} />
-      <Copy
-        node="238:308"
-        box={[111, 77, 171, 27]}
-        text="Leaderboard"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          textAlign: 'center',
-          color: '#294858',
-        }}
-      />
-      <Artwork
-        node="238:302"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/b0dc5.svg')}
-      />
-      <Link node="238:302" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Leaderboard', backId: '238:302' }} id="238:299" width={393} height={852} background="#fff">
       <FlowSection top={133}>
         <View style={s.filters} accessibilityRole="radiogroup">
           {periods.map(([id, value, label]) => (

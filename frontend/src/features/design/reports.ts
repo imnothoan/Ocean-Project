@@ -1,11 +1,11 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { tr } from '../../i18n/messages';
 import {
   updateOwnReport,
   type OceanReport,
 } from '../../lib/services';
 import { recordReference } from './share';
 import { reportDraft } from './reportDraft';
-import { action, choices, field, required, result, type Controller } from './workflow';
+import { action, choices, field, result, type Controller } from './workflow';
 import { randomUUID } from 'expo-crypto';
 import { fileBytes, pickPhoto } from './media';
 import { storage } from '../../lib/storage';
@@ -17,12 +17,6 @@ export function reports(c: Controller, rows: OceanReport[]) {
   reportDraft(c);
   if (id === '1249:216') {
     recordReference(c, '1249:233', report?.id || v.reportId);
-    b.labels['1249:234'] = report ? new Date(report.created_at).toLocaleString(uiLocale()) : '';
-    b.labels['1249:236'] = report?.status || tr('Submitted');
-    b.labels['1249:260'] = tr('Updated when reviewed');
-  }
-  if (id === '230:1379') {
-    choices(c, 'historyFilter', { '253:465': 'All', '253:468': 'Pending', '253:471': 'Verified' });
   }
   if (id === '1253:343') {
     b.labels['1253:358'] = report?.id || '—';

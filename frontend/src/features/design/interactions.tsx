@@ -1,9 +1,8 @@
 import { tr, trCount } from '../../i18n/messages';
 import { shareText } from './share';
-import { Linking } from 'react-native';
 import { api } from '../../lib/api';
 import type { useProjectData } from './useProjectData';
-import { action, choices, field, result, type Controller } from './workflow';
+import { action, choices, result, type Controller } from './workflow';
 type Data = ReturnType<typeof useProjectData>['data'];
 export function additionalBindings(
   c: Controller,

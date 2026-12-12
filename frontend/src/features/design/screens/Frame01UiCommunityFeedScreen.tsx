@@ -1,10 +1,10 @@
+import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
-import { CommunityFeed } from '../CommunityContent';
+import { Avatar, CommunityFeed } from '../CommunityContent';
 import { useCommunity } from '../CommunityContext';
 import { addPostPhoto } from '../community';
-import { initials } from '../communityView';
 import { PhoneTabPage } from '../components';
 
 // Figma 101:2769 · 01_UI_Community_Feed
@@ -17,27 +17,10 @@ export function Frame01UiCommunityFeedScreen() {
     if (c.user) addPostPhoto(c, camera);
   }
   return (
-    <PhoneTabPage key={c.values.publishedPostId ?? 'feed'} id="101:2769">
-      <View style={s.page}>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr('Search community')}
-          testID="701:495" style={s.search} onPress={() => c.go('666:2965')}>
-          <Image accessible={false} source={require('../../../../assets/figma/mobile/82886.svg')} style={s.icon} />
-          <Text style={[s.hint, s.grow]}>{tr('Search posts, groups or people')}</Text>
-          <Image accessible={false} source={require('../../../../assets/figma/mobile/cb7a4.svg')} style={s.icon} />
-        </Pressable>
-        <View style={s.hero}>
-          <Image accessible={false} source={require('../../../../assets/figma/mobile/efaeb.jpg')}
-            contentFit="cover" style={StyleSheet.absoluteFill} />
-          <Image accessible={false} source={require('../../../../assets/figma/mobile/dcf63.svg')}
-            contentFit="fill" style={StyleSheet.absoluteFill} />
-          <View style={s.heroCopy}>
-            <Text style={s.kicker}>{tr('LOCAL IMPACT')}</Text>
-            <Text accessibilityRole="header" style={s.headline}>
-              {tr('Small actions.')}{'\n'}{tr('Cleaner shores.')}
-            </Text>
-            <Text style={s.heroNote}>{tr('Together for cleaner shores')}</Text>
-          </View>
-        </View>
+    <PhoneTabPage key={c.values.publishedPostId ?? 'feed'} id="101:2769" header={
+      <BrandHeader>
+        <SearchRow id="701:495" label={tr('Search community')}
+          placeholder={tr('Search community')} open={() => c.go('666:2965')} />
         <View style={s.filters}>
           {(['For you', 'Following'] as const).map((label, index) => {
             const selected = following === (label === 'Following');
@@ -56,10 +39,26 @@ export function Frame01UiCommunityFeedScreen() {
             <Text style={s.chipText}>{tr('Group')}</Text>
           </Pressable>
         </View>
+      </BrandHeader>
+    }>
+      <View style={s.page}>
+        <View style={s.hero}>
+          <Image accessible={false} source={require('../../../../assets/figma/mobile/efaeb.jpg')}
+            contentFit="cover" style={StyleSheet.absoluteFill} />
+          <Image accessible={false} source={require('../../../../assets/figma/mobile/dcf63.svg')}
+            contentFit="fill" style={StyleSheet.absoluteFill} />
+          <View style={s.heroCopy}>
+            <Text style={s.kicker}>{tr('LOCAL IMPACT')}</Text>
+            <Text accessibilityRole="header" style={s.headline}>
+              {tr('Small actions.')}{'\n'}{tr('Cleaner shores.')}
+            </Text>
+            <Text style={s.heroNote}>{tr('Together for cleaner shores')}</Text>
+          </View>
+        </View>
         <View style={s.compose}>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Create a post')} testID="101:2793"
             onPress={() => c.go('115:422')} style={s.composeText}>
-            <View style={s.avatar}><Text style={s.initials}>{initials(name)}</Text></View>
+            <Avatar name={name} size={34} userId={c.user?.id} />
             <Text style={[s.hint, s.grow]}>{tr('Share a small action...')}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={tr('Add photos')} testID="101:2794"
@@ -78,9 +77,7 @@ export function Frame01UiCommunityFeedScreen() {
 }
 
 const s = StyleSheet.create({
-  page: { gap: 12, marginHorizontal: -8 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8,
-    minHeight: 44, backgroundColor: '#f2f5f6', borderRadius: 14 },
+  page: { gap: 12 },
   grow: { flex: 1, minWidth: 0 },
   hint: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 21, color: '#415a69' },
   icon: { width: 21, height: 21 },
@@ -91,7 +88,7 @@ const s = StyleSheet.create({
   headline: { color: '#fff', fontFamily: 'AfacadFlux_700Bold', fontSize: 24, lineHeight: 28 },
   heroNote: { color: '#fff', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, lineHeight: 20 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 44, flexBasis: 'auto', flexGrow: 1, paddingHorizontal: 10, paddingVertical: 7,
+  chip: { minHeight: 44, flexBasis: 'auto', flexGrow: 1, paddingHorizontal: 7, paddingVertical: 7,
     alignItems: 'center', justifyContent: 'center' },
   chipPlate: { ...StyleSheet.absoluteFill, borderRadius: 22, backgroundColor: '#eff3f5' },
   chipText: { textAlign: 'center', color: '#344e5d', fontFamily: 'AfacadFlux_700Bold', fontSize: 16, lineHeight: 21 },
@@ -100,7 +97,5 @@ const s = StyleSheet.create({
   compose: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 7, paddingVertical: 4,
     borderWidth: 1, borderColor: '#bdcdd5', borderRadius: 15 },
   composeText: { flex: 1, flexDirection: 'row', gap: 8, minHeight: 44, alignItems: 'center' },
-  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#e0eaed', alignItems: 'center', justifyContent: 'center' },
-  initials: { color: '#274d5f', fontSize: 13, fontFamily: 'AfacadFlux_700Bold' },
   tool: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

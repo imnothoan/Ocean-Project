@@ -1,12 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Link } from '../components';
 
 // Figma 670:4692 · 17_UI_Redeem_Reward
 export function Frame17UiRedeemRewardScreen() {
   return (
-    <Frame id="670:4692" width={393.0} height={852} background={"#ffffff"}>
-      <Surface node="670:4694" box={[121, 69, 151, 43]} fill={"#a5e0f2"} radius={20} />
-      <Copy node="670:4701" box={[134, 77, 125, 27]} text={"Redeem reward"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"center"}} />
-      <Artwork node="670:4695" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/b0dc5.svg')} />
+    <Frame toolbar={{ title: 'Redeem reward', backId: '670:4695' }} id="670:4692" width={393.0} height={852} background={"#ffffff"}>
       <Artwork node="670:4705" box={[20, 130, 353, 172]} radius={22} source={require('../../../../assets/figma/mobile/a12d9.jpg')} />
       <Artwork node="670:4706" box={[34, 144, 128, 26]} source={require('../../../../assets/figma/mobile/ce4ea.svg')} />
       <Copy node="670:4707" box={[37, 148, 122, 20]} text={"PARTNER VOUCHER"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
@@ -36,7 +33,6 @@ export function Frame17UiRedeemRewardScreen() {
       <Copy node="670:4736" box={[70, 666, 285, 32]} text={"Points are deducted right away and cannot be refunded once redeemed."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="670:4737" box={[20, 740, 353, 52]} source={require('../../../../assets/figma/mobile/ddef7.svg')} />
       <Copy node="670:4738" box={[131, 755, 131, 23]} text={"Redeem for 300 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#ffffff","textAlign":"center"}} />
-      <Link node="670:4695" box={[23, 69, 43, 43]} to="back" label={"Back"} />
       <Link node="670:4737" box={[20, 740, 353, 52]} to="240:442" label={"16_UI_Levels_Rewards"} />
     </Frame>
   );

@@ -1,9 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame, Surface } from '../components';
 
 // Figma 311:1280 · Frame 10 - Eco-Impact Metrics
 export function Frame10EcoImpactMetricsScreen() {
   return (
-    <Frame id="311:1280" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Eco-Impact Metrics', backId: '311:1388' }} id="311:1280" width={393.0} height={852} background={"#ffffff"}>
       <Copy node="311:1300" box={[107, 608, 99, 20]} text={"Sea Turtle Saved"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#2b2b2b","textAlign":"left"}} />
       <Copy node="311:1301" box={[109, 628, 8, 20]} text={"4"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#2b2b2b","textAlign":"right"}} />
       <Surface node="311:1290" box={[43.91, 603.61, 54.78, 54.78]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
@@ -45,10 +45,6 @@ export function Frame10EcoImpactMetricsScreen() {
       <Copy node="311:1315" box={[64, 140, 44, 19]} text={"All-Time"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="311:1316" box={[155, 147, 10.54, 6.25]} source={require('../../../../assets/figma/mobile/6b377.svg')} />
       <Artwork node="311:1377" box={[35, 139, 20, 20]} source={require('../../../../assets/figma/mobile/4899e.svg')} />
-      <Surface node="311:1387" box={[102, 69, 190, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="311:1388" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/9e88c.svg')} />
-      <Copy node="311:1391" box={[123, 77, 150, 26]} text={"Eco-Impact Metrics"} typeStyle={{"fontFamily":"AfacadFlux_600SemiBold","fontSize":20,"lineHeight":25.4,"color":"#3f596b","textAlign":"left"}} />
-      <Link node="311:1388" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

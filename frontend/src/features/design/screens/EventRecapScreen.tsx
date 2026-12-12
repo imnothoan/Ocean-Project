@@ -2,7 +2,7 @@ import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { EventRecapMemories } from '../EventLists';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { eventRecapReadings, weightText } from '../impactMeasurements';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 
@@ -34,25 +34,7 @@ export function EventRecapScreen() {
     ],
   ] as const;
   return (
-    <Frame id="1356:3049" width={393} height={852} background="#fff">
-      <Surface node="1356:3052" box={[131, 69, 131, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="1356:3053"
-        box={[25, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/5110e.svg')}
-      />
-      <Copy
-        node="1356:3056"
-        box={[131, 76, 131, 29]}
-        text="Event Recap"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Link node="1356:3053" box={[25, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Event Recap', backId: '1356:3053' }} id="1356:3049" width={393} height={852} background="#fff">
       <FlowSection top={137}>
         {event ? (
           <>

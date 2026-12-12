@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { type OceanEvent } from '../../../lib/services';
 import { api } from '../../../lib/api';
 import { result } from '../workflow';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Frame } from '../components';
 import { initials, matchesQuery } from '../communityView';
 import { FlowSection, SmallButton, styles as text, useLiveData } from '../live';
 
@@ -141,25 +141,7 @@ export function EventParticipantsScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((row) => row.id === c.values.eventId);
   return (
-    <Frame id="258:978" width={393} height={852} background="#fff">
-      <Surface node="258:1024" box={[121, 69, 152, 43]} fill="#a5e0f2" radius={20} />
-      <Artwork
-        node="258:1025"
-        box={[23, 69, 43, 43]}
-        source={require('../../../../assets/figma/mobile/ecd92.svg')}
-      />
-      <Copy
-        node="258:1028"
-        box={[125, 76, 145, 28]}
-        text="Participants"
-        typeStyle={{
-          fontFamily: 'AfacadFlux_700Bold',
-          fontSize: 20,
-          color: '#3f596b',
-          textAlign: 'center',
-        }}
-      />
-      <Link node="258:1025" box={[23, 69, 43, 43]} to="back" label="Back" />
+    <Frame toolbar={{ title: 'Participants', backId: '258:1025' }} id="258:978" width={393} height={852} background="#fff">
       <FlowSection top={128}>
         {event && c.user ? (
           <TeamDirectory key={c.user.id + event.id} event={event} />

@@ -19,7 +19,7 @@ export function MapList() {
     c.go(directions ? '403:3026' : row.kind === 'event' ? '258:735' : '562:828');
   }
   return (
-    <FlowSection top={155}>
+    <FlowSection top={128}>
       <View style={styles.actions}>
         <SmallButton
           label={tr('By date')}

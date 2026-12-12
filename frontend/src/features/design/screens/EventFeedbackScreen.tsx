@@ -1,9 +1,9 @@
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { Artwork, Copy, Frame } from '../components';
 
 // Figma 258:1500 · Event Feedback
 export function EventFeedbackScreen() {
   return (
-    <Frame id="258:1500" width={393.0} height={852} background={"#ffffff"}>
+    <Frame toolbar={{ title: 'Event Feedback', backId: '258:1525' }} id="258:1500" width={393.0} height={852} background={"#ffffff"}>
       <Copy node="258:1502" box={[32.5, 144, 327, 32]} text={"How was your cleanup experience?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#202326","textAlign":"center"}} />
       <Copy node="258:1503" box={[54, 182, 285, 21]} text={"Your feedback helps our community improve."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
       <Copy node="258:1504" box={[20, 292, 182, 24]} text={"What did you enjoy most?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#202326","textAlign":"left"}} />
@@ -25,17 +25,11 @@ export function EventFeedbackScreen() {
       <Copy node="258:1520" box={[241.5, 600, 53, 19]} text={"Next time"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"center"}} />
       <Artwork node="258:1521" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/37ea2.svg')} />
       <Copy node="258:1522" box={[137, 781, 120, 24]} text={"Submit feedback"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Surface node="258:1524" box={[118, 69, 154, 43]} fill={"#a5e0f2"} radius={20} />
-      <Artwork node="258:1525" box={[23, 69, 43, 43]} source={require('../../../../assets/figma/mobile/ecd92.svg')} />
-      <Artwork node="258:1528" box={[324, 69, 43, 43]} source={require('../../../../assets/figma/mobile/acbd8.svg')} />
-      <Artwork node="258:1530" box={[334, 79, 24, 24]} source={require('../../../../assets/figma/mobile/57e4f.svg')} />
-      <Copy node="258:1531" box={[134, 76, 122, 27]} text={"Event Feedback"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#3f596b","textAlign":"left"}} />
       <Artwork node="300:2544" box={[102, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
       <Artwork node="300:2547" box={[142, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
       <Artwork node="300:2553" box={[182, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
       <Artwork node="300:2556" box={[222, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
       <Artwork node="258:1536" box={[262, 233, 29, 29]} source={require('../../../../assets/figma/mobile/8b99e.svg')} />
-      <Link node="258:1525" box={[23, 69, 43, 43]} to="back" label={"Back"} />
     </Frame>
   );
 }

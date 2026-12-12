@@ -14,17 +14,15 @@ export function EventDetailScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((e) => e.id === c.values.eventId);
   const owner = event?.owner_id;
-  const campaign = data.campaigns.find(row => row.id === event?.pledge_campaign_id);
+  const campaign = data.campaigns.find((row) => row.id === event?.pledge_campaign_id);
   const [organizer, setOrganizer] = useState<{ id: string; name: string }>();
   useEffect(() => {
     if (!owner || owner === c.user?.id) return;
     let active = true;
-    api
-      .get<{ display_name: string }[]>(`/api/profiles?ids=${owner}`)
-      .then(({ data: rows }) => {
-        const p = rows?.[0];
-        if (active && p?.display_name) setOrganizer({ id: owner, name: p.display_name });
-      });
+    api.get<{ display_name: string }[]>(`/api/profiles?ids=${owner}`).then(({ data: rows }) => {
+      const p = rows?.[0];
+      if (active && p?.display_name) setOrganizer({ id: owner, name: p.display_name });
+    });
     return () => {
       active = false;
     };
@@ -50,45 +48,45 @@ export function EventDetailScreen() {
     c.go('403:3026');
   };
   return (
-    <Frame id="258:735" width={393} height={941} background="#fff">
-      <FlowSection top={68}>
-        <View style={s.header}>
+    <Frame
+      toolbar={{
+        title: tr('Event detail'),
+        trailing: event ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={tr('Back')}
+            accessibilityLabel={tr('Share event')}
             style={s.circle}
-            onPress={c.back}
+            onPress={() =>
+              c.run(async () => {
+                await shareText([event.title, when, event.location].filter(Boolean).join(' · '));
+              })
+            }
           >
-            <Image source={require('../../../../assets/figma/mobile/ca774.svg')} style={s.icon} />
+            <Image
+              source={require('../../../../assets/figma/mobile/57e4f.svg')}
+              style={{ width: 24, height: 24 }}
+            />
           </Pressable>
-          <Text style={s.heading} accessibilityRole="header">
-            {tr('Event detail')}
-          </Text>
-          {event ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('Share event')}
-              style={s.circle}
-              onPress={() =>
-                c.run(async () => {
-                  await shareText([event.title, when, event.location].filter(Boolean).join(' · '));
-                })
-              }
-            >
-              <Image
-                source={require('../../../../assets/figma/mobile/57e4f.svg')}
-                style={{ width: 24, height: 24 }}
-              />
-            </Pressable>
-          ) : (
-            <View style={{ width: 44 }} />
-          )}
-        </View>
+        ) : (
+          <View style={{ width: 44 }} />
+        ),
+      }}
+      id="258:735"
+      width={393}
+      height={941}
+      background="#fff"
+    >
+      <FlowSection top={128}>
         {event ? (
           <>
             <EventCover path={event.cover_path} style={s.cover} />
             <Text style={s.title}>{event.title}</Text>
-            <Text style={s.body}>{[event.category, event.difficulty].filter((label): label is string => !!label).map(label => tr(label)).join(' · ')}</Text>
+            <Text style={s.body}>
+              {[event.category, event.difficulty]
+                .filter((label): label is string => !!label)
+                .map((label) => tr(label))
+                .join(' · ')}
+            </Text>
             <View style={styles.row}>
               <View style={s.inline}>
                 <Image source={require('../../../../assets/figma/mobile/3cc1d.svg')} style={s.small} />
@@ -160,24 +158,6 @@ export function EventDetailScreen() {
   );
 }
 const s = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  heading: {
-    ...styles.title,
-    fontSize: 20,
-    lineHeight: 26,
-    paddingVertical: 8,
-    paddingHorizontal: 24,
-    backgroundColor: '#a5e0f2',
-    borderRadius: 24,
-    overflow: 'hidden',
-    flexShrink: 1,
-  },
   circle: {
     width: 44,
     height: 44,
@@ -186,7 +166,6 @@ const s = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: '#a5e0f2',
   },
-  icon: { width: 43, height: 43 },
   small: { width: 18, height: 18 },
   cover: { alignSelf: 'stretch', aspectRatio: 353 / 186, borderRadius: 10 },
   title: { ...styles.heading, fontSize: 24, lineHeight: 30 },

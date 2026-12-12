@@ -1,8 +1,8 @@
+import { Image } from 'expo-image';
 import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
-import { Image } from 'expo-image';
-import { useRef, type ComponentRef } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { BrandHeader, SearchRow } from '../ScreenHeader';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
@@ -12,7 +12,6 @@ import type { OceanEvent } from '../../../lib/services';
 export function EventsHomeScreen() {
   const { c, data, loading } = useLiveData();
   const v = c.values;
-  const ref = useRef<ComponentRef<typeof TextInput>>(null);
   const events = upcomingEvents(data.events, v);
   const active = eventFilterKeys.some((k) => v[k] && v[k] !== 'All');
   function link(label: string, onPress: () => void) {
@@ -53,48 +52,13 @@ export function EventsHomeScreen() {
     );
   }
   return (
-    <PhoneTabPage id="258:426">
-      <View style={s.row}>
-        <View style={s.search}>
-          <TextInput
-            ref={ref}
-            testID="event-search"
-            accessibilityLabel={tr("Search events")}
-            placeholder={tr("Event name or location…")}
-            placeholderTextColor="#556b78"
-            value={v.eventSearch || ''}
-            onChangeText={(t) => c.setValue('eventSearch', t)}
-            onSubmitEditing={Keyboard.dismiss}
-            returnKeyType="search"
-            style={[s.detail, { flex: 1 }]}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={v.eventSearch ? tr("Clear search") : tr("Search events")}
-            onPress={() => (v.eventSearch ? c.setValue('eventSearch', '') : ref.current?.focus())}
-            style={s.icon}
-          >
-            {v.eventSearch ? (
-              <Text style={s.title}>{tr("×")}</Text>
-            ) : (
-              <Image source={require('../../../../assets/figma/mobile/ffcea.svg')} style={s.iconArt} />
-            )}
-          </Pressable>
-        </View>
-        <Pressable
-          testID="258:484"
-          accessibilityRole="button"
-          accessibilityLabel={tr("Event filters")}
-          accessibilityState={{ selected: active }}
-          onPress={() => {
-            Keyboard.dismiss();
-            c.go('258:516');
-          }}
-          style={[s.icon, s.outline, active && s.selected]}
-        >
-          <Image source={require('../../../../assets/figma/mobile/0bc17.svg')} style={s.iconArt} />
-        </Pressable>
-      </View>
+    <PhoneTabPage id="258:426" header={
+      <BrandHeader>
+        <SearchRow id="event-search" label={tr('Search events')} placeholder={tr('Event name or location…')}
+          value={v.eventSearch} change={text => c.setValue('eventSearch', text)}
+          filter={{ id: '258:484', label: tr('Event filters'), active, open: () => c.go('258:516') }} />
+      </BrandHeader>
+    }>
       <View style={s.shortcuts}>
         {([
           ['Calendar', '258:614'],
@@ -195,19 +159,6 @@ const s = StyleSheet.create({
   shortcutLabel: { color: '#164e60', textAlign: 'center', fontSize: 16, lineHeight: 20, fontFamily: 'AfacadFlux_600SemiBold' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  search: {
-    flex: 1,
-    minHeight: 44,
-    borderWidth: 1,
-    borderColor: '#c6d6df',
-    borderRadius: 23,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 15,
-  },
-  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  iconArt: { width: 21, height: 21 },
-  outline: { borderWidth: 1, borderColor: '#c6d6df', borderRadius: 22 },
   link: { color: '#066d84', fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold' },
   linkButton: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
   card: {
