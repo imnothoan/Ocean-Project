@@ -202,7 +202,7 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
         </Svg>
       </Pressable>
       <View style={s.center}>
-        <View style={[s.surface, s.titlePlate]}>
+        <View style={s.titlePlate}>
           <Text testID={titleId} accessibilityRole="header" style={s.title}>
             {(titleId && c.binding.labels[titleId]) || tr(title)}
           </Text>
@@ -305,10 +305,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   center: { flex: 1, minWidth: 0, alignItems: 'center' },
-  surface: { backgroundColor: '#a5e0f2' },
+  surface: { backgroundColor: '#fff' },
   titlePlate: {
-    borderRadius: 21,
-    paddingHorizontal: 15,
+    paddingHorizontal: 4,
     paddingVertical: 8,
     minHeight: 44,
     justifyContent: 'center',
@@ -316,9 +315,9 @@ const s = StyleSheet.create({
   },
   title: {
     fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 20,
-    lineHeight: 24,
-    color: '#21475c',
+    fontSize: 22,
+    lineHeight: 26,
+    color: '#091727',
     textAlign: 'center',
   },
   pressed: { backgroundColor: '#cdeff5' },

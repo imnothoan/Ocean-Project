@@ -1,71 +1,270 @@
-import { ScreenHeader } from '../ScreenHeader';
-import { Artwork, Copy, Frame, Link, Surface } from '../components';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { api, auth } from '../../../lib/api';
+import { tr, uiLocale } from '../../../i18n/messages';
+import { BrandHeader } from '../ScreenHeader';
+import { PhoneTabPage } from '../components';
+import { useLiveData } from '../live';
+import { result } from '../workflow';
+import { SlidingSheet } from '../SlidingSheet';
+import { Album, k, Mark, Primary, postUrl } from '../CommunityKit';
+import { reasons } from '../communityView';
 
-// Figma 722:6967 · Q - 37
+type Flag = {
+  id: string;
+  post_id: string;
+  reason: keyof typeof reasons;
+  created_at: string;
+  author: string | null;
+  body: string;
+  photo_paths: string[] | null;
+};
+const sections = [
+  [
+    'Moderation',
+    [
+      ['727:434', 'Report moderation', '292:4022'],
+      ['727:465', 'Community profiles', '666:2965'],
+    ],
+  ],
+  [
+    'Volunteers',
+    [
+      ['727:455', 'Pending applications', '605:523'],
+      ['727:460', 'Approved volunteers', '605:523'],
+      ['727:475', 'Application history', '605:523'],
+    ],
+  ],
+  [
+    'Impact',
+    [
+      ['727:416', 'Overview', '692:477'],
+      ['727:420', 'Analytics and reports', '292:4198'],
+      ['727:425', 'Fund and transparency', '292:4283'],
+    ],
+  ],
+] as const;
+
 export function Q37Screen() {
+  const { c } = useLiveData();
+  const admin = c.user?.app_metadata?.role === 'admin';
+  const [flags, setFlags] = useState<Flag[]>();
+  const [version, reload] = useState(0);
+  const [error, fail] = useState('');
+  const [opened, show] = useState(false);
+  const [confirm, ask] = useState<Flag | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, notify] = useState('');
+  const refresh = () => reload((v) => v + 1);
+  useEffect(() => {
+    if (!admin) return;
+    let active = true;
+    fail('');
+    api
+      .get<Flag[]>('/api/community/moderation')
+      .then((response) => {
+        if (active) setFlags(result(response) ?? []);
+      })
+      .catch(() => {
+        if (active) fail('Could not load the review queue.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [admin, version]);
+  if (!admin) return null;
+  function close() {
+    show(false);
+    ask(null);
+    notify('');
+  }
+  async function resolve(f: Flag, remove: boolean) {
+    if (busy) return;
+    setBusy(true);
+    fail('');
+    notify('');
+    try {
+      if (remove) {
+        const response = result(
+          await api.delete<{ mediaPending: boolean }>('/api/community/posts/' + f.post_id),
+        );
+        notify(
+          response?.mediaPending ? 'Post removed. Some photos still need cleanup.' : 'Post removed.',
+        );
+      } else {
+        result(await api.delete('/api/community/moderation/' + f.id));
+        notify('Report dismissed. The post is still visible.');
+      }
+      setFlags((rows) => rows?.filter((row) => (remove ? row.post_id !== f.post_id : row.id !== f.id)));
+      ask(null);
+      refresh();
+      c.refresh();
+    } catch {
+      fail('Could not save. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  const retry = error ? (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        ask(null);
+        refresh();
+      }}
+      style={k.option}
+    >
+      <Text style={k.error}>
+        {tr(error)} {tr('Retry')}
+      </Text>
+    </Pressable>
+  ) : null;
   return (
-    <Frame header={<ScreenHeader title="Admin dashboard" />} id="722:6967" width={393.0} height={1014} background={"#ffffff"}>
-      <Surface node="722:7102" box={[0, 194, 393, 820]} fill={"#f2f4f5"} radius={16} />
-      <Surface node="722:7079" box={[0, 59, 393, 175]} fill={"#40c1d4"} shadow={[0,4,4,0,"rgba(0,0,0,0.25)"]} />
-      <Copy node="722:7083" box={[118, 82, 213, 32]} text={""} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#ffffff","textAlign":"left"}} />
-      <Copy node="722:7085" box={[118, 116, 179, 21]} text={""} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#ffffff","textAlign":"left"}} />
-      <Artwork node="722:7091" box={[13, 69, 83.89, 83.89]} source={require('../../../../assets/figma/mobile/30f85.svg')} />
-      <Artwork node="722:7093" box={[21.55, 77.55, 66.02, 66.02]} source={require('../../../../assets/figma/mobile/52ea5.svg')} />
-      <Artwork node="722:7094" box={[23.83, 79.83, 61.47, 61.47]} fit="cover" source={require('../../../../assets/figma/mobile/fa1d5.png')} />
-      <Copy node="727:412" box={[21, 173, 190, 23]} text={"Overview"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#ffffff","textAlign":"left"}} />
-      <Surface node="727:414" box={[22, 206, 351, 218]} fill={"#ffffff"} radius={16} />
-      <Copy node="727:417" box={[105, 234, 65, 23]} text={"Overview"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:418" box={[40, 223, 44, 44]} fill={"#e3f6f9"} radius={8} />
-      <Artwork node="727:419" box={[339, 240.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="735:865" box={[53, 236, 18, 18]} source={require('../../../../assets/figma/mobile/444a6.svg')} />
-      <Copy node="727:421" box={[105, 304, 129, 23]} text={"Analytics & Reports"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:422" box={[40, 293, 44, 44]} fill={"#e3f6f9"} radius={8} />
-      <Artwork node="727:423" box={[339, 310.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="727:424" box={[40, 279.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
-      <Copy node="727:426" box={[105, 374, 139, 23]} text={"Fund & Transparency"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:427" box={[40, 363, 44, 44]} fill={"#fff3da"} radius={8} />
-      <Artwork node="727:428" box={[339, 380.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="737:869" box={[53, 376, 18, 18]} source={require('../../../../assets/figma/mobile/10d74.svg')} />
-      <Artwork node="727:429" box={[40, 349.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
-      <Artwork node="735:867" box={[52, 306, 20, 18]} source={require('../../../../assets/figma/mobile/9381e.svg')} />
-      <Surface node="727:432" box={[23, 484, 351, 74]} fill={"#ffffff"} radius={16} />
-      <Copy node="727:435" box={[106, 512, 126, 23]} text={"Report Moderation"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:436" box={[41, 501, 44, 44]} fill={"#e4f5f1"} radius={8} />
-      <Artwork node="737:875" box={[56, 515, 14, 18]} source={require('../../../../assets/figma/mobile/ac38f.svg')} />
-      <Artwork node="727:437" box={[340, 518.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="727:442" box={[41, 557.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
-      <Copy node="727:448" box={[21, 450, 87, 23]} text={"Moderation"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:450" box={[23, 664, 351, 336]} fill={"#f2f4f5"} />
-      <Surface node="727:472" box={[22, 897, 351, 76]} fill={"#ffffff"} radius={16} />
-      <Copy node="727:475" box={[105, 925, 83, 23]} text={"Applications"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:476" box={[40, 914, 44, 44]} fill={"#e8edf0"} radius={8} />
-      <Artwork node="737:887" box={[53, 927, 18, 18]} source={require('../../../../assets/figma/mobile/1578f.svg')} />
-      <Artwork node="727:477" box={[339, 931.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Copy node="727:478" box={[22, 863, 54, 23]} text={"System"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:453" box={[23, 612, 351, 218]} fill={"#ffffff"} radius={16} />
-      <Copy node="727:456" box={[106, 640, 83, 23]} text={"Applications"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:457" box={[41, 629, 44, 44]} fill={"#e3f6f9"} radius={8} />
-      <Artwork node="737:881" box={[56, 642, 14, 18]} source={require('../../../../assets/figma/mobile/c8e03.svg')} />
-      <Artwork node="727:458" box={[340, 646.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Copy node="727:460" box={[106, 710, 70, 23]} text={"Volunteers"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:461" box={[41, 699, 44, 44]} fill={"#e3f6f9"} radius={8} />
-      <Artwork node="737:883" box={[54, 714, 18, 14]} source={require('../../../../assets/figma/mobile/621a2.svg')} />
-      <Artwork node="727:462" box={[340, 716.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="727:463" box={[41, 685.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
-      <Copy node="727:465" box={[106, 780, 36, 23]} text={"Users"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:466" box={[41, 769, 44, 44]} fill={"#e8edf0"} radius={8} />
-      <Artwork node="737:885" box={[54, 782, 18, 18]} source={require('../../../../assets/figma/mobile/f7f48.svg')} />
-      <Artwork node="727:467" box={[340, 786.46, 6.25, 10.54]} source={require('../../../../assets/figma/mobile/cbbe6.svg')} />
-      <Artwork node="727:468" box={[41, 755.6, 310, 0.4]} source={require('../../../../assets/figma/mobile/5fa32.svg')} />
-      <Copy node="727:469" box={[23, 578, 51, 23]} text={"People"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Link node="727:416" box={[40, 223, 305, 44]} to="692:477" label="Overview" />
-      <Link node="727:420" box={[40, 293, 305, 44]} to="292:4198" label="Analytics and reports" />
-      <Link node="727:425" box={[40, 363, 305, 44]} to="292:4283" label="Fund and transparency" />
-      <Link node="727:434" box={[41, 501, 305, 44]} to="292:4022" label="Report moderation" />
-      <Link node="727:455" box={[41, 629, 305, 44]} to="605:523" label="Pending applications" />
-      <Link node="727:460" box={[41, 699, 305, 44]} to="605:523" label="Approved volunteers" />
-      <Link node="727:465" box={[41, 769, 305, 44]} to="666:2965" label="Community profiles" />
-      <Link node="727:475" box={[40, 914, 305, 44]} to="605:523" label="Application history" />
-    </Frame>
+    <PhoneTabPage id="722:6967" header={<BrandHeader />}>
+      <Text accessibilityRole="header" style={[k.strong, { fontSize: 29, lineHeight: 34 }]}>
+        {tr('Admin dashboard')}
+      </Text>
+      {sections.map(([heading, links]) => (
+        <View key={heading}>
+          <Text style={[k.link, { marginVertical: 4 }]}>{tr(heading)}</Text>
+          {heading === 'Moderation' && (
+            <>
+              <Pressable
+                testID="review-community"
+                accessibilityRole="button"
+                onPress={() => {
+                  refresh();
+                  show(true);
+                }}
+                style={[k.row, k.line, k.option]}
+              >
+                <Mark name="flag" />
+                <Text style={[k.grow, k.strong]}>{tr('Reported posts')}</Text>
+                <Text style={k.meta}>
+                  {error ? '—' : flags ? (flags.length === 100 ? '100+' : flags.length) : '…'}
+                </Text>
+                <Mark name="arrow" size={18} />
+              </Pressable>
+              {!opened && retry}
+            </>
+          )}
+          {links.map(([id, label, to]) => (
+            <Pressable
+              key={id}
+              testID={id}
+              accessibilityRole="button"
+              onPress={c.binding.actions[id] || (() => c.go(to))}
+              style={[k.row, k.line, k.option]}
+            >
+              <Text style={[k.text, k.grow]}>{tr(label)}</Text>
+              <Mark name="arrow" size={18} />
+            </Pressable>
+          ))}
+        </View>
+      ))}
+      <Pressable style={k.action} accessibilityRole="button" onPress={() => c.go('403:2759')}>
+        <Text style={k.link}>{tr('Open citizen view')}</Text>
+      </Pressable>
+      <Pressable
+        style={k.action}
+        accessibilityRole="button"
+        onPress={() =>
+          c.run(async () => {
+            await auth.signOut();
+          })
+        }
+      >
+        <Text style={k.meta}>{tr('Sign out')}</Text>
+      </Pressable>
+      {opened && (
+        <SlidingSheet
+          id="review-queue"
+          edge="bottom"
+          title={tr(confirm ? 'Delete post?' : 'Reported posts')}
+          onClose={close}
+          dismissible={!busy}
+        >
+          {() => (
+            <>
+              {!!message && (
+                <Text accessibilityLiveRegion="polite" style={k.link}>
+                  {tr(message)}
+                </Text>
+              )}
+              {retry}
+              {confirm ? (
+                <View style={{ gap: 16 }}>
+                  <Text numberOfLines={3} style={k.meta}>
+                    {confirm.body}
+                  </Text>
+                  <Text style={k.text}>
+                    {tr('The post, photos and discussion will be removed. This cannot be undone.')}
+                  </Text>
+                  <Primary
+                    id="admin-confirm-delete"
+                    label={tr('Delete post')}
+                    danger
+                    press={() => resolve(confirm, true)}
+                    disabled={busy}
+                  />
+                  <Pressable
+                    disabled={busy}
+                    style={k.action}
+                    accessibilityRole="button"
+                    onPress={() => ask(null)}
+                  >
+                    <Text style={k.link}>{tr('Cancel')}</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <>
+                  {!error && !flags?.length && (
+                    <Text style={[k.text, { marginVertical: 28 }]}>
+                      {tr(flags ? 'No posts to review.' : 'Loading…')}
+                    </Text>
+                  )}
+                  {flags?.map((f) => (
+                    <View
+                      key={f.id}
+                      testID={'flagged-post-' + f.post_id}
+                      style={[k.line, { gap: 10, paddingVertical: 12 }]}
+                    >
+                      <Text style={k.link}>
+                        {tr(reasons[f.reason])} ·{' '}
+                        {new Date(f.created_at).toLocaleDateString(uiLocale())}
+                      </Text>
+                      <Text style={k.strong}>{f.author || tr('Community member')}</Text>
+                      <Text style={k.text}>{f.body}</Text>
+                      <Album uris={(f.photo_paths || []).map(postUrl)} />
+                      <View style={k.row}>
+                        <Pressable
+                          disabled={busy}
+                          accessibilityRole="button"
+                          style={[k.action, k.grow]}
+                          onPress={() => resolve(f, false)}
+                        >
+                          <Text style={k.link}>{tr('Dismiss report')}</Text>
+                        </Pressable>
+                        <Pressable
+                          disabled={busy}
+                          accessibilityRole="button"
+                          style={[k.action, k.grow]}
+                          onPress={() => {
+                            notify('');
+                            ask(f);
+                          }}
+                        >
+                          <Text style={[k.link, { color: '#B42C3F' }]}>{tr('Delete post')}</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+        </SlidingSheet>
+      )}
+    </PhoneTabPage>
   );
 }

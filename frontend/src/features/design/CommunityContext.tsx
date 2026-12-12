@@ -1,8 +1,5 @@
-import { edition, tr } from '../../i18n/messages';
+import { tr } from '../../i18n/messages';
 import { shareText } from './share';
-import { Image } from 'expo-image';
-import { StyleSheet } from 'react-native';
-import { communityPhoto } from './communityPhotos';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
 import { SceneActive } from './PhoneTabScenes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -56,7 +53,11 @@ export function CommunityProvider({
   const focused = useContext(SceneActive);
   const active = focused && communityFrames.has(controller.id);
   const userId = controller.user?.id;
-  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, focused && controller.id === '666:4125');
+  const memberActivity = usePublicMemberActivity(
+    controller.values.publicUserId,
+    userId,
+    focused && controller.id === '666:4125',
+  );
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;
@@ -101,8 +102,7 @@ export function CommunityProvider({
   const follow = (id: string) =>
     controller.run(async () => {
       if (!id || id === userId) throw new Error('Select another community member.');
-      if (directory.followed.includes(id))
-        result(await api.delete(`/api/community/follows/${id}`));
+      if (directory.followed.includes(id)) result(await api.delete(`/api/community/follows/${id}`));
       else result(await api.put(`/api/community/follows/${id}`));
       retry();
     }, true);
@@ -118,20 +118,18 @@ export function CommunityProvider({
   const group = directory.groups.find((g) => g.id === controller.values.groupId);
   const groupSize = directory.members.filter((m) => m.group_id === group?.id).length;
   const bindings = controller.binding;
-  const cover = communityPhoto(group?.image_key);
-  const replacements = cover && group?.image_key !== 'ocean-waves'
-    ? { ...bindings.replacements, '119:3050': <Image source={cover.source} contentFit="cover" style={StyleSheet.absoluteFill} /> }
-    : bindings.replacements;
   const labels = {
     ...bindings.labels,
-    '119:3054': group?.name || tr('Community'),
-    '119:3055': group ? edition(group.description, group.description_vi) : '',
     '666:3380': group?.name || tr('Community'),
-    '666:3381': tr(groupSize === 1 ? '{count} member · Public group' : '{count} members · Public group', { count: groupSize }),
+    '666:3381': tr(
+      groupSize === 1 ? '{count} member · Public group' : '{count} members · Public group',
+      { count: groupSize },
+    ),
   };
   const invite = () =>
     controller.run(async () => {
-      if (group) await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
+      if (group)
+        await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
     });
   const actions = { ...bindings.actions, '666:3382': invite, '666:3383': invite };
   return (
@@ -149,7 +147,7 @@ export function CommunityProvider({
         join,
       }}
     >
-      <Interaction.Provider value={{ ...bindings, labels, actions, replacements }}>{children}</Interaction.Provider>
+      <Interaction.Provider value={{ ...bindings, labels, actions }}>{children}</Interaction.Provider>
     </Context.Provider>
   );
 }

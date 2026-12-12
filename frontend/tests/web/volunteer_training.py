@@ -44,6 +44,9 @@ def check(browser, url, width):
         page.get_by_test_id('auth-email').fill(email)
         page.get_by_test_id('auth-password').fill(password)
         page.get_by_test_id('auth-submit').click()
+        if page is reviewer:
+            screen(page, '722:6967')
+            return
         screen(page, '666:3592')
         expect(page.get_by_test_id('666:3961')).to_have_count(0)
         expect(page.get_by_test_id('759:518')).to_be_visible()
@@ -67,8 +70,6 @@ def check(browser, url, width):
         expect(button(applicant, 'View updates')).to_be_visible()
 
         enter(reviewer, os.environ['QA_EMAIL'], os.environ['QA_PASSWORD'])
-        reviewer.get_by_test_id('737:908').last.click()
-        screen(reviewer, '722:6967')
         for opening, dest, back in [
             ('727:416', '692:477', '737:1129'),
             ('727:420', '292:4198', '292:4202'),

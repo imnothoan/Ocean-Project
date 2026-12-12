@@ -5,6 +5,7 @@ import {
   Animated,
   Easing,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Platform,
@@ -148,7 +149,8 @@ export function SlidingSheet({
       statusBarTranslucent
       onRequestClose={() => dismiss()}
     >
-      <View
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[s.overlay, { justifyContent: top ? 'flex-start' : 'flex-end' }]}
         accessibilityViewIsModal
       >
@@ -220,7 +222,7 @@ export function SlidingSheet({
           {footer && <View style={s.footer}>{footer(dismiss)}</View>}
           {top && grip}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -230,6 +232,7 @@ const s = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     maxWidth: 600,
+    flexShrink: 1,
     backgroundColor: '#fff',
     overflow: 'hidden',
   },

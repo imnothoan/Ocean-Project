@@ -1,0 +1,374 @@
+import { useState, type ComponentProps } from 'react';
+import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Image } from 'expo-image';
+import { api } from '../../lib/api';
+import { colors } from '../../theme/tokens';
+import { tr, trCount, uiLocale } from '../../i18n/messages';
+import { useCommunity } from './CommunityContext';
+import { useLiveData } from './live';
+import { result } from './workflow';
+import type { CommunityItem, Post } from './data';
+import { postTitle, postBody, reasons } from './communityView';
+import { communityPhoto } from './communityPhotos';
+import { Album, Avatar, k, Mark, Option, postUrl, Primary } from './CommunityKit';
+import { CommentThread, InlineComments } from './CommentThread';
+import { SlidingSheet } from './SlidingSheet';
+
+type Action = 'options' | 'report' | 'reported' | 'edit' | 'delete';
+
+function PostOptions({ post, close, detail }: { post: Post; close: () => void; detail: boolean }) {
+  const { controller: c } = useCommunity();
+  const owner = post.author_id === c.user?.id;
+  const canDelete = owner || c.user?.app_metadata?.role === 'admin';
+  const [mode, select] = useState<Action>('options');
+  const [fields, change] = useState({
+    body: post.body,
+    topic: post.topic,
+    location: post.location || '',
+    mention: post.mention || '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, fail] = useState('');
+  const path = '/api/community/posts/' + post.id;
+  const title = {
+    options: owner ? 'Your post' : 'Post options',
+    report: 'Report post',
+    reported: 'Report sent',
+    edit: 'Edit post',
+    delete: 'Delete post?',
+  };
+  async function apply(reason?: string) {
+    if (saving) return;
+    setSaving(true);
+    fail('');
+    try {
+      if (mode === 'report') {
+        result(await api.post(path + '/flags', { reason }));
+        select('reported');
+        return;
+      }
+      if (mode === 'delete') result(await api.delete(path));
+      else result(await api.patch(path, fields));
+      close();
+      if (mode === 'delete' && detail) c.back();
+      c.refresh();
+    } catch {
+      fail(tr('Could not save. Please try again.'));
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <SlidingSheet
+      edge="bottom"
+      id="post-options"
+      title={tr(title[mode])}
+      onClose={close}
+      dismissible={!saving}
+    >
+      {(dismiss) => (
+        <>
+          {mode === 'options' && (
+            <View>
+              {owner && <Option label={tr('Edit post')} icon="edit" press={() => select('edit')} />}
+              {canDelete ? (
+                <Option label={tr('Delete post')} icon="trash" danger press={() => select('delete')} />
+              ) : (
+                <Option label={tr('Report post')} icon="flag" danger press={() => select('report')} />
+              )}
+            </View>
+          )}
+          {mode === 'edit' && (
+            <>
+              {(
+                [
+                  ['body', 'Post content', 2000],
+                  ['topic', 'Post topic', 80],
+                  ['location', 'Location', 150],
+                  ['mention', 'Mention a person or group', 150],
+                ] as const
+              ).map(([key, label, max]) => (
+                <View key={key} style={{ gap: 5 }}>
+                  {key !== 'body' && <Text style={k.strong}>{tr(label)}</Text>}
+                  <TextInput
+                    testID={'edit-post-' + key}
+                    accessibilityLabel={tr(label)}
+                    style={[k.input, key === 'body' && { minHeight: 110, textAlignVertical: 'top' }]}
+                    multiline={key === 'body'}
+                    maxLength={max}
+                    value={fields[key]}
+                    editable={!saving}
+                    onChangeText={(v) => change((prev) => ({ ...prev, [key]: v }))}
+                  />
+                </View>
+              ))}
+              <Primary
+                id="save-post"
+                label={tr('Save changes')}
+                disabled={saving || fields.body.trim().length < 3}
+                press={() => apply()}
+              />
+            </>
+          )}
+          {mode === 'delete' && (
+            <>
+              <Text style={k.text}>
+                {tr('The post, photos and discussion will be removed. This cannot be undone.')}
+              </Text>
+              <Primary
+                id="confirm-post-delete"
+                label={tr('Delete post')}
+                disabled={saving}
+                danger
+                press={() => apply()}
+              />
+              <Pressable accessibilityRole="button" style={k.action} onPress={() => dismiss()}>
+                <Text style={k.link}>{tr('Cancel')}</Text>
+              </Pressable>
+            </>
+          )}
+          {mode === 'report' && (
+            <>
+              <Text style={k.text}>{tr('Choose a reason to send this post to the moderators.')}</Text>
+              <View>
+                {Object.entries(reasons).map(([reason, label]) => (
+                  <Pressable
+                    key={reason}
+                    testID={'flag-' + reason}
+                    disabled={saving}
+                    accessibilityRole="button"
+                    style={[k.row, k.option, k.line]}
+                    onPress={() => apply(reason)}
+                  >
+                    <Text style={[k.strong, k.grow]}>{tr(label)}</Text>
+                    <Mark name="arrow" size={18} />
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
+          {mode === 'reported' && (
+            <>
+              <Text accessibilityLiveRegion="polite" style={k.text}>
+                {tr('A moderator will review this post. Your name is kept private.')}
+              </Text>
+              <Primary label={tr('Done')} press={() => dismiss()} />
+            </>
+          )}
+          {!!error && (
+            <Text accessibilityRole="alert" style={k.error}>
+              {error}
+            </Text>
+          )}
+        </>
+      )}
+    </SlidingSheet>
+  );
+}
+
+type Focus = NonNullable<ComponentProps<typeof CommentThread>['initial']>;
+export function PostCard({ item, detail = false }: { item: CommunityItem; detail?: boolean }) {
+  const { controller: c, groups } = useCommunity();
+  const { applyPostLike } = useLiveData();
+  const [options, setOptions] = useState(false);
+  const [thread, setThread] = useState<Focus | null>(null);
+  const { post, publisher, article } = item;
+  const group = groups.find((g) => g.id === post.group_id);
+  const name = publisher?.name || item.profile?.display_name || tr('Community member');
+  const picture = communityPhoto(article?.image_key);
+  const publisherPhoto = communityPhoto(publisher?.image_key);
+  const title = postTitle(item);
+  const showGroup = (id: string) => {
+    c.setValue('groupId', id);
+    c.go('119:3037');
+  };
+  const profile = () => {
+    if (publisher) showGroup(publisher.id);
+    else if (post.author_id) {
+      c.setValue('publicUserId', post.author_id);
+      c.go('666:4125');
+    }
+  };
+  const open = (id: string) => {
+    c.setValue('postId', post.id);
+    c.go(id);
+  };
+  function share() {
+    for (const key of ['shareCaption', 'shareAuthor', 'shareLocation']) c.setValue(key, '');
+    open('666:3173');
+  }
+  function comments(mode: Focus) {
+    if (!c.user) {
+      if (!detail) open('105:2895');
+      else c.run(async () => {}, true);
+      return;
+    }
+    setThread(mode);
+  }
+  function toggleLike() {
+    c.run(async () => {
+      const path = '/api/community/' + (publisher ? 'notes' : 'posts') + '/' + post.id + '/like';
+      result(item.liked ? await api.delete(path) : await api.put(path));
+      applyPostLike(post.id, !item.liked);
+    }, true);
+  }
+  const content = (
+    <>
+      {!!title && (
+        <Text
+          accessibilityRole={detail ? 'header' : undefined}
+          style={[article ? k.strong : k.link, { marginBottom: 3 }]}
+        >
+          {title}
+        </Text>
+      )}
+      <Text
+        testID={detail ? 'post-detail-body' : undefined}
+        style={k.text}
+        numberOfLines={detail ? undefined : 3}
+      >
+        {postBody(item)}
+      </Text>
+      {detail && !!post.mention && <Text style={k.meta}>{post.mention}</Text>}
+      {!detail && (article || post.body.length > 100) && (
+        <Text style={[k.link, { marginTop: 4 }]}>{tr('Read full post ›')}</Text>
+      )}
+    </>
+  );
+  return (
+    <View
+      testID={'post-' + post.id}
+      style={[{ gap: 6, paddingTop: 4, paddingBottom: 16 }, !detail && k.line]}
+    >
+      <View style={k.row}>
+        <Pressable
+          style={[k.row, k.grow, { minHeight: 48 }]}
+          accessibilityRole="button"
+          accessibilityLabel={tr('View profile of {name}', { name })}
+          onPress={profile}
+        >
+          {publisherPhoto ? (
+            <Image
+              accessible={false}
+              source={publisherPhoto.source}
+              style={{ width: 40, height: 40, borderRadius: 20 }}
+              contentFit="cover"
+            />
+          ) : (
+            <Avatar name={name} userId={post.author_id} size={40} />
+          )}
+          <View style={k.grow}>
+            <Text style={k.strong}>{name}</Text>
+            <Text style={k.meta}>
+              {[
+                post.location,
+                new Date(post.created_at).toLocaleDateString(uiLocale(), {
+                  day: 'numeric',
+                  month: 'short',
+                }),
+              ]
+                .filter(Boolean)
+                .join('  ·  ')}
+            </Text>
+          </View>
+        </Pressable>
+        {!!post.author_id && (
+          <Pressable
+            testID={'post-menu-' + post.id}
+            accessibilityRole="button"
+            accessibilityLabel={tr('Post options')}
+            style={k.action}
+            onPress={() => (c.user ? setOptions(true) : c.run(async () => {}, true))}
+          >
+            <Mark name="more" />
+          </Pressable>
+        )}
+      </View>
+      {!!group && (
+        <Pressable
+          style={{ minHeight: 32, justifyContent: 'center' }}
+          hitSlop={5}
+          accessibilityRole="button"
+          disabled={c.id === '119:3037'}
+          onPress={() => showGroup(group.id)}
+        >
+          <Text style={k.link}>{group.name}</Text>
+        </Pressable>
+      )}
+      {picture ? (
+        <Image source={picture.source} contentFit="cover" accessibilityLabel={title} style={k.album} />
+      ) : (
+        <Album uris={(post.photo_paths || []).map(postUrl)} />
+      )}
+      <View style={[k.row, { gap: 18 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr(item.liked ? 'Unlike post' : 'Like post')}
+          testID={detail ? (item.liked ? 'unlike-post' : 'like-post') : undefined}
+          accessibilityState={{ selected: item.liked }}
+          aria-pressed={item.liked}
+          onPress={toggleLike}
+          style={[k.row, k.action, { gap: 7 }]}
+        >
+          <Mark name="like" fill={item.liked} color={item.liked ? '#B42C3F' : colors.ink} />
+          <Text style={k.meta}>
+            {detail ? trCount(item.likes, '{count} like', '{count} likes') : item.likes}
+          </Text>
+        </Pressable>
+        <Pressable
+          testID={'discussion-' + post.id}
+          accessibilityRole="button"
+          style={[k.row, k.grow, { minHeight: 44, gap: 7 }]}
+          onPress={() => comments({ type: 'write' })}
+        >
+          <Mark name="chat" />
+          <Text style={[k.meta, k.grow]}>
+            {trCount(item.comments.length, '{count} comment', '{count} comments')}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Share post')}
+          onPress={share}
+          style={k.action}
+        >
+          <Mark name="share" />
+        </Pressable>
+      </View>
+      {detail ? (
+        content
+      ) : (
+        <Pressable
+          testID={'open-post-' + post.id}
+          accessibilityRole="button"
+          onPress={() => open('105:2895')}
+        >
+          {content}
+        </Pressable>
+      )}
+      {detail && article && (
+        <View style={{ gap: 3 }}>
+          <Pressable
+            style={{ minHeight: 44, justifyContent: 'center' }}
+            accessibilityRole="link"
+            onPress={() => c.run(() => Linking.openURL(article.source_url))}
+          >
+            <Text style={k.link}>{article.source_name} ↗</Text>
+          </Pressable>
+          {picture?.original && (
+            <Pressable
+              style={{ minHeight: 44, justifyContent: 'center' }}
+              accessibilityRole="link"
+              onPress={() => c.run(() => Linking.openURL(picture.original!))}
+            >
+              <Text style={k.meta}>{tr('Photo · {credit} ↗', { credit: picture.credit ?? '' })}</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+      {detail && <InlineComments item={item} open={comments} />}
+      {thread && <CommentThread item={item} initial={thread} close={() => setThread(null)} />}
+      {options && <PostOptions post={post} detail={detail} close={() => setOptions(false)} />}
+    </View>
+  );
+}

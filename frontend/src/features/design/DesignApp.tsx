@@ -149,7 +149,12 @@ function Navigation() {
   const drafts = useRef<Values>({});
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
-  const feedQuery = id === '105:2895' || id === '666:3173' ? qs({ post: values.postId }) : '';
+  const feedQuery =
+    id === '105:2895' || id === '666:3173'
+      ? qs({ post: values.postId })
+      : id === '119:3037' && values.groupId
+        ? qs({ group: values.groupId })
+        : '';
   const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost } = useProjectData(
     session,
     restored,
@@ -224,6 +229,7 @@ function Navigation() {
     }
     if (auth) {
       setAuth(false);
+      pendingLink.current = false;
       pending.current = null;
       return true;
     }
@@ -257,6 +263,10 @@ function Navigation() {
         setNotice('');
         setSaved(false);
         pending.current = null;
+      }
+      if (nextId && nextId !== currentUser.current && next?.user.app_metadata?.role === 'admin' && !pendingLink.current) {
+        pending.current = null;
+        setStack(['722:6967']);
       }
       currentUser.current = nextId;
       setSession(next);
@@ -499,7 +509,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366';
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && id !== '115:422';
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {

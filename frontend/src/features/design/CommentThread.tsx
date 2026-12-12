@@ -1,0 +1,342 @@
+import { useRef, useState, type ComponentRef } from 'react';
+import { Pressable, Text, TextInput, View, Keyboard } from 'react-native';
+import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
+import { colors } from '../../theme/tokens';
+import { api } from '../../lib/api';
+import { useCommunity } from './CommunityContext';
+import { Avatar, k, Mark, Option, Primary } from './CommunityKit';
+import { SlidingSheet } from './SlidingSheet';
+import type { Comment, CommunityItem } from './data';
+import { result } from './workflow';
+
+type Mode = { type: 'write' } | { type: 'reply' | 'options' | 'edit' | 'delete'; comment: Comment };
+
+function useCommentName(item: CommunityItem) {
+  const { profiles, controller: c, profile } = useCommunity();
+  return (m: Comment) =>
+    (m.author_id
+      ? (m.author_id === c.user?.id ? profile : profiles.find((p) => p.id === m.author_id))
+          ?.display_name
+      : item.publisher?.name) || tr('Community member');
+}
+
+function Messages({
+  item,
+  choose,
+  visit,
+}: {
+  item: CommunityItem;
+  choose: (mode: Mode) => void;
+  visit: (m: Comment) => void;
+}) {
+  const { controller: c } = useCommunity();
+  const name = useCommentName(item);
+  const children = new Map<string, Comment[]>();
+  const roots: Comment[] = [];
+  const all = new Map(item.comments.map((m) => [m.id, m]));
+  // Keep the conversation readable even when a parent has been removed.
+  for (const m of item.comments) {
+    const parent = m.parent_id && all.get(m.parent_id);
+    if (!parent || parent.parent_id) {
+      roots.push(m);
+      continue;
+    }
+    const thread = children.get(parent.id) || [];
+    thread.push(m);
+    children.set(parent.id, thread);
+  }
+  if (!roots.length)
+    return (
+      <Text style={[k.text, { color: colors.ink, paddingVertical: 16 }]}>
+        {tr('Be the first to comment.')}
+      </Text>
+    );
+  function row(m: Comment, root: Comment) {
+    const mine = !!c.user && m.author_id === c.user.id;
+    const options = () => choose({ type: 'options', comment: m });
+    return (
+      <View
+        key={m.id}
+        style={[
+          k.row,
+          { alignItems: 'flex-start', gap: 10, paddingTop: 8 },
+          m !== root && {
+            marginLeft: 16,
+            paddingLeft: 18,
+            borderLeftWidth: 2,
+            borderColor: colors.line,
+          },
+        ]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={4}
+          accessibilityLabel={tr('View profile of {name}', { name: name(m) })}
+          onPress={() => visit(m)}
+        >
+          <Avatar name={name(m)} userId={m.author_id} size={34} />
+        </Pressable>
+        <View style={k.grow}>
+          <Pressable
+            disabled={!mine}
+            onLongPress={mine ? options : undefined}
+            onPress={mine ? () => {} : undefined}
+            style={{ gap: 3 }}
+          >
+            <Text style={[k.strong, { fontSize: 17, paddingRight: mine ? 42 : 0 }]}>{name(m)}</Text>
+            <Text selectable={!mine} style={k.text}>
+              {edition(m.body, m.author_id ? undefined : m.body_vi)}
+            </Text>
+          </Pressable>
+          {mine && (
+            <Pressable
+              testID={'comment-menu-' + m.id}
+              style={[k.action, { position: 'absolute', right: -5, top: -11 }]}
+              accessibilityRole="button"
+              accessibilityLabel={tr('Comment options')}
+              onPress={options}
+            >
+              <Mark name="more" size={20} />
+            </Pressable>
+          )}
+          <View style={[k.row, { flexWrap: 'wrap', gap: 12 }]}>
+            <Text style={[k.meta, { fontSize: 14 }]}>
+              {new Date(m.created_at).toLocaleString(uiLocale(), {
+                day: 'numeric',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              style={k.action}
+              onPress={() => choose({ type: 'reply', comment: root })}
+            >
+              <Text style={k.link}>{tr('Reply')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <>
+      {roots.map((m) => (
+        <View key={m.id}>
+          {row(m, m)}
+          {children.get(m.id)?.map((r) => row(r, m))}
+        </View>
+      ))}
+    </>
+  );
+}
+
+export function CommentThread({
+  item,
+  close,
+  initial,
+}: {
+  item: CommunityItem;
+  close: () => void;
+  initial?: Mode;
+}) {
+  const { controller: c } = useCommunity();
+  const [mode, setMode] = useState<Mode>(initial || { type: 'write' });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [draft, setDraft] = useState('');
+  const [editing, setEditing] = useState('');
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const name = useCommentName(item);
+  const base =
+    '/api/community/' + (item.publisher ? 'notes' : 'posts') + '/' + item.post.id + '/comments';
+  const count = trCount(item.comments.length, '{count} comment', '{count} comments');
+  const actions = mode.type === 'options' || mode.type === 'delete';
+  const text = mode.type === 'edit' ? editing : draft;
+  function choose(next: Mode) {
+    if (saving) return;
+    setError('');
+    if (next.type === 'edit') setEditing(next.comment.body);
+    setMode(next);
+    if (next.type === 'reply' || next.type === 'edit')
+      requestAnimationFrame(() => input.current?.focus());
+    else Keyboard.dismiss();
+  }
+  async function submit() {
+    if (saving || mode.type === 'options' || (mode.type !== 'delete' && !text.trim())) return;
+    setSaving(true);
+    setError('');
+    try {
+      const body = text.trim();
+      if (mode.type === 'delete') result(await api.delete(base + '/' + mode.comment.id));
+      else if (mode.type === 'edit') result(await api.patch(base + '/' + mode.comment.id, { body }));
+      else {
+        result(
+          await api.post(base, { body, parent_id: mode.type === 'reply' ? mode.comment.id : null }),
+        );
+        setDraft('');
+      }
+      setMode({ type: 'write' });
+      Keyboard.dismiss();
+      c.refresh();
+    } catch {
+      setError(tr('Could not save the comment. Please try again.'));
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <SlidingSheet
+      id="comment-thread"
+      title={actions ? tr(mode.type === 'delete' ? 'Delete comment?' : 'Your comment') : count}
+      edge="bottom"
+      onClose={close}
+      dismissible={!saving}
+      footer={
+        actions
+          ? undefined
+          : () => (
+              <View style={[k.grow, { gap: 6 }]}>
+                {!!error && (
+                  <Text accessibilityRole="alert" style={k.error}>
+                    {error}
+                  </Text>
+                )}
+                {mode.type !== 'write' && (
+                  <View style={k.row}>
+                    <Text numberOfLines={2} style={[k.link, k.grow]}>
+                      {mode.type === 'edit'
+                        ? tr('Edit comment')
+                        : tr('Replying to {name}', { name: name(mode.comment) })}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={tr('Cancel')}
+                      style={k.action}
+                      onPress={() => choose({ type: 'write' })}
+                    >
+                      <Mark name="close" size={19} />
+                    </Pressable>
+                  </View>
+                )}
+                <View style={k.row}>
+                  <TextInput
+                    testID="comment-input"
+                    ref={input}
+                    accessibilityLabel={tr('Write a comment')}
+                    placeholder={tr('Write a comment…')}
+                    placeholderTextColor={colors.ink}
+                    multiline
+                    maxLength={2000}
+                    editable={!saving}
+                    value={text}
+                    onChangeText={mode.type === 'edit' ? setEditing : setDraft}
+                    style={[k.input, k.grow, { maxHeight: 112, backgroundColor: '#F7FAFB' }]}
+                  />
+                  <Pressable
+                    testID="comment-submit"
+                    accessibilityRole="button"
+                    accessibilityLabel={tr(mode.type === 'edit' ? 'Save changes' : 'Send comment')}
+                    onPress={submit}
+                    disabled={saving || !text.trim()}
+                    style={k.action}
+                  >
+                    <Mark
+                      name={mode.type === 'edit' ? 'check' : 'send'}
+                      size={25}
+                      color={saving || !text.trim() ? colors.muted : colors.primary}
+                    />
+                  </Pressable>
+                </View>
+              </View>
+            )
+      }
+    >
+      {(dismiss) =>
+        actions ? (
+          <>
+            <Text numberOfLines={3} style={k.meta}>
+              {mode.comment.body}
+            </Text>
+            {!!error && (
+              <Text accessibilityRole="alert" style={k.error}>
+                {error}
+              </Text>
+            )}
+            {mode.type === 'options' ? (
+              <View>
+                <Option
+                  icon="edit"
+                  label={tr('Edit comment')}
+                  press={() => choose({ type: 'edit', comment: mode.comment })}
+                />
+                <Option
+                  icon="trash"
+                  label={tr('Delete comment')}
+                  danger
+                  press={() => choose({ type: 'delete', comment: mode.comment })}
+                />
+              </View>
+            ) : (
+              <>
+                <Text style={k.text}>{tr('Replies will stay in the discussion.')}</Text>
+                <Primary
+                  id="confirm-comment-delete"
+                  label={tr('Delete comment')}
+                  danger
+                  disabled={saving}
+                  press={submit}
+                />
+              </>
+            )}
+            <Pressable
+              style={k.action}
+              accessibilityRole="button"
+              onPress={() => choose({ type: 'write' })}
+            >
+              <Text style={k.link}>{tr('Cancel')}</Text>
+            </Pressable>
+          </>
+        ) : (
+          <View style={{ minHeight: 160, paddingTop: 5 }}>
+            <Messages
+              item={item}
+              choose={choose}
+              visit={(m) => dismiss(() => visitAuthor(c, item, m))}
+            />
+          </View>
+        )
+      }
+    </SlidingSheet>
+  );
+}
+
+function visitAuthor(
+  c: ReturnType<typeof useCommunity>['controller'],
+  item: CommunityItem,
+  m: Comment,
+) {
+  if (m.author_id) {
+    c.setValue('publicUserId', m.author_id);
+    c.go('666:4125');
+  } else if (item.publisher) {
+    c.setValue('groupId', item.publisher.id);
+    c.go('119:3037');
+  }
+}
+
+export function InlineComments({ item, open }: { item: CommunityItem; open: (mode: Mode) => void }) {
+  const { controller: c } = useCommunity();
+  return (
+    <View style={{ gap: 8, paddingTop: 12 }}>
+      <Text accessibilityRole="header" style={[k.strong, { fontSize: 21 }]}>
+        {tr('Comments')}
+      </Text>
+      <Messages item={item} choose={open} visit={(m) => visitAuthor(c, item, m)} />
+      <Pressable accessibilityRole="button" style={k.input} onPress={() => open({ type: 'write' })}>
+        <Text style={k.meta}>{tr('Write a comment…')}</Text>
+      </Pressable>
+    </View>
+  );
+}

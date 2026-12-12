@@ -111,7 +111,9 @@ export function PhoneTabScenes({ tab, content, detailInset, profileInHistory, pr
             >
               <Animated.View style={[styles.scene, { opacity: active && transition?.fade ? transition.fade : 1 }]}>
                 <HomeMapCamera.Provider value={key === mapTab ? mapCamera : null}>
-                  <TabContent active={active} content={content} />
+                  <SceneActive.Provider value={active}>
+                    <TabContent active={active} content={content} />
+                  </SceneActive.Provider>
                 </HomeMapCamera.Provider>
               </Animated.View>
               {active && transition && (

@@ -1,198 +1,140 @@
-import { tr } from '../../../i18n/messages';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Image } from 'expo-image';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { tr } from '../../../i18n/messages';
+import { colors } from '../../../theme/tokens';
 import { PostTopics } from '../FormChoices';
 import { Frame } from '../components';
-import { FlowSection, styles, useLiveData } from '../live';
+import { FlowSection } from '../live';
+import { useCommunity } from '../CommunityContext';
+import { Album, Avatar, k, Mark, Primary } from '../CommunityKit';
+import type { Photo } from '../media';
 
-// Figma 115:422 · 03_UI_Create_Post
+// High Fidelity 2.0 · 7841:299, 7841:344
 export function Frame03UiCreatePostScreen() {
-  const { c, data } = useLiveData();
-  const { fields, actions, labels, replacements } = c.binding;
+  const { controller: c, groups } = useCommunity();
+  const { fields, actions, labels } = c.binding;
+  const draft = fields['115:451'];
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const [writing, setWriting] = useState(false);
-  const draft = fields['115:451'];
-  function finishWriting() {
-    editor.current?.blur();
-    Keyboard.dismiss();
-  }
+  const photos: Photo[] = JSON.parse(c.values.postPhotos || '[]');
+  const group = groups.find((g) => g.id === c.values.postGroup);
+  const destination = c.values.postGroup ? group?.name || tr('Loading…') : tr('Community');
+  const full = photos.length >= 4;
   return (
-    <Frame toolbar={{ title: 'Create a post', backId: '115:425' }} id="115:422" width={393} height={852} background="#fff">
-      <FlowSection top={126}>
-        <View style={s.byline}>
-          <View style={s.avatar}>
-            {data.avatarUrl ? (
-              <Image accessible={false} source={{ uri: data.avatarUrl }} cachePolicy="memory" contentFit="cover" style={StyleSheet.absoluteFill} />
-            ) : <Text style={styles.title}>{labels['115:446']}</Text>}
-          </View>
-          <View style={s.grow}>
-            <Text style={styles.title}>{labels['115:447']}</Text>
-            <Text style={styles.body}>{tr('Posting to Community')}</Text>
-          </View>
-          <Text style={s.public}>{tr('Public')}</Text>
+    <Frame
+      toolbar={{ title: 'Create a post', backId: '115:425' }}
+      id="115:422"
+      width={393}
+      height={852}
+      background="#fff"
+      bottomControls={
+        <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
+          <Primary
+            id="115:502"
+            label={tr('Publish post')}
+            press={actions['115:502']}
+            disabled={draft.value.trim().length < 3 || !!(c.values.postGroup && !group)}
+          />
         </View>
-        <View style={s.editor}>
+      }
+    >
+      <FlowSection top={122}>
+        <View style={k.row}>
+          <Avatar userId={c.user?.id} name={labels['115:447']} size={40} />
+          <View style={k.grow}>
+            <Text style={k.strong}>{labels['115:447']}</Text>
+            <Text testID="post-destination" style={k.meta}>
+              {destination} · {tr('Public')}
+            </Text>
+          </View>
+        </View>
+        <View style={k.line}>
           <TextInput
             ref={editor}
             testID="115:451"
             accessibilityLabel={draft.placeholder}
             placeholder={draft.placeholder}
-            placeholderTextColor="#526d79"
+            placeholderTextColor={colors.ink}
             multiline
+            maxLength={2000}
             value={draft.value}
             onChangeText={draft.update}
             onFocus={() => setWriting(true)}
             onBlur={() => setWriting(false)}
-            style={[s.input, s.body]}
+            style={[
+              k.text,
+              { minHeight: 90, textAlignVertical: 'top', paddingVertical: 10, fontSize: 18 },
+            ]}
           />
           {writing && (
-            <Pressable
-              testID="post-finish-writing"
-              accessibilityRole="button"
-              accessibilityLabel={tr('Finish writing')}
-              onPress={finishWriting}
-              style={s.done}
-            >
-              <Text style={s.action}>{tr('Done')}</Text>
-            </Pressable>
+            <View style={[k.row, { justifyContent: 'space-between' }]}>
+              <Text style={k.meta}>{draft.value.length} / 2000</Text>
+              <Pressable
+                testID="post-finish-writing"
+                accessibilityRole="button"
+                accessibilityLabel={tr('Finish writing')}
+                style={k.action}
+                onPress={() => {
+                  editor.current?.blur();
+                  Keyboard.dismiss();
+                }}
+              >
+                <Text style={k.link}>{tr('Done')}</Text>
+              </Pressable>
+            </View>
           )}
         </View>
-        <View style={s.byline}>
-          <Text style={[styles.title, s.grow]}>{tr('Add photos')}</Text>
-          <Text style={styles.body}>{labels['115:455']}</Text>
-        </View>
-        <View style={s.photoRow}>
-          {replacements['115:459'] && <View style={[s.photo, { alignItems: 'stretch' }]}>{replacements['115:459']}</View>}
+        <Album
+          uris={photos.map((p) => p.uri)}
+          remove={(i) => c.setValue('postPhotos', JSON.stringify(photos.filter((_, j) => j !== i)))}
+        />
+        <View style={[k.row, k.line, { flexWrap: 'wrap', paddingBottom: 4 }]}>
           {(
             [
-              ['115:460', 'Add photo', require('../../../../assets/figma/mobile/60cd9.svg')],
-              ['115:466', 'Take photo', require('../../../../assets/figma/mobile/804ac.svg')],
+              ['115:460', 'Add photo', 'image', 'Library'],
+              ['115:466', 'Take photo', 'camera', 'Camera'],
             ] as const
-          ).map(([id, label, art]) => (
+          ).map(([id, label, icon, title]) => (
             <Pressable
               key={id}
               testID={id}
               accessibilityRole="button"
+              accessibilityLabel={tr(label)}
+              accessibilityState={{ disabled: full }}
               onPress={actions[id]}
-              style={s.photo}
+              disabled={full}
+              style={[k.row, k.action, { gap: 6, paddingRight: 8, opacity: full ? 0.45 : 1 }]}
             >
-              <Image source={art} accessible={false} contentFit="contain" style={s.icon} />
-              <Text style={s.action}>{tr(label)}</Text>
+              <Mark name={icon} color={colors.primary} />
+              <Text style={k.link}>{tr(title)}</Text>
             </Pressable>
           ))}
+          <Text style={[k.meta, { marginLeft: 'auto' }]}>{labels['115:455']}</Text>
         </View>
-        <Text style={styles.title}>{tr('Choose a topic')}</Text>
+        <Text style={k.strong}>{tr('Post topic')}</Text>
         <PostTopics />
         {(
           [
-            ['115:486', 'Add location', require('../../../../assets/figma/mobile/bb413.svg')],
-            [
-              '115:494',
-              'Mention a person or group',
-              require('../../../../assets/figma/mobile/0c38b.svg'),
-            ],
+            ['115:486', 'Add location', 'pin'],
+            ['115:494', 'Mention a person or group', 'people'],
           ] as const
-        ).map(([id, title, art]) => (
-          <View style={s.field} key={id}>
-            <Image accessible={false} source={art} contentFit="contain" style={s.icon} />
-            <View style={s.grow}>
-              <Text style={styles.title}>{tr(title)}</Text>
-              <TextInput
-                testID={id}
-                accessibilityLabel={fields[id].placeholder}
-                placeholder={fields[id].placeholder}
-                placeholderTextColor="#526d79"
-                value={fields[id].value}
-                onChangeText={fields[id].update}
-                returnKeyType="done"
-                style={s.input}
-              />
-            </View>
+        ).map(([id, label, icon]) => (
+          <View key={id} style={[k.row, k.line]}>
+            <Mark name={icon} />
+            <TextInput
+              testID={id}
+              accessibilityLabel={fields[id].placeholder}
+              placeholder={tr(label)}
+              maxLength={150}
+              value={fields[id].value}
+              onChangeText={fields[id].update}
+              returnKeyType="done"
+              placeholderTextColor={colors.ink}
+              style={[k.text, k.grow, { minHeight: 52 }]}
+            />
           </View>
         ))}
-        <Pressable
-          testID="115:502"
-          accessibilityRole="button"
-          onPress={actions['115:502']}
-          style={s.publish}
-        >
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/7b19a.svg')}
-            style={s.icon}
-          />
-          <Text style={s.publishLabel}>{tr('Publish post')}</Text>
-        </Pressable>
       </FlowSection>
     </Frame>
   );
 }
-const s = StyleSheet.create({
-  byline: { flexDirection: 'row', alignItems: 'center', gap: 9, flexWrap: 'wrap' },
-  grow: { flex: 1, minWidth: 0 },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#d3dade',
-  },
-  public: {
-    fontFamily: 'AfacadFlux_600SemiBold',
-    fontSize: 14,
-    color: '#395362',
-    backgroundColor: '#eef4f6',
-    borderRadius: 16,
-    overflow: 'hidden',
-    paddingHorizontal: 13,
-    paddingVertical: 5,
-  },
-  editor: { borderBottomWidth: 1, borderColor: '#d4e0e6', paddingVertical: 4 },
-  body: { minHeight: 70, textAlignVertical: 'top' },
-  input: {
-    minHeight: 44,
-    fontFamily: 'AfacadFlux_400Regular',
-    fontSize: 17,
-    color: '#203f50',
-    paddingVertical: 6,
-  },
-  done: { alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
-  action: { fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold', color: '#086779', textAlign: 'center' },
-  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 5 },
-  photo: {
-    flex: 1,
-    minWidth: 74,
-    height: 94,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    backgroundColor: '#edfbff',
-    borderColor: '#c3dce2',
-    borderWidth: 1,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderColor: '#dbe6eb',
-  },
-  icon: { width: 22, height: 22 },
-  publish: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    minHeight: 53,
-    borderRadius: 16,
-    paddingHorizontal: 18,
-    backgroundColor: '#0186a8',
-    marginVertical: 8,
-  },
-  publishLabel: { fontFamily: 'AfacadFlux_700Bold', fontSize: 17, color: '#fff' },
-});
