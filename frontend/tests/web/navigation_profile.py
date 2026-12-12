@@ -103,6 +103,18 @@ def verify(browser, base, width, capture, safe_area=False):
         assert progress['y'] + progress['height'] <= level['y'] + level['height'] - 8
         expect(target('profile-name')).to_have_text('Hải An')
         expect(target('public-badges')).to_have_count(0)
+        # Check the restored Level artwork separately from the interactive controls.
+        for asset in ('profile-level-sky', 'profile-level-sun'):
+            assert target(asset).locator('img').evaluate('async el => { await el.decode(); return el.naturalWidth > 0; }')
+        sun = target('profile-level-sun').bounding_box()
+        gear = target('759:518').bounding_box()
+        assert sun['x'] + sun['width'] <= gear['x']
+        assert target('profile-name').evaluate('''name => {
+            const sun = document.querySelector('[data-testid="profile-level-sun"]').getBoundingClientRect();
+            const text = document.createRange();
+            text.selectNodeContents(name);
+            return Array.from(text.getClientRects()).every(box => box.right <= sun.left || box.top >= sun.bottom);
+        }''')
         for node in ['759:518', '759:521', '721:900']:
             hit = target(node).bounding_box()
             assert min(hit['width'], hit['height']) >= 44
