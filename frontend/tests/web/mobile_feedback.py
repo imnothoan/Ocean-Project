@@ -91,6 +91,13 @@ def verify(browser, url, capture, cleanup):
         assert all(box and box['width'] >= 44 and box['y'] >= 0 for box in boxes)
         assert boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] + 1
         assert boxes[1]['x'] + boxes[1]['width'] <= boxes[2]['x'] + 1
+        # Both 30 XP members share second place even when only one name wraps.
+        left, winner, right = boxes
+        assert winner['y'] + 12 <= min(left['y'], right['y']), boxes
+        assert abs(left['y'] - right['y']) <= 1, boxes
+        bases = [b['y'] + b['height'] for b in boxes]
+        assert max(bases) - min(bases) <= 1, boxes
+        expect(podium.get_by_text(member_name, exact=True)).to_be_visible()
         snap('ranking-' + str(width))
     snap('ranking')
     note = 'The survey team recorded living coral along the coast.'

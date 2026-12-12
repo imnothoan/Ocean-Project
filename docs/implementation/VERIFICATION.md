@@ -23,6 +23,14 @@ Các bài thử có ghi dữ liệu dùng tài khoản riêng, Express và Postg
 
 TypeScript, 55 bài kiểm thử ứng dụng và 58 bài kiểm thử máy chủ đều đạt. Expo Doctor đạt 20/20. Đã xuất gói cho iOS, Android và Web. Cần thử thêm bàn phím, camera, vùng an toàn và tốc độ tải qua Wi-Fi trên điện thoại thật.
 
+### Khi hai thành viên đồng hạng có tên dài khác nhau
+
+Ở chiều rộng 320 điểm, một tên dài bốn dòng từng đẩy bục hạng hai lên cao hơn bục hạng nhất 32 điểm. Bản sửa dùng chiều cao của cả hàng để chừa đủ chỗ cho tên dài nhất. Hai thành viên cùng 30 XP đứng ngang nhau, người có 100 XP ở giữa và cao hơn 20 điểm. [Bài kiểm tra](../../frontend/tests/web/mobile_feedback.py) đo vị trí và đáy của cả ba bục ở chiều rộng 320, 375 và 414 điểm. Ảnh lấy từ hai lượt riêng trên Chromium với tài khoản kiểm thử.
+
+| Trước khi sửa | Sau khi sửa |
+| --- | --- |
+| ![Bục bên phải cao hơn người dẫn đầu](visual-evidence/ranking-320-before.png) | ![Hai người đồng hạng đứng ngang nhau, bên dưới người dẫn đầu](visual-evidence/ranking-320-after.png) |
+
 ## Hồ sơ thành viên và bài viết công khai
 
 Sau khi mở bài đầu tiên của một thành viên có 14 bài rồi bấm **Quay lại**, bài đó giữ nguyên vị trí trên màn hình. Trong Chromium ở 320 × 690 điểm, mép trên của dòng bài viết ở vị trí 625 điểm cả trước và sau khi quay lại. Ở 414 × 896 điểm, hai lần đo đều được 831 điểm. Nút quay lại luôn hiện khi cuộn. [Mã nguồn đã đo](https://github.com/imnothoan/Ocean-Project/commit/6c8ebf44787230326213e7fb49fbccf5ca7ab475) · [Thao tác được kiểm tra](../../frontend/tests/web/mobile_feedback.py)

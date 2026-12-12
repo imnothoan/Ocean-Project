@@ -84,7 +84,9 @@ function Podium({ leaders, open }: { leaders: Standing[]; open: (row: Standing) 
                   <Text style={s.medalNumber}>{row.place}</Text>
                 </View>
               </View>
-              <Text style={s.label}>{row.display_name}</Text>
+              <View style={s.leaderName}>
+                <Text style={s.label}>{row.display_name}</Text>
+              </View>
               <Text style={s.score}>{row.points.toLocaleString(uiLocale())} XP</Text>
             </Pressable>
           );
@@ -262,11 +264,12 @@ const s = StyleSheet.create({
   sun: { position: 'absolute', right: 4, top: 6, width: 45, height: 45 },
   leaders: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    // Let the longest name set the height for the entire row, including tied positions.
+    alignItems: 'stretch',
     justifyContent: 'center',
     gap: 7,
-    flex: 1,
-    paddingTop: 35,
+    flexGrow: 1,
+    paddingTop: 45,
   },
   leader: {
     flex: 1,
@@ -279,9 +282,10 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
+  leaderName: { flexGrow: 1, justifyContent: 'center', alignSelf: 'stretch' },
   first: { minHeight: 114 },
-  second: { minHeight: 94 },
-  third: { minHeight: 82 },
+  second: { marginTop: 20, minHeight: 94 },
+  third: { marginTop: 32, minHeight: 82 },
   avatar: {
     position: 'absolute',
     top: -26,
