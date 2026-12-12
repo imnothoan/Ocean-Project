@@ -17,7 +17,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createRecoveryAuth, recoveryOrigin } from '../../lib/api';
 import { requestPasswordReset, resendConfirmation, signIn, signUp } from './authService';
 import { normalizeEmail, recoveryProof } from './recovery';
@@ -67,13 +67,18 @@ function errorMessage(error: unknown) {
 }
 
 export function AuthScreen({
+  keyboardOpen,
   onBack,
   onAuthenticated = onBack,
 }: {
+  keyboardOpen: boolean;
   onBack: () => void;
   onAuthenticated?: (warning?: string) => void;
 }) {
-  const compact = useWindowDimensions().height <= 650;
+  const { top, bottom } = useSafeAreaInsets();
+  const availableHeight = useWindowDimensions().height - top - bottom;
+  const compact = availableHeight < 720 || keyboardOpen;
+  const short = availableHeight < 620;
   const emailInput = useRef<ComponentRef<typeof TextInput>>(null);
   const [displayName, setDisplayName] = useState('');
   const [focused, setFocused] = useState('');
@@ -251,6 +256,7 @@ export function AuthScreen({
   }
   const outline = (field: string) => [
     styles.input,
+    short && styles.shortInput,
     focused === field && styles.focused,
     fieldError?.field === field && styles.invalid,
   ];
@@ -267,7 +273,7 @@ export function AuthScreen({
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.bar}>
+        <View style={[styles.bar, short && styles.shortBar]}>
           <Pressable
             testID="auth-back"
             accessibilityRole="button"
@@ -289,21 +295,29 @@ export function AuthScreen({
               <Path d="m14.5 5-7 7 7 7" />
             </Svg>
           </Pressable>
-          <Wordmark testID="auth-wordmark" maxFontSizeMultiplier={1.2} style={styles.wordmark} />
         </View>
         <ScrollView
           key={mode}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, short && styles.shortContent]}
         >
           <View style={styles.spacer} />
           <View style={[styles.intro, compact && styles.compactIntro]}>
-            <Text accessibilityRole="header" style={styles.heading}>
+            {!keyboardOpen && (
+              <Wordmark
+                testID="auth-wordmark"
+                maxFontSizeMultiplier={1.2}
+                style={[styles.wordmark, compact && styles.compactWordmark]}
+              />
+            )}
+            <Text accessibilityRole="header" style={[styles.heading, short && styles.shortHeading]}>
               {tr(headings[mode])}
             </Text>
-            <Text style={styles.subtitle}>{tr(subtitles[mode])}</Text>
+            <Text style={[styles.subtitle, short && styles.shortSubtitle]}>
+              {tr(subtitles[mode])}
+            </Text>
           </View>
           <View style={[styles.form, compact && styles.compactForm]}>
             {signingUp && (
@@ -469,12 +483,16 @@ export function AuthScreen({
               accessibilityLabel={tr(submitLabels[mode])}
               accessibilityState={{ busy, disabled: busy }}
               disabled={busy}
-              style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonActive,
+                busy && styles.buttonDisabled,
+              ]}
               testID="auth-submit"
               onPress={() => void submit()}
             >
               {busy ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={colors.primary} />
               ) : (
                 <Text style={styles.buttonText}>{tr(submitLabels[mode])}</Text>
               )}
@@ -537,14 +555,10 @@ const styles = StyleSheet.create({
     maxWidth: 500,
     alignSelf: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 64,
+    paddingHorizontal: 16,
     minHeight: 56,
   },
-  wordmark: { textAlign: 'center' },
   backTarget: {
-    position: 'absolute',
-    left: 16,
     height: 44,
     width: 44,
     alignItems: 'center',
@@ -560,11 +574,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 26,
     paddingBottom: 18,
   },
-  spacer: { flexGrow: 1, maxHeight: 66 },
+  shortBar: { minHeight: 48 },
+  shortContent: { paddingHorizontal: 16, paddingBottom: 6 },
+  shortHeading: { fontSize: 27 },
+  shortSubtitle: { fontSize: 16, lineHeight: 20 },
+  shortInput: { minHeight: 48, paddingVertical: 8 },
+  spacer: { flexGrow: 1, maxHeight: 55 },
+  wordmark: { fontSize: 48, textAlign: 'center', marginBottom: 12 },
+  compactWordmark: { fontSize: 39, marginBottom: 2 },
   intro: { paddingTop: 10, paddingBottom: 22, gap: 6 },
-  compactIntro: { paddingTop: 4, paddingBottom: 8 },
-  compactForm: { gap: 10, paddingVertical: 4 },
-  compactSwitch: { marginTop: 2 },
+  compactIntro: { paddingTop: 4, paddingBottom: 4, gap: 2 },
+  compactForm: { gap: 8, paddingVertical: 4 },
+  compactSwitch: { marginTop: 2, minHeight: 44 },
   heading: { fontFamily: bold, fontSize: 31, color: colors.primary, textAlign: 'center' },
   subtitle: {
     fontFamily: regular,
@@ -593,18 +614,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingVertical: 0,
   },
-  passwordInput: { ...entry, flex: 1, minWidth: 0, paddingRight: 2, minHeight: 50 },
-  passwordToggle: { width: 52, minHeight: 50, alignItems: 'center', justifyContent: 'center' },
-  button: {
-    backgroundColor: colors.primary,
-    marginTop: 6,
-    borderRadius: 32,
-    minHeight: 54,
-    padding: 12,
+  passwordInput: {
+    ...entry,
+    flex: 1,
+    minWidth: 0,
+    paddingRight: 2,
+    paddingVertical: 8,
+    minHeight: 44,
+  },
+  passwordToggle: {
+    width: 52,
+    minHeight: 44,
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonText: { color: '#fff', fontFamily: bold, fontSize: 20 },
+  // Material Page / Primary Buttons (39:8626).
+  button: {
+    backgroundColor: colors.aqua,
+    marginTop: 6,
+    borderRadius: 28,
+    minHeight: 48,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonActive: { backgroundColor: colors.aquaPressed },
+  buttonDisabled: { backgroundColor: colors.sky },
+  buttonText: {
+    color: colors.white,
+    fontFamily: 'AfacadFlux_600SemiBold',
+    fontSize: 20,
+    lineHeight: 32,
+    textAlign: 'center',
+  },
   pressed: { opacity: 0.78 },
   link: {
     color: colors.primary,

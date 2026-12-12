@@ -450,6 +450,7 @@ function Navigation() {
     return (
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <AuthScreen
+          keyboardOpen={keyboardOpen}
           onAuthenticated={(warning) => {
             setAuth(false);
             if (warning) setAccountNotice(warning);

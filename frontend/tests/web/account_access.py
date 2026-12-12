@@ -13,6 +13,9 @@ def check(browser, base, width, locale, capture):
                               has_touch=True, reduced_motion='reduce')
     page = ctx.new_page()
     page.set_default_timeout(15000)
+    top, bottom = (44, 34) if width == 414 else (20, 0)
+    ctx.new_cdp_session(page).send('Emulation.setSafeAreaInsetsOverride', {
+        'insets': {'top': top, 'bottom': bottom, 'left': 0, 'right': 0}})
     target = page.get_by_test_id
 
     def snap(name):
@@ -27,17 +30,29 @@ def check(browser, base, width, locale, capture):
         box = name.bounding_box()
         back = target('auth-back').bounding_box()
         assert abs(box['x'] + box['width'] / 2 - width / 2) < 1, box
-        assert back['x'] + back['width'] < box['x'], (back, box)
+        assert back['y'] + back['height'] < box['y'], (back, box)
+        expect(name).to_be_in_viewport(ratio=1)
+        if width == 414:
+            # The wordmark replaces the old greeting at this height on iPhone 11.
+            assert abs(box['y'] + box['height'] / 2 - 197) < 5, box
         assert name.evaluate('el => el.scrollWidth <= el.clientWidth')
-        expect(target('auth-submit')).to_have_css('background-color', primary)
+        expect(target('auth-submit')).to_have_css('background-color', 'rgb(67, 196, 214)')
         heading = page.get_by_role('heading').first
         expect(heading).to_have_css('color', primary)
         expect(heading).to_be_in_viewport(ratio=1)
+        title = heading.bounding_box()
+        assert box['y'] + box['height'] < title['y']
+        font_size = 'el => parseFloat(getComputedStyle(el).fontSize)'
+        assert name.evaluate(font_size) > heading.evaluate(font_size)
 
     def fields():
         branding()
         expect(target('language-settings')).to_have_count(0)
         expect(target('auth-submit')).to_be_in_viewport(ratio=1)
+        switch = target('auth-to-signup').or_(target('auth-to-signin'))
+        expect(switch).to_be_in_viewport(ratio=1)
+        bounds = switch.bounding_box()
+        assert bounds['height'] >= 44 and bounds['y'] + bounds['height'] <= page.viewport_size['height'] - bottom
         for field in ('auth-email', 'auth-password', 'auth-submit'):
             box = target(field).bounding_box()
             assert box['x'] >= 0 and box['width'] + box['x'] <= width and box['height'] >= 44
@@ -56,6 +71,16 @@ def check(browser, base, width, locale, capture):
         expect(target('auth-to-signup')).to_be_visible()
         fields()
         snap('signin')
+        # Material Page, Primary Buttons. Release outside the button to cancel the press.
+        submit = target('auth-submit')
+        submit.hover()
+        page.mouse.down()
+        try:
+            expect(submit).to_have_css('background-color', 'rgb(1, 134, 168)')
+        finally:
+            page.mouse.move(1, 1)
+            page.mouse.up()
+        expect(submit).to_have_css('background-color', 'rgb(67, 196, 214)')
         if width == 320:
             # Returning from the bottom of a long form must not scroll the next title under the header.
             page.set_viewport_size({'width': width, 'height': 568})
@@ -96,7 +121,14 @@ def check(browser, base, width, locale, capture):
         fail_name = width == 320 and locale == 'en-US'
         if fail_name:
             page.route('**/api/profiles/me', lambda r: r.abort() if r.request.method == 'PUT' else r.continue_())
-        target('auth-submit').click()
+        # Hold the real signup request long enough to inspect the pending state.
+        pending = []
+        page.route('**/api/auth/signup', lambda route: pending.append(route), times=1)
+        submit.click()
+        expect(submit).to_be_disabled()
+        expect(submit).to_have_css('background-color', 'rgb(165, 224, 242)')
+        assert len(pending) == 1
+        pending[0].continue_()
         expect(target('frame-666:4366')).to_be_visible()
         if fail_name:
             expect(page.get_by_text('Account created. You can add your display name in Edit profile.')).to_be_visible()
