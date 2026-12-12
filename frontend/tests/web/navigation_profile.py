@@ -11,7 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 PHOTO = Path(__file__).resolve().parents[2] / 'assets/community/blue-whale.jpg'
 
 
-def verify(browser, base, width, capture):
+def verify(browser, base, width, capture, safe_area=False):
     credentials = {'email': 'profile-' + secrets.token_hex(8) + '@example.invalid',
                    'password': secrets.token_urlsafe(20)}
     token = signup(credentials)['access_token']
@@ -26,6 +26,11 @@ def verify(browser, base, width, capture):
     ctx = browser.new_context(viewport={'width': width, 'height': 690 if width == 320 else 896},
                               has_touch=True, locale='vi-VN', reduced_motion='reduce')
     page = ctx.new_page()
+    if safe_area:
+        # CSS environment insets allow a layout regression check without pretending to run iOS.
+        ctx.new_cdp_session(page).send('Emulation.setSafeAreaInsetsOverride', {
+            'insets': {'top': 44, 'bottom': 34, 'left': 0, 'right': 0},
+        })
     page.set_default_timeout(16000)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -68,6 +73,17 @@ def verify(browser, base, width, capture):
         assert first == target('toolbar-666:4366').bounding_box()
         target('666:4402').click()
         target('666:4404').click()
+        if safe_area:
+            assert first['y'] >= 44
+            save = target('666:4411').bounding_box()
+            leave = target('profile-sign-out').bounding_box()
+            assert save['y'] + save['height'] < leave['y']
+            assert leave['y'] + leave['height'] <= 896 - 34
+            for node in ['666:4411', 'profile-sign-out']:
+                assert target(node).evaluate('''el => {
+                    const b = el.getBoundingClientRect();
+                    return el.contains(document.elementFromPoint(b.x + b.width/2, b.y + b.height/2));
+                }''')
         snap('editor')
         target('666:4411').click()
         frame('666:3592')
@@ -99,6 +115,10 @@ def verify(browser, base, width, capture):
         saved = call('GET', '/api/profiles/me', token)
         assert saved['display_name'] == 'Hải An' and saved['location'] == 'Đà Nẵng'
         assert set(saved['interests']) == {'Wildlife','Zero waste'}
+        if safe_area:
+            dock = target('ocean-tab-bar').bounding_box()
+            assert dock['y'] + dock['height'] <= 896 - 34
+            assert target('721:900').bounding_box()['y'] >= 44
         snap('profile')
         target('759:518').click()
         frame('666:4366')
@@ -153,6 +173,9 @@ def verify(browser, base, width, capture):
         tab('Hồ sơ').click()
         target('profile-level').click()
         frame('240:442')
+        if safe_area:
+            level_frame = target('frame-240:442').bounding_box()
+            assert level_frame['y'] + level_frame['height'] < target('ocean-tab-bar').bounding_box()['y']
         snap('levels')
         target('240:445').click()
         target('759:518').click()
@@ -194,6 +217,8 @@ if __name__ == '__main__':
     parser.add_argument('url')
     parser.add_argument('--chromium')
     parser.add_argument('--capture', type=Path)
+    parser.add_argument('--safe-area', action='store_true',
+                        help='Exercise 414 × 896 with 44 and 34 pt top and bottom insets in Chromium.')
     args = parser.parse_args()
     if urlsplit(args.url).hostname not in ('localhost', '127.0.0.1', '::1'):
         parser.error('Use the isolated QA app.')
@@ -201,6 +226,6 @@ if __name__ == '__main__':
         args.capture.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=args.chromium)
-        for width in (320, 414):
-            verify(browser, args.url.rstrip('/'), width, args.capture)
+        for width in ((414,) if args.safe_area else (320, 414)):
+            verify(browser, args.url.rstrip('/'), width, args.capture, args.safe_area)
         browser.close()
