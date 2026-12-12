@@ -37,7 +37,7 @@ export function ProfileCard() {
   const name = labels['666:3898'];
   return (
     <View testID="profile-card" style={s.card}>
-      {/* The original profile level artwork, inset to leave the edit control unobstructed. */}
+      {/* Use the original level gradient and translucent rings without the yellow center. */}
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Image
           testID="profile-level-sky"
@@ -47,17 +47,11 @@ export function ProfileCard() {
           style={StyleSheet.absoluteFill}
         />
         <Image
+          testID="profile-level-rings"
           source={require('../../../assets/figma/mobile/2d12f.svg')}
           accessible={false}
           contentFit="contain"
           style={s.halo}
-        />
-        <Image
-          testID="profile-level-sun"
-          source={require('../../../assets/figma/mobile/73988.svg')}
-          accessible={false}
-          contentFit="contain"
-          style={s.sun}
         />
       </View>
       <View style={s.body}>
@@ -175,7 +169,6 @@ const bold = 'AfacadFlux_700Bold';
 const s = StyleSheet.create({
   card: { borderRadius: 23, overflow: 'hidden', backgroundColor: '#fff', gap: 2, padding: 10 },
   halo: { position: 'absolute', top: -26, right: 38, width: 100, height: 100 },
-  sun: { position: 'absolute', top: 2, right: 66, width: 44, height: 44 },
   body: { paddingHorizontal: 6, paddingTop: 5, gap: 10 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   identity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11, flexWrap: 'wrap' },
@@ -192,7 +185,7 @@ const s = StyleSheet.create({
   },
   initials: { fontFamily: bold, fontSize: 24, color: '#07566b' },
   copy: { flexGrow: 1, flexShrink: 1, maxWidth: '100%', gap: 2 },
-  name: { paddingRight: 40, fontFamily: bold, fontSize: 23, lineHeight: 26, color: '#072c3c' },
+  name: { fontFamily: bold, fontSize: 23, lineHeight: 26, color: '#072c3c' },
   meta: { color: '#153f4f', fontSize: 16, lineHeight: 20, fontFamily: 'AfacadFlux_500Medium' },
   bio: { color: '#0f3547', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
   actions: { gap: 7, alignSelf: 'flex-start' },
