@@ -186,7 +186,16 @@ def run(apk, directory):
             find('Open source', reveal=True)
             capture(directory, 'sampling-site')
             find('Directions', tap=True)
-            find('Start navigation', reveal=True)
+            # Navigation and sharing stay above the dock, outside the scrollable map details.
+            start = find('Start navigation')
+            share = find('Share route')
+            dock_top = bounds(find('ocean-tab-bar'))[1]
+            density = int(re.findall(r'\d+', adb('shell', 'wm', 'density').decode())[-1]) / 160
+            for node in (start, share):
+                left, top, right, bottom = bounds(node)
+                assert bottom <= dock_top and min(right - left, bottom - top) >= 44 * density - 1, (
+                    node.get('content-desc'), bounds(node), dock_top, density
+                )
             capture(directory, 'directions')
             open_project('--/frame/403-2759')
             find('Events', tap=True)

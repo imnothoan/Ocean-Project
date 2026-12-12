@@ -24,6 +24,20 @@ def swipe_grip(page, direction, grip_id='sheet-grip'):
         client.detach()
 
 
+def route_actions(page, language='en'):
+    labels = ('Start navigation', 'Share route') if language == 'en' else ('Bắt đầu chỉ đường', 'Chia sẻ lộ trình')
+    bounds = []
+    dock = page.get_by_test_id('ocean-tab-bar').bounding_box()
+    for name in labels:
+        button = page.get_by_role('button', name=name, exact=True)
+        expect(button).to_be_in_viewport(ratio=1)
+        box = button.bounding_box()
+        assert box['y'] + box['height'] <= dock['y'], (name, box, dock)
+        assert box['height'] >= 44
+        bounds.append(box)
+    return bounds
+
+
 def check(browser, url, width):
     ctx=browser.new_context(viewport={'width':width,'height':896 if width==414 else 690},
         has_touch=True, permissions=['geolocation'], geolocation={'latitude':16.06,'longitude':108.24})
@@ -53,15 +67,17 @@ def check(browser, url, width):
     values=[float(re.search(r'([\d.]+) km',s)[1]) for s in distances]
     assert len(values)==13 and values==sorted(values), values
     page.get_by_role('button',name='Get directions').first.click()
-    expect(button('Start navigation')).to_be_visible()
+    initial = route_actions(page)
     button('Cycling').click()
     expect(button('Cycling')).to_have_attribute('aria-selected','true')
     button('Swap origin and destination').click()
     expect(page.get_by_role('heading',name='Route to your location')).to_be_visible()
     swipe_grip(page,'down','route-sheet-grip')
     expect(button('Expand route details')).to_be_visible()
+    assert route_actions(page) == initial
     button('Expand route details').click()
     expect(button('Collapse route details')).to_be_visible()
+    assert route_actions(page) == initial
     page.goto(url+'/?frame=258-426',wait_until='domcontentloaded')
     page.get_by_test_id('258:484').click()
     button('Moderate').click()
@@ -92,7 +108,7 @@ def check_vietnamese_route(browser, url):
             mode = page.get_by_role('button', name=label, exact=True)
             mode.click()
             expect(mode).to_have_attribute('aria-selected', 'true')
-        expect(page.get_by_role('button', name='Bắt đầu chỉ đường')).to_be_visible()
+        route_actions(page, 'vi')
         print('Four Vietnamese travel modes open and remain selectable at 320pt.', flush=True)
     finally:
         page.close()
