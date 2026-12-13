@@ -1,4 +1,5 @@
 import { edition, tr } from '../../i18n/messages';
+import { citedPost } from './postLinks';
 import type { CommunityItem } from './data';
 
 export const topics = [
@@ -14,7 +15,7 @@ export function postTitle(item: CommunityItem) {
 }
 
 export function postBody(item: CommunityItem) {
-  return edition(item.post.body, item.article?.body_vi);
+  return item.article ? edition(item.post.body, item.article.body_vi) : citedPost(item.post.body).text;
 }
 
 export function initials(name: string) {

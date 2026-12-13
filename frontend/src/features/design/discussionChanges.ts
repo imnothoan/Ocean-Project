@@ -1,6 +1,7 @@
 import type { Comment, CommunityItem, Post } from './data';
 
 type Change =
+  | { type: 'repost'; item: CommunityItem }
   | { type: 'like'; liked: boolean }
   | { type: 'comment'; comment: Comment }
   | { type: 'edit'; id: string; body: string }
@@ -15,6 +16,7 @@ export type ApplyDiscussion = (postId: string, change: Change) => void;
 // Apply the server's acknowledgement once in the home, group and detail views.
 export function updatedFeed(items: CommunityItem[], { postId, change }: DiscussionUpdate) {
   const index = items.findIndex((item) => item.post.id === postId);
+  if (change.type === 'repost') return index < 0 ? [change.item, ...items] : items;
   if (index < 0) return items;
   const item = items[index];
   const next = items.slice();

@@ -31,6 +31,7 @@ import { CommunityProvider } from './CommunityContext';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
+import { linkedPost } from './postLinks';
 import { useProjectData } from './useProjectData';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
@@ -135,7 +136,7 @@ function Navigation() {
   const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
-  const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
+  const [link, setLink] = useState<{ frame: FrameId; post?: string } | null>(null);
   const [auth, setAuth] = useState(false);
   const [accountNotice, setAccountNotice] = useState('');
   const pendingLink = useRef(false);
@@ -145,10 +146,11 @@ function Navigation() {
   const lock = useRef(false);
   const [values, setValues] = useState<Values>({});
   const drafts = useRef<Values>({});
+  const postTrail = useRef<string[]>([]);
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
   const feedQuery =
-    id === '105:2895' || id === '666:3173'
+    id === '105:2895'
       ? qs({ post: values.postId })
       : id === '119:3037' && values.groupId
         ? qs({ group: values.groupId })
@@ -227,6 +229,10 @@ function Navigation() {
       pending.current = null;
       return true;
     }
+    if (id === '105:2895' && postTrail.current.length) {
+      setValue('postId', postTrail.current.pop()!);
+      return true;
+    }
     if (stack.length > 1) {
       setStack((v) => v.slice(0, -1));
       return true;
@@ -236,7 +242,7 @@ function Navigation() {
       return true;
     }
     return false;
-  }, [auth, busy, stack.length, id, open]);
+  }, [auth, busy, stack.length, id, open, uid]);
 
   useEffect(() => {
     if (auth) return;
@@ -251,6 +257,7 @@ function Navigation() {
       if (!active) return;
       const nextId = next?.user.id ?? null;
       if (currentUser.current && currentUser.current !== nextId) {
+        postTrail.current = [];
         drafts.current = {};
         setValues({});
         setStack(['403:2759']);
@@ -322,6 +329,14 @@ function Navigation() {
       setValue('quizOrigin', ['670:5000', '269:124', '670:5193'].includes(id) ? id : '263:2582');
       setValue('quizAnswer', '');
     }
+    if (to === '105:2895') {
+      // A citation can lead from one post detail to another without changing frame ID.
+      if (id === to && source !== 'deep-link' && values.postId && values.postId !== drafts.current.postId) {
+        postTrail.current.push(values.postId);
+      } else {
+        postTrail.current = [];
+      }
+    }
     const v = drafts.current;
     if (to === '1253:517' && !data.reports.some((r) => r.id === v.reportId && r.status === 'resolved')) {
       setNotice('Báo cáo đang chờ người phụ trách xác nhận xử lý.');
@@ -367,11 +382,16 @@ function Navigation() {
     let active = true;
     let receivedLiveLink = false;
     function handle(url: string | null | undefined) {
+      const post = linkedPost(url);
+      if (post) {
+        setLink({ frame: '105:2895', post });
+        return true;
+      }
       const m = url?.match(/(?:frame\/|[?&]frame=)(\d+)[-:](\d+)/);
       if (!m) return false;
       const to = m[1] + ':' + m[2];
       if (!isFrame(to) || receipts.has(to)) return false;
-      setLinkedFrame(to);
+      setLink({ frame: to });
       return true;
     }
     // Expo can deliver a second URL while GoTrue is still restoring the session.
@@ -387,11 +407,11 @@ function Navigation() {
     };
   }, []);
   useEffect(() => {
-    if (restored && linkedFrame) {
-      setLinkedFrame(null);
-      navigateRef.current(linkedFrame, 'deep-link');
-    }
-  }, [restored, linkedFrame]);
+    if (!restored || !link) return;
+    setLink(null);
+    if (link.post) setValue('postId', link.post);
+    navigateRef.current(link.frame, 'deep-link');
+  }, [restored, link]);
   function run(task: () => Promise<void>, needsUser = false) {
     if (lock.current || currentUser.current !== uid) return;
     if (needsUser && !session) {

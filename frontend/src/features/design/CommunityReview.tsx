@@ -6,6 +6,7 @@ import { useLiveData } from './live';
 import { result } from './workflow';
 import { SlidingSheet } from './SlidingSheet';
 import { Album, k, Mark, Primary, postUrl } from './CommunityKit';
+import { citedPost } from './postLinks';
 import { reasons } from './communityView';
 
 type Flag = {
@@ -121,7 +122,7 @@ export function CommunityReview() {
               {confirm ? (
                 <View style={{ gap: 16 }}>
                   <Text numberOfLines={3} style={k.meta}>
-                    {confirm.body}
+                    {citedPost(confirm.body).text}
                   </Text>
                   <Text style={k.text}>
                     {tr('The post, photos and discussion will be removed. This cannot be undone.')}
@@ -160,7 +161,7 @@ export function CommunityReview() {
                         {new Date(f.created_at).toLocaleDateString(uiLocale())}
                       </Text>
                       <Text style={k.strong}>{f.author || tr('Community member')}</Text>
-                      <Text style={k.text}>{f.body}</Text>
+                      <Text style={k.text}>{citedPost(f.body).text}</Text>
                       <Album uris={(f.photo_paths || []).map(postUrl)} />
                       <View style={k.row}>
                         <Pressable

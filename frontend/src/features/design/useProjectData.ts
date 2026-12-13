@@ -180,7 +180,7 @@ export function useProjectData(
     error: string;
   }>({ data: empty, error: '' });
   // Keep the current home feed available on back from a group or post.
-  const reading = useRef(new Set<{ uid?: string; changes: DiscussionUpdate[] }>());
+  const reading = useRef(new Set<{ uid?: string; query?: string; changes: DiscussionUpdate[] }>());
   const feedKey = identity + feedQuery;
   const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);
@@ -210,8 +210,10 @@ export function useProjectData(
   const applyDiscussion: ApplyDiscussion = useCallback((postId, change) => {
     if (!uid) return;
     const update = { postId, change };
+    const applies = (query?: string) => !query || change.type !== 'repost' ||
+      (!!change.item.post.group_id && query === qs({ group: change.item.post.group_id }));
     for (const read of reading.current) {
-      if (read.uid === uid) read.changes.push(update);
+      if (read.uid === uid && applies(read.query)) read.changes.push(update);
     }
     setSnapshot(previous => {
       if (previous.uid !== uid) return previous;
@@ -219,7 +221,7 @@ export function useProjectData(
       if (items === previous.data.items) return previous;
       return { ...previous, data: { ...previous.data, items } };
     });
-    setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items
+    setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items && applies(previous.key.slice(uid.length))
       ? { ...previous, items: updatedFeed(previous.items, update) }
       : previous);
     // Profile and daily missions already fetch server-calculated XP when opened.
@@ -277,7 +279,7 @@ export function useProjectData(
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;
-    const read = { uid, changes: [] as DiscussionUpdate[] };
+    const read = { uid, query: feedQuery, changes: [] as DiscussionUpdate[] };
     reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;

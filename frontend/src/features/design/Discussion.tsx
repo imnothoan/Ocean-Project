@@ -12,6 +12,8 @@ import { postTitle, postBody, reasons } from './communityView';
 import { communityPhoto } from './communityPhotos';
 import { Album, Avatar, k, Mark, Option, postUrl, Primary } from './CommunityKit';
 import { CommentThread, InlineComments } from './CommentThread';
+import { SharePostSheet } from './SharePostSheet';
+import { citedPost, withCitation } from './postLinks';
 import { SlidingSheet } from './SlidingSheet';
 
 type Action = 'options' | 'report' | 'reported' | 'edit' | 'delete';
@@ -22,8 +24,9 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
   const owner = post.author_id === c.user?.id;
   const canDelete = owner || c.user?.app_metadata?.role === 'admin';
   const [mode, select] = useState<Action>('options');
+  const citation = citedPost(post.body);
   const [fields, change] = useState({
-    body: post.body,
+    body: citation.text,
     topic: post.topic,
     location: post.location || '',
     mention: post.mention || '',
@@ -49,13 +52,14 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
         select('reported');
         return;
       }
+      const edited = { ...fields, body: withCitation(fields.body, citation.original) };
       if (mode === 'delete') result(await api.delete(path));
-      else result(await api.patch(path, fields));
+      else result(await api.patch(path, edited));
       close();
       if (mode === 'delete' && detail) c.back();
       applyDiscussion(
         post.id,
-        mode === 'delete' ? { type: 'deletePost' } : { type: 'editPost', fields },
+        mode === 'delete' ? { type: 'deletePost' } : { type: 'editPost', fields: edited },
       );
     } catch {
       fail(tr('Could not save. Please try again.'));
@@ -92,7 +96,7 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
             <>
               {(
                 [
-                  ['body', 'Post content', 2000],
+                  ['body', 'Post content', citation.original ? 500 : 2000],
                   ['topic', 'Post topic', 80],
                   ['location', 'Location', 150],
                   ['mention', 'Mention a person or group', 150],
@@ -223,12 +227,14 @@ export function PostCard({
   const liked = pendingLike ?? item.liked;
   const likes = Math.max(0, item.likes + Number(liked) - Number(item.liked));
   const [options, setOptions] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [thread, setThread] = useState<Focus | null>(null);
   const { post, publisher, article } = item;
   const group = groups.find((g) => g.id === post.group_id);
   const name = publisher?.name || item.profile?.display_name || tr('Community member');
   const picture = communityPhoto(article?.image_key);
   const publisherPhoto = communityPhoto(publisher?.image_key);
+  const original = !article && citedPost(post.body).original;
   const title = postTitle(item);
   const media = picture ? [picture.source] : (post.photo_paths || []).map(postUrl);
   const photoStory = !detail && media.length > 0;
@@ -247,10 +253,6 @@ export function PostCard({
     c.setValue('postId', post.id);
     c.go(id);
   };
-  function share() {
-    for (const key of ['shareCaption', 'shareAuthor', 'shareLocation']) c.setValue(key, '');
-    open('666:3173');
-  }
   function comments(mode: Focus) {
     if (!c.user) {
       if (!detail) open('105:2895');
@@ -374,6 +376,30 @@ export function PostCard({
         )}
       </View>
       {!photoStory && summary}
+      {original && original !== post.id && (
+        <Pressable
+          accessibilityRole="link"
+          testID={'original-' + post.id}
+          onPress={() => {
+            c.setValue('postId', original);
+            c.go('105:2895');
+          }}
+          style={({ pressed }) => [
+            k.row,
+            {
+              minHeight: 50,
+              borderRadius: 14,
+              paddingHorizontal: 14,
+              backgroundColor: colors.surface,
+            },
+            pressed && k.press,
+          ]}
+        >
+          <Mark name="repost" color={colors.primary} size={21} />
+          <Text style={[k.link, k.grow]}>{tr('Open original post')}</Text>
+          <Mark name="arrow" size={16} />
+        </Pressable>
+      )}
       {media.length > 0 && (
         <View style={stream && { marginHorizontal: -6 }}>
           <Album uris={media} />
@@ -409,7 +435,7 @@ export function PostCard({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr('Share post')}
-          onPress={share}
+          onPress={() => setSharing(true)}
           style={k.action}
         >
           <Mark name="share" />
@@ -446,6 +472,7 @@ export function PostCard({
       )}
       {detail && <InlineComments item={item} open={comments} />}
       {thread && <CommentThread item={item} initial={thread} close={() => setThread(null)} />}
+      {sharing && <SharePostSheet item={item} close={() => setSharing(false)} />}
       {options && <PostOptions post={post} detail={detail} close={() => setOptions(false)} />}
     </View>
   );

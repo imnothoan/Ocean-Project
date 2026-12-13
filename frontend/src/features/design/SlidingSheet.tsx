@@ -26,6 +26,7 @@ const webGrip: (ViewStyle & { touchAction: 'none' }) | undefined =
 type Props = {
   id: string;
   title: string;
+  leading?: ReactNode;
   edge: 'top' | 'bottom';
   onClose: () => void;
   dismissible?: boolean;
@@ -37,6 +38,7 @@ type Props = {
 export function SlidingSheet({
   id,
   title,
+  leading,
   edge,
   onClose,
   dismissible = true,
@@ -187,7 +189,8 @@ export function SlidingSheet({
         >
           {!top && grip}
           <View testID="sheet-header" style={[s.header, webGrip]} {...responders.header.panHandlers}>
-            <Text accessibilityRole="header" style={s.title}>
+            {leading}
+            <Text accessibilityRole="header" style={[s.title, !!leading && { flex: 1, textAlign: 'center' }]}>
               {title}
             </Text>
             <Pressable

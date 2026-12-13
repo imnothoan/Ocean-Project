@@ -16,6 +16,7 @@ export function Frame02UiPostDetailsScreen() {
   const [write, setWrite] = useState(false);
   return (
     <Frame
+      key={c.values.postId}
       toolbar={{ title: 'Post details', backId: '105:2898' }}
       id="105:2895"
       width={393}

@@ -4,6 +4,7 @@ import { shareText } from './share';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
+import { citedPost } from './postLinks';
 import { useCommunity } from './CommunityContext';
 import { levelFor } from './activity';
 import { formatInterest } from './FormChoices';
@@ -254,7 +255,7 @@ export function SearchDirectory() {
   const posts = items.filter((i) =>
     matchesQuery(
       query,
-      i.post.body,
+      postBody(i),
       i.article?.body_vi,
       i.post.topic,
       postTitle(i),
@@ -804,7 +805,7 @@ export function PublicProfile() {
           )}
           <View style={s.flex}>
             <Text numberOfLines={3} style={s.title}>
-              {post.body}
+              {citedPost(post.body).text}
             </Text>
             <Text style={s.meta}>
               {[date(post.created_at), post.location].filter(Boolean).join(' · ')}
