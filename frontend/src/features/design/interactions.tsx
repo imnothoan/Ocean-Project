@@ -2,14 +2,9 @@ import { tr, trCount } from '../../i18n/messages';
 import { shareText } from './share';
 import { api } from '../../lib/api';
 import type { useProjectData } from './useProjectData';
-import { action, choices, result, type Controller } from './workflow';
+import { action, result, type Controller } from './workflow';
 type Data = ReturnType<typeof useProjectData>['data'];
-export function additionalBindings(
-  c: Controller,
-  data: Data,
-  setAuth: (value: boolean) => void,
-  notice: (msg: string) => void,
-) {
+export function additionalBindings(c: Controller, data: Data, setAuth: (value: boolean) => void) {
   const { id, values: v, binding: b } = c;
   const share = (message: string) =>
     c.run(async () => {
@@ -28,31 +23,14 @@ export function additionalBindings(
     action(c, ['666:3901', '666:3963'], () => (c.user ? c.go('666:4366') : setAuth(true)));
   }
   if (id === '682:5716') {
-    const options = {
-      '682:5739': 'recycling',
-      '682:5746': 'general',
-      '682:5750': 'organic',
-      '682:5754': 'hazardous',
-    };
-    choices(c, 'quizAnswer', options);
-    b.labels['682:5728'] = tr('Sorting quiz');
-    b.labels['682:5730'] = 'PET';
-    b.labels['682:5759'] = tr('Finish quiz');
-    b.labels['682:5756'] = v.quizAnswer
-      ? v.quizAnswer === 'recycling'
-        ? tr('Correct!')
-        : tr('Try again')
-      : tr('Choose an answer');
-    b.labels['682:5757'] =
-      v.quizAnswer === 'recycling' ? tr('Rinse the bottle and flatten it before recycling.') : '';
     action(c, ['682:5759'], () =>
       c.run(async () => {
-        if (v.quizAnswer !== 'recycling') throw new Error('Chọn đáp án đúng trước khi tiếp tục.');
+        if (v.quizAnswer !== 'recycling') throw new Error(tr('Try again'));
         result(await api.post('/api/learning/sorting-quiz', { answer: v.quizAnswer }));
         c.setValue('quizAnswer', '');
         c.refresh();
-        c.go(v.quizFromMission === 'yes' ? '670:5000' : '263:2582');
-        c.setValue('quizFromMission', '');
+        c.go(v.quizOrigin || '263:2582');
+        c.setValue('quizOrigin', '');
       }, true),
     );
   }

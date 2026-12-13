@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { ScrollView } from 'react-native';
+import { ScrollView, useWindowDimensions } from 'react-native';
 import { Cover, Segments, foam, reef, v } from './CitizenKit';
 import { communityPhoto } from './communityPhotos';
 import { tr } from '../../i18n/messages';
@@ -12,6 +12,7 @@ import { addPostPhoto } from './community';
 
 export function FeedControls({ groups = false }: { groups?: boolean }) {
   const { controller: c } = useCommunity();
+  const { width, fontScale } = useWindowDimensions();
   const active = groups ? 2 : c.values.feedFilter === 'following' ? 1 : 0;
   const select = (index: number) => {
     if (index === active) return;
@@ -33,7 +34,9 @@ export function FeedControls({ groups = false }: { groups?: boolean }) {
         <SearchRow
           id="701:495"
           label={tr('Search community')}
-          placeholder={tr('Search posts, groups or people')}
+          placeholder={tr(
+            width / fontScale < 370 ? 'Search community' : 'Search posts, groups or people',
+          )}
           open={() => c.go('666:2965')}
         />
       )}

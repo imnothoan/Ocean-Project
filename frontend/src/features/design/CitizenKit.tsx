@@ -38,6 +38,7 @@ export function Cover({
   edge = false,
   testID,
   photoID,
+  label,
 }: {
   source?: number | { uri: string };
   tag?: string;
@@ -48,6 +49,7 @@ export function Cover({
   edge?: boolean;
   testID?: string;
   photoID?: string;
+  label?: string;
 }) {
   const content = (
     <View
@@ -97,6 +99,7 @@ export function Cover({
   return open ? (
     <Pressable
       testID={testID}
+      accessibilityLabel={label}
       accessibilityRole="button"
       onPress={open}
       style={({ pressed }) => ({ opacity: pressed ? 0.86 : 1 })}

@@ -162,10 +162,7 @@ export function Frame18UiDailyMissionScreen() {
             key={m.id}
             testID={m.id}
             accessibilityRole="button"
-            onPress={() => {
-              if (m.route === '682:5716') c.setValue('quizAnswer', '');
-              c.go(m.route);
-            }}
+            onPress={() => c.go(m.route)}
             style={({ pressed }) => [s.card, pressed && s.pressed]}
           >
             <Image source={m.image} accessible={false} contentFit="contain" style={s.icon} />

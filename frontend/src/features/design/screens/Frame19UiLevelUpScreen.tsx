@@ -104,10 +104,7 @@ export function Frame19UiLevelUpScreen() {
             key={id}
             testID={id}
             accessibilityRole="button"
-            onPress={() => {
-              if (route === '682:5716') c.setValue('quizAnswer', '');
-              c.go(route);
-            }}
+            onPress={() => c.go(route)}
             style={[k.row, k.line, { paddingVertical: 12 }]}
           >
             <View

@@ -134,7 +134,9 @@ export function SearchRow({
   change,
   submit,
 }: SearchProps) {
-  const soft = ['701:495', '115:2700', '666:2990', '666:3387', 'guide-query'].includes(id);
+  const soft = ['701:495', '115:2700', '666:2990', '666:3387', 'guide-query', 'catalog-query'].includes(
+    id,
+  );
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={s.row}>

@@ -329,7 +329,10 @@ function Navigation() {
       setNotice('Trang quản trị dành cho tài khoản được cấp quyền.');
       return;
     }
-    if (to === '682:5716') setValue('quizFromMission', id === '670:5000' ? 'yes' : '');
+    if (to === '682:5716') {
+      setValue('quizOrigin', ['670:5000', '269:124', '670:5193'].includes(id) ? id : '263:2582');
+      setValue('quizAnswer', '');
+    }
     const v = drafts.current;
     if (to === '1253:517' && !data.reports.some((r) => r.id === v.reportId && r.status === 'resolved')) {
       setNotice('Báo cáo đang chờ người phụ trách xác nhận xử lý.');
@@ -444,7 +447,7 @@ function Navigation() {
   reports(c, data.reports);
   events(c, data.events, data.registrations, data.checkins);
   donations(c, data.profile.display_name);
-  additionalBindings(c, data, setAuth, setNotice);
+  additionalBindings(c, data, setAuth);
   volunteer(c, data);
   learning(c, data);
   impactBindings(c, data);
@@ -515,7 +518,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && !['115:422', '666:3173', '105:2895', '670:4692'].includes(id);
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {

@@ -30,6 +30,7 @@ const communityFrames = new Set([
   '666:3366',
   '666:4125',
   '666:3173',
+  '682:5379', // A live cleanup group follows the beach guide.
 ]);
 
 type Props = { controller: Controller; items: CommunityItem[]; profile: Profile };

@@ -1,41 +1,143 @@
-import { Artwork, Copy, Frame } from '../components';
+import { Pressable, Text, StyleSheet, View } from 'react-native';
+import { colors } from '../../../theme/tokens';
+import { tr } from '../../../i18n/messages';
+import { missionDay } from '../activity';
+import { k, Primary, Mark } from '../CommunityKit';
+import { foam, v } from '../CitizenKit';
+import { BottleArt } from '../GuideDetail';
+import { Frame } from '../components';
+import { FlowSection, useLiveData } from '../live';
 
-// Figma 682:5716 · 27_UI_Sorting_Quiz
+const answers = [
+  [
+    '682:5739',
+    'recycling',
+    'Recycling bin',
+    'Check local rules for caps and flattening before collection.',
+  ],
+  ['682:5750', 'organic', 'Organic waste', 'PET is plastic. It does not break down into compost.'],
+  [
+    '682:5754',
+    'hazardous',
+    'Hazardous waste',
+    'This bottle only held water. Containers for hazardous chemicals need separate handling.',
+  ],
+  [
+    '682:5746',
+    'general',
+    'General waste',
+    'The collection point accepts clean PET. Keep it separate from general waste.',
+  ],
+] as const;
+
+// High Fidelity 2.0 · 7850:1500
 export function Frame27UiSortingQuizScreen() {
+  const { c, data } = useLiveData();
+  const selected = answers.find(([, key]) => key === c.values.quizAnswer);
+  const correct = selected?.[1] === 'recycling';
+  const today = missionDay(new Date());
+  const earned = data.earnings?.some(
+    (e) => e.kind === 'sorting' && missionDay(new Date(e.earned_at)) === today,
+  );
   return (
-    <Frame toolbar={{ title: 'Sorting quiz', backId: '682:5719' }} id="682:5716" width={393.0} height={852} background={"#ffffff"}>
-      <Artwork node="682:5726" box={[15, 136, 353, 8]} source={require('../../../../assets/figma/mobile/d1bb1.svg')} />
-      <Artwork node="682:5727" box={[15, 136, 105.9, 8]} source={require('../../../../assets/figma/mobile/e6dab.svg')} />
-      <Copy node="682:5728" box={[15, 156.01, 79, 16]} text={"Question 3 of 10"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="682:5729" box={[288, 152, 80, 22]} source={require('../../../../assets/figma/mobile/3f2e6.svg')} />
-      <Copy node="682:5730" box={[305, 155, 47, 16]} text={"3 in a row"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#a06b00","textAlign":"center"}} />
-      <Artwork node="682:5731" box={[15, 188, 353, 148]} source={require('../../../../assets/figma/mobile/11b6a.svg')} />
-      <Artwork node="682:5732" box={[181, 221.25, 21, 53.5]} source={require('../../../../assets/figma/mobile/ce3a2.svg')} />
-      <Copy node="682:5734" box={[15, 354.01, 262, 27]} text={"Where does this plastic bottle go?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#091727","textAlign":"left"}} />
-      <Copy node="682:5735" box={[15, 383, 146, 16]} text={"Clean PET bottle, cap removed"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Artwork node="682:5736" box={[15, 404, 353, 52]} source={require('../../../../assets/figma/mobile/5f46c.svg')} />
-      <Artwork node="682:5737" box={[29, 416, 28, 28]} source={require('../../../../assets/figma/mobile/998ab.svg')} />
-      <Copy node="682:5738" box={[40, 422, 7, 16]} text={"A"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#ffffff","textAlign":"center"}} />
-      <Copy node="682:5739" box={[69, 421, 73, 19]} text={"Recycling bin"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="682:5740" box={[329, 419, 22, 22]} source={require('../../../../assets/figma/mobile/238c7.svg')} />
-      <Artwork node="682:5741" box={[335.7, 426.62, 8.65, 6.35]} source={require('../../../../assets/figma/mobile/0729b.svg')} />
-      <Artwork node="682:5743" box={[15, 464, 353, 52]} source={require('../../../../assets/figma/mobile/a85e4.svg')} />
-      <Artwork node="682:5744" box={[29, 476, 28, 28]} source={require('../../../../assets/figma/mobile/22723.svg')} />
-      <Copy node="682:5745" box={[40, 484.01, 7, 16]} text={"B"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="682:5746" box={[69, 480, 80, 19]} text={"General waste"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="682:5747" box={[15, 524, 353, 52]} source={require('../../../../assets/figma/mobile/a85e4.svg')} />
-      <Artwork node="682:5748" box={[29, 536, 28, 28]} source={require('../../../../assets/figma/mobile/22723.svg')} />
-      <Copy node="682:5749" box={[38.5, 544.01, 8, 16]} text={"C"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="682:5750" box={[69, 544.01, 81, 19]} text={"Organic waste"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="682:5751" box={[15, 584, 353, 52]} source={require('../../../../assets/figma/mobile/a85e4.svg')} />
-      <Artwork node="682:5752" box={[29, 596, 28, 28]} source={require('../../../../assets/figma/mobile/22723.svg')} />
-      <Copy node="682:5753" box={[39, 604.01, 8, 16]} text={"D"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="682:5754" box={[69, 604.01, 94, 19]} text={"Hazardous waste"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="682:5755" box={[15, 649, 353, 70]} source={require('../../../../assets/figma/mobile/8b81b.svg')} />
-      <Copy node="682:5756" box={[33, 661, 110, 23]} text={"Correct! +10 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#178b72","textAlign":"left"}} />
-      <Copy node="682:5757" box={[33, 686.03, 220, 16]} text={"Rinse the bottle and flatten it before recycling."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="682:5758" box={[15, 742, 353, 52]} source={require('../../../../assets/figma/mobile/a41f8.svg')} />
-      <Copy node="682:5759" box={[154, 759, 76, 19]} text={"Next question"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#ffffff","textAlign":"center"}} />
+    <Frame
+      id="682:5716"
+      width={393}
+      height={852}
+      background="#fff"
+      toolbar={{ title: 'Sorting quiz', backId: '682:5719' }}
+      bottomControls={
+        <View style={v.dock}>
+          {correct ? (
+            <Primary id="682:5759" label={tr('Finish quiz')} press={c.binding.actions['682:5759']} />
+          ) : (
+            <Pressable accessibilityRole="button" style={k.action} onPress={() => c.go('269:124')}>
+              <Text style={k.link}>{tr('Review the guide')}</Text>
+            </Pressable>
+          )}
+        </View>
+      }
+    >
+      <FlowSection top={128}>
+        <View style={[k.row, { justifyContent: 'space-between' }]}>
+          <Text style={s.eyebrow}>{tr("Today's question")}</Text>
+          <Text style={s.xp}>{earned ? tr('Earned · {points} XP', { points: 10 }) : '10 XP'}</Text>
+        </View>
+        <BottleArt />
+        <Text accessibilityRole="header" style={v.title}>
+          {tr('Where does this bottle go?')}
+        </Text>
+        <Text style={[k.text, { color: colors.ink }]}>
+          {tr('A clean, empty water bottle at a site that accepts PET.')}
+        </Text>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={tr('Where does this bottle go?')}
+          style={{ gap: 8, marginVertical: 5 }}
+        >
+          {answers.map(([id, key, title], index) => {
+            const checked = selected?.[1] === key;
+            return (
+              <Pressable
+                key={key}
+                testID={id}
+                accessibilityLabel={tr(title)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked }}
+                aria-checked={checked}
+                onPress={() => c.setValue('quizAnswer', key)}
+                style={({ pressed }) => [
+                  k.row,
+                  v.outline,
+                  s.answer,
+                  checked && (correct ? s.correct : s.retry),
+                  pressed && k.press,
+                ]}
+              >
+                <View
+                  style={[
+                    k.center,
+                    s.letter,
+                    checked && { backgroundColor: correct ? '#D2F0DF' : '#FFEAB7' },
+                  ]}
+                >
+                  {checked && correct ? (
+                    <Mark name="check" color="#036D62" />
+                  ) : (
+                    <Text style={[k.strong, { color: colors.primary }]}>{'ABCD'[index]}</Text>
+                  )}
+                </View>
+                <Text style={[k.strong, k.grow]}>{tr(title)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+          {selected && (
+            <Text style={[k.strong, { color: correct ? '#036D62' : '#854905' }]}>
+              {tr(correct ? 'Correct!' : 'Try again')}
+            </Text>
+          )}
+          <Text style={[k.text, { color: colors.ink }]}>
+            {tr(selected?.[3] ?? 'Tap an answer to see why.')}
+          </Text>
+        </View>
+      </FlowSection>
     </Frame>
   );
 }
+const s = StyleSheet.create({
+  eyebrow: { ...k.link, flex: 1, textTransform: 'uppercase', fontSize: 15 },
+  xp: {
+    ...k.link,
+    color: '#874800',
+    paddingVertical: 5,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: '#FFF1CB',
+  },
+  answer: { minHeight: 55, paddingVertical: 8, paddingHorizontal: 11 },
+  letter: { width: 36, height: 36, borderRadius: 18, backgroundColor: foam },
+  correct: { backgroundColor: '#F0FAF6', borderColor: '#20856A' },
+  retry: { backgroundColor: '#FFFAEF', borderColor: '#9E5C08' },
+});
