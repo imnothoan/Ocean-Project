@@ -106,6 +106,8 @@ const receipts = new Set([
   '1253:517',
   '670:5193',
 ]);
+// Full-screen event tools: manage, group chat and participants keep their own pinned actions instead of the tab bar.
+const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347']);
 const intro: readonly FrameId[] = openingFrames;
 const interReports = new Set<FrameId>(['1253:343', '1253:427']);
 const fonts = {
@@ -186,6 +188,12 @@ function Navigation() {
         '258:906',
         '564:290',
         '1356:347',
+        // Registration status can change on the organizer's device while this one is open.
+        '258:735',
+        '258:842',
+        '258:978',
+        '258:1078',
+        '258:1135',
         '230:1379',
         '292:4022',
         '605:523',
@@ -529,7 +537,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !noTabs.has(id) && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {

@@ -7,6 +7,7 @@ import { api } from '../../../lib/api';
 import { result } from '../workflow';
 import { Frame } from '../components';
 import { initials, matchesQuery } from '../communityView';
+import { useMemberAvatars } from '../useMemberAvatars';
 import { FlowSection, SmallButton, styles as text, useLiveData } from '../live';
 
 type TeamMember = {
@@ -17,7 +18,7 @@ type TeamMember = {
 };
 
 function TeamDirectory({ event }: { event: OceanEvent }) {
-  const { c, data } = useLiveData();
+  const { c } = useLiveData();
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -40,11 +41,11 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
       });
     return () => request.abort();
   }, [event.id, attempt]);
+  const avatars = useMemberAvatars(team.map((person) => person.member_id));
   const registered = team.filter((person) => !person.is_organizer).length;
   const filtered = team.filter((person) =>
     matchesQuery(search, person.display_name, person.team_role),
   );
-  const checked = data.checkins.some((item) => item.event_id === event.id);
   function mention(name: string) {
     const key = 'chat:' + event.id;
     const prefix = '@' + name + ' ';
@@ -93,7 +94,16 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
           {filtered.map((person) => (
             <View style={s.row} key={person.member_id}>
               <View style={s.avatar}>
-                <Text style={s.initial}>{initials(person.display_name)}</Text>
+                {avatars[person.member_id] ? (
+                  <Image
+                    accessible={false}
+                    source={{ uri: avatars[person.member_id] }}
+                    contentFit="cover"
+                    style={s.photo}
+                  />
+                ) : (
+                  <Text style={s.initial}>{initials(person.display_name)}</Text>
+                )}
               </View>
               <View style={s.byline}>
                 <Text style={text.title}>{person.display_name}</Text>
@@ -114,18 +124,6 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
             </View>
           ))}
           {!filtered.length && <Text style={text.body}>{tr('No matching participants.')}</Text>}
-          <Pressable accessibilityRole="button" onPress={() => c.go('258:1078')} style={s.primary}>
-            <Text style={s.primaryLabel}>{tr('Open group chat')}</Text>
-          </Pressable>
-          {event.owner_id !== c.user?.id && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => c.go(checked ? '258:1450' : '258:1135')}
-              style={s.outline}
-            >
-              <Text style={s.link}>{checked ? tr('View certificate') : tr('Check-in')}</Text>
-            </Pressable>
-          )}
         </>
       ) : (
         <Text style={text.body}>
@@ -140,8 +138,33 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
 export function EventParticipantsScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((row) => row.id === c.values.eventId);
+  const checked = !!event && data.checkins.some((item) => item.event_id === event.id);
   return (
-    <Frame toolbar={{ title: 'Participants', backId: '258:1025' }} id="258:978" width={393} height={852} background="#fff">
+    <Frame
+      toolbar={{ title: 'Participants', backId: '258:1025' }}
+      id="258:978"
+      width={393}
+      height={852}
+      background="#fff"
+      bottomControls={
+        event && c.user ? (
+          <View style={s.footer}>
+            <Pressable accessibilityRole="button" onPress={() => c.go('258:1078')} style={s.primary}>
+              <Text style={s.primaryLabel}>{tr('Open group chat')}</Text>
+            </Pressable>
+            {event.owner_id !== c.user.id && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => c.go(checked ? '258:1450' : '258:1135')}
+                style={s.outline}
+              >
+                <Text style={s.outlineLabel}>{checked ? tr('View certificate') : tr('Check-in')}</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : undefined
+      }
+    >
       <FlowSection top={128}>
         {event && c.user ? (
           <TeamDirectory key={c.user.id + event.id} event={event} />
@@ -189,6 +212,7 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
+    overflow: 'hidden',
     backgroundColor: '#ddf4f9',
     alignItems: 'center',
     justifyContent: 'center',
@@ -209,16 +233,18 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 15,
-    backgroundColor: '#087f96',
-    marginTop: 12,
+    backgroundColor: '#43c4d6',
   },
+  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 10, backgroundColor: '#fff' },
+  photo: { width: 36, height: 36, borderRadius: 18 },
   primaryLabel: { ...text.title, color: '#fff' },
+  outlineLabel: { color: '#43c4d6', fontSize: 16, fontFamily: 'AfacadFlux_700Bold' },
   outline: {
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#1287a0',
+    borderColor: '#43c4d6',
   },
 });

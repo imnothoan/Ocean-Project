@@ -266,8 +266,8 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
             onPress={() => c.go(shortcut.kind === 'chat' ? '258:1078' : '258:978')}
           >
             <Svg
-              width={23}
-              height={23}
+              width={28}
+              height={28}
               viewBox="0 0 24 24"
               stroke="#21475c"
               fill="none"

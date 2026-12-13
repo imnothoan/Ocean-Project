@@ -86,14 +86,14 @@ export function events(
       : checked
         ? tr('View certificate')
         : mine
-          ? tr('My registration')
+          ? tr('View participants')
           : closed
             ? tr('View recap')
             : tr('Register for event');
     action(c, ['258:751', '258:752'], () =>
       open(
         selected,
-        owner ? '258:1389' : checked ? '258:1450' : mine ? '258:906' : closed ? '1356:3049' : '258:792',
+        owner ? '258:1389' : checked ? '258:1450' : mine ? '258:978' : closed ? '1356:3049' : '258:792',
       ),
     );
   }
@@ -299,7 +299,11 @@ export function events(
           await recordEventCheckIn(target, required(v.checkinCode, 'Nhập mã do người tổ chức cung cấp.')),
         );
         c.setValue('checkedEvent', target);
-        c.setValue('attendanceId', String(attendance));
+        // The hosted API returns the id; the local API wraps it in a row.
+        c.setValue(
+          'attendanceId',
+          String(attendance && typeof attendance === 'object' ? Object.values(attendance)[0] : attendance),
+        );
         c.setValue('checkinCode', '');
         c.refresh();
         c.go('258:1177');

@@ -53,7 +53,7 @@ export function EventPreparation({ stored }: { stored?: string[] }) {
               width={21}
               height={21}
               viewBox="0 0 24 24"
-              stroke="#9c3442"
+              stroke="#FD7B59"
               fill="none"
               strokeWidth={1.8}
               strokeLinecap="round"

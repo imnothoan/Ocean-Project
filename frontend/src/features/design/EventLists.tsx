@@ -1,12 +1,9 @@
 import { tr, uiLocale } from '../../i18n/messages';
 import { eventPhotoUrl } from './eventPhotos';
 import { Image } from 'expo-image';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLiveData, FlowSection, ListRow, SmallButton, styles } from './live';
-import { moderateEventParticipant, type OceanEvent } from '../../lib/services';
-import { useState } from 'react';
-import { matchesQuery } from './communityView';
-import { result } from './workflow';
+import type { OceanEvent } from '../../lib/services';
 import { EventCover } from './EventCover';
 
 export function EventList({ organizer = false }: { organizer?: boolean }) {
@@ -92,69 +89,6 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
       </View>
       {group(organizer ? tr('Your events') : tr('Your next events'), true)}
       {group(tr('Past activities'), false)}
-    </FlowSection>
-  );
-}
-
-export function RegistrationReview() {
-  const { c, data, loading } = useLiveData();
-  const event = data.events.find((e) => e.id === c.values.eventId);
-  const owner = !!c.user && event?.owner_id === c.user.id;
-  const [search, setSearch] = useState('');
-  const people = data.registrations.filter(
-    (r) =>
-      r.event_id === event?.id &&
-      matchesQuery(search, r.participant_name, r.volunteer_role, r.status),
-  );
-  const approve = (id: string, status: 'approved' | 'rejected') =>
-    c.run(async () => {
-      result(await moderateEventParticipant(id, status));
-      c.refresh();
-    }, true);
-  return (
-    <FlowSection top={128}>
-      {event?.cover_path && (
-        <Image
-          accessible={false}
-          source={{ uri: eventPhotoUrl(event.cover_path) }}
-          contentFit="cover"
-          style={{ width: '100%', aspectRatio: 353 / 186, borderRadius: 10 }}
-        />
-      )}
-      {event && <Text style={styles.heading}>{event.title}</Text>}
-      {owner && (
-        <TextInput
-          accessibilityLabel={tr('Search registrations')}
-          placeholder={tr('Search by name, activity role or status')}
-          placeholderTextColor="#526873"
-          value={search}
-          onChangeText={setSearch}
-          style={[styles.row, styles.body, { minHeight: 44 }]}
-        />
-      )}
-      {people.map((p) => (
-        <ListRow
-          key={p.id}
-          title={p.participant_name}
-          description={[p.volunteer_role, p.status].filter(Boolean).join(' · ')}
-        >
-          {owner && (
-            <View style={styles.actions}>
-              {p.status !== 'approved' && (
-                <SmallButton label={tr('Approve')} onPress={() => approve(p.id, 'approved')} />
-              )}
-              {p.status !== 'rejected' && (
-                <SmallButton label={tr('Reject')} onPress={() => approve(p.id, 'rejected')} />
-              )}
-            </View>
-          )}
-        </ListRow>
-      ))}
-      {!people.length && (
-        <Text style={styles.body}>
-          {loading ? tr('Loading participants…') : tr('No participants to display.')}
-        </Text>
-      )}
     </FlowSection>
   );
 }

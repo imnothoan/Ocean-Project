@@ -1,45 +1,195 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { tr, uiLocale } from '../../../i18n/messages';
+import { updateEvent } from '../../../lib/services';
 import { CodeDialog } from '../CheckInTools';
-import { Artwork, Copy, Frame, Link } from '../components';
+import { Frame } from '../components';
+import { EventCover } from '../EventCover';
+import { withEventPhoto } from '../eventPhotos';
+import { FlowSection, useLiveData } from '../live';
+import { pickPhoto } from '../media';
+import { result } from '../workflow';
 
-// Figma 258:1389 · Event Manage
+// Figma 258:1389 · Event Manage. The edit and end controls stay pinned under the scrolling content.
 export function EventManageScreen() {
+  const { c, data } = useLiveData();
+  const event = data.events.find((e) => e.id === c.values.eventId);
+  const people = data.registrations.filter((r) => r.event_id === event?.id);
+  const stats = [
+    { label: 'Registered', value: people.length, color: '#0186a8' },
+    { label: 'Confirmed', value: people.filter((r) => r.status === 'approved').length, color: '#178b72' },
+    { label: 'Pending', value: people.filter((r) => r.status === 'pending').length, color: '#fdbd4a' },
+  ];
+  const { actions, labels } = c.binding;
+  const owner = !!event && !!c.user && event.owner_id === c.user.id;
+  const progress: Array<[string, string, boolean, (() => void) | undefined]> = [
+    ['Event information', 'Complete', true, undefined],
+    ['Meeting point', 'Complete', !!event?.location, undefined],
+    [
+      'Items checklist',
+      event?.preparation?.length ? 'Complete' : 'In progress',
+      !!event?.preparation?.length,
+      undefined,
+    ],
+    ['Check-in code', tr('Show QR or share code'), true, actions['258:1415']],
+  ];
+  function changePhoto() {
+    if (!event || !owner || !c.user) return;
+    c.run(async () => {
+      const photo = await pickPhoto(false);
+      if (!photo) return;
+      await withEventPhoto(c.user!.id, photo, async (path) => {
+        result(await updateEvent(event.id, { cover_path: path }));
+      });
+      c.refresh();
+    }, true);
+  }
   return (
-    <Frame toolbar={{ title: 'Manage Event', backId: '258:1421', shortcut: { id: '258:1424', kind: 'chat' } }} id="258:1389" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="258:1391" box={[70, 145, 254, 37]} text={"My Khe Beach Cleanup"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":28,"lineHeight":33.6,"color":"#202326","textAlign":"left"}} />
-      <Copy node="258:1392" box={[120, 181, 154, 21]} text={"Oct 20 · 6:30 AM · Draft"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1393" box={[19.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/4498f.svg')} />
-      <Copy node="258:1394" box={[62, 243, 28, 35]} text={"24"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:1395" box={[23, 275, 105, 21]} text={"Registered"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1396" box={[140.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/734e0.svg')} />
-      <Copy node="258:1397" box={[183, 243, 28, 35]} text={"18"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#178b72","textAlign":"left"}} />
-      <Copy node="258:1398" box={[144, 275, 105, 21]} text={"Confirmed"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1399" box={[261.5, 227.5, 112, 80]} source={require('../../../../assets/figma/mobile/44e2f.svg')} />
-      <Copy node="258:1400" box={[304, 243, 28, 35]} text={"06"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":26,"lineHeight":31.2,"color":"#fdbd4a","textAlign":"left"}} />
-      <Copy node="258:1401" box={[265, 275, 105, 21]} text={"Pending"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
-      <Copy node="258:1402" box={[20, 330, 140, 23]} text={"Preparation progress"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1403" box={[19.5, 364.5, 354, 50]} source={require('../../../../assets/figma/mobile/873d8.svg')} />
-      <Artwork node="258:1404" box={[341, 380, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />
-      <Copy node="258:1405" box={[34, 371, 111, 21]} text={"Event information"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:1406" box={[34, 390, 56, 19]} text={"Complete"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1407" box={[19.5, 424.5, 354, 50]} source={require('../../../../assets/figma/mobile/2b450.svg')} />
-      <Copy node="258:1408" box={[34, 431, 87, 21]} text={"Meeting point"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:1409" box={[34, 450, 56, 19]} text={"Complete"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1410" box={[19.5, 484.5, 354, 50]} source={require('../../../../assets/figma/mobile/dcc67.svg')} />
-      <Artwork node="258:1411" box={[343, 502, 15, 15]} source={require('../../../../assets/figma/mobile/8621e.svg')} />
-      <Copy node="258:1412" box={[34, 491, 92, 21]} text={"Items checklist"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"left"}} />
-      <Copy node="258:1413" box={[34, 510, 61, 19]} text={"In progress"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1414" box={[19.5, 544.5, 354, 50]} source={require('../../../../assets/figma/mobile/2b450.svg')} />
-      <Copy node="258:1415" box={[34, 551, 88, 21]} text={"Check-in code"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":16,"lineHeight":19.2,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="258:1416" box={[34, 570, 169, 19]} text={"DaNangMyKheBeachCleanup"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"left"}} />
-      <Artwork node="258:1417" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/f283e.svg')} />
-      <Copy node="258:1418" box={[152, 782, 90, 24]} text={"Delete event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#cf3810","textAlign":"center"}} />
-      <Artwork node="1356:2950" box={[20, 711, 353, 50]} source={require('../../../../assets/figma/mobile/8d4af.svg')} />
-      <Copy node="1356:2951" box={[162, 725, 70, 24]} text={"Edit event"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="258:1428" box={[341, 439, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />
-      <Artwork node="258:1429" box={[341, 560, 20, 20]} source={require('../../../../assets/figma/mobile/ba571.svg')} />
-      <Link node="258:1399" box={[262, 228, 111, 79]} to="1356:347" label={"Approve Participants"} />
-      <Link node="1356:2950" box={[20, 711, 353, 50]} to="564:441" label={"Edit Event"} />
-      <CodeDialog/>
+    <Frame
+      toolbar={{ title: 'Manage Event', backId: '258:1421', shortcut: { id: '258:1424', kind: 'chat' } }}
+      id="258:1389"
+      width={393}
+      height={852}
+      background="#ffffff"
+      bottomControls={
+        <View style={s.footer}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={!owner}
+            onPress={() => actions['1356:2950']?.()}
+            style={[s.edit, !owner && s.disabled]}
+          >
+            <Text style={s.editLabel}>{tr('Edit event')}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={!owner || !!event?.ended_at}
+            onPress={() => actions['258:1418']?.()}
+            style={[s.end, (!owner || !!event?.ended_at) && s.disabled]}
+          >
+            <Text style={s.endLabel}>
+              {labels['258:1418'] || (event?.ended_at ? tr('Event ended') : tr('End event'))}
+            </Text>
+          </Pressable>
+        </View>
+      }
+    >
+      <FlowSection top={124}>
+        <View>
+          <EventCover path={event?.cover_path} style={s.cover} />
+          {owner && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('Change event photo')}
+              onPress={changePhoto}
+              style={s.change}
+            >
+              <Text style={s.changeLabel}>{tr('Change photo')}</Text>
+            </Pressable>
+          )}
+        </View>
+        <Text accessibilityRole="header" style={s.name}>
+          {event?.title || tr('Your event')}
+        </Text>
+        {!!event && (
+          <Text style={s.date}>
+            {new Date(event.event_date).toLocaleString(uiLocale())}
+            {event.ended_at ? ' · ' + tr('Event ended') : ''}
+          </Text>
+        )}
+        <View style={s.stats}>
+          {stats.map((stat) => (
+            <Pressable
+              key={stat.label}
+              accessibilityRole="button"
+              accessibilityLabel={tr(stat.label) + ': ' + stat.value}
+              onPress={() => c.go('1356:347')}
+              style={s.stat}
+            >
+              <Text style={[s.statValue, { color: stat.color }]}>{stat.value}</Text>
+              <Text style={s.statLabel}>{tr(stat.label)}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={s.section}>{tr('Preparation progress')}</Text>
+        {progress.map(([title, detail, done, press]) => (
+          <Pressable
+            key={title}
+            accessibilityRole={press ? 'button' : undefined}
+            disabled={!press}
+            onPress={press}
+            style={s.item}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={[s.itemTitle, !done && s.todo]}>{tr(title)}</Text>
+              <Text style={s.itemDetail}>{tr(detail)}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </FlowSection>
+      <CodeDialog />
     </Frame>
   );
 }
+
+const bold = 'AfacadFlux_700Bold';
+const s = StyleSheet.create({
+  cover: { width: '100%', aspectRatio: 353 / 150, borderRadius: 12 },
+  change: {
+    position: 'absolute',
+    left: 8,
+    top: 8,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    borderRadius: 18,
+    backgroundColor: 'rgba(16,36,53,0.78)',
+  },
+  changeLabel: { color: '#fff', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15 },
+  name: { fontFamily: bold, fontSize: 28, lineHeight: 34, color: '#202326', marginTop: 4 },
+  date: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 20, color: '#73787d' },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  stat: {
+    flex: 1,
+    minHeight: 80,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: '#edfbff',
+    borderWidth: 1,
+    borderColor: '#cadbe2',
+  },
+  statValue: { fontFamily: bold, fontSize: 26, lineHeight: 32, textAlign: 'center' },
+  statLabel: { fontFamily: bold, fontSize: 16, lineHeight: 20, color: '#73787d', textAlign: 'center' },
+  section: { fontFamily: bold, fontSize: 17, lineHeight: 22, color: '#73787d', marginTop: 12 },
+  item: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#edfbff',
+  },
+  itemTitle: { fontFamily: bold, fontSize: 16, lineHeight: 21, color: '#0186a8' },
+  todo: { color: '#73787d' },
+  itemDetail: { fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 18, color: '#73787d' },
+  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 10, backgroundColor: '#fff' },
+  edit: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 25,
+    backgroundColor: '#43c4d6',
+  },
+  editLabel: { color: '#fff', fontFamily: bold, fontSize: 18 },
+  end: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 25,
+    backgroundColor: '#f5cbc8',
+  },
+  endLabel: { color: '#d4381a', fontFamily: bold, fontSize: 18 },
+  disabled: { opacity: 0.45 },
+});

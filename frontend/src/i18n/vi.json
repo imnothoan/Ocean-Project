@@ -1980,5 +1980,19 @@
   "Show more comments": "Xem thêm bình luận",
   "Show more replies": "Xem thêm phản hồi",
   "Join {name} on BlueCitizen": "Tham gia nhóm {name} trên BlueCitizen",
-  "Invitation copied": "Đã sao chép lời mời"
+  "Invitation copied": "Đã sao chép lời mời",
+  "Change event photo": "Đổi ảnh sự kiện",
+  "Edited": "Đã sửa",
+  "Editing message": "Đang sửa tin nhắn",
+  "Message options": "Tùy chọn tin nhắn",
+  "This message was removed": "Tin nhắn đã được gỡ",
+  "Long press to edit or remove": "Nhấn giữ để sửa hoặc gỡ",
+  "Explore more": "Khám phá thêm",
+  "No other events to explore.": "Chưa có sự kiện nào khác để khám phá.",
+  "Checklist {done}/{total}": "Danh sách chuẩn bị {done}/{total}",
+  "Ended": "Đã kết thúc",
+  "View participants": "Xem người tham gia",
+  "Check-in has closed for this event.": "Đã hết thời gian check-in của sự kiện này.",
+  "Check-in opens one hour before the event starts.": "Check-in mở trước giờ bắt đầu sự kiện 1 giờ.",
+  "Event not found.": "Không tìm thấy sự kiện."
 }

@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
@@ -12,7 +13,10 @@ import type { OceanEvent } from '../../../lib/services';
 export function EventsHomeScreen() {
   const { c, data, loading } = useLiveData();
   const v = c.values;
+  // Filters and category chips only narrow Discovery; the search box narrows both lists.
   const events = upcomingEvents(data.events, v);
+  const searched = upcomingEvents(data.events, { eventSearch: v.eventSearch });
+  const featured = useFeatured(searched, data.participantCounts);
   const active = eventFilterKeys.some((k) => v[k] && v[k] !== 'All');
   function link(label: string, onPress: () => void) {
     return (
@@ -21,7 +25,7 @@ export function EventsHomeScreen() {
       </Pressable>
     );
   }
-  function card(event: OceanEvent, featured = false) {
+  function card(event: OceanEvent, isFeatured = false) {
     return (
       <Pressable
         key={event.id}
@@ -30,16 +34,21 @@ export function EventsHomeScreen() {
           c.setValue('eventId', event.id);
           c.go('258:735');
         }}
-        style={[s.card, !featured && s.half]}
+        style={[s.card, isFeatured ? s.featuredCard : s.discoverCard]}
       >
-        {featured && (
+        {isFeatured && (
           <View style={s.row}>
             <Text style={s.eyebrow}>{tr("FEATURED EVENT")}</Text>
             {!!event.difficulty && <Text style={s.detail}>{tr(event.difficulty)}</Text>}
           </View>
         )}
-        <EventCover path={event.cover_path} style={[s.photo, { height: featured ? 110 : 72 }]} />
-        <Text style={featured ? s.title : s.name}>{event.title}</Text>
+        <EventCover path={event.cover_path} style={[s.photo, { height: isFeatured ? 110 : 72 }]} />
+        <Text
+          numberOfLines={isFeatured ? undefined : 2}
+          style={isFeatured ? s.title : [s.name, s.nameFixed]}
+        >
+          {event.title}
+        </Text>
         <Text style={s.detail}>
           {new Date(event.event_date).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' })} ·{' '}
           {new Date(event.event_date).toLocaleTimeString(uiLocale(), {
@@ -47,7 +56,9 @@ export function EventsHomeScreen() {
             minute: '2-digit',
           })}
         </Text>
-        <Text style={s.detail}>{event.location}</Text>
+        <Text numberOfLines={isFeatured ? undefined : 1} style={s.detail}>
+          {event.location}
+        </Text>
       </Pressable>
     );
   }
@@ -76,8 +87,8 @@ export function EventsHomeScreen() {
           </Pressable>
         ))}
       </View>
-      {events[0] ? (
-        card(events[0], true)
+      {featured.length ? (
+        <FeaturedCarousel events={featured} render={(event) => card(event, true)} />
       ) : (
         <View style={s.empty}>
           <Image
@@ -87,23 +98,17 @@ export function EventsHomeScreen() {
             style={[s.photo, { height: 100 }]}
           />
           <Text style={s.title}>
-            {loading ? tr("Loading events…") : active || v.eventSearch ? tr("No matching events") : tr("No upcoming events")}
+            {loading ? tr("Loading events…") : v.eventSearch ? tr("No matching events") : tr("No upcoming events")}
           </Text>
-          {active || v.eventSearch
+          {v.eventSearch
             ? link(tr("Clear filters"), () => {
                 for (const key of [...eventFilterKeys, 'eventSearch']) c.setValue(key, '');
               })
             : link(tr("Organize an event"), () => c.go('258:1226'))}
         </View>
       )}
-      <View style={s.row}>
-        <Text style={s.title}>{tr("Discover events")}</Text>
-        {events.length > 3 &&
-          link(v.eventShowAll ? tr("Show less") : tr("View all"), () =>
-            c.setValue('eventShowAll', v.eventShowAll ? '' : 'yes'),
-          )}
-      </View>
-      <View style={s.wrap}>
+      <Text style={s.title}>{tr("Discover events")}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
         {['All', 'Cleanup', 'Education', 'Rescues', 'Conservation'].map((category) => {
           const selected = (v.eventCategory || 'All') === category;
           return (
@@ -118,9 +123,22 @@ export function EventsHomeScreen() {
             </Pressable>
           );
         })}
-      </View>
-      {events.length > 1 && (
-        <View style={s.wrap}>{events.slice(1, v.eventShowAll ? undefined : 3).map((e) => card(e))}</View>
+      </ScrollView>
+      {events.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
+          {events.map((e) => card(e))}
+        </ScrollView>
+      ) : (
+        <View style={s.empty}>
+          <Text style={s.name}>
+            {loading ? tr("Loading events…") : tr("No matching events")}
+          </Text>
+          {active || v.eventSearch || v.eventCategory
+            ? link(tr("Clear filters"), () => {
+                for (const key of [...eventFilterKeys, 'eventSearch']) c.setValue(key, '');
+              })
+            : null}
+        </View>
       )}
       <View style={s.row}>
         <Text style={s.title}>{tr("Pledge campaigns")}</Text>
@@ -148,7 +166,84 @@ export function EventsHomeScreen() {
     </PhoneTabPage>
   );
 }
+const slideMs = 3000;
+
+// Most approved participants first; events with equal (or no) counts are ordered randomly once per mount.
+function useFeatured(events: OceanEvent[], counts: Record<string, number>) {
+  const luck = useRef(new Map<string, number>());
+  return useMemo(() => {
+    const roll = (id: string) => {
+      if (!luck.current.has(id)) luck.current.set(id, Math.random());
+      return luck.current.get(id)!;
+    };
+    return [...events]
+      .sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0) || roll(a.id) - roll(b.id))
+      .slice(0, 3);
+  }, [events, counts]);
+}
+
+// Paged horizontal strip that moves on every 3 seconds and returns to the first card after the last.
+function FeaturedCarousel({
+  events,
+  render,
+}: {
+  events: OceanEvent[];
+  render: (event: OceanEvent) => React.ReactNode;
+}) {
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(0);
+  const current = useRef(0);
+  const count = events.length;
+  useEffect(() => {
+    if (!width || count < 2) return;
+    const timer = setInterval(() => {
+      const next = (current.current + 1) % count;
+      scroller.current?.scrollTo({ x: next * width, animated: next !== 0 || count < 3 });
+      current.current = next;
+      setPage(next);
+    }, slideMs);
+    return () => clearInterval(timer);
+  }, [width, count, page]);
+  const settle = (x: number) => {
+    const index = Math.max(0, Math.min(count - 1, Math.round(x / (width || 1))));
+    current.current = index;
+    setPage(index);
+  };
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <ScrollView
+        ref={scroller}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.x)}
+        onScrollEndDrag={(e) => settle(e.nativeEvent.contentOffset.x)}
+      >
+        {events.map((event) => (
+          <View key={event.id} style={{ width: width || '100%' }}>
+            {render(event)}
+          </View>
+        ))}
+      </ScrollView>
+      {count > 1 && (
+        <View style={s.dots} accessible={false}>
+          {events.map((event, i) => (
+            <View key={event.id} style={[s.dot, i === page && s.dotOn]} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
 const s = StyleSheet.create({
+  strip: { flexDirection: 'row', gap: 10, paddingRight: 4 },
+  nameFixed: { height: 42 },
+  featuredCard: { width: '100%' },
+  discoverCard: { width: 168, height: 196 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#c4d6dd' },
+  dotOn: { backgroundColor: '#087f96' },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   shortcut: {
     flexGrow: 1, flexBasis: 82, minHeight: 44, paddingHorizontal: 5, paddingVertical: 7,

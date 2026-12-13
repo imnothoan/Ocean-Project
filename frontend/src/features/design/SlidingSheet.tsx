@@ -33,6 +33,8 @@ type Props = {
   backdropLabel?: string;
   children: (dismiss: (after?: () => void) => void) => ReactNode;
   footer?: (dismiss: (after?: () => void) => void) => ReactNode;
+  // Replaces the close cross in the header (the sheet still closes from the backdrop and the grip).
+  headerAction?: (dismiss: (after?: () => void) => void) => ReactNode;
 };
 
 export function SlidingSheet({
@@ -45,6 +47,7 @@ export function SlidingSheet({
   backdropLabel,
   children,
   footer,
+  headerAction,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -193,16 +196,20 @@ export function SlidingSheet({
             <Text accessibilityRole="header" style={[s.title, !!leading && { flex: 1, textAlign: 'center' }]}>
               {title}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('Close')}
-              disabled={!dismissible}
-              onPress={() => dismiss()}
-              hitSlop={4}
-              style={s.close}
-            >
-              <Text style={s.cross}>{tr('×')}</Text>
-            </Pressable>
+            {headerAction ? (
+              headerAction(dismiss)
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('Close')}
+                disabled={!dismissible}
+                onPress={() => dismiss()}
+                hitSlop={4}
+                style={s.close}
+              >
+                <Text style={s.cross}>{tr('×')}</Text>
+              </Pressable>
+            )}
           </View>
           <ScrollView
             style={{ flexGrow: 0, flexShrink: 1 }}

@@ -19,6 +19,8 @@ type CalendarProps = { events?: OceanEvent[]; onSelectEvent?: (id: string) => vo
 
 export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProps = {}) {
   const [selected, setSelected] = useState(() => new Date());
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const { leading, days, markedDays, selectedEvents, otherEvents } = calendarMonth(selected, events);
   const goMonth = (offset: number) =>
     setSelected(new Date(selected.getFullYear(), selected.getMonth() + offset, 1));
@@ -84,6 +86,8 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
             const date = new Date(selected.getFullYear(), selected.getMonth(), day);
             const active = selected.getDate() === day;
             const marked = markedDays.has(day);
+            const isToday = date.getTime() === startOfToday.getTime();
+            const past = date < startOfToday;
             return (
               <Pressable
                 key={day}
@@ -96,9 +100,15 @@ export function EventCalendarScreen({ events = [], onSelectEvent }: CalendarProp
                 accessibilityState={{ selected: active }}
                 onPress={() => setSelected(date)}
               >
-                <Image style={s.dayCircle} source={active || marked ? selectedFill : dayFill} />
-                <Text style={[s.dayText, (active || marked) && s.white]}>{day}</Text>
-                {marked && <Image style={s.marker} source={marker} />}
+                <View style={[s.dayLayer, past && s.past]}>
+                  {isToday ? (
+                    <View style={[s.dayCircle, s.todayCircle]} />
+                  ) : (
+                    <Image style={s.dayCircle} source={active || marked ? selectedFill : dayFill} />
+                  )}
+                  <Text style={[s.dayText, (active || marked || isToday) && s.white]}>{day}</Text>
+                  {marked && <Image style={s.marker} source={marker} />}
+                </View>
               </Pressable>
             );
           })}
@@ -142,7 +152,10 @@ const s = StyleSheet.create({
   weekday: { flex: 1, textAlign: 'center', fontSize: 14, color: '#73787d', fontFamily: bold },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, marginHorizontal: 4 },
   cell: { width: '14.2857%', height: 48, alignItems: 'center', justifyContent: 'center' },
+  dayLayer: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
+  past: { opacity: 0.4 },
   dayCircle: { position: 'absolute', width: 35, height: 35 },
+  todayCircle: { borderRadius: 18, backgroundColor: '#FD7B59' },
   dayText: { fontSize: 14, fontFamily: bold, color: '#202326' },
   white: { color: '#fff' },
   marker: { position: 'absolute', width: 4, height: 4, bottom: 0 },

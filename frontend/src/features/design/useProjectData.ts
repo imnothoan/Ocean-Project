@@ -42,6 +42,7 @@ export type ProjectData = {
   badgeMetrics: BadgeMetrics | null;
   campaigns: Campaign[];
   avatarUrl: string;
+  participantCounts: Record<string, number>;
   postCount: number;
   supportedToday: number;
   points: number;
@@ -68,6 +69,7 @@ const empty: ProjectData = {
   badgeMetrics: null,
   campaigns: [],
   avatarUrl: '',
+  participantCounts: {},
   postCount: 0,
   supportedToday: 0,
   points: 0,
@@ -139,6 +141,11 @@ async function readProject(session: Session | null, scope: Scope) {
               .get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
               .then((r) => result(r)?.count ?? 0)
           : 0,
+        // Ranking input only: stay quiet if the counts function has not been deployed yet.
+        participantCounts: api
+          .get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
+          .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.participants])))
+          .catch(() => ({})),
         metrics: loadImpactMetrics().then(result),
         registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
         checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],

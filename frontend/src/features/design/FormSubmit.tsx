@@ -34,9 +34,9 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 50,
     padding: 12,
-    backgroundColor: '#076e85',
-    borderRadius: 16,
+    backgroundColor: '#43c4d6',
+    borderRadius: 25,
   },
-  pressed: { backgroundColor: '#094f60' },
+  pressed: { backgroundColor: '#35aebf' },
   label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#fff', textAlign: 'center' },
 });

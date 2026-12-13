@@ -3,10 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import Slider from '@react-native-community/slider';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SlidingSheet } from './SlidingSheet';
-import { eventFilterKeys, mapFilterKeys, upcomingEvents } from './eventFilters';
-import { visibleMapItems } from './mapResults';
+import { eventFilterKeys, mapFilterKeys } from './eventFilters';
 import { formatCoordinates } from './reportLocation';
 import { useLiveData } from './live';
 import type { Values } from './workflow';
@@ -57,7 +56,7 @@ function Options({
       <Text accessibilityRole="header" style={s.label}>
         {title}
       </Text>
-      <View style={s.wrap}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.wrap}>
         {options.map((option) => {
           const [key, label] = typeof option === 'string' ? [option, option] : option;
           const selected = values.includes(key);
@@ -84,7 +83,7 @@ function Options({
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -108,9 +107,9 @@ function Radius({ value, change }: { value?: string; change: (next: string) => v
         step={1}
         value={Number(value) || 0}
         onValueChange={(km) => change(km ? String(Math.round(km)) : '')}
-        minimumTrackTintColor="#148ba0"
-        maximumTrackTintColor="#cce4e9"
-        thumbTintColor="#08839d"
+        minimumTrackTintColor="#43c4d6"
+        maximumTrackTintColor="#f0f2f4"
+        thumbTintColor="#43c4d6"
         style={{ width: '100%', height: 38 }}
       />
     </View>
@@ -118,7 +117,7 @@ function Radius({ value, change }: { value?: string; change: (next: string) => v
 }
 
 export function FilterPanel({ events = false, onClose }: { events?: boolean; onClose: () => void }) {
-  const { c, data } = useLiveData();
+  const { c } = useLiveData();
   const [draft, setDraft] = useState<Values>(() => ({ ...c.values }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -135,7 +134,6 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
     setDraft((prev) => ({ ...prev, [key]: next }));
   };
   const needsOrigin = !!(events ? draft.eventRadius || draft.eventSort === 'distance' : draft.mapRadius);
-  const count = events ? upcomingEvents(data.events, draft).length : visibleMapItems(data, draft).length;
   async function apply(dismiss: (after?: () => void) => void) {
     if (busy) return;
     setBusy(true);
@@ -161,17 +159,19 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
       title={events ? tr('Event filters') : tr('Map filters')}
       edge={events ? 'top' : 'bottom'}
       onClose={onClose}
+      headerAction={() => (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            setDraft((prev) => ({ ...prev, ...Object.fromEntries(keys.map((k) => [k, ''])) }))
+          }
+          style={s.reset}
+        >
+          <Text style={s.link}>{tr('Reset')}</Text>
+        </Pressable>
+      )}
       footer={(dismiss) => (
         <>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
-              setDraft((prev) => ({ ...prev, ...Object.fromEntries(keys.map((k) => [k, ''])) }))
-            }
-            style={s.reset}
-          >
-            <Text style={s.link}>{tr('Reset')}</Text>
-          </Pressable>
           <Pressable accessibilityRole="button" onPress={() => dismiss()} style={s.secondary}>
             <Text style={s.link}>{tr('Cancel')}</Text>
           </Pressable>
@@ -182,11 +182,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
             style={[s.primary, busy && { opacity: 0.65 }]}
           >
             <Text style={[s.chipText, s.white]}>
-              {busy
-                ? tr('Locating…')
-                : needsOrigin && !draft.mapOrigin
-                  ? tr('Apply')
-                  : tr('Apply ({count})', { count })}
+              {busy ? tr('Locating…') : tr('Apply')}
             </Text>
           </Pressable>
         </>
@@ -352,22 +348,22 @@ export function MapLegend({ onClose }: { onClose: () => void }) {
 const s = StyleSheet.create({
   group: { gap: 5 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  wrap: { flexDirection: 'row', gap: 8, paddingRight: 4 },
   label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 23, color: '#102532' },
   chip: {
     borderRadius: 19,
     paddingHorizontal: 14,
     minHeight: 36,
     justifyContent: 'center',
-    backgroundColor: '#f0f4f5',
+    backgroundColor: '#f0f2f4',
   },
-  active: { backgroundColor: '#087f96' },
+  active: { backgroundColor: '#43c4d6' },
   chipText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, lineHeight: 20, color: '#365362' },
   white: { color: '#fff' },
   primary: {
     minHeight: 44,
     paddingHorizontal: 18,
-    backgroundColor: '#087f96',
+    backgroundColor: '#43c4d6',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 11,
@@ -377,11 +373,11 @@ const s = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#087f96',
+    borderColor: '#0b86a3',
     borderRadius: 11,
   },
-  reset: { marginRight: 'auto', minHeight: 44, justifyContent: 'center' },
-  link: { fontSize: 16, fontFamily: 'AfacadFlux_600SemiBold', color: '#066c82' },
+  reset: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  link: { fontSize: 16, fontFamily: 'AfacadFlux_600SemiBold', color: '#0b86a3' },
   error: { fontSize: 14, color: '#a53731' },
   description: { fontSize: 15, lineHeight: 20, color: '#415967', fontFamily: 'AfacadFlux_400Regular' },
   legendRow: {

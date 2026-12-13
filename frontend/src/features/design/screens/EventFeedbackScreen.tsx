@@ -1,35 +1,122 @@
-import { Artwork, Copy, Frame } from '../components';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { tr } from '../../../i18n/messages';
+import { Frame } from '../components';
+import { FlowSection, useLiveData } from '../live';
 
-// Figma 258:1500 · Event Feedback
+const enjoyed = ['Organization', 'Teamwork', 'Impact'];
+const again = ['Definitely', 'Maybe', 'Next time'];
+const star = 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3 6.3 20.3l1.1-6.3L2.8 9.5l6.4-.9L12 2.8Z';
+
+// Figma 258:1500 · Event Feedback. Submit stays pinned where the tab bar used to be.
 export function EventFeedbackScreen() {
+  const { c } = useLiveData();
+  const v = c.values;
+  const rating = Number(v.rating) || 0;
+  const note = c.binding.fields['258:1513'];
+  const choice = (key: 'enjoyed' | 'again', options: string[]) => (
+    <View style={s.chips}>
+      {options.map((name) => {
+        const selected = v[key] === name;
+        return (
+          <Pressable
+            key={name}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => c.setValue(key, name)}
+            style={[s.chip, selected && s.chipOn]}
+          >
+            <Text style={[s.chipLabel, selected && s.chipLabelOn]}>{tr(name)}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
   return (
-    <Frame toolbar={{ title: 'Event Feedback', backId: '258:1525' }} id="258:1500" width={393.0} height={852} background={"#ffffff"}>
-      <Copy node="258:1502" box={[32.5, 144, 327, 32]} text={"How was your cleanup experience?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#202326","textAlign":"center"}} />
-      <Copy node="258:1503" box={[54, 182, 285, 21]} text={"Your feedback helps our community improve."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#73787d","textAlign":"center"}} />
-      <Copy node="258:1504" box={[20, 292, 182, 24]} text={"What did you enjoy most?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#202326","textAlign":"left"}} />
-      <Artwork node="258:1505" box={[20, 324, 98, 30]} source={require('../../../../assets/figma/mobile/96fd3.svg')} />
-      <Copy node="258:1506" box={[32.5, 329, 73, 19]} text={"Organization"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="258:1507" box={[125, 324, 106, 30]} source={require('../../../../assets/figma/mobile/01225.svg')} />
-      <Copy node="258:1508" box={[148.5, 329, 58, 19]} text={"Teamwork"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1509" box={[238, 324, 113, 30]} source={require('../../../../assets/figma/mobile/66899.svg')} />
-      <Copy node="258:1510" box={[275, 329, 39, 19]} text={"Impact"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"center"}} />
-      <Copy node="258:1511" box={[20, 384, 147, 24]} text={"Share more thoughts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#202326","textAlign":"left"}} />
-      <Artwork node="258:1512" box={[19.5, 411.5, 354, 128]} source={require('../../../../assets/figma/mobile/4ffb7.svg')} />
-      <Copy node="258:1513" box={[35, 427, 194, 19]} text={"What made this event memorable?"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b99","textAlign":"left"}} />
-      <Copy node="258:1514" box={[20, 563, 174, 24]} text={"Would you join us again?"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#202326","textAlign":"left"}} />
-      <Artwork node="258:1515" box={[20, 595, 101, 30]} source={require('../../../../assets/figma/mobile/0e0cc.svg')} />
-      <Copy node="258:1516" box={[43, 600, 54, 19]} text={"Definitely"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="258:1517" box={[128, 595, 85, 30]} source={require('../../../../assets/figma/mobile/3a175.svg')} />
-      <Copy node="258:1518" box={[151.5, 600, 38, 19]} text={"Maybe"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1519" box={[220, 595, 95, 30]} source={require('../../../../assets/figma/mobile/4a5a2.svg')} />
-      <Copy node="258:1520" box={[241.5, 600, 53, 19]} text={"Next time"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#73787d","textAlign":"center"}} />
-      <Artwork node="258:1521" box={[20, 768, 353, 50]} source={require('../../../../assets/figma/mobile/37ea2.svg')} />
-      <Copy node="258:1522" box={[137, 781, 120, 24]} text={"Submit feedback"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#ffffff","textAlign":"center"}} />
-      <Artwork node="300:2544" box={[102, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
-      <Artwork node="300:2547" box={[142, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
-      <Artwork node="300:2553" box={[182, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
-      <Artwork node="300:2556" box={[222, 233, 29, 29]} source={require('../../../../assets/figma/mobile/b2c78.svg')} />
-      <Artwork node="258:1536" box={[262, 233, 29, 29]} source={require('../../../../assets/figma/mobile/8b99e.svg')} />
+    <Frame
+      toolbar={{ title: 'Event Feedback', backId: '258:1525' }}
+      id="258:1500"
+      width={393}
+      height={852}
+      background="#ffffff"
+      bottomControls={
+        <View style={s.footer}>
+          <Pressable
+            testID="258:1522"
+            accessibilityRole="button"
+            onPress={() => c.binding.actions['258:1522']?.()}
+            style={s.submit}
+          >
+            <Text style={s.submitLabel}>{tr('Submit feedback')}</Text>
+          </Pressable>
+        </View>
+      }
+    >
+      <FlowSection top={128}>
+        <Text accessibilityRole="header" style={s.title}>
+          {rating ? tr('Your rating: {rating}/5', { rating }) : tr('How was your cleanup experience?')}
+        </Text>
+        <Text style={s.sub}>{tr('Your feedback helps our community improve.')}</Text>
+        <View style={s.stars}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Pressable
+              key={n}
+              accessibilityRole="button"
+              accessibilityLabel={tr('Rate {value} of 5', { value: n })}
+              accessibilityState={{ selected: n <= rating }}
+              onPress={() => c.setValue('rating', String(n))}
+              hitSlop={4}
+            >
+              <Svg width={38} height={38} viewBox="0 0 24 24">
+                <Path d={star} fill={n <= rating ? '#fdbd4a' : '#e1e7ea'} stroke={n <= rating ? '#fdbd4a' : '#e1e7ea'} strokeWidth={1.2} strokeLinejoin="round" />
+              </Svg>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={s.section}>{tr('What did you enjoy most?')}</Text>
+        {choice('enjoyed', enjoyed)}
+        <Text style={s.section}>{tr('Share more thoughts')}</Text>
+        {note && (
+          <TextInput
+            accessibilityLabel={tr('Share more thoughts')}
+            placeholder={note.placeholder}
+            placeholderTextColor="#a3aeb4"
+            value={note.value}
+            onChangeText={note.update}
+            multiline
+            textAlignVertical="top"
+            style={s.note}
+          />
+        )}
+        <Text style={s.section}>{tr('Would you join us again?')}</Text>
+        {choice('again', again)}
+      </FlowSection>
     </Frame>
   );
 }
+
+const bold = 'AfacadFlux_700Bold';
+const s = StyleSheet.create({
+  title: { fontFamily: bold, fontSize: 24, lineHeight: 29, color: '#202326', textAlign: 'center' },
+  sub: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, color: '#73787d', textAlign: 'center' },
+  stars: { flexDirection: 'row', justifyContent: 'center', gap: 10, marginVertical: 8 },
+  section: { fontFamily: bold, fontSize: 18, lineHeight: 23, color: '#202326', marginTop: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 36, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 18, backgroundColor: '#eef3f4' },
+  chipOn: { backgroundColor: '#43c4d6' },
+  chipLabel: { fontFamily: bold, fontSize: 15, color: '#3f596b' },
+  chipLabelOn: { color: '#fff' },
+  note: {
+    minHeight: 120,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#cfdadf',
+    fontFamily: 'AfacadFlux_400Regular',
+    fontSize: 15,
+    color: '#202326',
+  },
+  footer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: '#fff' },
+  submit: { minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 25, backgroundColor: '#43c4d6' },
+  submitLabel: { color: '#fff', fontFamily: bold, fontSize: 18 },
+});
