@@ -18,7 +18,7 @@ Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trê
 
 ## Cộng đồng và hành trình đóng góp
 
-Nhánh `main_v2` triển khai [Community & Gamification trong High Fidelity 2.0](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7845-366). Người mới có thể bắt đầu bằng một việc cụ thể trước chuyến đi biển, tìm nhóm cùng làm và xem đóng góp của mình được ghi nhận như thế nào.
+[Community & Gamification trong High Fidelity 2.0](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7845-366) giúp người mới bắt đầu bằng một việc cụ thể trước chuyến đi biển, tìm nhóm cùng làm và xem đóng góp của mình được ghi nhận như thế nào.
 
 1. Vào **Hồ sơ → Xem hướng dẫn**. Mở **Đi biển ít rác** rồi chọn **Lưu hướng dẫn**. Khi quay lại, chạm biểu tượng đánh dấu trang cạnh ô tìm kiếm để xem bài đã lưu.
 2. Từ **Sống xanh**, tìm mục **Cùng thực hiện** để xem nhóm dọn biển. Sau khi tham gia, bạn có thể đăng bài vào nhóm và xem bài mới ở **Cộng đồng → Đang theo dõi**. Kiểm tra tên nhóm dưới tên mình trước khi đăng. Bài trong nhóm được hiển thị công khai.
@@ -37,18 +37,18 @@ Mở **Hồ sơ → Cài đặt → Ngôn ngữ ứng dụng** (trong tiếng An
 
 ## Chạy bằng Expo Go SDK 58
 
-Bản dựng đã được kiểm tra với Node.js 24.22.3 và npm 11.19.1. Nếu đã có bản sao, lưu các thay đổi đang làm rồi chuyển sang nhánh chứa giao diện mới.
+Bản dựng đã được kiểm tra với Node.js 24.22.3 và npm 11.19.1. Nếu đã có bản sao, lưu các thay đổi đang làm rồi cập nhật nhánh chính.
 
 ```bash
 git fetch origin
-git switch main_v2
-git pull --ff-only origin main_v2
+git switch main
+git pull --ff-only origin main
 ```
 
 Nếu mới tải dự án lần đầu, mở terminal trong thư mục muốn lưu rồi chạy các lệnh sau.
 
 ```bash
-git clone --branch main_v2 https://github.com/imnothoan/Ocean-Project.git
+git clone https://github.com/imnothoan/Ocean-Project.git
 cd Ocean-Project
 ```
 

@@ -38,7 +38,7 @@ def check(browser, base, width, locale, capture):
         assert name.evaluate('el => el.scrollWidth <= el.clientWidth')
         expect(target('auth-submit')).to_have_css('background-color', 'rgb(67, 196, 214)')
         heading = page.get_by_role('heading').first
-        expect(heading).to_have_css('color', primary)
+        expect(heading).to_have_css('color', 'rgb(0, 111, 134)')
         expect(heading).to_be_in_viewport(ratio=1)
         title = heading.bounding_box()
         assert box['y'] + box['height'] < title['y']
@@ -62,7 +62,8 @@ def check(browser, base, width, locale, capture):
     try:
         page.goto(base + '/?frame=666-3592', wait_until='domcontentloaded')
         guest_action = target('666:3961')
-        primary = guest_action.evaluate('el => getComputedStyle(el).backgroundColor')
+        # The profile button uses Material Aqua, while the auth title uses the darker text color.
+        expect(guest_action).to_have_css('background-color', 'rgb(67, 196, 214)')
         guest_action.click()
         branding()
         target('auth-back').click()
@@ -134,23 +135,7 @@ def check(browser, base, width, locale, capture):
             expect(page.get_by_text('Account created. You can add your display name in Edit profile.')).to_be_visible()
         else:
             expect(target('666:4384')).to_have_value('Hải An')
-            target('666:4369').click()
-            target('918:536').click()
-            guide = target('frame-map-guide')
-            expect(guide).to_be_visible()
-            snap('guide')
-            target('map-guide-skip').click()
-            expect(guide).to_have_count(0)
-            target('403:2844').click()
-            target('918:536').click()
-            expect(guide).to_have_count(0)
-            target('map-guide-open').click()
-            target('map-guide-report').click()
-            expect(target('frame-230:1093')).to_be_visible()
-            snap('report-choice')
-            target('230:4439').click()
-            expect(guide).to_have_count(0)
-            page.goto(base + '/?frame=666-4366', wait_until='domcontentloaded')
+            page.reload(wait_until='domcontentloaded')
             expect(target('666:4384')).to_have_value('Hải An')
         print(f'{width}pt {locale} · field focus, recovery, visibility, account creation and ' +
               ('profile write failure' if fail_name else 'name readback') + ' passed.', flush=True)

@@ -1,10 +1,8 @@
 import { statusLabel } from '../ReportStatus';
-import { BrandHeader, SearchRow } from '../ScreenHeader';
+import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
 import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
-import { useState, useContext } from 'react';
-import { SceneActive } from '../PhoneTabScenes';
-import { MapGuide } from '../MapGuide';
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
@@ -38,7 +36,7 @@ export function Q20Screen() {
       ? [{ id: r.id, title: r.title, coordinate: r.coordinate, ...mapPin(r) }]
       : [],
   );
-  const active = useContext(SceneActive);
+  const unread = data.notifications.filter((n) => !n.read_at).length;
   function choose(row: MapItem) {
     c.setValue('mapKind', row.kind);
     c.setValue(row.kind === 'event' ? 'eventId' : 'reportId', row.id);
@@ -63,7 +61,7 @@ export function Q20Screen() {
         onPress={onPress}
         style={[s.tool, highlight && s.highlight]}
       >
-        {art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
+        {id === '403:2814' ? <Bell size={19} /> : art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
         <Text style={s.toolText}>{tr(label)}</Text>
       </Pressable>
     );
@@ -110,7 +108,7 @@ export function Q20Screen() {
           </Pressable>
         </View>
         <View pointerEvents="box-none" style={s.mapBottom}>
-          {button(tr('Quick guide'), () => c.setValue('showMapGuide','yes'), undefined, 'map-guide-open')}
+          {button(tr('{unread} alerts', { unread }), () => c.go('230:2075'), undefined, '403:2814')}
           {button(
             tr('List view'),
             () => {
@@ -166,7 +164,6 @@ export function Q20Screen() {
           value: pins.length === 1 ? tr('location') : tr('locations'),
         })}
       </Text>
-      {active && v.showMapGuide === 'yes' && <MapGuide />}
       {cluster.length > 0 && (
         <SlidingSheet
           id="map-cluster"
@@ -256,14 +253,14 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    minHeight: 44,
-    borderRadius: 14,
+    minHeight: 37,
+    borderRadius: 17,
     backgroundColor: '#fff',
     borderWidth: 1,
     borderColor: '#aec4c9',
     paddingHorizontal: 10,
   },
-  highlight: { backgroundColor: '#E6F6F8', borderColor:'#72AAB6' },
+  highlight: { backgroundColor: '#a8e5dc' },
   toolText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, color: '#203d49' },
   map: {
     flex: 1,
@@ -275,7 +272,7 @@ const s = StyleSheet.create({
     backgroundColor: '#e8f7fb',
   },
   tools: { position: 'absolute', top: 10, right: 9, gap: 5 },
-  locate: { position: 'absolute', right: 9, bottom: 62 },
+  locate: { position: 'absolute', right: 9, bottom: 54 },
   mapBottom: {
     position: 'absolute',
     bottom: 8,
@@ -305,7 +302,7 @@ const s = StyleSheet.create({
     fontSize: 14,
     color: '#405965',
   },
-  detail: { alignSelf: 'flex-start', minHeight:44, justifyContent:'center' },
+  detail: { alignSelf: 'flex-start', paddingVertical: 3 },
   link: { fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold', color: '#076980' },
   layer: { padding: 11, borderRadius: 12, borderWidth: 1, borderColor: '#cedee2' },
 });

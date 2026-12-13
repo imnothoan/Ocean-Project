@@ -261,7 +261,7 @@ function Navigation() {
     let active = true;
     const {
       data: { subscription },
-    } = accountAuth.onAuthStateChange((event, next) => {
+    } = accountAuth.onAuthStateChange((_event, next) => {
       if (!active) return;
       const nextId = next?.user.id ?? null;
       if (currentUser.current && currentUser.current !== nextId) {
@@ -271,11 +271,6 @@ function Navigation() {
         setStack(['403:2759']);
         setNotice('');
         pending.current = null;
-      }
-      // Preserve the action that led to sign-up. Offer help only on the first map visit.
-      if (event === 'SIGNED_UP' && nextId && next?.user.app_metadata?.role !== 'admin') {
-        drafts.current = { ...drafts.current, showMapGuide: 'yes' };
-        setValues(drafts.current);
       }
       currentUser.current = nextId;
       setSession(next);

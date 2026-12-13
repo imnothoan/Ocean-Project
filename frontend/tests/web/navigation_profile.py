@@ -49,8 +49,10 @@ def verify(browser, base, width, capture, safe_area=False):
           const scroll = [...el.querySelectorAll('*')].find(x =>
             ['auto','scroll'].includes(getComputedStyle(x).overflowY) && x.scrollHeight > x.clientHeight);
           if (!scroll) throw Error('No content to scroll');
-          scroll.scrollTop = scroll.scrollHeight;
-          if (scroll.scrollTop < 10) throw Error('Could not scroll');
+          const end = scroll.scrollHeight - scroll.clientHeight;
+          scroll.scrollTop = end;
+          if (scroll.scrollTop <= 0 || Math.abs(scroll.scrollTop - end) > 1)
+            throw Error('Could not reach the end of the content');
         }""")
 
     try:

@@ -23,7 +23,7 @@ export type Session = {
   token_type: string;
   user: SessionUser;
 };
-export type AuthChangeEvent = 'INITIAL_SESSION' | 'SIGNED_UP' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED';
+export type AuthChangeEvent = 'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED';
 
 const API_PORT = process.env.EXPO_PUBLIC_API_PORT || '4000';
 
@@ -213,13 +213,13 @@ async function begin(path: string, body: unknown, displayName?: string): Promise
   const res = await send<{ session: Session }>('POST', path, body, null);
   if (res.error) return { data: { session: null, user: null }, error: res.error };
   const { session } = res.data;
-  // The first profile read starts when we publish the session. Save the optional public name before emitting it.
+  // The first profile read starts at SIGNED_IN. Save the optional public name before emitting it.
   // A failed profile write must never turn a created account into a second signup attempt.
   const name = displayName?.trim();
   const profile = name
     ? await send('PUT', '/api/profiles/me', { display_name: name }, session.access_token)
     : null;
-  await store(session, path === '/api/auth/signup' ? 'SIGNED_UP' : 'SIGNED_IN');
+  await store(session, 'SIGNED_IN');
   return { data: { session, user: session.user, nameNotSaved: !!profile?.error }, error: null };
 }
 
