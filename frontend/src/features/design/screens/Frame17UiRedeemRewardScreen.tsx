@@ -1,39 +1,114 @@
-import { Artwork, Copy, Frame, Link } from '../components';
+import { useState } from 'react';
+import { Image } from 'expo-image';
+import { View, Text, Pressable } from 'react-native';
+import { tr, uiLocale } from '../../../i18n/messages';
+import { Frame } from '../components';
+import { FlowSection, useLiveData } from '../live';
+import { Primary, k } from '../CommunityKit';
+import { foam, v } from '../CitizenKit';
+import { SlidingSheet } from '../SlidingSheet';
 
-// Figma 670:4692 · 17_UI_Redeem_Reward
+// High Fidelity 2.0 · 7850:1183
 export function Frame17UiRedeemRewardScreen() {
+  const { c, data, loading } = useLiveData();
+  const [confirm, setConfirm] = useState(false);
+  const canClaim = !!c.user && data.points >= 300 && !loading;
+  const code = c.values.rewardCode;
+  const points = (n: number) => tr('{points} pts', { points: n.toLocaleString(uiLocale()) });
   return (
-    <Frame toolbar={{ title: 'Redeem reward', backId: '670:4695' }} id="670:4692" width={393.0} height={852} background={"#ffffff"}>
-      <Artwork node="670:4705" box={[20, 130, 353, 172]} radius={22} source={require('../../../../assets/figma/mobile/a12d9.jpg')} />
-      <Artwork node="670:4706" box={[34, 144, 128, 26]} source={require('../../../../assets/figma/mobile/ce4ea.svg')} />
-      <Copy node="670:4707" box={[37, 148, 122, 20]} text={"PARTNER VOUCHER"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#0186a8","textAlign":"center"}} />
-      <Copy node="670:4708" box={[22, 317, 126, 27]} text={"Partner voucher"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":20,"lineHeight":24.0,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:4709" box={[22, 348, 353, 38]} text={"A gift voucher worth 50,000 VND to use at any partner store near you."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="670:4710" box={[20, 396, 353, 82]} source={require('../../../../assets/figma/mobile/ac865.svg')} />
-      <Copy node="670:4711" box={[38, 406.03, 62, 16]} text={"Your balance"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:4712" box={[38, 424.01, 67, 24]} text={"2,460 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="670:4713" box={[186, 431.75, 6, 10.5]} source={require('../../../../assets/figma/mobile/cd51b.svg')} />
-      <Copy node="670:4715" box={[232, 406.03, 78, 16]} text={"After redeeming"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#7b92a1","textAlign":"left"}} />
-      <Copy node="670:4716" box={[232, 424.01, 67, 24]} text={"2,160 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":18,"lineHeight":21.6,"color":"#0186a8","textAlign":"left"}} />
-      <Copy node="670:4717" box={[38, 452.01, 114, 16]} text={"Reward cost: 300 points"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Copy node="670:4718" box={[20, 492.01, 47, 23]} text={"Details"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#091727","textAlign":"left"}} />
-      <Artwork node="670:4719" box={[22, 522, 20, 20]} source={require('../../../../assets/figma/mobile/d82b7.svg')} />
-      <Artwork node="670:4720" box={[28.13, 528.97, 7.81, 5.71]} source={require('../../../../assets/figma/mobile/7ec96.svg')} />
-      <Copy node="670:4722" box={[52, 526.04, 186, 19]} text={"Valid for 30 days after redeeming"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="670:4723" box={[22, 552, 20, 20]} source={require('../../../../assets/figma/mobile/d82b7.svg')} />
-      <Artwork node="670:4724" box={[28.13, 558.97, 7.81, 5.71]} source={require('../../../../assets/figma/mobile/7ec96.svg')} />
-      <Copy node="670:4726" box={[52, 556.04, 216, 19]} text={"Show the QR code at any partner store"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="670:4727" box={[22, 582, 20, 20]} source={require('../../../../assets/figma/mobile/d82b7.svg')} />
-      <Artwork node="670:4728" box={[28.13, 588.97, 7.81, 5.71]} source={require('../../../../assets/figma/mobile/7ec96.svg')} />
-      <Copy node="670:4730" box={[52, 586.04, 206, 19]} text={"One voucher per member each week"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":14,"lineHeight":16.8,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="670:4731" box={[20, 636, 353, 70]} source={require('../../../../assets/figma/mobile/3d851.svg')} />
-      <Artwork node="670:4732" box={[32, 651, 28, 28]} source={require('../../../../assets/figma/mobile/27c97.svg')} />
-      <Artwork node="670:4733" box={[41.9, 658.58, 8.12, 12.76]} source={require('../../../../assets/figma/mobile/7fce2.svg')} />
-      <Copy node="670:4735" box={[70, 643, 77, 19]} text={"Good to know"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":14,"lineHeight":16.8,"color":"#091727","textAlign":"left"}} />
-      <Copy node="670:4736" box={[70, 666, 285, 32]} text={"Points are deducted right away and cannot be refunded once redeemed."} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"left"}} />
-      <Artwork node="670:4737" box={[20, 740, 353, 52]} source={require('../../../../assets/figma/mobile/ddef7.svg')} />
-      <Copy node="670:4738" box={[131, 755, 131, 23]} text={"Redeem for 300 pts"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":20.4,"color":"#ffffff","textAlign":"center"}} />
-      <Link node="670:4737" box={[20, 740, 353, 52]} to="240:442" label={"16_UI_Levels_Rewards"} />
+    <Frame
+      toolbar={{ title: 'Redeem reward', backId: '670:4695' }}
+      id="670:4692"
+      width={393}
+      height={852}
+      background="white"
+      bottomControls={
+        <View style={v.dock}>
+          {code ? (
+            <Primary
+              label={tr('Done')}
+              press={() => {
+                c.setValue('rewardCode', '');
+                c.back();
+              }}
+            />
+          ) : canClaim ? (
+            <Primary id="670:4737" label={tr('Redeem for 300 pts')} press={() => setConfirm(true)} />
+          ) : (
+            <Primary
+              disabled={loading}
+              label={tr(loading ? 'Loading…' : 'See how to earn points')}
+              press={() => c.go('670:5000')}
+            />
+          )}
+        </View>
+      }
+    >
+      <FlowSection top={132}>
+        <View style={[k.center, { backgroundColor: foam, borderRadius: 20, height: 198 }]}>
+          <Image
+            accessible={false}
+            source={require('../../../../assets/figma/mobile/17224.png')}
+            contentFit="contain"
+            style={{ backgroundColor: 'white', width: 165, height: 170, borderRadius: 16 }}
+          />
+        </View>
+        <Text style={[v.title, { marginTop: 10 }]}>{tr('Team water refill')}</Text>
+        <Text style={v.body}>
+          {tr('A classroom reward for the team to refill bottles at the meeting point.')}
+        </Text>
+        {code ? (
+          <View style={{ gap: 10, paddingVertical: 18 }}>
+            <Text style={v.sub}>{tr('Claim code')}</Text>
+            <Text accessibilityLiveRegion="polite" selectable testID="reward-code" style={v.head}>
+              {code}
+            </Text>
+            <Text style={k.text}>{tr('Keep your claim code for the class organizer.')}</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={[v.sub, { marginTop: 22 }]}>{tr('Reward details')}</Text>
+            {[
+              [tr('Your balance'), points(data.points)],
+              [tr('Class reward'), '−' + points(300)],
+              data.points >= 300
+                ? [tr('After redeeming'), points(data.points - 300)]
+                : [tr('Still needed'), points(300 - data.points)],
+            ].map(([label, value]) => (
+              <View key={label} style={[k.row, k.line, { paddingVertical: 12 }]}>
+                <Text style={[k.text, k.grow]}>{label}</Text>
+                <Text style={k.strong}>{loading ? '…' : value}</Text>
+              </View>
+            ))}
+            <Text style={[k.meta, { marginTop: 12 }]}>
+              {tr('Redeeming points keeps your XP and level intact.')}
+            </Text>
+          </>
+        )}
+        {confirm && (
+          <SlidingSheet
+            edge="bottom"
+            title={tr('Redeem for 300 pts')}
+            id="confirm-reward"
+            onClose={() => setConfirm(false)}
+          >
+            {(dismiss) => (
+              <>
+                <Text style={k.text}>{tr('Keep your claim code for the class organizer.')}</Text>
+                <Primary
+                  id="redeem-confirm"
+                  disabled={!canClaim}
+                  label={tr('Redeem')}
+                  press={() => dismiss(c.binding.actions['670:4737'])}
+                />
+                <Pressable accessibilityRole="button" style={k.action} onPress={() => dismiss()}>
+                  <Text style={k.link}>{tr('Cancel')}</Text>
+                </Pressable>
+              </>
+            )}
+          </SlidingSheet>
+        )}
+      </FlowSection>
     </Frame>
   );
 }

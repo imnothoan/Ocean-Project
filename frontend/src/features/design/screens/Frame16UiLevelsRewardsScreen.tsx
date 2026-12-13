@@ -1,16 +1,18 @@
-import { tr } from '../../../i18n/messages';
+import { tr, uiLocale } from '../../../i18n/messages';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { levels } from '../activity';
 import { LevelSummary, useMemberLevel } from '../LevelSummary';
 import { Frame } from '../components';
 import { LevelJourney } from '../LevelJourney';
 import { FlowSection, useLiveData } from '../live';
+import { LevelSurface, v } from '../CitizenKit';
+import { k, Mark } from '../CommunityKit';
+import { colors } from '../../../theme/tokens';
 
-// Figma 240:442. The card and the journey grow with the member's font setting.
+// High Fidelity 2.0 · 7850:1093
 export function Frame16UiLevelsRewardsScreen() {
-  const { c } = useLiveData();
-  const { width, fontScale } = useWindowDimensions();
+  const { c, data } = useLiveData();
   const member = useMemberLevel();
   const { level, ready } = member;
   const reward = () => c.go('670:4692');
@@ -20,129 +22,89 @@ export function Frame16UiLevelsRewardsScreen() {
       id="240:442"
       width={393}
       height={852}
-      background="#ffffff"
+      background="white"
     >
-      <FlowSection top={130}>
-        <View style={s.hero}>
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/de2f0.svg')}
-            contentFit="fill"
-            style={StyleSheet.absoluteFill}
-          />
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/99c5d.svg')}
-            style={s.sun}
-          />
+      <FlowSection top={132}>
+        <LevelSurface>
           <LevelSummary member={member} />
           <Pressable
-            testID="levelProgressLink"
             accessibilityRole="button"
-            accessibilityLabel={tr('Your level progress')}
-            onPress={() => c.go('670:5193')}
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-        <View style={s.row}>
-          <Text style={s.heading}>{tr('Your level journey')}</Text>
-          <Text style={s.secondary}>
-            {ready
-              ? tr('{number} of {length}', { number: level.number, length: levels.length })
-              : '—'}
-          </Text>
+            style={[k.row, { minHeight: 44, justifyContent: 'space-between' }]}
+            onPress={() => c.go('263:2756')}
+          >
+            <Text style={[k.link, { color: colors.navy }]}>{tr('Points history')}</Text>
+            <Mark name="arrow" color={colors.navy} size={17} />
+          </Pressable>
+        </LevelSurface>
+        <View style={[k.row, { marginTop: 14 }]}>
+          <Text style={[v.sub, k.grow]}>{tr('Your level journey')}</Text>
+          <Text style={k.link}>{ready ? level.number + ' / ' + levels.length : '—'}</Text>
         </View>
         {ready && <LevelJourney level={level.number} />}
         <Pressable
-          testID="levels-ranking-link"
+          testID="levelProgressLink"
           accessibilityRole="button"
-          onPress={() => c.go('238:299')}
-          style={s.rankingLink}
+          accessibilityLabel={tr('Your level progress')}
+          onPress={() => c.go('670:5193')}
+          style={[k.row, k.line, { minHeight: 68, paddingVertical: 10 }]}
         >
-          <Text style={s.link}>{tr('View public rankings')}</Text>
+          <View style={k.grow}>
+            <Text style={k.strong}>{tr(level.next ? 'Next level' : 'Highest level')}</Text>
+            <Text style={k.meta}>
+              {!ready
+                ? member.title
+                : level.next
+                  ? tr(level.next) + ' · ' + level.target.toLocaleString(uiLocale()) + ' XP'
+                  : tr(level.name)}
+            </Text>
+          </View>
+          <Mark name="arrow" size={19} />
         </Pressable>
-        <View style={s.divider} />
-        <View style={s.row}>
-          <Text style={s.heading}>{tr('Available rewards')}</Text>
-          <Pressable testID="240:501" accessibilityRole="button" onPress={reward} hitSlop={8}>
-            <Text style={s.link}>{tr('View all')}</Text>
+        <View style={[k.row, { marginTop: 10 }]}>
+          <Text style={[v.sub, k.grow]}>{tr('Available rewards')}</Text>
+          <Pressable testID="240:501" accessibilityRole="button" onPress={reward} style={k.action}>
+            <Text style={k.link}>
+              {ready ? tr('{points} pts', { points: data.points.toLocaleString(uiLocale()) }) : '…'}
+            </Text>
           </Pressable>
         </View>
         <Pressable
           testID="759:542"
           accessibilityRole="button"
-          accessibilityLabel={tr('Class reward, 300 points. View reward')}
           onPress={reward}
-          style={[s.reward, width / fontScale < 340 && s.wide]}
+          style={({ pressed }) => [v.outline, k.row, { padding: 14 }, pressed && k.press]}
         >
           <Image
             accessible={false}
-            source={require('../../../../assets/figma/mobile/64cf8.png')}
-            contentFit="cover"
-            style={s.photo}
+            contentFit="contain"
+            source={require('../../../../assets/figma/mobile/17224.png')}
+            style={{ width: '31%', height: 104 }}
           />
-          <Text style={s.rewardName}>{tr('Class reward')}</Text>
-          <Text style={s.cost}>{tr('300 points')}</Text>
-          <Text style={s.redeem}>{tr('Redeem')}</Text>
+          <View style={[k.grow, { gap: 8 }]}>
+            <Text style={k.strong}>{tr('Team water refill')}</Text>
+            <Text style={k.meta}>{tr('300 points')}</Text>
+            <View
+              style={{
+                backgroundColor: colors.aqua,
+                alignSelf: 'flex-start',
+                paddingVertical: 8,
+                paddingHorizontal: 20,
+                borderRadius: 20,
+              }}
+            >
+              <Text style={[k.link, { color: colors.navy }]}>{tr('View reward')}</Text>
+            </View>
+          </View>
+        </Pressable>
+        <Pressable
+          testID="levels-ranking-link"
+          accessibilityRole="button"
+          onPress={() => c.go('238:299')}
+          style={k.action}
+        >
+          <Text style={k.link}>{tr('View public rankings')}</Text>
         </Pressable>
       </FlowSection>
     </Frame>
   );
 }
-const bold = 'AfacadFlux_700Bold',
-  regular = 'AfacadFlux_400Regular';
-const s = StyleSheet.create({
-  hero: {
-    minHeight: 145,
-    position: 'relative',
-    overflow: 'hidden',
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-    padding: 17,
-  },
-  sun: { position: 'absolute', width: 65, height: 65, top: 0, right: 0 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginTop: 6,
-  },
-  heading: { fontFamily: bold, fontSize: 18, color: '#091727', flexShrink: 1 },
-  secondary: { fontFamily: regular, fontSize: 14, color: '#516a7a' },
-  divider: { height: 1, backgroundColor: '#d8e5ec', marginVertical: 4 },
-  rankingLink: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  link: { fontFamily: bold, fontSize: 15, color: '#086c84' },
-  reward: {
-    width: '49%',
-    minWidth: 132,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#c9d5de',
-    padding: 12,
-    gap: 12,
-  },
-  wide: { width: '100%' },
-  photo: { width: '100%', aspectRatio: 1.58, borderRadius: 12 },
-  rewardName: { fontFamily: bold, fontSize: 16, color: '#091727' },
-  cost: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#fff5df',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    fontFamily: bold,
-    fontSize: 14,
-    color: '#3f596b',
-  },
-  redeem: {
-    textAlign: 'center',
-    borderRadius: 16,
-    paddingVertical: 6,
-    fontFamily: bold,
-    fontSize: 15,
-    color: '#083544',
-  },
-});

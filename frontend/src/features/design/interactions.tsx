@@ -56,19 +56,12 @@ export function additionalBindings(
       }, true),
     );
   }
-  if (id === '670:4692') {
-    b.labels['670:4712'] = tr('{points} pts', { points: data.points });
-    b.labels['670:4716'] = tr('{value} pts', { value: Math.max(0, data.points - 300) });
-    b.labels['670:4707'] = tr('CLASS REWARD');
-    b.labels['670:4708'] = tr('Class reward');
-    b.labels['670:4709'] = tr('Redeem points for an Ocean Project classroom reward.');
-    b.labels['670:4726'] = tr('Keep your claim code for the class organizer.');
-  }
   if (id === '670:4692')
     action(c, ['670:4737', '670:4738'], () =>
       c.run(async () => {
         const code = result(await api.post<{ code: string }>('/api/gamification/rewards/redeem'))?.code;
-        notice(tr('Mã phần thưởng học tập:') + ' ' + String(code));
+        if (!code) throw new Error(tr('Could not save. Please try again.'));
+        c.setValue('rewardCode', code);
         c.refresh();
       }, true),
     );
@@ -88,5 +81,4 @@ export function additionalBindings(
           'Ocean Project · No recorded impact yet.',
       ),
     );
-
 }

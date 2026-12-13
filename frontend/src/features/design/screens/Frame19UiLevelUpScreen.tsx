@@ -1,246 +1,137 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
-import { levelFor, lifetimeXp } from '../activity';
-import { badgeProgress, badges } from '../badges';
-import { ProgressTrack } from '../BadgeCollection';
+import { colors } from '../../../theme/tokens';
 import { Frame } from '../components';
 import { FlowSection, useLiveData } from '../live';
+import { LevelSurface, foam, v } from '../CitizenKit';
+import { Mark, k, Primary } from '../CommunityKit';
+import { useMemberLevel } from '../LevelSummary';
+import { ProgressTrack } from '../BadgeCollection';
 
-const stars = [
-  [5, 6, 10, require('../../../../assets/figma/mobile/f4c92.svg')],
-  [20, 16, 6, require('../../../../assets/figma/mobile/e0ee4.svg')],
-  [86, 9, 10, require('../../../../assets/figma/mobile/b3ebb.svg')],
-  [94, 24, 6, require('../../../../assets/figma/mobile/5111d.svg')],
-  [10, 40, 8, require('../../../../assets/figma/mobile/137da.svg')],
-  [88, 45, 8, require('../../../../assets/figma/mobile/3d944.svg')],
-  [28, 7, 6, require('../../../../assets/figma/mobile/2bdef.svg')],
-  [76, 7, 6, require('../../../../assets/figma/mobile/e0ee4.svg')],
-] as const;
-
-// Figma 670:5193. The original artwork frames text that can expand in either language.
+// High Fidelity 2.0 · 7850:1264. A preview must not announce an unearned level.
 export function Frame19UiLevelUpScreen() {
-  const { c, data, loading } = useLiveData();
-  const xp = lifetimeXp(data.earnings);
-  const level = levelFor(xp);
-  const ready = !c.user || data.earnings !== null;
-  const earned = badges.filter((b) => badgeProgress(b, data.badgeMetrics ?? {}) === b.target).length;
-  const cards = [
-    [
-      '670:5228',
-      'Rewards',
-      '670:4692',
-      tr('{length} claimed', { length: data.claims.length }),
-      require('../../../../assets/figma/mobile/77e89.svg'),
-      require('../../../../assets/figma/mobile/66829.svg'),
-    ],
-    [
-      '670:5234',
-      'Badges',
-      '218:2549',
-      data.badgeMetrics || !c.user ? tr('{earned} earned', { earned }) : '…',
-      require('../../../../assets/figma/mobile/5218b.svg'),
-      require('../../../../assets/figma/mobile/66694.svg'),
-    ],
-    [
-      '670:5240',
-      'Guides',
-      '244:550',
-      tr('{length} saved', { length: data.saved.length }),
-      require('../../../../assets/figma/mobile/5218b.svg'),
-      require('../../../../assets/figma/mobile/ace2d.svg'),
-    ],
-  ] as const;
+  const { c } = useLiveData();
+  const { level, title, ready, xp } = useMemberLevel();
+  const unlocked = ready && c.values.unlockedLevel === String(level.number);
   return (
-    <Frame toolbar={{ title: 'Your level', backId: '670:5196' }} id="670:5193" width={393} height={852} background="#fff">
+    <Frame
+      toolbar={{ title: 'Your level', backId: '670:5196' }}
+      id="670:5193"
+      width={393}
+      height={852}
+      background="white"
+    >
       <FlowSection top={132}>
-        <View style={s.hero}>
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/69dc5.svg')}
-            contentFit="fill"
-            style={StyleSheet.absoluteFill}
-          />
-          {stars.map(([left, top, size, source]) => (
-            <Image
-              key={left}
-              accessible={false}
-              source={source}
-              style={{
-                position: 'absolute',
-                left: `${left}%`,
-                top: `${top}%`,
-                width: size,
-                height: size,
-              }}
-            />
-          ))}
-          <View style={s.medal}>
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/8276c.svg')}
-              style={StyleSheet.absoluteFill}
-            />
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/551ee.svg')}
-              style={{ width: 82, height: 82 }}
-            />
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/e1792.svg')}
-              style={{ position: 'absolute', width: 35, height: 35 }}
-            />
+        <LevelSurface>
+          <View
+            style={[
+              k.center,
+              {
+                alignSelf: 'center',
+                borderRadius: 80,
+                backgroundColor: '#FFFFFF33',
+                width: 138,
+                height: 138,
+              },
+            ]}
+          >
+            <View
+              style={[
+                k.center,
+                {
+                  width: 108,
+                  height: 108,
+                  borderRadius: 58,
+                  borderWidth: 12,
+                  borderColor: '#B6EAF2',
+                  backgroundColor: colors.aquaPressed,
+                },
+              ]}
+            >
+              <Image
+                source={require('../../../../assets/figma/mobile/d40bb.svg')}
+                contentFit="contain"
+                tintColor="white"
+                style={{ width: 46, height: 46 }}
+                accessible={false}
+              />
+            </View>
           </View>
-          {ready ? (
+          <Text style={[k.text, { textAlign: 'center' }]}>
+            {tr(unlocked ? 'Level unlocked' : 'Your current level')}
+          </Text>
+          <Text testID="current-level" style={[v.title, { textAlign: 'center' }]}>
+            {title}
+          </Text>
+          {ready && (
             <>
-              <Text style={s.eyebrow}>
-                {tr(level.number > 1 ? 'Level unlocked' : 'Your current level')}
-              </Text>
-              <Text testID="current-level" style={s.level}>
-                {tr('Level {number}', { number: level.number })}
-              </Text>
-              <Text style={s.name}>{tr(level.name)}</Text>
-              <View style={s.track}>
-                <ProgressTrack fraction={level.fraction} track="#cfe9eb" fill="#17667a" />
+              <Text style={[v.sub, { textAlign: 'center' }]}>{tr(level.name)}</Text>
+              <View style={{ height: 10 }}>
+                <ProgressTrack fraction={level.fraction} track="#E5F7FA" fill={colors.warning} />
               </View>
-              <Text style={s.eyebrow}>
+              <Text style={[k.text, { textAlign: 'center' }]}>
                 {tr('{points} XP earned', { points: xp.toLocaleString(uiLocale()) })}
               </Text>
             </>
-          ) : (
-            <Text style={s.name}>{tr(loading ? 'Loading level…' : 'Level unavailable')}</Text>
           )}
-        </View>
-        <Text accessibilityRole="header" style={s.heading}>
-          {tr('Your level progress')}
-        </Text>
-        <View style={s.row}>
-          {cards.map(([id, label, route, detail, bg, icon]) => (
-            <Pressable
-              key={id}
-              testID={id}
-              accessibilityRole="button"
-              onPress={() => c.go(route)}
-              style={s.card}
-            >
-              <Image
-                accessible={false}
-                source={require('../../../../assets/figma/mobile/71ee8.svg')}
-                contentFit="fill"
-                style={StyleSheet.absoluteFill}
-              />
-              <View style={s.iconBg}>
-                <Image accessible={false} source={bg} style={StyleSheet.absoluteFill} />
-                <Image
-                  accessible={false}
-                  source={icon}
-                  contentFit="contain"
-                  style={{ width: 20, height: 20 }}
-                />
-              </View>
-              <Text style={s.label}>{tr(label)}</Text>
-              <Text style={s.detail}>{ready ? detail : '…'}</Text>
-            </Pressable>
-          ))}
-        </View>
+        </LevelSurface>
         {ready && (
-          <View style={s.next}>
-            <Image
-              accessible={false}
-              source={require('../../../../assets/figma/mobile/b6298.svg')}
-              contentFit="fill"
-              style={StyleSheet.absoluteFill}
-            />
-            <Text style={s.name}>
+          <View style={{ gap: 6, marginTop: 18 }}>
+            <Text style={v.sub}>
               {level.next ? tr('Next level · {name}', { name: tr(level.next) }) : tr('Highest level')}
             </Text>
-            <Text style={s.detail}>
-              {level.next
-                ? tr('{remaining} XP to go', { remaining: level.remaining.toLocaleString(uiLocale()) })
-                : tr('All levels unlocked')}
-            </Text>
+            {level.next && (
+              <Text style={k.text}>
+                {tr('{remaining} XP to go', { remaining: level.remaining.toLocaleString(uiLocale()) })}
+              </Text>
+            )}
           </View>
         )}
+        {(
+          [
+            ['670:5240', 'Sorting quiz', '682:5716', 'One correct quiz earns 10 XP each day.', 'check'],
+            [
+              '670:5234',
+              'Support 3 community posts',
+              '101:2769',
+              'Like or comment on three different posts.',
+              'people',
+            ],
+          ] as const
+        ).map(([id, label, route, detail, icon]) => (
+          <Pressable
+            key={id}
+            testID={id}
+            accessibilityRole="button"
+            onPress={() => {
+              if (route === '682:5716') c.setValue('quizAnswer', '');
+              c.go(route);
+            }}
+            style={[k.row, k.line, { paddingVertical: 12 }]}
+          >
+            <View
+              style={[k.center, { width: 44, height: 44, borderRadius: 22, backgroundColor: foam }]}
+            >
+              <Mark name={icon} color={colors.primary} />
+            </View>
+            <View style={k.grow}>
+              <Text style={k.strong}>{tr(label)}</Text>
+              <Text style={k.meta}>{tr(detail)}</Text>
+            </View>
+            <Mark name="arrow" size={18} />
+          </Pressable>
+        ))}
+        <Primary id="670:5252" label={tr("Today's missions")} press={() => c.go('670:5000')} />
         <Pressable
           testID="670:5248"
           accessibilityRole="button"
+          style={k.action}
           onPress={() => c.go('240:442')}
-          style={s.primary}
         >
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/e6ba4.svg')}
-            contentFit="fill"
-            style={StyleSheet.absoluteFill}
-          />
-          <Image
-            accessible={false}
-            source={require('../../../../assets/figma/mobile/c6a5f.svg')}
-            style={{ width: 16, height: 16 }}
-          />
-          <Text style={s.label}>{tr('View rewards')}</Text>
-        </Pressable>
-        <Pressable
-          testID="670:5252"
-          accessibilityRole="button"
-          onPress={() => c.go('666:3592')}
-          style={s.secondary}
-        >
-          <Text style={s.label}>{tr('Continue')}</Text>
+          <Text style={k.link}>{tr('View rewards')}</Text>
         </Pressable>
       </FlowSection>
     </Frame>
   );
 }
-const s = StyleSheet.create({
-  hero: {
-    minHeight: 270,
-    borderRadius: 28,
-    overflow: 'hidden',
-    padding: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  medal: { width: 104, height: 104, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
-  eyebrow: { fontSize: 15, fontFamily: 'AfacadFlux_600SemiBold', color: '#174353', textAlign: 'center' },
-  level: {
-    fontSize: 26,
-    lineHeight: 31,
-    fontFamily: 'AfacadFlux_700Bold',
-    color: '#092f40',
-    textAlign: 'center',
-  },
-  name: { fontSize: 18, lineHeight: 23, fontFamily: 'AfacadFlux_700Bold', color: '#123d4d' },
-  track: { height: 8, width: '82%', marginVertical: 7 },
-  heading: { fontSize: 20, fontFamily: 'AfacadFlux_700Bold', color: '#173949', marginTop: 5 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  card: {
-    flexGrow: 1,
-    flexBasis: 80,
-    minHeight: 112,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    padding: 8,
-  },
-  iconBg: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  label: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontFamily: 'AfacadFlux_700Bold',
-    color: '#143d4d',
-    textAlign: 'center',
-  },
-  detail: { fontSize: 15, lineHeight: 19, fontFamily: 'AfacadFlux_500Medium', color: '#405d67' },
-  next: { padding: 15, gap: 3 },
-  primary: {
-    minHeight: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  secondary: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-});

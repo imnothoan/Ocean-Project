@@ -1,3 +1,5 @@
+import { k, Mark } from './CommunityKit';
+import { foam } from './CitizenKit';
 import { tr, trCount, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -7,7 +9,6 @@ import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { SlidingSheet } from './SlidingSheet';
 import { activityKinds, dayStreak, memberActivity } from './activity';
 import { badges, badgeProgress } from './badges';
-import { BadgeMedal } from './BadgeCollection';
 import { guideNames } from './account';
 import type { ProjectData } from './useProjectData';
 
@@ -63,17 +64,55 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
           }
         </SlidingSheet>
       )}
-      {items.map((r, i) => (
-        <ListRow
-          key={r.date + i}
-          title={r.title}
-          description={tr('{value} · {value2}{points} points', {
-            value: new Date(r.date).toLocaleDateString(uiLocale()),
-            value2: r.points > 0 ? '+' : '',
-            points: r.points,
-          })}
-        />
-      ))}
+      {items.map((r, i) =>
+        mode === 'points' ? (
+          <View key={r.date + i} style={[k.row, k.line, { paddingVertical: 14 }]}>
+            <View
+              style={[k.center, { width: 42, height: 42, borderRadius: 21, backgroundColor: foam }]}
+            >
+              <Mark
+                name={
+                  r.kind === 'Community support'
+                    ? 'like'
+                    : r.kind === 'Verified reports'
+                      ? 'pin'
+                      : r.kind === 'Event check-ins'
+                        ? 'people'
+                        : r.kind === 'Learning'
+                          ? 'check'
+                          : 'share'
+                }
+                color="#006F86"
+              />
+            </View>
+            <View style={k.grow}>
+              <Text style={k.strong}>{r.title}</Text>
+              <Text style={k.meta}>
+                {new Date(r.date).toLocaleString(uiLocale(), {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </Text>
+            </View>
+            <Text style={[k.link, { color: r.points > 0 ? '#036D62' : '#A42D3B' }]}>
+              {r.points > 0 ? '+' + r.points + ' XP' : tr('{points} pts', { points: r.points })}
+            </Text>
+          </View>
+        ) : (
+          <ListRow
+            key={r.date + i}
+            title={r.title}
+            description={tr('{value} · {value2}{points} points', {
+              value: new Date(r.date).toLocaleDateString(uiLocale()),
+              value2: r.points > 0 ? '+' : '',
+              points: r.points,
+            })}
+          />
+        ),
+      )}
       {!items.length && (
         <Text style={styles.body}>
           {loading
@@ -93,8 +132,7 @@ export function learning(c: Controller, data: ProjectData) {
     b.labels.guideSave = saved ? tr('✓ Saved') : tr('Save guide');
     action(c, ['guideSave', '682:5575', '682:5577'], () =>
       c.run(async () => {
-        if (saved)
-          result(await api.delete(`/api/learning/saved/${encodeURIComponent(id)}`));
+        if (saved) result(await api.delete(`/api/learning/saved/${encodeURIComponent(id)}`));
         else result(await api.put(`/api/learning/saved/${encodeURIComponent(id)}`));
         c.refresh();
       }, true),
@@ -112,8 +150,7 @@ export function learning(c: Controller, data: ProjectData) {
       }, true),
     );
   }
-  if (!['666:3592', '263:2756', '670:4529'].includes(id))
-    return;
+  if (!['666:3592', '263:2756', '670:4529'].includes(id)) return;
   const activity = memberActivity(data, user?.id);
   const verified = data.reports.filter((r) => r.owner_id === user?.id && r.status === 'resolved');
   const completed = data.checkins.length;
@@ -122,7 +159,8 @@ export function learning(c: Controller, data: ProjectData) {
   const known = !user || data.badgeMetrics !== null;
   const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
   if (id === '666:3592') {
-    for (const n of ['666:3907', '666:3969']) b.labels[n] = trCount(streak, '{count} day', '{count} days');
+    for (const n of ['666:3907', '666:3969'])
+      b.labels[n] = trCount(streak, '{count} day', '{count} days');
     for (const n of ['666:3909', '666:3971', '666:3930', '666:3992']) b.labels[n] = String(completed);
     for (const n of ['666:3918', '666:3980']) b.labels[n] = '—';
     for (const n of ['666:3924', '666:3986'])
@@ -137,25 +175,5 @@ export function learning(c: Controller, data: ProjectData) {
       }),
       '721:339': tr('{completed} event check-ins', { completed }),
     });
-  }
-  if (id === '263:2756') {
-    const month = new Date().toLocaleDateString(uiLocale(), { month: 'short' });
-    b.labels['263:2767'] = String(data.points);
-    b.labels['263:2770'] = tr('{month} · {value} pts', {
-      month,
-      value: activity
-        .filter((r) => r.date.slice(0, 7) === new Date().toISOString().slice(0, 7))
-        .reduce((n, x) => n + x.points, 0),
-    });
-  }
-  if (id === '670:4529') {
-    const selected = badges.find((badge) => badge.title === v.badgeTitle) ?? badges[2];
-    b.labels['670:4545'] = tr(selected.title);
-    b.labels['670:4547'] = known
-      ? badgeProgress(selected, metrics) === selected.target
-        ? tr('EARNED')
-        : tr('IN PROGRESS')
-      : '…';
-    b.replacements['670:4544'] = <BadgeMedal badge={selected} />;
   }
 }

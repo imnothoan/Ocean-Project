@@ -9,34 +9,16 @@ export const reef = require('../../../assets/figma/mobile/978c5.jpg');
 export const shore = require('../../../assets/figma/mobile/1a451.jpg');
 export const foam = '#E5F7FA';
 
-export function Shade({ level = false }: { level?: boolean }) {
+function Shade() {
   const id = 'ocean' + useId().replace(/[^a-z0-9]/gi, '');
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%">
         <Defs>
-          <LinearGradient
-            id={id}
-            x1="0%"
-            y1={level ? '68%' : '0%'}
-            x2={level ? '100%' : '0%'}
-            y2={level ? '32%' : '100%'}
-          >
-            <Stop
-              offset={level ? '14.7%' : '0%'}
-              stopColor={level ? '#40C1D4' : colors.navy}
-              stopOpacity={level ? 1 : 0.02}
-            />
-            <Stop
-              offset={level ? '77.9%' : '38%'}
-              stopColor={level ? '#A0DFE8' : colors.navy}
-              stopOpacity={level ? 1 : 0.28}
-            />
-            <Stop
-              offset="100%"
-              stopColor={level ? '#B6E6EB' : colors.navy}
-              stopOpacity={level ? 1 : 0.92}
-            />
+          <LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0" stopColor={colors.navy} stopOpacity={0.02} />
+            <Stop offset="0.38" stopColor={colors.navy} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={colors.navy} stopOpacity={0.92} />
           </LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={'url(#' + id + ')'} />
@@ -183,38 +165,33 @@ export function Segments({
     </View>
   );
 }
-export function LevelSurface({ children }: { children: ReactNode }) {
+// Original gradient and translucent rings from the Material page.
+export function LevelSurface({
+  children,
+  profile = false,
+}: {
+  children: ReactNode;
+  profile?: boolean;
+}) {
   return (
     <View style={v.level}>
-      <Shade level />
-      <View pointerEvents="none" style={v.glow} />
-      <View pointerEvents="none" style={[v.glow, { top: -48, right: -18, width: 140, height: 140 }]} />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Image
+          testID={profile ? 'profile-level-sky' : undefined}
+          accessible={false}
+          contentFit="fill"
+          source={require('../../../assets/figma/mobile/1f702.svg')}
+          style={StyleSheet.absoluteFill}
+        />
+        <Image
+          testID={profile ? 'profile-level-rings' : undefined}
+          accessible={false}
+          contentFit="contain"
+          source={require('../../../assets/figma/mobile/2d12f.svg')}
+          style={v.glow}
+        />
+      </View>
       {children}
-    </View>
-  );
-}
-export function Meter({ ratio, gold = false }: { ratio: number; gold?: boolean }) {
-  const value = Math.round(Math.max(0, Math.min(1, ratio || 0)) * 100);
-  return (
-    <View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, now: value, max: 100 }}
-      style={{
-        backgroundColor: gold ? '#E5F7FA' : '#DCEFF3',
-        height: gold ? 10 : 7,
-        borderRadius: 8,
-        overflow: 'hidden',
-      }}
-    >
-      <View
-        style={{
-          width: `${value}%`,
-          height: '100%',
-          borderRadius: 8,
-          backgroundColor: gold ? colors.warning : colors.aquaPressed,
-        }}
-      />
     </View>
   );
 }
@@ -231,21 +208,13 @@ export const v = StyleSheet.create({
     paddingVertical: 4,
   },
   level: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#CBEAEE',
     borderRadius: 22,
     overflow: 'hidden',
     padding: 18,
     gap: 12,
   },
-  glow: {
-    position: 'absolute',
-    width: 206,
-    height: 206,
-    borderRadius: 120,
-    top: -76,
-    right: -52,
-    backgroundColor: '#FFFFFF14',
-  },
+  glow: { position: 'absolute', width: 176, height: 176, top: -60, right: -50 },
   outline: { borderWidth: 1, borderColor: '#CFE1EB', borderRadius: 18 },
   dock: {
     backgroundColor: 'white',

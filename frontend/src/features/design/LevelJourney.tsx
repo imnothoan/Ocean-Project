@@ -1,4 +1,4 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { levels } from './activity';
@@ -6,8 +6,7 @@ import { levels } from './activity';
 export function LevelJourney({ level }: { level: number }) {
   const { width, fontScale } = useWindowDimensions();
   const s = Math.min(width, 600) / 393;
-  // Vietnamese level titles need room for whole words on one or two lines.
-  const itemWidth = uiLocale() === 'vi-VN' ? 90 : 57;
+  const itemWidth = 46;
   const available = (353 * s) / Math.max(1, fontScale);
   const columns = available >= itemWidth * levels.length ? levels.length : available >= 200 ? 3 : 2;
   return (
@@ -18,6 +17,14 @@ export function LevelJourney({ level }: { level: number }) {
         return (
           <View
             key={name}
+            accessible
+            accessibilityLabel={
+              tr('Level {number}', { number: i + 1 }) +
+              ' · ' +
+              tr(name) +
+              ' · ' +
+              tr(current ? 'Now' : done ? 'Done' : 'Next')
+            }
             style={{
               width: (100 / columns + '%') as `${number}%`,
               alignItems: 'center',
@@ -28,7 +35,7 @@ export function LevelJourney({ level }: { level: number }) {
               <View
                 style={{
                   position: 'absolute',
-                  top: 13 * s,
+                  top: 16 * s,
                   left: '50%',
                   width: '100%',
                   height: 3 * s,
@@ -38,8 +45,8 @@ export function LevelJourney({ level }: { level: number }) {
             )}
             <View
               style={{
-                width: 28 * s,
-                height: 28 * s,
+                width: 34 * s,
+                height: 34 * s,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -50,7 +57,7 @@ export function LevelJourney({ level }: { level: number }) {
                     ? require('../../../assets/figma/mobile/22464.svg')
                     : require('../../../assets/figma/mobile/85a70.svg')
                 }
-                style={{ width: 28 * s, height: 28 * s, position: 'absolute' }}
+                style={{ width: 34 * s, height: 34 * s, position: 'absolute' }}
               />
               <Image
                 source={
@@ -70,22 +77,11 @@ export function LevelJourney({ level }: { level: number }) {
                 color: '#3f596b',
                 fontSize: 14,
                 textAlign: 'center',
-                minHeight: 34 * Math.max(1, fontScale),
+
                 lineHeight: 17,
               }}
             >
-              {tr(name)}
-            </Text>
-            <Text
-              style={{
-                fontFamily: 'AfacadFlux_700Bold',
-                fontSize: 14,
-                color: current ? '#076a80' : '#506879',
-                marginTop: 'auto',
-                textAlign: 'center',
-              }}
-            >
-              {current ? tr('Now') : done ? tr('Done') : tr('Next')}
+              {tr('Level {number}', { number: i + 1 })}
             </Text>
           </View>
         );

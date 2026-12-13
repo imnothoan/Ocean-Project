@@ -227,7 +227,9 @@ def verify(browser, url, capture, cleanup):
         expect(page.get_by_role('button', name='View levels and rewards')).to_contain_text('10 / 400 XP this level')
         assert metric.evaluate("el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor")
         snap('profile-' + str(width))
-        under = page.get_by_test_id('721:342').evaluate("""target => {
+        # The first shortcut is already above the floating bar on tall phones.
+        # Scroll a lower row up into the transparent part of the bar instead.
+        under = page.get_by_test_id('721:360').evaluate("""target => {
           const dock = document.querySelector('[data-testid="ocean-tab-bar"]').getBoundingClientRect();
           let scroll = target.parentElement;
           while (scroll && !['scroll','auto'].includes(getComputedStyle(scroll).overflowY)) scroll = scroll.parentElement;

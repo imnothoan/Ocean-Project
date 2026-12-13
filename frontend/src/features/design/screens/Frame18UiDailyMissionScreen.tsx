@@ -1,7 +1,15 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr, trCount, uiLocale } from '../../../i18n/messages';
-import { dayStreak, levelFor, lifetimeXp, memberActivity, missionDay, missionTimeZone } from '../activity';
+import {
+  dayStreak,
+  levelFor,
+  lifetimeXp,
+  memberActivity,
+  missionDay,
+  missionTimeZone,
+} from '../activity';
+import { LevelSurface } from '../CitizenKit';
 import { Frame } from '../components';
 import { ProgressTrack } from '../BadgeCollection';
 import { FlowSection, useLiveData } from '../live';
@@ -81,15 +89,15 @@ export function Frame18UiDailyMissionScreen() {
   ];
   const done = missions.filter((m) => m.done).length;
   return (
-    <Frame toolbar={{ title: 'Daily mission', backId: '670:5003' }} id="670:5000" width={393} height={852} background="#fff">
+    <Frame
+      toolbar={{ title: 'Daily mission', backId: '670:5003' }}
+      id="670:5000"
+      width={393}
+      height={852}
+      background="#fff"
+    >
       <FlowSection top={132}>
-        <View style={s.hero}>
-          <Image
-            source={require('../../../../assets/figma/mobile/d140f.svg')}
-            accessible={false}
-            contentFit="fill"
-            style={StyleSheet.absoluteFill}
-          />
+        <LevelSurface>
           <View style={s.head}>
             <View style={s.copy}>
               <Text style={s.body}>{tr('YOUR STREAK')}</Text>
@@ -144,12 +152,12 @@ export function Frame18UiDailyMissionScreen() {
               );
             })}
           </View>
-        </View>
+        </LevelSurface>
         <Text accessibilityRole="header" style={s.title}>
           {tr("Today's missions")}
         </Text>
-        <Text style={s.body}>{tr('Daily missions reset at midnight in Vietnam.')}</Text>
-        {missions.map((m) => (
+
+        {[missions[1], missions[2], missions[3], missions[0]].map((m) => (
           <Pressable
             key={m.id}
             testID={m.id}
@@ -158,7 +166,7 @@ export function Frame18UiDailyMissionScreen() {
               if (m.route === '682:5716') c.setValue('quizAnswer', '');
               c.go(m.route);
             }}
-            style={({ pressed }) => [s.card, m.done && s.done, pressed && s.pressed]}
+            style={({ pressed }) => [s.card, pressed && s.pressed]}
           >
             <Image source={m.image} accessible={false} contentFit="contain" style={s.icon} />
             <View style={s.copy}>
@@ -176,6 +184,7 @@ export function Frame18UiDailyMissionScreen() {
             </View>
           </Pressable>
         ))}
+        <Text style={s.body}>{tr('Daily missions reset at midnight in Vietnam.')}</Text>
         <Text accessibilityRole="header" style={s.title}>
           {tr('Weekly challenge')}
         </Text>
@@ -202,7 +211,6 @@ export function Frame18UiDailyMissionScreen() {
   );
 }
 const s = StyleSheet.create({
-  hero: { padding: 16, gap: 8, borderRadius: 16, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center' },
   levelLink: {
     minHeight: 44,
@@ -219,9 +227,9 @@ const s = StyleSheet.create({
   days: { flexDirection: 'row', paddingTop: 5 },
   day: { flex: 1, alignItems: 'center', gap: 3 },
   dot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: '#fff',
     borderWidth: 1,
     borderColor: '#6b8690',
@@ -231,20 +239,18 @@ const s = StyleSheet.create({
   checked: { backgroundColor: '#13677b' },
   today: { borderWidth: 2, borderColor: '#173b48' },
   mark: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  dayLabel: { fontSize: 13, color: '#193d4b' },
+  dayLabel: { fontSize: 14, fontFamily: 'AfacadFlux_600SemiBold', color: '#193d4b' },
   title: { marginTop: 6, fontSize: 21, fontFamily: 'AfacadFlux_700Bold', color: '#153647' },
   card: {
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
     minHeight: 88,
-    padding: 13,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#c6dce2',
-    backgroundColor: '#f7fbfc',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#D7E1E6',
   },
-  done: { backgroundColor: '#e3f3ed', borderColor: '#a3cdbb' },
+
   pressed: { backgroundColor: '#d6eaef' },
   icon: { width: 40, height: 40 },
   name: { fontSize: 18, lineHeight: 22, fontFamily: 'AfacadFlux_700Bold', color: '#193a49' },

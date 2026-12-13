@@ -97,7 +97,8 @@ def verify(browser, base, width, capture, safe_area=False):
         expect(target('brand-666:3592').get_by_test_id('721:900')).to_be_visible()
         expect(page.get_by_role('progressbar')).to_have_count(1)
         level = target('profile-level').bounding_box()
-        title = page.get_by_text('Cấp 1 · Mầm non', exact=True).bounding_box()
+        title = target('profile-level').get_by_text('Mầm non', exact=True).bounding_box()
+        expect(target('profile-level')).to_contain_text('Cấp 1')
         progress = page.get_by_role('progressbar').bounding_box()
         assert title['y'] >= level['y'] + 8
         assert progress['y'] + progress['height'] <= level['y'] + level['height'] - 8
@@ -109,7 +110,9 @@ def verify(browser, base, width, capture, safe_area=False):
         expect(target('profile-level-sun')).to_have_count(0)
         rings = target('profile-level-rings').bounding_box()
         gear = target('759:518').bounding_box()
-        assert rings['x'] + rings['width'] / 2 < gear['x']
+        # The translucent halo is behind the white edit button.
+        assert rings['x'] + rings['width'] > gear['x'] and rings['y'] < gear['y']
+        assert target('759:518').evaluate("e => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)'")
         for node in ['759:518', '759:521', '721:900']:
             hit = target(node).bounding_box()
             assert min(hit['width'], hit['height']) >= 44

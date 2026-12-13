@@ -1,3 +1,4 @@
+import { initials } from '../communityView';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -49,7 +50,7 @@ export function Frame11UiEditProfileScreen() {
                 style={StyleSheet.absoluteFill}
               />
             ) : (
-              <Text style={s.initial}>{Array.from(name)[0]?.toUpperCase() || '+'}</Text>
+              <Text style={s.initial}>{name ? initials(name) : '+'}</Text>
             )}
           </Pressable>
           <View style={s.links}>
@@ -91,9 +92,7 @@ export function Frame11UiEditProfileScreen() {
                 placeholderTextColor="#576f7d"
                 maxLength={limit}
                 autoCorrect={label !== 'Username'}
-                autoCapitalize={
-                  label === 'Username' ? 'none' : label === 'Bio' ? 'sentences' : 'words'
-                }
+                autoCapitalize={label === 'Username' ? 'none' : label === 'Bio' ? 'sentences' : 'words'}
                 multiline={field.multiline}
                 returnKeyType={field.multiline ? 'default' : 'done'}
                 onFocus={() => setFocus(id)}
@@ -111,7 +110,7 @@ export function Frame11UiEditProfileScreen() {
             onPress={b.actions['666:4411']}
             style={({ pressed }) => [s.button, s.save, pressed && s.pressed]}
           >
-            <Text style={s.primaryLabel}>{tr('Save changes')}</Text>
+            <Text style={[s.primaryLabel, { color: '#091727' }]}>{tr('Save changes')}</Text>
           </Pressable>
           <Pressable
             testID="profile-sign-out"
@@ -167,7 +166,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     padding: 10,
   },
-  save: { backgroundColor: '#076e85' },
+  save: { backgroundColor: '#43C4D6', borderRadius: 26 },
   primaryLabel: {
     color: '#fff',
     fontSize: 18,
@@ -191,7 +190,7 @@ const s = StyleSheet.create({
     width: 92,
     height: 92,
     borderRadius: 46,
-    backgroundColor: '#d5f1f6',
+    backgroundColor: '#D9F4EF',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -206,18 +205,18 @@ const s = StyleSheet.create({
   label: { fontSize: 17, fontFamily: 'AfacadFlux_700Bold', color: '#25485d' },
   counter: { fontSize: 15, fontFamily: 'AfacadFlux_400Regular', color: '#516875' },
   input: {
-    backgroundColor: '#f6fafc',
+    backgroundColor: '#F2F5F7',
     minHeight: 48,
     borderRadius: 13,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#bbced7',
+    borderColor: '#F2F5F7',
     fontSize: 18,
     lineHeight: 24,
     fontFamily: 'AfacadFlux_400Regular',
     color: '#142b39',
   },
-  bio: { minHeight: 100, textAlignVertical: 'top' },
+  bio: { minHeight: 76, textAlignVertical: 'top' },
   focused: { backgroundColor: '#fff', borderColor: '#00758d' },
 });

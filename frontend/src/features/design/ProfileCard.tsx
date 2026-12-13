@@ -1,8 +1,11 @@
+import { LevelSurface, v } from './CitizenKit';
+import { k } from './CommunityKit';
+import { useLeaderboard } from './useLeaderboard';
 import { colors } from '../../theme/tokens';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { tr } from '../../i18n/messages';
+import { tr, uiLocale } from '../../i18n/messages';
 import { useLiveData } from './live';
 import { initials } from './communityView';
 import { LevelSummary, useMemberLevel } from './LevelSummary';
@@ -28,36 +31,28 @@ export function ProfileExport() {
   );
 }
 
-// Sửa Design 7826:252 — keep the member, level and activity in one card.
+// High Fidelity 2.0 · 7850:843
 export function ProfileCard() {
   const { c, data } = useLiveData();
   const { labels, actions } = c.binding;
   const member = useMemberLevel();
+  const ranked = !!data.profile.public_ranking;
+  const { own, current } = useLeaderboard('all', ranked);
+  const rank = !ranked
+    ? tr('Private')
+    : own
+      ? tr('Rank {rank}', { rank: own.place })
+      : current
+        ? '—'
+        : '…';
   const [failedAvatar, setFailedAvatar] = useState('');
   const edit = actions['666:3963'];
   const name = labels['666:3898'];
   return (
-    <View testID="profile-card" style={s.card}>
-      {/* Use the original level gradient and translucent rings without the yellow center. */}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image
-          testID="profile-level-sky"
-          source={require('../../../assets/figma/mobile/1f702.svg')}
-          accessible={false}
-          contentFit="fill"
-          style={StyleSheet.absoluteFill}
-        />
-        <Image
-          testID="profile-level-rings"
-          source={require('../../../assets/figma/mobile/2d12f.svg')}
-          accessible={false}
-          contentFit="contain"
-          style={s.halo}
-        />
-      </View>
-      <View style={s.body}>
-        <View style={s.header}>
-          <View style={s.identity}>
+    <View testID="profile-card" style={{ gap: 9 }}>
+      <LevelSurface profile>
+        <View style={[k.row, { flexWrap: 'wrap' }]}>
+          <View style={[k.row, { flexGrow: 1, flexBasis: 175 }]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr('Profile picture')}
@@ -78,7 +73,7 @@ export function ProfileCard() {
                 <Text style={s.initials}>{initials(name)}</Text>
               )}
             </Pressable>
-            <View style={s.copy}>
+            <View style={k.grow}>
               <Text testID="profile-name" accessibilityRole="header" style={s.name}>
                 {name}
               </Text>
@@ -86,139 +81,115 @@ export function ProfileCard() {
               {!!data.profile.location && <Text style={s.meta}>{data.profile.location}</Text>}
             </View>
           </View>
-          <View style={s.actions}>
+          <View style={{ alignSelf: 'flex-end' }}>
             <Pressable
               testID="759:518"
               accessibilityRole="button"
               accessibilityLabel={tr('Edit profile')}
               onPress={edit}
-              style={({ pressed }) => [s.icon, s.edit, pressed && s.pressed]}
+              style={({ pressed }) => [
+                k.action,
+                k.row,
+                { borderRadius: 24, paddingHorizontal: 12, backgroundColor: 'white', gap: 4 },
+                pressed && k.press,
+              ]}
             >
               <Image
-                accessible={false}
                 source={require('../../../assets/figma/mobile/profile-edit.svg')}
-                tintColor="#fff"
-                contentFit="contain"
-                style={s.gear}
-              />
-            </Pressable>
-            <Pressable
-              testID="759:521"
-              accessibilityRole="button"
-              accessibilityLabel={tr('View public rankings')}
-              onPress={() => c.go('238:299')}
-              style={({ pressed }) => [s.icon, s.outline, pressed && s.pressed]}
-            >
-              <Image
                 accessible={false}
-                source={require('../../../assets/figma/mobile/profile-rank.svg')}
-                tintColor="#20485d"
-                contentFit="contain"
-                style={s.rank}
+                tintColor={colors.primary}
+                style={{ width: 17, height: 17 }}
               />
+              <Text style={k.link}>{tr('Edit profile')}</Text>
             </Pressable>
           </View>
         </View>
-        {!!data.profile.bio && (
-          <Text testID="profile-bio" style={s.bio}>
-            {data.profile.bio}
-          </Text>
-        )}
         <Pressable
           testID="profile-level"
           accessibilityRole="button"
           accessibilityLabel={tr('View levels and rewards')}
           accessibilityValue={{ text: [member.title, member.progress].filter(Boolean).join(', ') }}
           onPress={() => c.go('240:442')}
-          style={({ pressed }) => [s.level, pressed && s.pressed]}
+          style={({ pressed }) => pressed && s.pressed}
         >
           <LevelSummary compact member={member} />
         </Pressable>
-      </View>
-      <View testID="profile-stats" style={s.stats}>
+      </LevelSurface>
+      <View
+        testID="profile-stats"
+        style={[k.row, k.line, { alignItems: 'stretch', paddingBottom: 8, gap: 4 }]}
+      >
         {(
           [
-            ['759:523', 'Eco points', labels['666:3967'], '263:2756'],
-            ['759:548', 'Streak', labels['666:3969'], '670:5000'],
-            ['profile-cleanups', 'Cleanups', labels['666:3971'], '311:1412'],
+            [
+              '759:523',
+              'Eco points',
+              member.ready ? data.points.toLocaleString(uiLocale()) : '…',
+              '263:2756',
+            ],
+            ['759:548', 'Streak', member.ready ? labels['666:3969'] : '…', '670:5000'],
+            ['759:521', 'Community', rank, '238:299'],
           ] as const
-        ).map(([node, label, value, route], index) => (
+        ).map(([id, label, value, route]) => (
           <Pressable
-            key={node}
-            testID={node}
+            key={id}
+            testID={id}
             accessibilityRole="button"
-            accessibilityLabel={tr(label) + ', ' + value}
+            accessibilityLabel={
+              id === '759:521' ? tr('View public rankings') : tr(label) + ', ' + value
+            }
+            accessibilityValue={{ text: value }}
             onPress={() => {
-              if (node === 'profile-cleanups') {
-                c.setValue('historyKind', 'Event check-ins');
-                c.setValue('historyPeriod', 'All time');
-              }
+              if (id === '759:521') c.setValue('rankingPeriod', 'all');
               c.go(route);
             }}
-            style={({ pressed }) => [s.stat, index > 0 && s.separator, pressed && s.pressed]}
+            style={({ pressed }) => [
+              k.grow,
+              k.action,
+              { paddingVertical: 7, gap: 4 },
+              pressed && k.press,
+            ]}
           >
-            <Text style={s.statValue}>{value}</Text>
-            <Text style={s.statLabel}>{tr(label)}</Text>
+            <View style={[k.row, { gap: 3 }]}>
+              {id === '759:521' && (
+                <Image
+                  source={require('../../../assets/figma/mobile/profile-rank.svg')}
+                  accessible={false}
+                  style={{ width: 18, height: 18 }}
+                  tintColor={colors.primary}
+                />
+              )}
+              <Text style={[v.sub, { color: colors.primary, textAlign: 'center', flexShrink: 1 }]}>
+                {value}
+              </Text>
+            </View>
+            <Text style={[k.meta, { textAlign: 'center' }]}>{tr(label)}</Text>
           </Pressable>
         ))}
       </View>
+      {!!data.profile.bio && (
+        <Text testID="profile-bio" style={k.text}>
+          {data.profile.bio}
+        </Text>
+      )}
     </View>
   );
 }
-
-const bold = 'AfacadFlux_700Bold';
 const s = StyleSheet.create({
-  card: { borderRadius: 23, overflow: 'hidden', backgroundColor: '#fff', gap: 2, padding: 10 },
-  halo: { position: 'absolute', top: -26, right: 38, width: 100, height: 100 },
-  body: { paddingHorizontal: 6, paddingTop: 5, gap: 10 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  identity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11, flexWrap: 'wrap' },
+  icon: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
+  outline: { backgroundColor: '#E5F7FA' },
+  export: { width: 22, height: 22 },
   avatar: {
     width: 64,
     height: 64,
     borderRadius: 32,
     overflow: 'hidden',
-    borderWidth: 2.5,
-    borderColor: '#fff',
-    backgroundColor: '#e5f8fa',
+    backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initials: { fontFamily: bold, fontSize: 24, color: '#07566b' },
-  copy: { flexGrow: 1, flexShrink: 1, maxWidth: '100%', gap: 2 },
-  name: { fontFamily: bold, fontSize: 23, lineHeight: 26, color: '#072c3c' },
-  meta: { color: '#153f4f', fontSize: 16, lineHeight: 20, fontFamily: 'AfacadFlux_500Medium' },
-  bio: { color: '#0f3547', fontFamily: 'AfacadFlux_400Regular', fontSize: 17, lineHeight: 22 },
-  actions: { gap: 7, alignSelf: 'flex-start' },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  edit: { backgroundColor: colors.primary },
-  outline: { backgroundColor: '#fff', borderColor: '#b1cdd7', borderWidth: 1 },
-  gear: { width: 23, height: 23 },
-  rank: { width: 27, height: 27 },
-  export: { width: 21, height: 23 },
-  pressed: { opacity: 0.68 },
-  level: { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.65)', paddingVertical: 12 },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 9,
-    borderRadius: 15,
-    backgroundColor: '#f4fcfd',
-  },
-  stat: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-    gap: 1,
-  },
-  separator: { borderLeftWidth: 1, borderLeftColor: '#c5e1e8' },
-  statValue: { color: '#07697d', fontFamily: bold, fontSize: 19, textAlign: 'center' },
-  statLabel: {
-    color: '#345365',
-    fontFamily: 'AfacadFlux_500Medium',
-    fontSize: 15,
-    textAlign: 'center',
-  },
+  initials: { ...v.title, color: colors.primary },
+  name: { ...v.title },
+  meta: { ...k.meta, color: '#123948' },
+  pressed: { opacity: 0.75 },
 });
