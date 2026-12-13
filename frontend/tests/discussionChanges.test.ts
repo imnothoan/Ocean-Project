@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { CommunityItem } from '../src/features/design/data';
-import { updatedFeed, type DiscussionUpdate } from '../src/features/design/discussionChanges';
+import {
+  discussionThreads,
+  updatedFeed,
+  type DiscussionUpdate,
+} from '../src/features/design/discussionChanges';
 
 const thread: CommunityItem = {
   post: {
@@ -48,6 +52,19 @@ describe('reconciling community writes with a pending feed read', () => {
     const next = updates.reduce(updatedFeed, [thread]);
     expect(next[0].comments).toEqual([{ ...comment, parent_id: null, body: 'South gate' }]);
     expect(updates.reduce(updatedFeed, next)).toEqual(next);
+  });
+
+  it('groups replies to replies while preserving the intended recipient', () => {
+    const root = thread.comments[0];
+    const child = { ...root, id: 'b', parent_id: root.id };
+    const nested = { ...child, id: 'c', parent_id: child.id };
+    const rows = discussionThreads([nested, child, root]);
+    expect(rows.roots).toEqual([root]);
+    expect(rows.replies.get(root.id)).toEqual([nested, child]);
+    expect(rows.byId.get(nested.parent_id)).toBe(child);
+    const orphaned = discussionThreads([nested, child]);
+    expect(orphaned.roots).toEqual([child]);
+    expect(orphaned.replies.get(child.id)).toEqual([nested]);
   });
 
   it('does not introduce posts into unrelated group feeds', () => {

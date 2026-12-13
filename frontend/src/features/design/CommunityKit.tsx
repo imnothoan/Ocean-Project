@@ -10,6 +10,7 @@ import { initials } from './communityView';
 import { storage } from '../../lib/storage';
 
 const paths = {
+  reply: 'M4 4v5a6 6 0 0 0 6 6h10m-5-5 5 5-5 5',
   link: 'M9 15l6-6M10 6l1.6-1.6a5.65 5.65 0 0 1 8 8L18 14M14 18l-1.6 1.6a5.65 5.65 0 0 1-8-8L6 10',
   copy: 'M15 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2m4-6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z',
   repost: 'M3 9l4-4 4 4M7 5v11a2 2 0 0 0 2 2h3m9-3-4 4-4-4m4 4V8a2 2 0 0 0-2-2h-3',
@@ -277,46 +278,48 @@ export function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: numb
         >
           <Photo uri={uris[0]} />
         </Pressable>
-      ) : !!w && (
-        <ScrollView
-          horizontal
-          key={w + '-' + uris.length}
-          snapToInterval={width + 8}
-          decelerationRate="fast"
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 8, paddingRight: w - width }}
-        >
-          {uris.map((uri, i) => (
-            <View key={i + String(uri).slice(-20)} style={[k.album, { width, height }]}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={tr('View photo {number}', { number: i + 1 })}
-                onPress={() => show(i)}
-                style={StyleSheet.absoluteFill}
-              >
-                <Photo uri={uri} />
-              </Pressable>
-              {uris.length > 1 && (
-                <View pointerEvents="none" style={k.count}>
-                  <Text style={k.countLabel}>
-                    {i + 1} / {uris.length}
-                  </Text>
-                </View>
-              )}
-              {remove && (
+      ) : (
+        !!w && (
+          <ScrollView
+            horizontal
+            key={w + '-' + uris.length}
+            snapToInterval={width + 8}
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ gap: 8, paddingRight: w - width }}
+          >
+            {uris.map((uri, i) => (
+              <View key={i + String(uri).slice(-20)} style={[k.album, { width, height }]}>
                 <Pressable
-                  accessibilityLabel={tr('Remove selected photo')}
                   accessibilityRole="button"
-                  style={[k.remove, k.center]}
-                  onPress={() => remove(i)}
+                  accessibilityLabel={tr('View photo {number}', { number: i + 1 })}
+                  onPress={() => show(i)}
+                  style={StyleSheet.absoluteFill}
                 >
-                  <Mark name="close" color={colors.ink} />
+                  <Photo uri={uri} />
                 </Pressable>
-              )}
-            </View>
-          ))}
-        </ScrollView>
+                {uris.length > 1 && (
+                  <View pointerEvents="none" style={k.count}>
+                    <Text style={k.countLabel}>
+                      {i + 1} / {uris.length}
+                    </Text>
+                  </View>
+                )}
+                {remove && (
+                  <Pressable
+                    accessibilityLabel={tr('Remove selected photo')}
+                    accessibilityRole="button"
+                    style={[k.remove, k.center]}
+                    onPress={() => remove(i)}
+                  >
+                    <Mark name="close" color={colors.ink} />
+                  </Pressable>
+                )}
+              </View>
+            ))}
+          </ScrollView>
+        )
       )}
       {active !== null && active < uris.length && (
         <Viewer uris={uris} start={active} close={() => show(null)} />

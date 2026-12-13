@@ -20,7 +20,7 @@ type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
 const blank: Directory = { groups: [], members: [], followed: [], profiles: [] };
-const communityFrames = new Set([
+export const communityFrames = new Set<string>([
   '101:2769',
   '105:2895',
   '115:422',
@@ -30,6 +30,9 @@ const communityFrames = new Set([
   '666:3366',
   '666:4125',
   '666:3173',
+]);
+const directoryFrames = new Set([
+  ...communityFrames,
   '682:5379', // The guides link to real cleanup and observation groups.
   '274:297',
 ]);
@@ -53,7 +56,7 @@ export function CommunityProvider({
   children,
 }: Props & { children: ReactNode }) {
   const focused = useContext(SceneActive);
-  const active = focused && communityFrames.has(controller.id);
+  const active = focused && directoryFrames.has(controller.id);
   const userId = controller.user?.id;
   const memberActivity = usePublicMemberActivity(
     controller.values.publicUserId,
@@ -98,7 +101,7 @@ export function CommunityProvider({
     return () => {
       current = false;
     };
-  }, [active, userId, version, profile]);
+  }, [active, userId, version]);
 
   const directory = state.owner === userId ? state.directory : blank;
   const follow = (id: string) =>

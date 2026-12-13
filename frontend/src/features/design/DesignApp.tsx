@@ -27,7 +27,7 @@ import { BodyFontsReady, ReportFonts } from './DesignFonts';
 import { FinishOpening, openingFrames } from './OpeningLogo';
 import { Frame, Interaction } from './components';
 import { community } from './community';
-import { CommunityProvider } from './CommunityContext';
+import { CommunityProvider, communityFrames } from './CommunityContext';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
@@ -155,13 +155,14 @@ function Navigation() {
       : id === '119:3037' && values.groupId
         ? qs({ group: values.groupId })
         : '';
-  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost } = useProjectData(
-    session,
-    restored,
-    !intro.includes(id) &&
-      !['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id),
-    feedQuery,
-  );
+  const scope = communityFrames.has(id)
+    ? 'community'
+    : intro.includes(id) || ['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id)
+      ? 'map'
+      : 'all';
+  const {
+    data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost,
+  } = useProjectData(session, restored, scope, feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
     if (!uid || !data.earnings) {
@@ -196,11 +197,18 @@ function Navigation() {
       refresh();
   }, [id, refresh]);
   useEffect(() => {
+    let leftAt = 0;
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refresh();
+      if (state !== 'active') {
+        if (!leftAt) leftAt = Date.now();
+        return;
+      }
+      // Returning from Photos or the system share dialog should not stall scrolling.
+      if (scope !== 'community' || !leftAt || Date.now() - leftAt > 30000) refresh();
+      leftAt = 0;
     });
     return () => sub.remove();
-  }, [refresh]);
+  }, [refresh, scope]);
   function setValue(key: string, value: string) {
     if (currentUser.current !== uid) return;
     drafts.current = { ...drafts.current, [key]: value };
@@ -489,7 +497,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, loading, feedStatus, applyReportStatus, applyDiscussion }}>
+      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportStatus, applyDiscussion }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
           <BodyFontsReady.Provider value={bodyFontsReady}>
             {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}

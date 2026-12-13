@@ -1,5 +1,34 @@
 import type { Comment, CommunityItem, Post } from './data';
 
+// Keep replies at a single visual indent on narrow phones. The parent is still the
+// person selected by Reply, including when responding to another reply.
+export function discussionThreads(comments: Comment[]) {
+  const byId = new Map(comments.map((row) => [row.id, row]));
+  const roots: Comment[] = [];
+  const replies = new Map<string, Comment[]>();
+  const rootOf = new Map<string, string>();
+  for (const row of comments) {
+    let ancestor = row;
+    const path = new Set<string>();
+    while (ancestor.parent_id && !rootOf.has(ancestor.id)) {
+      const parent = byId.get(ancestor.parent_id);
+      if (!parent || path.has(parent.id)) break;
+      path.add(ancestor.id);
+      ancestor = parent;
+    }
+    const root = rootOf.get(ancestor.id) || ancestor.id;
+    for (const id of path) rootOf.set(id, root);
+    rootOf.set(row.id, root);
+    if (root === row.id) roots.push(row);
+    else {
+      const children = replies.get(root) || [];
+      children.push(row);
+      replies.set(root, children);
+    }
+  }
+  return { byId, roots, replies };
+}
+
 type Change =
   | { type: 'repost'; item: CommunityItem }
   | { type: 'like'; liked: boolean }

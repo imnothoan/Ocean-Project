@@ -7,6 +7,7 @@ import type { ApplyReportStatus, FeedStatus, ProjectData } from './useProjectDat
 export const LiveData = createContext<{
   c: Controller;
   data: ProjectData;
+  homeItems: ProjectData['items'];
   loading: boolean;
   feedStatus: FeedStatus;
   applyReportStatus: ApplyReportStatus;

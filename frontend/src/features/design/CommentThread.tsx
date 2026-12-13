@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, Text, TextInput, View, Keyboard } from 'react-native';
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { colors } from '../../theme/tokens';
@@ -8,6 +8,7 @@ import { useCommunity } from './CommunityContext';
 import { Avatar, k, Mark, Option, Primary } from './CommunityKit';
 import { SlidingSheet } from './SlidingSheet';
 import type { Comment, CommunityItem } from './data';
+import { discussionThreads } from './discussionChanges';
 import { result } from './workflow';
 
 type Mode = { type: 'write' } | { type: 'reply' | 'options' | 'edit' | 'delete'; comment: Comment };
@@ -21,31 +22,22 @@ function useCommentName(item: CommunityItem) {
       : item.publisher?.name) || tr('Community member');
 }
 
-function Messages({
+const Messages = memo(function Messages({
   item,
   choose,
-  visit,
+  dismiss,
+  preview = false,
 }: {
   item: CommunityItem;
   choose: (mode: Mode) => void;
-  visit: (m: Comment) => void;
+  dismiss?: (after?: () => void) => void;
+  preview?: boolean;
 }) {
   const { controller: c } = useCommunity();
   const name = useCommentName(item);
-  const children = new Map<string, Comment[]>();
-  const roots: Comment[] = [];
-  const all = new Map(item.comments.map((m) => [m.id, m]));
-  // Keep the conversation readable even when a parent has been removed.
-  for (const m of item.comments) {
-    const parent = m.parent_id && all.get(m.parent_id);
-    if (!parent || parent.parent_id) {
-      roots.push(m);
-      continue;
-    }
-    const thread = children.get(parent.id) || [];
-    thread.push(m);
-    children.set(parent.id, thread);
-  }
+  const { byId, roots, replies } = useMemo(() => discussionThreads(item.comments), [item.comments]);
+  const [visible, show] = useState(preview ? 3 : 12);
+  const [limits, setLimits] = useState<Record<string, number>>({});
   if (!roots.length)
     return (
       <Text style={[k.text, { color: colors.ink, paddingVertical: 16 }]}>
@@ -53,6 +45,7 @@ function Messages({
       </Text>
     );
   function row(m: Comment, root: Comment) {
+    const parent = m.parent_id && byId.get(m.parent_id);
     const mine = !!c.user && m.author_id === c.user.id;
     const options = () => choose({ type: 'options', comment: m });
     return (
@@ -66,11 +59,16 @@ function Messages({
           },
         ]}
       >
+        {m !== root && (
+          <View style={{ position: 'absolute', left: -28, top: 12 }}>
+            <Mark name="reply" size={18} color={colors.muted} />
+          </View>
+        )}
         <Pressable
           accessibilityRole="button"
           hitSlop={4}
           accessibilityLabel={tr('View profile of {name}', { name: name(m) })}
-          onPress={() => visit(m)}
+          onPress={() => (dismiss ? dismiss(() => visitAuthor(c, item, m)) : visitAuthor(c, item, m))}
         >
           <Avatar name={name(m)} userId={m.author_id} size={34} />
         </Pressable>
@@ -88,6 +86,9 @@ function Messages({
             }}
           >
             <Text style={[k.strong, { fontSize: 17, paddingRight: mine ? 42 : 0 }]}>{name(m)}</Text>
+            {parent && parent !== root && (
+              <Text style={k.meta}>{tr('Replying to {name}', { name: name(parent) })}</Text>
+            )}
             <Text selectable={!mine} style={k.text}>
               {edition(m.body, m.author_id ? undefined : m.body_vi)}
             </Text>
@@ -115,7 +116,7 @@ function Messages({
             <Pressable
               accessibilityRole="button"
               style={k.action}
-              onPress={() => choose({ type: 'reply', comment: root })}
+              onPress={() => choose({ type: 'reply', comment: m })}
             >
               <Text style={k.link}>{tr('Reply')}</Text>
             </Pressable>
@@ -126,15 +127,33 @@ function Messages({
   }
   return (
     <>
-      {roots.map((m) => (
-        <View key={m.id}>
-          {row(m, m)}
-          {children.get(m.id)?.map((r) => row(r, m))}
-        </View>
-      ))}
+      {roots.slice(0, visible).map((m) => {
+        const children = replies.get(m.id) || [];
+        const limit = limits[m.id] ?? (preview ? 1 : 2);
+        return (
+          <View key={m.id}>
+            {row(m, m)}
+            {children.slice(0, limit).map((r) => row(r, m))}
+            {!preview && children.length > limit && (
+              <Pressable
+                accessibilityRole="button"
+                style={[k.action, { alignSelf: 'flex-start', marginLeft: 44 }]}
+                onPress={() => setLimits((prev) => ({ ...prev, [m.id]: limit + 8 }))}
+              >
+                <Text style={k.link}>{tr('Show more replies')}</Text>
+              </Pressable>
+            )}
+          </View>
+        );
+      })}
+      {!preview && visible < roots.length && (
+        <Pressable accessibilityRole="button" style={k.action} onPress={() => show(visible + 12)}>
+          <Text style={k.link}>{tr('Show more comments')}</Text>
+        </Pressable>
+      )}
     </>
   );
-}
+});
 
 export function CommentThread({
   item,
@@ -159,15 +178,18 @@ export function CommentThread({
   const count = trCount(item.comments.length, '{count} comment', '{count} comments');
   const actions = mode.type === 'options' || mode.type === 'delete';
   const text = mode.type === 'edit' ? editing : draft;
-  function choose(next: Mode) {
-    if (saving) return;
-    setError('');
-    if (next.type === 'edit') setEditing(next.comment.body);
-    setMode(next);
-    if (next.type === 'reply' || next.type === 'edit')
-      requestAnimationFrame(() => input.current?.focus());
-    else Keyboard.dismiss();
-  }
+  const choose = useCallback(
+    (next: Mode) => {
+      if (saving) return;
+      setError('');
+      if (next.type === 'edit') setEditing(next.comment.body);
+      setMode(next);
+      if (next.type === 'reply' || next.type === 'edit')
+        requestAnimationFrame(() => input.current?.focus());
+      else Keyboard.dismiss();
+    },
+    [saving],
+  );
   async function submit() {
     if (saving || mode.type === 'options' || (mode.type !== 'delete' && !text.trim())) return;
     setSaving(true);
@@ -314,11 +336,7 @@ export function CommentThread({
           </>
         ) : (
           <View style={{ minHeight: 160, paddingTop: 5 }}>
-            <Messages
-              item={item}
-              choose={choose}
-              visit={(m) => dismiss(() => visitAuthor(c, item, m))}
-            />
+            <Messages item={item} choose={choose} dismiss={dismiss} />
           </View>
         )
       }
@@ -341,7 +359,6 @@ function visitAuthor(
 }
 
 export function InlineComments({ item, open }: { item: CommunityItem; open: (mode: Mode) => void }) {
-  const { controller: c } = useCommunity();
   return (
     <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
       <View style={[k.row, { justifyContent: 'space-between' }]}>
@@ -358,7 +375,7 @@ export function InlineComments({ item, open }: { item: CommunityItem; open: (mod
           <Text style={k.link}>{tr('View all')}</Text>
         </Pressable>
       </View>
-      <Messages item={item} choose={open} visit={(m) => visitAuthor(c, item, m)} />
+      <Messages item={item} choose={open} preview />
     </View>
   );
 }

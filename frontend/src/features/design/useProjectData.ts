@@ -89,7 +89,10 @@ const empty: ProjectData = {
   claims: [],
 };
 
-async function readProject(session: Session | null, full: boolean) {
+type Scope = 'map' | 'community' | 'all';
+
+async function readProject(session: Session | null, scope: Scope) {
+  const full = scope === 'all';
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -102,16 +105,24 @@ async function readProject(session: Session | null, full: boolean) {
   }
   const now = new Date().toISOString();
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
-  const mapQueries = {
+  // The social tab can render with the directory, the feed and the member's own profile.
+  const common = { notifications: uid ? loadNotifications().then(result) : [] };
+  const discussion = scope === 'map' ? {} : {
+    items: fetchFeed(session),
+    profile: fetchProfile(session),
+    avatarUrl: ownAvatar(),
+  };
+  const mapQueries = scope === 'community' ? common : {
+    ...common,
     observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
     sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
     events: api.get<OceanEvent[]>(`/api/events${full ? '?scope=all' : ''}`).then(result),
     reports: uid ? loadReports().then(result) : [],
-    notifications: uid ? loadNotifications().then(result) : [],
   };
   const queries = full
     ? {
         ...mapQueries,
+        ...discussion,
         campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
         badgeMetrics: uid
           ? api
@@ -128,9 +139,6 @@ async function readProject(session: Session | null, full: boolean) {
               .get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
               .then((r) => result(r)?.count ?? 0)
           : 0,
-        avatarUrl: ownAvatar(),
-        items: fetchFeed(session),
-        profile: fetchProfile(session),
         metrics: loadImpactMetrics().then(result),
         registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
         checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
@@ -147,7 +155,7 @@ async function readProject(session: Session | null, full: boolean) {
           : [],
         claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
       }
-    : mapQueries;
+    : { ...mapQueries, ...discussion };
   const entries = Object.entries(queries);
   const results = await Promise.allSettled(entries.map(([, query]) => query));
   const values: Partial<ProjectData> = {};
@@ -167,13 +175,13 @@ async function readProject(session: Session | null, full: boolean) {
 export function useProjectData(
   session: Session | null,
   ready: boolean,
-  needsAll: boolean,
+  requested: Scope,
   feedQuery: string,
 ) {
   const uid = session?.user.id;
   const identity = uid ?? 'guest';
   const loadedFullFor = useRef('');
-  const full = needsAll || loadedFullFor.current === identity;
+  const scope = loadedFullFor.current === identity ? 'all' : requested;
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
     data: ProjectData;
@@ -244,9 +252,9 @@ export function useProjectData(
     reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
-    loadedFullFor.current = full ? identity : '';
+    loadedFullFor.current = scope === 'all' ? identity : '';
     setLoading(true);
-    readProject(session, full)
+    readProject(session, scope)
       .then(({ values, error }) => {
         if (!current()) return;
         if (values.items) values.items = read.changes.reduce(updatedFeed, values.items);
@@ -275,7 +283,7 @@ export function useProjectData(
       active = false;
       reading.current.delete(read);
     };
-  }, [uid, reload, full, ready]);
+  }, [uid, reload, scope, ready]);
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;
@@ -301,5 +309,5 @@ export function useProjectData(
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost };
+  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost };
 }

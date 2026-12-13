@@ -95,6 +95,27 @@ def verify(browser, url, capture):
     target('edit-post-body').fill(body + ' updated')
     target('save-post').click()
     expect(card).to_contain_text(body + ' updated')
+    # The same feed card stays mounted while copying a link or cancelling a public repost.
+    share = target('frame-666:3173')
+    scroll = target('community-stream')
+    pos = scroll.evaluate('el => el.scrollTop')
+    member.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    button(card, 'Share post').click()
+    expect(share).to_be_visible()
+    expect(target('frame-101:2769')).to_be_attached()
+    expect(target('frame-115:422')).to_have_count(0)
+    snap(member, 'send')
+    target('copy-post-link').click()
+    expect(share.get_by_text('Link copied')).to_be_visible()
+    link = member.evaluate('navigator.clipboard.readText()')
+    assert link == url + '/?post=' + pid
+    target('repost-shoreline-notebook').click()
+    target('repost-note').fill('Draft not for publication')
+    button(share, 'Close').click()
+    expect(share).to_have_count(0)
+    assert abs(pos - scroll.evaluate('el => el.scrollTop')) < 2
+    assert not any('Draft not for publication' in r['post']['body']
+                   for r in call('GET', '/api/community/feed', token))
     target('discussion-' + pid).last.click()
     thread = target('frame-comment-thread')
     target('comment-input').fill('Where should we meet?')
@@ -111,11 +132,20 @@ def verify(browser, url, capture):
     target('comment-input').fill('At the pier at six')
     target('comment-submit').click()
     expect(thread).to_contain_text('At the pier at six')
+    button(thread, 'Reply').last.click()
+    target('comment-input').fill('I will bring gloves')
+    target('comment-submit').click()
+    expect(thread.get_by_text('3 comments', exact=True)).to_be_visible()
+    saved = call('GET', '/api/community/feed?post=' + pid, token)[0]['comments']
+    parent = next(r for r in saved if r['body'] == 'At the pier at six')
+    child = next(r for r in saved if r['body'] == 'I will bring gloves')
+    assert child['parent_id'] == parent['id']
     button(thread, 'Comment options').first.click()
     button(thread, 'Delete comment').click()
     target('confirm-comment-delete').click()
     expect(thread.get_by_text('Where should we meet?')).to_have_count(0)
     expect(thread).to_contain_text('At the pier at six')
+    expect(thread).to_contain_text('I will bring gloves')
     button(thread, 'Close').click()
     other, _ = account(320)
     other.get_by_test_id('post-menu-' + pid).last.click()
@@ -138,6 +168,8 @@ def verify(browser, url, capture):
     reviewer.get_by_test_id('admin-confirm-delete').click()
     expect(reviewer.get_by_text('Post removed.', exact=True)).to_be_visible()
     assert not call('GET', '/api/community/feed?post=' + pid, token)
+    member.goto(link, wait_until='domcontentloaded')
+    expect(member.get_by_text('This post is unavailable.', exact=True)).to_be_visible()
     assert not errors, errors
     print('Group, two photos, following, edits, long press, reply, removal, flags and moderator login passed.')
 

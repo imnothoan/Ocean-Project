@@ -210,6 +210,57 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
   );
 }
 
+function OriginalLink({ id, source }: { id: string; source: string }) {
+  const { c, homeItems } = useLiveData();
+  const item = homeItems.find((entry) => entry.post.id === source);
+  const photo = communityPhoto(item?.article?.image_key)?.source;
+  const path = item?.post.photo_paths?.[0];
+  const author = item?.publisher?.name || item?.profile?.display_name;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      testID={'original-' + id}
+      onPress={() => {
+        c.setValue('postId', source);
+        c.go('105:2895');
+      }}
+      style={({ pressed }) => [
+        k.row,
+        {
+          minHeight: 52,
+          paddingVertical: 10,
+          paddingHorizontal: 12,
+          borderRadius: 14,
+          backgroundColor: colors.surface,
+        },
+        pressed && k.press,
+      ]}
+    >
+      {photo || path ? (
+        <Image
+          accessible={false}
+          source={photo || { uri: postUrl(path!) }}
+          contentFit="cover"
+          style={{ width: 58, height: 58, borderRadius: 10 }}
+        />
+      ) : (
+        <Mark name="repost" color={colors.primary} size={21} />
+      )}
+      <View style={k.grow}>
+        <Text style={k.link} numberOfLines={2}>
+          {author ? tr('Post by {name}', { name: author }) : tr('Open original post')}
+        </Text>
+        {item && (
+          <Text style={k.text} numberOfLines={2}>
+            {item.article ? postTitle(item) : postBody(item)}
+          </Text>
+        )}
+      </View>
+      <Mark name="arrow" size={16} />
+    </Pressable>
+  );
+}
+
 type Focus = NonNullable<ComponentProps<typeof CommentThread>['initial']>;
 export function PostCard({
   item,
@@ -230,7 +281,11 @@ export function PostCard({
   const [sharing, setSharing] = useState(false);
   const [thread, setThread] = useState<Focus | null>(null);
   const { post, publisher, article } = item;
-  const group = groups.find((g) => g.id === post.group_id);
+  const group = c.id !== '119:3037' && groups.find((g) => g.id === post.group_id);
+  const date = new Date(post.created_at).toLocaleDateString(uiLocale(), {
+    day: 'numeric',
+    month: 'short',
+  });
   const name = publisher?.name || item.profile?.display_name || tr('Community member');
   const picture = communityPhoto(article?.image_key);
   const publisherPhoto = communityPhoto(publisher?.image_key);
@@ -278,7 +333,7 @@ export function PostCard({
   }
   const content = (
     <>
-      {!!title && (
+      {!!title && !original && (
         <Text
           accessibilityRole={detail ? 'header' : undefined}
           style={[article ? k.strong : k.link, { marginBottom: 3 }]}
@@ -294,7 +349,7 @@ export function PostCard({
         {postBody(item)}
       </Text>
       {detail && !!post.mention && <Text style={k.meta}>{post.mention}</Text>}
-      {!detail && (article || post.body.length > 100) && (
+      {!detail && (article || postBody(item).length > 100) && (
         <Text style={[k.link, { marginTop: 4 }]}>{tr('Read full post ›')}</Text>
       )}
     </>
@@ -320,7 +375,7 @@ export function PostCard({
     >
       <View style={k.row}>
         <Pressable
-          style={[k.row, k.grow, { minHeight: 48 }]}
+          style={k.action}
           accessibilityRole="button"
           accessibilityLabel={tr('View profile of {name}', { name })}
           onPress={profile}
@@ -335,34 +390,26 @@ export function PostCard({
           ) : (
             <Avatar name={name} userId={post.author_id} size={40} />
           )}
-          <View style={k.grow}>
-            <Text style={k.strong}>{name}</Text>
-            <Text style={k.meta}>
-              {[
-                post.location,
-                new Date(post.created_at).toLocaleDateString(uiLocale(), {
-                  day: 'numeric',
-                  month: 'short',
-                }),
-              ]
-                .filter(Boolean)
-                .join('  ·  ')}
-            </Text>
-          </View>
         </Pressable>
-        {!!group && (
-          <Pressable
-            style={{ minHeight: 44, maxWidth: '39%', justifyContent: 'center' }}
-            hitSlop={5}
-            accessibilityRole="button"
-            disabled={c.id === '119:3037'}
-            onPress={() => showGroup(group.id)}
-          >
-            <Text numberOfLines={2} style={[k.link, { fontSize: 15 }]}>
-              {group.name}
-            </Text>
-          </Pressable>
-        )}
+        <View style={k.grow}>
+          <Text onPress={profile} style={k.strong}>
+            {name}
+          </Text>
+          {group ? (
+            <Pressable
+              hitSlop={{ bottom: 8, top: 2 }}
+              accessibilityRole="button"
+              onPress={() => showGroup(group.id)}
+            >
+              <Text style={k.meta}>
+                <Text style={[k.link, { fontSize: 15 }]}>{group.name}</Text>
+                {'  ·  ' + date}
+              </Text>
+            </Pressable>
+          ) : (
+            <Text style={k.meta}>{[post.location, date].filter(Boolean).join('  ·  ')}</Text>
+          )}
+        </View>
         {!!post.author_id && (
           <Pressable
             testID={'post-menu-' + post.id}
@@ -376,30 +423,8 @@ export function PostCard({
         )}
       </View>
       {!photoStory && summary}
-      {original && original !== post.id && (
-        <Pressable
-          accessibilityRole="link"
-          testID={'original-' + post.id}
-          onPress={() => {
-            c.setValue('postId', original);
-            c.go('105:2895');
-          }}
-          style={({ pressed }) => [
-            k.row,
-            {
-              minHeight: 50,
-              borderRadius: 14,
-              paddingHorizontal: 14,
-              backgroundColor: colors.surface,
-            },
-            pressed && k.press,
-          ]}
-        >
-          <Mark name="repost" color={colors.primary} size={21} />
-          <Text style={[k.link, k.grow]}>{tr('Open original post')}</Text>
-          <Mark name="arrow" size={16} />
-        </Pressable>
-      )}
+      {!!group && !!post.location && <Text style={k.meta}>{post.location}</Text>}
+      {original && original !== post.id && <OriginalLink id={post.id} source={original} />}
       {media.length > 0 && (
         <View style={stream && { marginHorizontal: -6 }}>
           <Album uris={media} />
