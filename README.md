@@ -25,6 +25,12 @@ Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trê
 3. Trong **Phân loại rác**, chọn chai nhựa, đánh dấu các bước chuẩn bị rồi thử phân loại. Câu trả lời đúng đầu tiên trong ngày được 10 XP. Chọn **Lịch sử điểm** để đối chiếu. Ngày mới bắt đầu lúc 0 giờ Việt Nam.
 4. Cấp độ được tính từ XP tích lũy. Đổi quà của lớp trừ 300 điểm xanh và giữ nguyên XP. Mỗi thành viên được đổi một lần trong 7 ngày. Có thể mở lại mã nhận quà từ giao dịch tương ứng trong **Lịch sử điểm**.
 
+### Đối chiếu ứng dụng với Figma
+
+[Bảng tin](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7839-2) · [Hồ sơ](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7850-843) · [Kiến thức](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7850-1283)
+
+Khi sửa một màn trong phần này, cập nhật cả nội dung và tương tác trong khung tương ứng trên **High Fidelity 2.0**. Giữ ID khung để liên kết và đường dẫn prototype vẫn hoạt động. Thay các lớp cũ, kiểm tra cả trạng thái phụ như bảng chia sẻ và xác nhận đổi quà, rồi thử lại thao tác trên điện thoại. Dữ liệu minh họa trong Figma chỉ dùng để trình bày. Ứng dụng đọc dữ liệu của người dùng từ Supabase.
+
 ## Tài khoản và thông tin công khai
 
 Đăng ký bằng email và mật khẩu. Bạn có thể nhập tên hiển thị ngay lúc tạo tài khoản hoặc thêm sau trong **Hồ sơ → Sửa hồ sơ**. Tại đây bạn cũng có thể xem trước ảnh, đổi tên người dùng, cập nhật địa điểm, giới thiệu và sở thích.
