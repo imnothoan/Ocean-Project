@@ -4,7 +4,7 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Cover, foam, v } from './CitizenKit';
 import { k, Primary } from './CommunityKit';
 import { colors } from '../../theme/tokens';
-import { beach } from './GuideCatalog';
+import { ActionGroup, beach } from './GuideCatalog';
 import { DetailPage } from './DetailPage';
 import { SmallButton, styles, useLiveData } from './live';
 import { startFieldReport } from './reportDraft';
@@ -224,6 +224,7 @@ export function GuideDetail({ kind }: { kind: Kind }) {
               label={species ? tr('Report a wildlife sighting') : c.binding.labels['682:5623']}
             />
           )}
+          {species && <ActionGroup wildlife />}
           {species && (
             <SmallButton label={tr('Explore more species')} onPress={() => c.go('272:204')} />
           )}

@@ -1,5 +1,4 @@
 import { tr } from '../../../i18n/messages';
-import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { DetailPage } from '../DetailPage';
 import { GuideRow } from '../GuideCatalog';
@@ -37,10 +36,15 @@ const topics = {
 
 // High Fidelity 2.0 · 7850:1283
 export function Frame20UiKnowledgeHubScreen() {
-  const { c } = useLiveData();
+  const { c, data, loading: loadingProfile } = useLiveData();
   const { width, fontScale } = useWindowDimensions();
   const { rows, loading, error, retry } = useGuides();
-  const [showAll, setShowAll] = useState(false);
+  const saved = !!c.user && c.values.knowledgeView === 'saved';
+  const showAll = c.values.knowledgeView === 'all';
+  function filter(view: string) {
+    Keyboard.dismiss();
+    c.setValue('knowledgeView', view);
+  }
   const query = c.values.knowledgeQuery || '';
   const searching = Boolean(query.trim());
   const visibleTopics = (Object.keys(topics) as Kind[]).filter((kind) =>
@@ -52,8 +56,11 @@ export function Frame20UiKnowledgeHubScreen() {
       tr(topics[kind].body),
     ),
   );
-  const results =
-    searching || showAll
+  const results = saved
+    ? rows.filter(
+        (entry) => entry.frame_id && data.saved.includes(entry.frame_id) && matchesGuide(query, entry),
+      )
+    : searching || showAll
       ? rows.filter((entry) => matchesGuide(query, entry))
       : rows.filter((entry) => ['green-turtle', 'water-bottle'].includes(entry.slug));
   function browse(kind: Kind, selected?: Entry) {
@@ -69,14 +76,37 @@ export function Frame20UiKnowledgeHubScreen() {
   }
   return (
     <DetailPage title={tr('Knowledge')} padding={20}>
-      <SearchRow
-        id="guide-query"
-        label={tr('Search topics and guides')}
-        placeholder={tr('Guides, species, eco tips…')}
-        value={query}
-        change={(text) => c.setValue('knowledgeQuery', text)}
-      />
-      {!searching && (
+      <View style={k.row}>
+        <View style={k.grow}>
+          <SearchRow
+            id="guide-query"
+            label={tr('Search topics and guides')}
+            placeholder={tr(
+              saved
+                ? 'Search saved guides'
+                : width < 375
+                  ? 'Search guides'
+                  : 'Guides, species, eco tips…',
+            )}
+            value={query}
+            change={(text) => c.setValue('knowledgeQuery', text)}
+          />
+        </View>
+        {c.user && (
+          <Pressable
+            testID="saved-guides"
+            accessibilityRole="button"
+            accessibilityLabel={tr('My saved guides')}
+            accessibilityState={{ selected: saved }}
+            aria-pressed={saved}
+            style={[k.action, { borderRadius: 22, backgroundColor: saved ? colors.aqua : foam }]}
+            onPress={() => filter(saved ? '' : 'saved')}
+          >
+            <Mark name="bookmark" color={saved ? colors.navy : colors.primary} fill={saved} />
+          </Pressable>
+        )}
+      </View>
+      {!searching && !saved && (
         <View style={{ marginVertical: 8 }}>
           <Cover
             source={reef}
@@ -87,7 +117,7 @@ export function Frame20UiKnowledgeHubScreen() {
           />
         </View>
       )}
-      {!!visibleTopics.length && (
+      {!saved && !!visibleTopics.length && (
         <>
           <Text style={v.sub} accessibilityRole="header">
             {tr('Explore topics')}
@@ -122,11 +152,25 @@ export function Frame20UiKnowledgeHubScreen() {
       )}
       <View style={k.row}>
         <Text accessibilityRole="header" style={[v.sub, k.grow]}>
-          {tr(searching ? 'Search results' : showAll ? 'All guides' : 'Before a beach trip')}
+          {tr(
+            saved
+              ? 'My saved guides'
+              : searching
+                ? 'Search results'
+                : showAll
+                  ? 'All guides'
+                  : 'Before a beach trip',
+          )}
         </Text>
         {!searching && (
-          <Pressable accessibilityRole="button" style={k.action} onPress={() => setShowAll(!showAll)}>
-            <Text style={k.link}>{tr(showAll ? 'Show featured' : 'See all')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            style={k.action}
+            onPress={() => filter(saved || showAll ? '' : 'all')}
+          >
+            <Text style={k.link}>
+              {tr(saved ? 'Browse guides' : showAll ? 'Show featured' : 'See all')}
+            </Text>
           </Pressable>
         )}
       </View>
@@ -140,7 +184,15 @@ export function Frame20UiKnowledgeHubScreen() {
         </>
       ) : (
         !results.length && (
-          <Text style={styles.body}>{loading ? tr('Loading guides…') : tr('No matching guides.')}</Text>
+          <Text style={styles.body}>
+            {loading || (saved && loadingProfile)
+              ? tr('Loading guides…')
+              : tr(
+                  saved && !searching
+                    ? 'Save a guide while reading to find it here.'
+                    : 'No matching guides.',
+                )}
+          </Text>
         )
       )}
     </DetailPage>

@@ -6,7 +6,6 @@ import {
   AppState,
   BackHandler,
   Linking,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -34,13 +33,13 @@ import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { useProjectData } from './useProjectData';
 import { levelFor, lifetimeXp } from './activity';
-import { action, type Controller, type Values } from './workflow';
+import type { Controller, Values } from './workflow';
 import { impactBindings } from './Impact';
 import { learning } from './Learning';
 import { volunteer, lessons } from './volunteer';
 import { additionalBindings } from './interactions';
 import { FlowSection, SmallButton, LiveData } from './live';
-import { account, guideNames } from './account';
+import { account } from './account';
 import { EventCalendarScreen } from './screens/EventCalendarScreen';
 
 type FrameId = keyof typeof frames;
@@ -139,7 +138,6 @@ function Navigation() {
   const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
   const [auth, setAuth] = useState(false);
   const [accountNotice, setAccountNotice] = useState('');
-  const [saved, setSaved] = useState(false);
   const pendingLink = useRef(false);
   const pending = useRef<FrameId | null>(null);
   const [notice, setNotice] = useState('');
@@ -223,10 +221,6 @@ function Navigation() {
   const back = useCallback(() => {
     if (busy) return true;
     setNotice('');
-    if (saved) {
-      setSaved(false);
-      return true;
-    }
     if (auth) {
       setAuth(false);
       pendingLink.current = false;
@@ -242,7 +236,7 @@ function Navigation() {
       return true;
     }
     return false;
-  }, [auth, busy, saved, stack.length, id, open]);
+  }, [auth, busy, stack.length, id, open]);
 
   useEffect(() => {
     if (auth) return;
@@ -261,7 +255,6 @@ function Navigation() {
         setValues({});
         setStack(['403:2759']);
         setNotice('');
-        setSaved(false);
         pending.current = null;
       }
       if (nextId && nextId !== currentUser.current && next?.user.app_metadata?.role === 'admin' && !pendingLink.current) {
@@ -355,7 +348,6 @@ function Navigation() {
     }
     pending.current = null;
     setAuth(false);
-    setSaved(false);
     open(to, source === 'deep-link');
   }
   const navigateRef = useRef(go);
@@ -452,12 +444,6 @@ function Navigation() {
   learning(c, data);
   impactBindings(c, data);
   account(c, data, () => setAuth(true));
-  if (id === '666:3592') {
-    const label = tr(session ? 'My saved guides' : 'Browse guides');
-    c.binding.labels['721:360'] = label;
-    c.binding.labels['721:362'] = label;
-    action(c, ['721:360'], () => (session ? setSaved(true) : go('244:550')));
-  }
   if (!restored && (auth || (introIndex < 0 && id !== '403:2759')))
     return (
       <View style={styles.center}>
@@ -559,38 +545,6 @@ function Navigation() {
           <ActivityIndicator color="#3DAEBC" />
         </View>
       )}
-      <Modal visible={saved} transparent animationType="fade" onRequestClose={() => setSaved(false)}>
-        <View style={styles.scrim}>
-          <View style={styles.dialog}>
-            <Text style={styles.title}>{tr('My saved guides')}</Text>
-            {data.saved.length === 0 && <Text>{tr('Save a guide while reading to find it here.')}</Text>}
-            {data.saved.map((frame) => (
-              <Pressable
-                key={frame}
-                accessibilityRole="button"
-                onPress={() => {
-                  setSaved(false);
-                  go(frame);
-                }}
-              >
-                <Text style={styles.option}>{tr(guideNames[frame])}</Text>
-              </Pressable>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setSaved(false);
-                go('244:550');
-              }}
-            >
-              <Text style={styles.option}>{tr('Browse guides')}</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setSaved(false)}>
-              <Text style={styles.option}>{tr('Close')}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -613,18 +567,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#091727',
   },
   feedback: { color: '#fff', fontSize: 14 },
-  scrim: { flex: 1, backgroundColor: '#0005', justifyContent: 'center', padding: 24 },
-  dialog: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 440,
-    backgroundColor: '#fff',
-    padding: 20,
-    borderRadius: 18,
-    gap: 12,
-  },
   title: { fontFamily: 'AfacadFlux_700Bold', fontSize: 22, color: '#091727' },
-  option: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 18, color: '#0186a8', paddingVertical: 9 },
 });
 export default function DesignApp() {
   return (

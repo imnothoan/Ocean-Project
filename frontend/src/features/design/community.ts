@@ -41,21 +41,18 @@ export function community(
           photos,
           v.postGroup,
         );
-        for (const key of [
-          'postBody',
-          'postPhotos',
-          'postLocation',
-          'mention',
-          'postId',
-          'topic',
-          'postGroup',
-        ])
+        for (const key of ['postBody', 'postPhotos', 'postLocation', 'mention', 'topic', 'postGroup'])
           c.setValue(key, '');
         c.setValue('feedFilter', 'all');
         c.setValue('publishedPostId', post.id);
         showPublishedPost(post, profile);
-        if (v.postGroup) c.back();
-        else c.go('101:2769');
+        if (post.group_id) {
+          c.setValue('groupId', post.group_id);
+          c.go('119:3037');
+        } else {
+          c.setValue('postId', '');
+          c.go('101:2769');
+        }
       }, true),
     );
   }

@@ -10,6 +10,7 @@ import { initials } from './communityView';
 import { storage } from '../../lib/storage';
 
 const paths = {
+  bookmark: 'M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z',
   leaf: 'M4 19C-1 5 10 3 22 2c0 13-5 22-16 16M2 23c1-5 6-10 13-14',
   drop: 'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13z',
   sort: 'M3 3v5h5M3 8c2-4 4-6 9-6M21 3h-5v5M16 3q6 3 6 9M21 21v-5h-5M21 16q-3 6-9 6M3 21h5v-5M8 21q-6-3-6-9',

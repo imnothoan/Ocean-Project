@@ -33,6 +33,7 @@ export type Activity = {
   title: string;
   date: string;
   points: number;
+  claimId?: string;
   kind: (typeof activityKinds)[number];
 };
 export function memberActivity(data: ProjectData, userId?: string): Activity[] {
@@ -65,6 +66,7 @@ export function memberActivity(data: ProjectData, userId?: string): Activity[] {
     }),
     ...data.claims.map((r) => ({
       kind: 'Rewards' as const,
+      claimId: r.id,
       title: tr('Class reward'),
       date: r.claimed_at,
       points: -r.cost,
@@ -85,9 +87,7 @@ export function levelFor(xp: number) {
   const next = levels[index + 1];
   return {
     number: index + 1,
-    fraction: next
-      ? Math.max(0, Math.min(1, (xp - start) / (next[1] - start)))
-      : 1,
+    fraction: next ? Math.max(0, Math.min(1, (xp - start) / (next[1] - start))) : 1,
     name: levels[index][0],
     start,
     next: next?.[0],

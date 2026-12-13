@@ -1,6 +1,7 @@
 """Follow one new member from a beach guide to a recorded quiz, group and reward."""
 import argparse
 from pathlib import Path
+import re
 import secrets
 from urllib.parse import urlsplit
 
@@ -40,7 +41,9 @@ def check(browser, url, capture):
     target('auth-password').fill(password)
     target('auth-submit').click()
     expect(target('frame-666:4366')).to_be_visible()
-    visit('244:550')
+    visit('666:3592')
+    target('721:360').click()
+    expect(target('frame-244:550')).to_be_visible()
     for slug in ('green-turtle', 'water-bottle'):
         img = target('knowledge-' + slug).locator('img').first
         assert img.evaluate('async el => {await el.decode(); return el.naturalWidth > 0}')
@@ -49,6 +52,10 @@ def check(browser, url, capture):
     target('guideSave').click()
     expect(target('guideSave')).to_contain_text('Saved')
     assert '682:5569' in call('GET', '/api/learning/saved', token)
+    page.get_by_role('button', name='Back', exact=True).click()
+    target('saved-guides').click()
+    expect(target('knowledge-green-turtle')).to_have_count(0)
+    target('knowledge-water-bottle').click()
     target('682:5623').click()
     expect(target('frame-682:5379')).to_be_visible()
     assert points() == 10
@@ -93,8 +100,47 @@ def check(browser, url, capture):
     visit('263:2756')
     expect(target('lifetime-xp')).to_have_text('320 XP')
     expect(target('redeemable-points')).to_contain_text('20 points available')
+    button = lambda name: page.get_by_role('button', name=name, exact=True)
+    button('Show claim code').click()
+    expect(target('reward-code')).to_have_text(claims[0]['id'])
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+    button('Copy code').click()
+    expect(button('Code copied')).to_be_visible()
+    assert page.evaluate('navigator.clipboard.readText()') == claims[0]['id']
+    visit('670:4692')
+    expect(target('670:4737')).to_have_count(0)
+    button('Show claim code').click()
+    expect(target('reward-code')).to_have_text(claims[0]['id'])
+    print('Cancel, claim, private code recovery, 320 XP and 20 remaining points passed.', flush=True)
+
+    visit('101:2769')
+    page.get_by_role('button', name=re.compile('^What counts as marine debris')).first.click()
+    original = target('post-detail-body').inner_text()
+    button('Share post').click()
+    caption = 'For our next beach walk ' + secrets.token_hex(5)
+    target('666:3201').fill(caption)
+    button('Group').click()
+    target('destination-da-nang-green-crew').click()
+    expect(target('post-destination')).to_contain_text('Da Nang Green Crew')
+    expect(target('115:451')).to_have_value(re.compile(caption))
+    target('choose-post-destination').click()
+    expect(target('destination-shoreline-notebook')).to_have_count(0)
+    target('destination-community').click()
+    expect(target('post-destination')).to_contain_text('Community')
+    target('choose-post-destination').click()
+    target('destination-da-nang-green-crew').click()
+    expect(target('115:451')).to_have_value(re.compile(caption))
+    snap('share-to-group')
+    target('115:502').click()
+    expect(target('frame-119:3037')).to_contain_text(caption)
+    rows = call('GET', '/api/community/feed?group=da-nang-green-crew', token)
+    post = next(r['post'] for r in rows if caption in r['post']['body'])
+    assert post['group_id'] == 'da-nang-green-crew' and 'https://' in post['body']
+    target('119:3040').click()
+    expect(target('frame-105:2895')).to_be_visible()
+    expect(target('post-detail-body')).to_have_text(original)
     assert not errors, errors
-    print('Cancel, claim, 320 lifetime XP and 20 remaining points passed.', flush=True)
+    print('Group selection, preserved text, source attribution and return to original post passed.', flush=True)
     ctx.close()
 
 

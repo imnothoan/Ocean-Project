@@ -16,6 +16,15 @@ describe('phone navigation', () => {
     }
   });
 
+  it('returns to the selected group without reopening the published draft', () => {
+    expect(pushFrame(['101:2769', '105:2895', '666:3173', '115:422'], '119:3037')).toEqual([
+      '101:2769', '105:2895', '119:3037',
+    ]);
+    expect(pushFrame(['101:2769', '119:3037', '115:422'], '119:3037')).toEqual([
+      '101:2769', '119:3037',
+    ]);
+  });
+
   it('drops completed steps and keeps their original entry point', () => {
     expect(
       pushFrame(['258:426', '564:290', '258:1226', '258:1279', '708:684', '700:264'], '258:1389'),

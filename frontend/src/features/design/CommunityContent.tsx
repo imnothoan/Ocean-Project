@@ -432,7 +432,8 @@ export function GroupDetail() {
     );
   const people = members.filter((m) => m.group_id === g.id);
   const joined = people.some((m) => m.user_id === c.user?.id);
-  const wildlife = g.image_key === 'green-turtle' || g.image_key === 'ocean-waves';
+  const wildlife = g.category === 'Wildlife';
+  const sorting = g.category === 'Education';
   const posts = items.filter((i) => i.publisher?.id === g.id || i.post.group_id === g.id);
   return (
     <>
@@ -457,9 +458,11 @@ export function GroupDetail() {
         <Pressable
           style={[k.action, k.grow, v.outline, { borderColor: colors.aquaPressed }]}
           accessibilityRole="button"
-          onPress={() => c.go(wildlife ? '272:204' : '244:550')}
+          onPress={() => c.go(wildlife ? '272:204' : sorting ? '263:2582' : '682:5379')}
         >
-          <Text style={k.link}>{tr(wildlife ? 'Species library' : 'Knowledge')}</Text>
+          <Text style={k.link}>
+            {tr(wildlife ? 'Species library' : sorting ? 'Waste sorting' : 'Green living')}
+          </Text>
         </Pressable>
       </View>
       <Pressable
@@ -475,6 +478,17 @@ export function GroupDetail() {
       </Pressable>
       <Text style={v.sub}>{tr('About the group')}</Text>
       <Text style={[k.text, { color: colors.ink }]}>{edition(g.description, g.description_vi)}</Text>
+      {wildlife && (
+        <>
+          <Text style={[v.sub, { marginTop: 12 }]}>{tr('Field notes')}</Text>
+          <Row
+            title={tr('Meeting a green turtle')}
+            detail={tr('Watch without disturbing the turtle.')}
+            source={require('../../../assets/figma/mobile/88448.jpg')}
+            onPress={() => c.go('274:297')}
+          />
+        </>
+      )}
       <View style={[k.row, { justifyContent: 'space-between', marginTop: 10 }]}>
         <Text style={v.sub}>{tr('Posts')}</Text>
         <Pressable

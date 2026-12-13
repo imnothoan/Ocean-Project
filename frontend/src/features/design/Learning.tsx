@@ -2,7 +2,7 @@ import { k, Mark } from './CommunityKit';
 import { foam } from './CitizenKit';
 import { tr, trCount, uiLocale } from '../../i18n/messages';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { api } from '../../lib/api';
 import { action, result, type Controller } from './workflow';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
@@ -96,6 +96,18 @@ export function ActivityHistory({ top, mode }: { top: number; mode: 'eco' | 'poi
                   minute: '2-digit',
                 })}
               </Text>
+              {r.claimId && (
+                <Pressable
+                  accessibilityRole="button"
+                  style={[k.action, { alignSelf: 'flex-start' }]}
+                  onPress={() => {
+                    c.setValue('rewardCode', r.claimId!);
+                    c.go('670:4692');
+                  }}
+                >
+                  <Text style={k.link}>{tr('Show claim code')}</Text>
+                </Pressable>
+              )}
             </View>
             <Text style={[k.link, { color: r.points > 0 ? '#036D62' : '#A42D3B' }]}>
               {r.points > 0 ? '+' + r.points + ' XP' : tr('{points} pts', { points: r.points })}

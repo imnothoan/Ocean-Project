@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { View, Text, Pressable } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
@@ -12,7 +13,16 @@ import { SlidingSheet } from '../SlidingSheet';
 export function Frame17UiRedeemRewardScreen() {
   const { c, data, loading } = useLiveData();
   const [confirm, setConfirm] = useState(false);
-  const canClaim = !!c.user && data.points >= 300 && !loading;
+  const [copied, setCopied] = useState(false);
+  // Match the one-per-week rule enforced by claim_class_reward on the server.
+  const latest = data.claims.reduce<(typeof data.claims)[number] | undefined>(
+    (found, item) =>
+      !found || Date.parse(item.claimed_at) > Date.parse(found.claimed_at) ? item : found,
+    undefined,
+  );
+  const availableAt = latest ? Date.parse(latest.claimed_at) + 7 * 86400000 : 0;
+  const waiting = availableAt > Date.now();
+  const canClaim = !!c.user && data.points >= 300 && !loading && !waiting;
   const code = c.values.rewardCode;
   const points = (n: number) => tr('{points} pts', { points: n.toLocaleString(uiLocale()) });
   return (
@@ -32,6 +42,8 @@ export function Frame17UiRedeemRewardScreen() {
                 c.back();
               }}
             />
+          ) : waiting && latest ? (
+            <Primary label={tr('Show claim code')} press={() => c.setValue('rewardCode', latest.id)} />
           ) : canClaim ? (
             <Primary id="670:4737" label={tr('Redeem for 300 pts')} press={() => setConfirm(true)} />
           ) : (
@@ -60,13 +72,40 @@ export function Frame17UiRedeemRewardScreen() {
         {code ? (
           <View style={{ gap: 10, paddingVertical: 18 }}>
             <Text style={v.sub}>{tr('Claim code')}</Text>
-            <Text accessibilityLiveRegion="polite" selectable testID="reward-code" style={v.head}>
+            <Text accessibilityLiveRegion="polite" selectable testID="reward-code" style={v.title}>
               {code}
             </Text>
-            <Text style={k.text}>{tr('Keep your claim code for the class organizer.')}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                c.run(async () => {
+                  if (!(await Clipboard.setStringAsync(code)))
+                    throw new Error(tr('Select and copy the code above.'));
+                  setCopied(true);
+                })
+              }
+              style={[k.action, v.outline]}
+            >
+              <Text accessibilityLiveRegion="polite" style={k.link}>
+                {tr(copied ? 'Code copied' : 'Copy code')}
+              </Text>
+            </Pressable>
+            <Text style={k.text}>{tr('You can find this code again in Points history.')}</Text>
           </View>
         ) : (
           <>
+            {waiting && (
+              <Text style={k.link}>
+                {tr('One reward every seven days. Next available {date}.', {
+                  date: new Date(availableAt).toLocaleString(uiLocale(), {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                })}
+              </Text>
+            )}
             <Text style={[v.sub, { marginTop: 22 }]}>{tr('Reward details')}</Text>
             {[
               [tr('Your balance'), points(data.points)],
@@ -94,7 +133,9 @@ export function Frame17UiRedeemRewardScreen() {
           >
             {(dismiss) => (
               <>
-                <Text style={k.text}>{tr('Keep your claim code for the class organizer.')}</Text>
+                <Text style={k.text}>
+                  {tr('One reward every seven days. Redeeming points keeps your XP and level intact.')}
+                </Text>
                 <Primary
                   id="redeem-confirm"
                   disabled={!canClaim}

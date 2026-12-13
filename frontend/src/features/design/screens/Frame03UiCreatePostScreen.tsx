@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
 import { colors } from '../../../theme/tokens';
+import { PostDestination, useMyGroups } from '../PostDestination';
 import { v } from '../CitizenKit';
 import { PostTopics } from '../FormChoices';
 import { Frame } from '../components';
@@ -12,14 +13,18 @@ import type { Photo } from '../media';
 
 // High Fidelity 2.0 · 7841:299, 7841:344
 export function Frame03UiCreatePostScreen() {
-  const { controller: c, groups } = useCommunity();
+  const { controller: c, loading } = useCommunity();
+  const groups = useMyGroups();
+  const [choosing, setChoosing] = useState(false);
   const { fields, actions, labels } = c.binding;
   const draft = fields['115:451'];
   const editor = useRef<ComponentRef<typeof TextInput>>(null);
   const [writing, setWriting] = useState(false);
   const photos: Photo[] = JSON.parse(c.values.postPhotos || '[]');
   const group = groups.find((g) => g.id === c.values.postGroup);
-  const destination = c.values.postGroup ? group?.name || tr('Loading…') : tr('Community');
+  const destination = c.values.postGroup
+    ? group?.name || tr(loading ? 'Loading…' : 'Choose a group')
+    : tr('Community');
   const full = photos.length >= 4;
   return (
     <Frame
@@ -34,21 +39,51 @@ export function Frame03UiCreatePostScreen() {
             id="115:502"
             label={tr('Publish post')}
             press={actions['115:502']}
-            disabled={draft.value.trim().length < 3 || !!(c.values.postGroup && !group)}
+            disabled={
+              draft.value.trim().length < 3 ||
+              draft.value.length > 2000 ||
+              !!(c.values.postGroup && !group)
+            }
           />
         </View>
       }
     >
       <FlowSection top={122} padding={20}>
-        <View style={k.row}>
+        <Pressable
+          testID="choose-post-destination"
+          accessibilityRole="button"
+          onPress={() => {
+            Keyboard.dismiss();
+            setChoosing(true);
+          }}
+          style={({ pressed }) => [
+            k.row,
+            k.line,
+            { paddingBottom: 14, minHeight: 56 },
+            pressed && k.press,
+          ]}
+        >
           <Avatar userId={c.user?.id} name={labels['115:447']} size={40} />
           <View style={k.grow}>
             <Text style={k.strong}>{labels['115:447']}</Text>
-            <Text testID="post-destination" style={k.meta}>
+            <Text testID="post-destination" style={k.link}>
               {destination} · {tr('Public')}
             </Text>
           </View>
-        </View>
+          <View style={{ transform: [{ rotate: '90deg' }] }}>
+            <Mark name="arrow" size={18} />
+          </View>
+        </Pressable>
+        {choosing && (
+          <PostDestination
+            current={c.values.postGroup || ''}
+            choose={(group) => c.setValue('postGroup', group)}
+            onClose={() => setChoosing(false)}
+          />
+        )}
+        {draft.value.length > 2000 && (
+          <Text style={k.error}>{tr('Shorten the post to 2,000 characters.')}</Text>
+        )}
         <View style={k.line}>
           <TextInput
             ref={editor}

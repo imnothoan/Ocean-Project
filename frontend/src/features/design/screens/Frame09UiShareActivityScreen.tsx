@@ -1,6 +1,8 @@
 import { postBody, postTitle } from '../communityView';
 import { Cover, v } from '../CitizenKit';
-import { Primary } from '../CommunityKit';
+import { PostDestination } from '../PostDestination';
+import { SlidingSheet } from '../SlidingSheet';
+import { Primary, k, Mark } from '../CommunityKit';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -15,8 +17,8 @@ import { storage } from '../../../lib/storage';
 
 const destinations = [
   ['Community', require('../../../../assets/figma/mobile/bb78d.svg')],
+  ['Group', null],
   ['Message', require('../../../../assets/figma/mobile/4ceb2.svg')],
-  ['Copy text', require('../../../../assets/figma/mobile/5c2b1.svg')],
   ['More', require('../../../../assets/figma/mobile/57472.svg')],
 ] as const;
 
@@ -25,6 +27,8 @@ export function Frame09UiShareActivityScreen() {
   const { controller: c, items } = useCommunity();
   const { shareCaption: caption = '', shareAuthor, shareLocation, postId } = c.values;
   const item = items.find((row) => row.post.id === postId);
+  const [choosing, setChoosing] = useState(false);
+  const [replace, setReplace] = useState<string>();
   const [copied, setCopied] = useState('');
   const author = item?.publisher?.name || item?.profile?.display_name || '';
   const location = (item?.post.location || '').trim();
@@ -45,21 +49,32 @@ export function Frame09UiShareActivityScreen() {
   ]
     .filter(Boolean)
     .join('\n');
-  function compose() {
+  function compose(groupId = '', confirmed = false) {
+    if (
+      !confirmed &&
+      (c.values.postBody?.trim() ||
+        (c.values.postPhotos && c.values.postPhotos !== '[]') ||
+        c.values.postLocation ||
+        c.values.mention)
+    ) {
+      setReplace(groupId);
+      return;
+    }
     if (!item) return;
     c.setValue(
       'postBody',
       [caption.trim(), postBody(item), includeAuthor && author, source].filter(Boolean).join('\n'),
     );
-    c.setValue('postGroup', '');
+    c.setValue('postGroup', groupId);
     c.setValue('postPhotos', '[]');
     c.setValue('postLocation', includeLocation ? location : '');
     c.setValue('mention', '');
-    c.setValue('topic', item.article ? postTitle(item) : item.post.topic);
+    c.setValue('topic', item.article ? 'Education' : item.post.topic);
     c.go('115:422');
   }
   function select(destination: string) {
     if (destination === 'Community') return compose();
+    if (destination === 'Group') return setChoosing(true);
     c.run(async () => {
       if (destination === 'Copy text') {
         if (!(await Clipboard.setStringAsync(message)))
@@ -79,7 +94,7 @@ export function Frame09UiShareActivityScreen() {
       bottomControls={
         item && (
           <View style={v.dock}>
-            <Primary press={compose} label={tr('Share to Community')} />
+            <Primary press={() => compose()} label={tr('Share to Community')} />
           </View>
         )
       }
@@ -136,12 +151,57 @@ export function Frame09UiShareActivityScreen() {
                   style={s.destination}
                 >
                   <View style={[s.circle, label === 'Community' && s.primaryCircle]}>
-                    <Image accessible={false} source={icon} contentFit="contain" style={s.icon} />
+                    {icon ? (
+                      <Image accessible={false} source={icon} contentFit="contain" style={s.icon} />
+                    ) : (
+                      <Mark name="people" size={24} color="#00768B" />
+                    )}
                   </View>
                   <Text style={s.destinationName}>{tr(String(label))}</Text>
                 </Pressable>
               ))}
             </View>
+            {choosing && (
+              <PostDestination choose={(group) => compose(group)} onClose={() => setChoosing(false)} />
+            )}
+            {replace !== undefined && (
+              <SlidingSheet
+                title={tr('Replace your draft?')}
+                id="replace-post"
+                edge="bottom"
+                onClose={() => setReplace(undefined)}
+              >
+                {(dismiss) => (
+                  <>
+                    <Text style={k.text}>
+                      {tr(
+                        'Sharing this post will replace the text and photos in your unfinished post.',
+                      )}
+                    </Text>
+                    <Primary
+                      label={tr('Replace draft')}
+                      press={() => dismiss(() => compose(replace, true))}
+                    />
+                    <Pressable accessibilityRole="button" onPress={() => dismiss()} style={k.action}>
+                      <Text style={k.link}>{tr('Keep draft')}</Text>
+                    </Pressable>
+                  </>
+                )}
+              </SlidingSheet>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('Copy text')}
+              onPress={() => select('Copy text')}
+              style={[k.row, k.line, { minHeight: 48 }]}
+            >
+              <Image
+                source={require('../../../../assets/figma/mobile/5c2b1.svg')}
+                accessible={false}
+                style={s.icon}
+              />
+              <Text style={k.link}>{tr('Copy text')}</Text>
+            </Pressable>
             {!!message && copied === message && (
               <Text accessibilityLiveRegion="polite" style={s.note}>
                 {tr('Post text copied')}

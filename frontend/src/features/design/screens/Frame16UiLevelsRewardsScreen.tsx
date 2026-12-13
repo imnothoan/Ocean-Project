@@ -15,7 +15,10 @@ export function Frame16UiLevelsRewardsScreen() {
   const { c, data } = useLiveData();
   const member = useMemberLevel();
   const { level, ready } = member;
-  const reward = () => c.go('670:4692');
+  const reward = () => {
+    c.setValue('rewardCode', '');
+    c.go('670:4692');
+  };
   return (
     <Frame
       toolbar={{ title: 'Levels & rewards', backId: '240:445' }}

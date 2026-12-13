@@ -97,7 +97,9 @@ def verify(browser, url, capture, cleanup):
         assert abs(left['y'] - right['y']) <= 1, boxes
         bases = [b['y'] + b['height'] for b in boxes]
         assert max(bases) - min(bases) <= 1, boxes
-        expect(podium.get_by_text(member_name, exact=True)).to_be_visible()
+        long_name = podium.get_by_text(member_name, exact=True)
+        expect(long_name).to_be_visible()
+        assert long_name.evaluate('el => el.scrollHeight <= el.clientHeight + 1')
         snap('ranking-' + str(width))
     snap('ranking')
     note = 'The survey team recorded living coral along the coast.'

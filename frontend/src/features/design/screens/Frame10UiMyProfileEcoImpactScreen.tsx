@@ -39,11 +39,15 @@ export function Frame10UiMyProfileEcoImpactScreen() {
     { id: '721:354', title: 'Rewards', subtitle: labels['721:357'], open: () => c.go('240:442') },
     {
       id: '721:360',
-      title: labels['721:362'],
+      title: 'Browse guides',
       subtitle: c.user
         ? trCount(data.saved.length, '{count} saved guide', '{count} saved guides')
         : 'Waste, wildlife and green living',
-      open: actions['721:360'],
+      open: () => {
+        c.setValue('knowledgeView', '');
+        c.setValue('knowledgeQuery', '');
+        c.go('244:550');
+      },
     },
     {
       id: 'profile-volunteer',

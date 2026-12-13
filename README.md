@@ -10,11 +10,20 @@ Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc
 
 [Thẻ hồ sơ mới](docs/implementation/PROFILE_CARD.png) · **[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
 
-Trong **Hồ sơ**, chạm vào bánh răng để sửa thông tin, huy chương để xem bảng xếp hạng và thanh XP để xem cấp độ. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
+Trong **Hồ sơ**, chọn **Sửa hồ sơ** để cập nhật thông tin. Chạm thanh XP để xem cấp độ. Ba mục **Điểm xanh**, **Chuỗi ngày** và **Cộng đồng** lần lượt mở lịch sử điểm, nhiệm vụ hôm nay và bảng xếp hạng. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
 
 Chạm lại tab đang chọn để trở về màn hình gốc của tab. Nếu đã ở màn hình gốc, chạm lại để cuộn lên đầu. Trong **Báo cáo → Xem báo cáo của tôi**, chạm vào một trạng thái để lọc danh sách. Với sự kiện mình tạo, mở **Quản lý sự kiện → Sửa sự kiện** để cập nhật các vật dụng cần chuẩn bị.
 
 Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trên iPhone 11 và liên kết Figma](docs/implementation/PHONE_REVIEW.pdf) cùng [bảng theo từng màn](docs/implementation/SCREEN_CHECKS.csv).
+
+## Cộng đồng và hành trình đóng góp
+
+Nhánh `main_v2` triển khai [Community & Gamification trong High Fidelity 2.0](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7845-366). Người mới có thể bắt đầu bằng một việc cụ thể trước chuyến đi biển, tìm nhóm cùng làm và xem đóng góp của mình được ghi nhận như thế nào.
+
+1. Vào **Hồ sơ → Xem hướng dẫn**. Mở **Đi biển ít rác** rồi chọn **Lưu hướng dẫn**. Khi quay lại, chạm biểu tượng đánh dấu trang cạnh ô tìm kiếm để xem bài đã lưu.
+2. Từ **Sống xanh**, tìm mục **Cùng thực hiện** để xem nhóm dọn biển. Sau khi tham gia, bạn có thể đăng bài vào nhóm và xem bài mới ở **Cộng đồng → Đang theo dõi**. Kiểm tra tên nhóm dưới tên mình trước khi đăng. Bài trong nhóm được hiển thị công khai.
+3. Trong **Phân loại rác**, chọn chai nhựa, đánh dấu các bước chuẩn bị rồi thử phân loại. Câu trả lời đúng đầu tiên trong ngày được 10 XP. Chọn **Lịch sử điểm** để đối chiếu. Ngày mới bắt đầu lúc 0 giờ Việt Nam.
+4. Cấp độ được tính từ XP tích lũy. Đổi quà của lớp trừ 300 điểm xanh và giữ nguyên XP. Mỗi thành viên được đổi một lần trong 7 ngày. Có thể mở lại mã nhận quà từ giao dịch tương ứng trong **Lịch sử điểm**.
 
 ## Tài khoản và thông tin công khai
 
@@ -28,12 +37,18 @@ Mở **Hồ sơ → Cài đặt → Ngôn ngữ ứng dụng** (trong tiếng An
 
 ## Chạy bằng Expo Go SDK 58
 
-Bản dựng đã được kiểm tra với Node.js 24.22.3 và npm 11.19.1. Nếu đã có bản sao trên nhánh `main`, chạy `git pull --ff-only origin main` trong thư mục đó.
+Bản dựng đã được kiểm tra với Node.js 24.22.3 và npm 11.19.1. Nếu đã có bản sao, lưu các thay đổi đang làm rồi chuyển sang nhánh chứa giao diện mới.
+
+```bash
+git fetch origin
+git switch main_v2
+git pull --ff-only origin main_v2
+```
 
 Nếu mới tải dự án lần đầu, mở terminal trong thư mục muốn lưu rồi chạy các lệnh sau.
 
 ```bash
-git clone https://github.com/imnothoan/Ocean-Project.git
+git clone --branch main_v2 https://github.com/imnothoan/Ocean-Project.git
 cd Ocean-Project
 ```
 

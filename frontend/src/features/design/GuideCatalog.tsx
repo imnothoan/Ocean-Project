@@ -4,7 +4,6 @@ import {
   Keyboard,
   Linking,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -190,10 +189,11 @@ export function GuideRow({
   );
 }
 
-function Together() {
+export function ActionGroup({ wildlife = false }: { wildlife?: boolean }) {
   const { controller: c, groups } = useCommunity();
   const group =
-    groups.find((g) => g.id === 'da-nang-green-crew') ?? groups.find((g) => g.category === 'Cleanup');
+    groups.find((g) => g.id === (wildlife ? 'turtle-watch-circle' : 'da-nang-green-crew')) ??
+    groups.find((g) => g.category === (wildlife ? 'Wildlife' : 'Cleanup'));
   if (!group) return null;
   return (
     <>
@@ -201,7 +201,7 @@ function Together() {
         {tr('Take action together')}
       </Text>
       <Pressable
-        testID="cleanup-community"
+        testID={wildlife ? 'wildlife-community' : 'cleanup-community'}
         accessibilityRole="button"
         style={({ pressed }) => [k.row, s.listCard, pressed && k.press]}
         onPress={() => {
@@ -211,12 +211,16 @@ function Together() {
       >
         <Image
           accessible={false}
-          source={communityPhoto(group.image_key)?.source ?? beach}
+          source={
+            wildlife ? art['green-turtle'].photo : (communityPhoto(group.image_key)?.source ?? beach)
+          }
           style={s.photo}
         />
         <View style={k.grow}>
           <Text style={k.strong}>{group.name}</Text>
-          <Text style={k.meta}>{tr('Join a beach cleanup group')}</Text>
+          <Text style={k.meta}>
+            {tr(wildlife ? 'Meet other wildlife observers' : 'Join a beach cleanup group')}
+          </Text>
         </View>
         <Mark name="arrow" size={17} />
       </Pressable>
@@ -304,12 +308,7 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
         />
       )}
       {kind !== 'waste' && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 8 }}
-        >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6 }}>
           {['All', ...filters].map((name) => (
             <Pressable
               key={name}
@@ -318,16 +317,21 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
               accessibilityState={{ selected: category === name }}
               aria-selected={category === name}
               onPress={() => selectCategory(name)}
-              style={s.chip}
+              style={[
+                s.chip,
+                kind === 'tips' && width / fontScale < 400 && { flexBasis: '29%' },
+              ]}
             >
               <View style={[s.pill, category === name && { backgroundColor: colors.aqua }]}>
-                <Text style={[k.link, { color: category === name ? colors.navy : colors.ink }]}>
+                <Text
+                  style={[k.link, { textAlign: 'center', color: category === name ? colors.navy : colors.ink }]}
+                >
                   {tr(name === 'Home' ? 'At home' : name)}
                 </Text>
               </View>
             </Pressable>
           ))}
-        </ScrollView>
+        </View>
       )}
       {kind === 'species' && featured && (
         <Cover
@@ -373,7 +377,7 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
               <Text style={k.meta}>{tr('Prepare a bottle for collection.')}</Text>
             </View>
           </Pressable>
-          <Together />
+          <ActionGroup />
           <Text accessibilityRole="header" style={[v.sub, { marginTop: 12 }]}>
             {tr('More tips')}
           </Text>
@@ -431,10 +435,11 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
 }
 
 const s = StyleSheet.create({
-  chip: { justifyContent: 'center', minHeight: 44 },
+  chip: { justifyContent: 'center', minHeight: 44, minWidth: 44, flexGrow: 1 },
   pill: {
     paddingVertical: 7,
-    paddingHorizontal: 18,
+    paddingHorizontal: 6,
+    alignItems: 'center',
     borderRadius: 22,
     backgroundColor: colors.surface,
   },

@@ -65,9 +65,7 @@ function Podium({ leaders, open }: { leaders: Standing[]; open: (row: Standing) 
                 </Text>
               </View>
               <View style={s.leaderName}>
-                <Text style={s.label} numberOfLines={3}>
-                  {row.display_name}
-                </Text>
+                <Text style={s.label}>{row.display_name}</Text>
               </View>
               <Text style={[s.score, { textAlign: 'center' }]}>
                 {row.points.toLocaleString(uiLocale())} XP
@@ -190,6 +188,7 @@ export function Frame14UiLeaderboardScreen() {
               {(!loading || !!data.profile.display_name) && (
                 <Primary
                   label={tr(joined ? 'Leave public rankings' : 'Join public rankings')}
+                  disabled={loading || !current}
                   press={toggle}
                 />
               )}
