@@ -1,5 +1,5 @@
-import { createContext, type ComponentRef } from 'react';
-import type { ScrollView } from 'react-native';
+import { createContext } from 'react';
 
-export type TabScrollRefs = Record<string, ComponentRef<typeof ScrollView> | null>;
+type TabScroll = { scrollTo: (options: { y: number; animated: boolean }) => void };
+export type TabScrollRefs = Record<string, TabScroll | null>;
 export const TabScrolls = createContext<TabScrollRefs>({});

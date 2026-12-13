@@ -113,6 +113,32 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
   }
 
   return (
+    <Frame
+      toolbar={checklistToolbar(c, true)}
+      id="258:842"
+      width={393}
+      height={852}
+      background="#fff"
+      bottomControls={
+        <View style={s.footer}>
+          <Pressable
+            testID="258:872"
+            accessibilityRole="button"
+            disabled={!ready || saving > 0}
+            onPress={() => c.go('258:735')}
+            style={[s.primary, (!ready || saving > 0) && { opacity: 0.6 }]}
+          >
+            <Text style={s.primaryLabel}>
+              {saving > 0
+                ? tr('Saving…')
+                : count === items.length
+                  ? tr('Complete checklist')
+                  : tr('Save and return')}
+            </Text>
+          </Pressable>
+        </View>
+      }
+    >
     <FlowSection top={131} padding={28}>
       <Text style={s.heading}>{tr('Ready for cleanup day?')}</Text>
       <Text style={s.subtitle}>
@@ -198,28 +224,8 @@ function PackingList({ event, storageKey }: { event: OceanEvent; storageKey: str
           {event.safety?.trim() || tr('Do not handle sharp objects or medical waste.')}
         </Text>
       </View>
-      <Pressable
-        testID="258:872"
-        accessibilityRole="button"
-        disabled={!ready || saving > 0}
-        onPress={c.back}
-        style={s.primary}
-      >
-        <Image
-          accessible={false}
-          source={art.button}
-          contentFit="fill"
-          style={StyleSheet.absoluteFill}
-        />
-        <Text style={s.primaryLabel}>
-          {saving > 0
-            ? tr('Saving…')
-            : count === items.length
-              ? tr('Complete checklist')
-              : tr('Save and return')}
-        </Text>
-      </Pressable>
     </FlowSection>
+    </Frame>
   );
 }
 
@@ -228,20 +234,24 @@ export function EventChecklistScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((item) => item.id === c.values.eventId);
   const storageKey = 'ocean:packing:' + (c.user?.id || 'guest') + ':' + c.values.eventId;
+  if (event) return <PackingList key={storageKey} event={event} storageKey={storageKey} />;
   return (
-    <Frame toolbar={{ title: 'Preparation Checklist', backId: '258:876', shortcut: event ? { id: '258:879', kind: 'people' } : undefined }} id="258:842" width={393} height={852} background="#fff">
-      {event ? (
-        <PackingList key={storageKey} event={event} storageKey={storageKey} />
-      ) : (
-        <FlowSection top={137}>
-          <Text style={s.subtitle}>
-            {loading ? tr('Loading event…') : tr('Choose an event to see its preparation checklist.')}
-          </Text>
-          <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
-        </FlowSection>
-      )}
+    <Frame toolbar={checklistToolbar(c, false)} id="258:842" width={393} height={852} background="#fff">
+      <FlowSection top={137}>
+        <Text style={s.subtitle}>
+          {loading ? tr('Loading event…') : tr('Choose an event to see its preparation checklist.')}
+        </Text>
+        <SmallButton label={tr('Browse events')} onPress={() => c.go('258:426')} />
+      </FlowSection>
     </Frame>
   );
+}
+
+function checklistToolbar(_c: ReturnType<typeof useLiveData>['c'], _next: boolean) {
+  return {
+    title: 'Preparation Checklist',
+    backId: '258:876',
+  };
 }
 
 const s = StyleSheet.create({
@@ -267,12 +277,14 @@ const s = StyleSheet.create({
   reminder: { marginVertical: 16, padding: 16, minHeight: 74, gap: 3 },
   safetyTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#aa3c23' },
   safety: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, color: '#853e2e' },
+  footer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: '#fff' },
   primary: {
     minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: -8,
     padding: 10,
+    borderRadius: 25,
+    backgroundColor: '#43c4d6',
   },
   primaryLabel: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#fff' },
 });

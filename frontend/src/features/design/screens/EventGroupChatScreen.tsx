@@ -1,6 +1,7 @@
 import { ScreenHeader } from '../ScreenHeader';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 import { Image } from 'expo-image';
 import {
   FlatList,
@@ -14,12 +15,13 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { sendEventMessage, type OceanEvent } from '../../../lib/services';
+import { editEventMessage, removeEventMessage, sendEventMessage, type OceanEvent } from '../../../lib/services';
 import { initials } from '../communityView';
 import { useKeyboardOpen } from '../components';
 import { styles as type, useLiveData } from '../live';
 import { SlidingSheet } from '../SlidingSheet';
 import { useEventConversation } from '../useEventConversation';
+import { useMemberAvatars } from '../useMemberAvatars';
 import { result } from '../workflow';
 
 const menuIcon = require('../../../../assets/figma/mobile/57e4f.svg');
@@ -40,13 +42,43 @@ function Conversation({ event }: { event: OceanEvent }) {
   const chat = useEventConversation(event.id);
   const draftKey = 'chat:' + event.id;
   const draft = c.values[draftKey] || '';
+  const [editing, setEditing] = useState<string | null>(null);
+  const avatars = useMemberAvatars(chat.messages.map((m) => m.user_id));
   const send = () =>
     c.run(async () => {
       if (!draft.trim()) return;
-      result(await sendEventMessage(event.id, draft.trim()));
+      if (editing) {
+        chat.replace(result(await editEventMessage(event.id, editing, draft.trim()))!);
+        setEditing(null);
+      } else {
+        result(await sendEventMessage(event.id, draft.trim()));
+      }
       c.setValue(draftKey, '');
       chat.refresh();
     }, true);
+  const options = (item: (typeof chat.messages)[number]) =>
+    Alert.alert(tr('Message options'), undefined, [
+      {
+        text: tr('Edit'),
+        onPress: () => {
+          setEditing(item.id);
+          c.setValue(draftKey, item.body);
+        },
+      },
+      {
+        text: tr('Remove'),
+        style: 'destructive',
+        onPress: () =>
+          c.run(async () => {
+            chat.replace(result(await removeEventMessage(event.id, item.id))!);
+            if (editing === item.id) {
+              setEditing(null);
+              c.setValue(draftKey, '');
+            }
+          }, true),
+      },
+      { text: tr('Cancel'), style: 'cancel' },
+    ]);
   return (
     <>
       <FlatList
@@ -95,21 +127,36 @@ function Conversation({ event }: { event: OceanEvent }) {
               <View style={[s.message, mine && s.alignRight]}>
                 {!mine && (
                   <View accessible={false} style={s.avatar}>
-                    <Text style={s.initial}>{initials(author)}</Text>
+                    {avatars[item.user_id] ? (
+                      <Image source={{ uri: avatars[item.user_id] }} contentFit="cover" style={s.avatarPhoto} />
+                    ) : (
+                      <Text style={s.initial}>{initials(author)}</Text>
+                    )}
                   </View>
                 )}
-                <View style={[s.bubble, mine && s.ownBubble]}>
-                  <Text style={s.author}>{author}</Text>
-                  <Text selectable style={s.body}>
-                    {item.body}
-                  </Text>
-                  <Text style={s.time}>
+                <Pressable
+                  disabled={!mine || !!item.deleted_at}
+                  onLongPress={() => options(item)}
+                  delayLongPress={350}
+                  accessibilityHint={mine && !item.deleted_at ? tr('Long press to edit or remove') : undefined}
+                  style={[s.bubble, mine && s.ownBubble, !!item.deleted_at && s.removedBubble]}
+                >
+                  <Text style={[s.author, mine && !item.deleted_at && s.ownText, !!item.deleted_at && { color: '#8a99a1' }]}>{author}</Text>
+                  {item.deleted_at ? (
+                    <Text style={[s.body, s.removed]}>{tr('This message was removed')}</Text>
+                  ) : (
+                    <Text selectable style={[s.body, mine && s.ownText]}>
+                      {item.body}
+                    </Text>
+                  )}
+                  <Text style={[s.time, mine && !item.deleted_at && s.ownText]}>
                     {new Date(item.created_at).toLocaleTimeString(uiLocale(), {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
+                    {item.edited_at && !item.deleted_at ? ' · ' + tr('Edited') : ''}
                   </Text>
-                </View>
+                </Pressable>
               </View>
             </View>
           );
@@ -119,6 +166,21 @@ function Conversation({ event }: { event: OceanEvent }) {
         <Pressable accessibilityRole="button" onPress={chat.refresh} style={s.earlier}>
           <Text style={s.link}>{tr('Could not refresh the conversation. Retry')}</Text>
         </Pressable>
+      )}
+      {!!editing && (
+        <View style={s.editing}>
+          <Text style={s.link}>{tr('Editing message')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Cancel')}
+            onPress={() => {
+              setEditing(null);
+              c.setValue(draftKey, '');
+            }}
+          >
+            <Text style={s.link}>✕</Text>
+          </Pressable>
+        </View>
       )}
       <View style={s.composer}>
         <TextInput
@@ -283,14 +345,26 @@ const s = StyleSheet.create({
     borderColor: '#d0dce2',
     backgroundColor: '#fff',
   },
-  ownBubble: { backgroundColor: '#40bfce', borderColor: '#40bfce' },
+  ownBubble: { backgroundColor: '#43c4d6', borderColor: '#43c4d6' },
+  ownText: { color: '#fff' },
+  removedBubble: { backgroundColor: '#eef2f4', borderColor: '#dde5e9' },
   avatar: {
+    overflow: 'hidden',
     height: 32,
     width: 32,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#e0f4f8',
+  },
+  avatarPhoto: { width: 32, height: 32, borderRadius: 16 },
+  removed: { fontStyle: 'italic', color: '#8a99a1' },
+  editing: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginHorizontal: 22,
+    marginTop: 4,
   },
   initial: { color: '#246074', fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
   author: { fontFamily: 'AfacadFlux_700Bold', color: '#193e4b', fontSize: 16 },

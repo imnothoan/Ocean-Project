@@ -96,8 +96,13 @@ const s = StyleSheet.create({
     backgroundColor: '#fff',
   },
   chevron: { width: 7, height: 12 },
-  title: { flexShrink: 1, color: '#193a4a', fontSize: 16, fontWeight: '600' },
-  value: { marginLeft: 'auto', color: '#096477', fontSize: 16, fontWeight: '600' },
+  title: { flexShrink: 1, color: '#193a4a', fontSize: 16, fontFamily: 'AfacadFlux_600SemiBold' },
+  value: {
+    marginLeft: 'auto',
+    color: '#096477',
+    fontSize: 16,
+    fontFamily: 'AfacadFlux_600SemiBold',
+  },
   choices: { gap: 8, paddingBottom: 8 },
   choice: {
     minHeight: 50,

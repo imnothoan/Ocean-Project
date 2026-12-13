@@ -12,45 +12,42 @@ import {
   AppState,
   BackHandler,
   Linking,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { useFonts } from "expo-font";
-import { AfacadFlux_400Regular } from "@expo-google-fonts/afacad-flux/400Regular";
-import { AfacadFlux_500Medium } from "@expo-google-fonts/afacad-flux/500Medium";
-import { AfacadFlux_600SemiBold } from "@expo-google-fonts/afacad-flux/600SemiBold";
-import { AfacadFlux_700Bold } from "@expo-google-fonts/afacad-flux/700Bold";
-import type { Session } from "../../lib/api";
-import { auth as accountAuth, qs } from "../../lib/api";
-import { AuthScreen } from "../auth/AuthScreen";
-import { frames } from "./frames";
-import { BodyFontsReady, ReportFonts } from "./DesignFonts";
-import { FinishOpening, openingFrames } from "./OpeningLogo";
-import { Frame, Interaction } from "./components";
-import { community } from "./community";
-import { CommunityProvider } from "./CommunityContext";
-import { reports } from "./reports";
-import { events } from "./events";
-import { donations, selectedPledge } from "./donations";
-import { useProjectData } from "./useProjectData";
-import { levelFor, lifetimeXp } from "./activity";
-import { action, type Controller, type Values } from "./workflow";
-import { impactBindings } from "./Impact";
-import { learning } from "./Learning";
-import { volunteer, lessons } from "./volunteer";
-import { additionalBindings } from "./interactions";
-import { FlowSection, SmallButton, LiveData } from "./live";
-import { account, guideNames } from "./account";
-import { EventCalendarScreen } from "./screens/EventCalendarScreen";
+} from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { AfacadFlux_400Regular } from '@expo-google-fonts/afacad-flux/400Regular';
+import { AfacadFlux_500Medium } from '@expo-google-fonts/afacad-flux/500Medium';
+import { AfacadFlux_600SemiBold } from '@expo-google-fonts/afacad-flux/600SemiBold';
+import { AfacadFlux_700Bold } from '@expo-google-fonts/afacad-flux/700Bold';
+import type { Session } from '../../lib/api';
+import { auth as accountAuth, qs } from '../../lib/api';
+import { AuthScreen } from '../auth/AuthScreen';
+import { frames } from './frames';
+import { BodyFontsReady, ReportFonts } from './DesignFonts';
+import { FinishOpening, openingFrames } from './OpeningLogo';
+import { Frame, Interaction } from './components';
+import { community } from './community';
+import { CommunityProvider, communityFrames } from './CommunityContext';
+import { reports } from './reports';
+import { events } from './events';
+import { donations, selectedPledge } from './donations';
+import { linkedGroup, linkedPost } from './postLinks';
+import { useProjectData } from './useProjectData';
+import { levelFor, lifetimeXp } from './activity';
+import type { Controller, Values } from './workflow';
+import { impactBindings } from './Impact';
+import { learning } from './Learning';
+import { volunteer, lessons } from './volunteer';
+import { additionalBindings } from './interactions';
+import { FlowSection, SmallButton, LiveData } from './live';
+import { account } from './account';
+import { EventCalendarScreen } from './screens/EventCalendarScreen';
 
 type FrameId = keyof typeof frames;
 function isFrame(id: string): id is FrameId {
@@ -115,6 +112,8 @@ const receipts = new Set([
   "1253:517",
   "670:5193",
 ]);
+// Full-screen event tools: manage, group chat and participants keep their own pinned actions instead of the tab bar.
+const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347']);
 const intro: readonly FrameId[] = openingFrames;
 const interReports = new Set<FrameId>(["1253:343", "1253:427"]);
 const fonts = {
@@ -145,10 +144,9 @@ function Navigation() {
   const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
-  const [linkedFrame, setLinkedFrame] = useState<FrameId | null>(null);
+  const [link, setLink] = useState<{ frame: FrameId; post?: string; group?: string } | null>(null);
   const [auth, setAuth] = useState(false);
-  const [accountNotice, setAccountNotice] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [accountNotice, setAccountNotice] = useState('');
   const pendingLink = useRef(false);
   const pending = useRef<FrameId | null>(null);
   const [notice, setNotice] = useState("");
@@ -156,33 +154,23 @@ function Navigation() {
   const lock = useRef(false);
   const [values, setValues] = useState<Values>({});
   const drafts = useRef<Values>({});
+  const postTrail = useRef<string[]>([]);
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
   const feedQuery =
-    id === "105:2895" || id === "666:3173" ? qs({ post: values.postId }) : "";
+    id === '105:2895'
+      ? qs({ post: values.postId })
+      : id === '119:3037' && values.groupId
+        ? qs({ group: values.groupId })
+        : '';
+  const scope = communityFrames.has(id)
+    ? 'community'
+    : intro.includes(id) || ['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id)
+      ? 'map'
+      : 'all';
   const {
-    data,
-    error,
-    refresh,
-    loading,
-    feedStatus,
-    applyReportStatus,
-    applyPostLike,
-    showPublishedPost,
-  } = useProjectData(
-    session,
-    restored,
-    !intro.includes(id) &&
-      ![
-        "403:2759",
-        "292:3681",
-        "403:2866",
-        "562:828",
-        "403:3026",
-        "311:1093",
-      ].includes(id),
-    feedQuery,
-  );
+    data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost,
+  } = useProjectData(session, restored, scope, feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
     if (!uid || !data.earnings) {
@@ -198,30 +186,43 @@ function Navigation() {
   useEffect(() => {
     if (
       [
-        "666:3592",
-        "670:5000",
-        "240:442",
-        "670:5193",
-        "238:299",
-        "258:906",
-        "564:290",
-        "1356:347",
-        "230:1379",
-        "292:4022",
-        "605:523",
-        "1358:343",
-        "1335:4216",
-        "230:2075",
+        '666:3592',
+        '670:5000',
+        '240:442',
+        '670:5193',
+        '238:299',
+        '258:906',
+        '564:290',
+        '1356:347',
+        // Registration status can change on the organizer's device while this one is open.
+        '258:735',
+        '258:842',
+        '258:978',
+        '258:1078',
+        '258:1135',
+        '230:1379',
+        '292:4022',
+        '605:523',
+        '1358:343',
+        '1335:4216',
+        '230:2075',
       ].includes(id)
     )
       refresh();
   }, [id, refresh]);
   useEffect(() => {
-    const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") refresh();
+    let leftAt = 0;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        if (!leftAt) leftAt = Date.now();
+        return;
+      }
+      // Returning from Photos or the system share dialog should not stall scrolling.
+      if (scope !== 'community' || !leftAt || Date.now() - leftAt > 30000) refresh();
+      leftAt = 0;
     });
     return () => sub.remove();
-  }, [refresh]);
+  }, [refresh, scope]);
   function setValue(key: string, value: string) {
     if (currentUser.current !== uid) return;
     drafts.current = { ...drafts.current, [key]: value };
@@ -252,14 +253,15 @@ function Navigation() {
   }, []);
   const back = useCallback(() => {
     if (busy) return true;
-    setNotice("");
-    if (saved) {
-      setSaved(false);
-      return true;
-    }
+    setNotice('');
     if (auth) {
       setAuth(false);
+      pendingLink.current = false;
       pending.current = null;
+      return true;
+    }
+    if (id === '105:2895' && postTrail.current.length) {
+      setValue('postId', postTrail.current.pop()!);
       return true;
     }
     if (stack.length > 1) {
@@ -271,7 +273,7 @@ function Navigation() {
       return true;
     }
     return false;
-  }, [auth, busy, saved, stack.length, id, open]);
+  }, [auth, busy, stack.length, id, open, uid]);
 
   useEffect(() => {
     if (auth) return;
@@ -286,11 +288,11 @@ function Navigation() {
       if (!active) return;
       const nextId = next?.user.id ?? null;
       if (currentUser.current && currentUser.current !== nextId) {
+        postTrail.current = [];
         drafts.current = {};
         setValues({});
-        setStack(["403:2759"]);
-        setNotice("");
-        setSaved(false);
+        setStack(['403:2759']);
+        setNotice('');
         pending.current = null;
       }
       currentUser.current = nextId;
@@ -351,8 +353,18 @@ function Navigation() {
       setNotice("Trang quản trị dành cho tài khoản được cấp quyền.");
       return;
     }
-    if (to === "682:5716")
-      setValue("quizFromMission", id === "670:5000" ? "yes" : "");
+    if (to === '682:5716') {
+      setValue('quizOrigin', ['670:5000', '269:124', '670:5193'].includes(id) ? id : '263:2582');
+      setValue('quizAnswer', '');
+    }
+    if (to === '105:2895') {
+      // A citation can lead from one post detail to another without changing frame ID.
+      if (id === to && source !== 'deep-link' && values.postId && values.postId !== drafts.current.postId) {
+        postTrail.current.push(values.postId);
+      } else {
+        postTrail.current = [];
+      }
+    }
     const v = drafts.current;
     if (to === "1253:517" && !data.reports.some((r) => r.id === v.reportId)) {
       setNotice("Không tìm thấy báo cáo.");
@@ -380,8 +392,7 @@ function Navigation() {
     }
     pending.current = null;
     setAuth(false);
-    setSaved(false);
-    open(to, source === "deep-link");
+    open(to, source === 'deep-link');
   }
   const navigateRef = useRef(go);
   navigateRef.current = go;
@@ -404,11 +415,21 @@ function Navigation() {
     let active = true;
     let receivedLiveLink = false;
     function handle(url: string | null | undefined) {
+      const post = linkedPost(url);
+      if (post) {
+        setLink({ frame: '105:2895', post });
+        return true;
+      }
+      const group = linkedGroup(url);
+      if (group) {
+        setLink({ frame: '119:3037', group });
+        return true;
+      }
       const m = url?.match(/(?:frame\/|[?&]frame=)(\d+)[-:](\d+)/);
       if (!m) return false;
       const to = m[1] + ":" + m[2];
       if (!isFrame(to) || receipts.has(to)) return false;
-      setLinkedFrame(to);
+      setLink({ frame: to });
       return true;
     }
     // Expo can deliver a second URL while GoTrue is still restoring the session.
@@ -427,11 +448,12 @@ function Navigation() {
     };
   }, []);
   useEffect(() => {
-    if (restored && linkedFrame) {
-      setLinkedFrame(null);
-      navigateRef.current(linkedFrame, "deep-link");
-    }
-  }, [restored, linkedFrame]);
+    if (!restored || !link) return;
+    setLink(null);
+    if (link.post) setValue('postId', link.post);
+    if (link.group) setValue('groupId', link.group);
+    navigateRef.current(link.frame, 'deep-link');
+  }, [restored, link]);
   function run(task: () => Promise<void>, needsUser = false) {
     if (lock.current || currentUser.current !== uid) return;
     if (needsUser && !session) {
@@ -476,18 +498,12 @@ function Navigation() {
   reports(c, data.reports);
   events(c, data.events, data.registrations, data.checkins);
   donations(c, data.profile.display_name);
-  additionalBindings(c, data, setAuth, setNotice);
+  additionalBindings(c, data, setAuth);
   volunteer(c, data);
   learning(c, data);
   impactBindings(c, data);
   account(c, data, () => setAuth(true));
-  if (id === "666:3592") {
-    const label = tr(session ? "My saved guides" : "Browse guides");
-    c.binding.labels["721:360"] = label;
-    c.binding.labels["721:362"] = label;
-    action(c, ["721:360"], () => (session ? setSaved(true) : go("244:550")));
-  }
-  if (!restored && (auth || (introIndex < 0 && id !== "403:2759")))
+  if (!restored && (auth || (introIndex < 0 && id !== '403:2759')))
     return (
       <View style={styles.center}>
         <ActivityIndicator color="#3DAEBC" />
@@ -503,6 +519,7 @@ function Navigation() {
             if (warning) setAccountNotice(warning);
           }}
           onBack={() => {
+            pendingLink.current = false;
             pending.current = null;
             setAuth(false);
           }}
@@ -515,21 +532,8 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider
-        value={{
-          c,
-          data,
-          loading,
-          feedStatus,
-          applyReportStatus,
-          applyPostLike,
-        }}
-      >
-        <CommunityProvider
-          controller={c}
-          items={data.items}
-          profile={data.profile}
-        >
+      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportStatus, applyDiscussion }}>
+        <CommunityProvider controller={c} items={data.items} profile={data.profile}>
           <BodyFontsReady.Provider value={bodyFontsReady}>
             {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}
           </BodyFontsReady.Provider>
@@ -573,10 +577,8 @@ function Navigation() {
     <Screen />
   );
   const isTab = tabs.has(id);
-  const root = isTab
-    ? id
-    : (stack.find((frame) => tabs.has(frame)) ?? entryTab(id));
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== "666:4366";
+  const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !noTabs.has(id) && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {
@@ -636,48 +638,6 @@ function Navigation() {
           <ActivityIndicator color="#3DAEBC" />
         </View>
       )}
-      <Modal
-        visible={saved}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSaved(false)}
-      >
-        <View style={styles.scrim}>
-          <View style={styles.dialog}>
-            <Text style={styles.title}>{tr("My saved guides")}</Text>
-            {data.saved.length === 0 && (
-              <Text>{tr("Save a guide while reading to find it here.")}</Text>
-            )}
-            {data.saved.map((frame) => (
-              <Pressable
-                key={frame}
-                accessibilityRole="button"
-                onPress={() => {
-                  setSaved(false);
-                  go(frame);
-                }}
-              >
-                <Text style={styles.option}>{tr(guideNames[frame])}</Text>
-              </Pressable>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                setSaved(false);
-                go("244:550");
-              }}
-            >
-              <Text style={styles.option}>{tr("Browse guides")}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSaved(false)}
-            >
-              <Text style={styles.option}>{tr("Close")}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -699,29 +659,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#091727",
   },
-  feedback: { color: "#fff", fontSize: 14 },
-  scrim: {
-    flex: 1,
-    backgroundColor: "#0005",
-    justifyContent: "center",
-    padding: 24,
-  },
-  dialog: {
-    alignSelf: "center",
-    width: "100%",
-    maxWidth: 440,
-    backgroundColor: "#fff",
-    padding: 20,
-    borderRadius: 18,
-    gap: 12,
-  },
-  title: { fontFamily: "AfacadFlux_700Bold", fontSize: 22, color: "#091727" },
-  option: {
-    fontFamily: "AfacadFlux_600SemiBold",
-    fontSize: 18,
-    color: "#0186a8",
-    paddingVertical: 9,
-  },
+  feedback: { color: '#fff', fontSize: 14 },
+  title: { fontFamily: 'AfacadFlux_700Bold', fontSize: 22, color: '#091727' },
 });
 export default function DesignApp() {
   return (

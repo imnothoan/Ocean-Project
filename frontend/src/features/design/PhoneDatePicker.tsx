@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
 import SystemDatePicker from './SystemDatePicker';
 import { localDateKey, localTime, parseLocalDate } from './eventDates';
 
@@ -14,6 +15,7 @@ export function PhoneDatePicker({
   minimumDate,
   maximumDate,
   displayValue = false,
+  row,
 }: {
   label: string;
   mode?: 'date' | 'time';
@@ -22,6 +24,8 @@ export function PhoneDatePicker({
   minimumDate?: Date;
   maximumDate?: Date;
   displayValue?: boolean;
+  // Icon first, then a read-only field; the whole row opens the picker.
+  row?: { text: string; placeholder: string };
 }) {
   const [draft, setDraft] = useState<Date | null>(null);
   const insets = useSafeAreaInsets();
@@ -61,7 +65,7 @@ export function PhoneDatePicker({
         accessibilityLabel={tr('Choose {value}', { value: label.toLowerCase() })}
         onPress={open}
         accessibilityValue={displayValue ? {text:value} : undefined}
-        style={[s.trigger, displayValue && s.valueTrigger]}
+        style={[s.trigger, displayValue && s.valueTrigger, row && s.rowTrigger]}
       >
         {displayValue && (
           <Text style={s.valueText}>
@@ -76,7 +80,17 @@ export function PhoneDatePicker({
             accessible={false}
           />
         ) : (
-          !displayValue && <Text style={s.action}>{tr('Time')}</Text>
+          !displayValue && (
+            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#09667c" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+              <Circle cx={12} cy={12} r={9} />
+              <Path d="M12 7v5l3.2 2" />
+            </Svg>
+          )
+        )}
+        {row && (
+          <View style={s.rowField}>
+            <Text style={[s.rowText, !row.text && s.rowPlaceholder]}>{row.text || row.placeholder}</Text>
+          </View>
         )}
       </Pressable>
       {Platform.OS === 'android'
@@ -120,6 +134,19 @@ export function PhoneDatePicker({
   );
 }
 const s = StyleSheet.create({
+  rowTrigger: { flexDirection: 'row', gap: 12, marginHorizontal: 12, alignSelf: 'stretch', minWidth: 0, minHeight: 48, justifyContent: 'flex-start' },
+  rowField: {
+    flex: 1,
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#cbdbdf',
+    borderRadius: 10,
+    backgroundColor: '#edfbff',
+  },
+  rowText: { fontSize: 17, color: '#1c3540', fontFamily: 'AfacadFlux_400Regular' },
+  rowPlaceholder: { color: '#627680' },
   valueTrigger: {width:'auto', minWidth:78, flexGrow:1, gap:8, flexDirection:'row', paddingHorizontal:12, borderWidth:1, borderColor:'#c9d5de', borderRadius:10},
   valueText: {fontFamily:'AfacadFlux_500Medium',fontSize:16,color:'#173947'},
   trigger: { minWidth: 46, minHeight: 46, alignItems: 'center', justifyContent: 'center' },

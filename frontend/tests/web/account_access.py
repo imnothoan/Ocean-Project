@@ -38,7 +38,7 @@ def check(browser, base, width, locale, capture):
         assert name.evaluate('el => el.scrollWidth <= el.clientWidth')
         expect(target('auth-submit')).to_have_css('background-color', 'rgb(67, 196, 214)')
         heading = page.get_by_role('heading').first
-        expect(heading).to_have_css('color', primary)
+        expect(heading).to_have_css('color', 'rgb(0, 111, 134)')
         expect(heading).to_be_in_viewport(ratio=1)
         title = heading.bounding_box()
         assert box['y'] + box['height'] < title['y']
@@ -62,7 +62,8 @@ def check(browser, base, width, locale, capture):
     try:
         page.goto(base + '/?frame=666-3592', wait_until='domcontentloaded')
         guest_action = target('666:3961')
-        primary = guest_action.evaluate('el => getComputedStyle(el).backgroundColor')
+        # The profile button uses Material Aqua, while the auth title uses the darker text color.
+        expect(guest_action).to_have_css('background-color', 'rgb(67, 196, 214)')
         guest_action.click()
         branding()
         target('auth-back').click()

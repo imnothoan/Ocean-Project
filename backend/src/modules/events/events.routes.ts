@@ -59,6 +59,11 @@ eventRoutes.patch('/:id', requireUser, async (req, res) => {
 });
 
 // Registrations the member can see: their own, plus every request for events they organise.
+eventRoutes.get('/participant-counts', async (req, res) => {
+  const { rows } = await forRequest(req, db => db.query('select event_id, participants from public.event_participant_counts()'));
+  res.json(rows);
+});
+
 eventRoutes.get('/registrations', requireUser, async (req, res) => {
   const { rows } = await forRequest(req, db =>
     db.query(
@@ -193,7 +198,7 @@ eventRoutes.get('/:id/messages', requireUser, async (req, res) => {
   params.push(q.limit);
   const { rows } = await forRequest(req, db =>
     db.query(
-      `select id, event_id, user_id, body, created_at from public.event_messages
+      `select id, event_id, user_id, body, created_at, edited_at, deleted_at from public.event_messages
        where event_id = $1 ${cursor}
        order by ${at} ${ascending ? 'asc' : 'desc'}, id ${ascending ? 'asc' : 'desc'}
        limit $${params.length}`,
@@ -210,13 +215,48 @@ eventRoutes.post('/:id/messages', requireUser, async (req, res) => {
       (
         await db.query(
           `insert into public.event_messages (event_id, user_id, body) values ($1, auth.uid(), $2)
-           returning id, event_id, user_id, body, created_at`,
+           returning id, event_id, user_id, body, created_at, edited_at, deleted_at`,
           [req.params.id, body],
         )
       ).rows,
     ),
   );
   res.status(201).json(row);
+});
+
+const messageColumns = 'id, event_id, user_id, body, created_at, edited_at, deleted_at';
+
+eventRoutes.patch('/:id/messages/:messageId', requireUser, async (req, res) => {
+  const { body } = z.object({ body: z.string().trim().min(1).max(2000) }).parse(req.body);
+  const row = await forRequest(req, async db =>
+    one(
+      (
+        await db.query(
+          `update public.event_messages set body = $3, edited_at = now()
+           where id = $1 and event_id = $2 and user_id = auth.uid() and deleted_at is null
+           returning ${messageColumns}`,
+          [req.params.messageId, req.params.id, body],
+        )
+      ).rows,
+    ),
+  );
+  res.json(row);
+});
+
+eventRoutes.delete('/:id/messages/:messageId', requireUser, async (req, res) => {
+  const row = await forRequest(req, async db =>
+    one(
+      (
+        await db.query(
+          `update public.event_messages set body = '-', deleted_at = now()
+           where id = $1 and event_id = $2 and user_id = auth.uid() and deleted_at is null
+           returning ${messageColumns}`,
+          [req.params.messageId, req.params.id],
+        )
+      ).rows,
+    ),
+  );
+  res.json(row);
 });
 
 const recapColumns = 'id, event_id, author_id, body, created_at, total_kg, recyclable_kg, participant_count, restored_area_m2, photo_path';

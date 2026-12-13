@@ -9,7 +9,7 @@ const columns = 'id,owner_id,ended_at,' + eventFields.replaceAll(' ', ',');
 const registration = 'id,event_id,owner_id,status,participant_name,volunteer_role,created_at';
 const recap =
   'id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path';
-const message = 'id,event_id,user_id,body,created_at';
+const message = 'id,event_id,user_id,body,created_at,edited_at,deleted_at';
 events.get(
   '/events',
   route(async (db, req) => {
@@ -52,6 +52,10 @@ events.patch(
         .single(),
     ),
   ),
+);
+events.get(
+  '/events/participant-counts',
+  route(async (db) => value(await db.rpc('event_participant_counts')), 'public'),
 );
 events.get(
   '/events/registrations',
@@ -193,6 +197,38 @@ events.post(
       ),
     'member',
     201,
+  ),
+);
+events.patch(
+  '/events/:id/messages/:messageId',
+  route(async (db, req, uid) =>
+    value(
+      await db
+        .from('event_messages')
+        .update({ body: z.string().trim().min(1).max(2000).parse(req.body?.body), edited_at: new Date().toISOString() })
+        .eq('id', req.params.messageId)
+        .eq('event_id', req.params.id)
+        .eq('user_id', uid)
+        .is('deleted_at', null)
+        .select(message)
+        .single(),
+    ),
+  ),
+);
+events.delete(
+  '/events/:id/messages/:messageId',
+  route(async (db, req, uid) =>
+    value(
+      await db
+        .from('event_messages')
+        .update({ body: '-', deleted_at: new Date().toISOString() })
+        .eq('id', req.params.messageId)
+        .eq('event_id', req.params.id)
+        .eq('user_id', uid)
+        .is('deleted_at', null)
+        .select(message)
+        .single(),
+    ),
   ),
 );
 events.get(

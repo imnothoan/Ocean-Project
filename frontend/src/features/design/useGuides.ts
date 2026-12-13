@@ -21,9 +21,21 @@ type GuideRecord = {
 };
 export type Entry = GuideRecord & { canonicalTitle: string };
 
+export function guidePreview(entry: Entry) {
+  if (entry.slug === 'green-turtle')
+    return { title: tr('Meeting a green turtle'), summary: tr('Watch without disturbing the turtle.') };
+  if (entry.slug === 'water-bottle')
+    return {
+      title: tr('Less waste at the beach'),
+      summary: tr('Pack a refillable bottle, a lunch box and a bag.'),
+    };
+  return entry;
+}
+
 export function matchesGuide(query: string, entry: Entry) {
   return matchesQuery(
     query,
+    guidePreview(entry).title,
     entry.title,
     entry.canonicalTitle,
     entry.title_vi,
@@ -45,15 +57,13 @@ export function useGuides(kind?: Kind) {
     setLoading(true);
     setError('');
     setRecords([]);
-    api
-      .get<GuideRecord[]>(`/api/learning/guides${qs({ kind })}`)
-      .then(({ data, error: failure }) => {
-        if (active) {
-          setRecords(data ?? []);
-          setError(failure?.message ?? '');
-          setLoading(false);
-        }
-      });
+    api.get<GuideRecord[]>(`/api/learning/guides${qs({ kind })}`).then(({ data, error: failure }) => {
+      if (active) {
+        setRecords(data ?? []);
+        setError(failure?.message ?? '');
+        setLoading(false);
+      }
+    });
     return () => {
       active = false;
     };

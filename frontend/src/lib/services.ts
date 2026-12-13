@@ -85,6 +85,8 @@ export type EventMessage = {
   user_id: string;
   body: string;
   created_at: string;
+  edited_at?: string | null;
+  deleted_at?: string | null;
 };
 
 export type EventRecap = {
@@ -235,6 +237,18 @@ export async function moderateEventParticipant(registrationId: string, status: '
 
 export async function sendEventMessage(eventId: string, body: string) {
   return api.post<EventMessage>(`/api/events/${eventId}/messages`, { body });
+}
+
+export async function editEventMessage(eventId: string, messageId: string, body: string) {
+  return api.patch<EventMessage>(`/api/events/${eventId}/messages/${messageId}`, { body });
+}
+
+export async function removeEventMessage(eventId: string, messageId: string) {
+  return api.delete<EventMessage>(`/api/events/${eventId}/messages/${messageId}`);
+}
+
+export async function loadParticipantCounts() {
+  return api.get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts');
 }
 
 export async function createEventRecap(

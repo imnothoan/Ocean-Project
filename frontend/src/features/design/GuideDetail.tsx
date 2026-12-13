@@ -1,11 +1,15 @@
 import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Cover, foam, v } from './CitizenKit';
+import { k, Primary } from './CommunityKit';
+import { colors } from '../../theme/tokens';
+import { ActionGroup, beach } from './GuideCatalog';
 import { DetailPage } from './DetailPage';
 import { SmallButton, styles, useLiveData } from './live';
 import { startFieldReport } from './reportDraft';
 import { shareText } from './share';
-import { useGuides, type Entry, type Kind } from './useGuides';
+import { useGuides, type Kind } from './useGuides';
 
 const wasteSteps = [
   ['Empty the bottle', 'Remove the remaining liquid.'],
@@ -45,17 +49,24 @@ function Checklist({ kind }: { kind: Kind }) {
               <Text style={s.numberLabel}>{waste && checked ? '✓' : index + 1}</Text>
             </View>
             <View style={s.copy}>
-              <Text style={styles.title}>{tr(title)}</Text>
-              <Text style={styles.body}>{tr(description)}</Text>
+              <Text style={k.strong}>{tr(title)}</Text>
+              <Text style={s.step}>{tr(description)}</Text>
             </View>
           </>
         );
+        if (kind === 'tips')
+          return (
+            <View key={title} style={{ gap: 5, marginTop: 12 }}>
+              <Text style={v.sub}>{tr(title)}</Text>
+              <Text style={s.body}>{tr(description)}</Text>
+            </View>
+          );
         return waste ? (
           <Pressable
             key={title}
             testID={'recycling-step-' + (index + 1)}
             accessibilityRole="checkbox"
-            accessibilityLabel={title}
+            accessibilityLabel={tr(title)}
             accessibilityState={{ checked }}
             aria-checked={checked}
             style={[s.row, checked && s.selected]}
@@ -77,38 +88,15 @@ function Checklist({ kind }: { kind: Kind }) {
     </>
   );
 }
-function Cover({ kind, entry }: { kind: Kind; entry: Entry }) {
-  if (kind === 'waste')
-    return (
-      <View style={[s.cover, s.bottle]}>
-        <Image
-          source={require('../../../assets/figma/mobile/558ab.svg')}
-          style={s.bottleIcon}
-          contentFit="contain"
-          accessible={false}
-        />
-      </View>
-    );
+export function BottleArt() {
   return (
-    <View style={s.cover}>
+    <View style={[k.center, s.bottle]}>
       <Image
-        source={
-          kind === 'species'
-            ? require('../../../assets/figma/mobile/88448.jpg')
-            : require('../../../assets/figma/mobile/8dd33.jpg')
-        }
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
+        source={require('../../../assets/figma/mobile/ce3a2.svg')}
+        contentFit="contain"
+        style={{ width: 43, height: 105 }}
         accessible={false}
       />
-      {kind === 'species' && (
-        <View style={s.caption}>
-          <Text accessibilityRole="header" style={s.coverTitle}>
-            {entry.title}
-          </Text>
-          <Text style={s.coverText}>{tr('Chelonia mydas')}</Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -131,41 +119,75 @@ export function GuideDetail({ kind }: { kind: Kind }) {
     } else c.binding.actions['682:5623']();
   }
   return (
-    <DetailPage title={tr(label)}>
+    <DetailPage padding={20} title={tr(label)}>
       {entry ? (
         <>
-          <Cover kind={kind} entry={entry} />
-          <Text style={s.eyebrow}>
-            {entry.categories.map((value) => tr(value)).join(' · ')} · {entry.source_name}
-          </Text>
-          {!species && (
-            <Text accessibilityRole="header" style={s.title}>
-              {waste ? entry.title : tr('5 easy ways to cut single-use plastic')}
+          {waste ? (
+            <>
+              <BottleArt />
+              <View style={[k.row, { marginVertical: 8, flexWrap: 'wrap' }]}>
+                <Text style={[s.hint, { backgroundColor: '#E4F7F1', color: '#04715F' }]}>
+                  {tr('Recyclable PET')}
+                </Text>
+                <Text style={s.hint}>{tr('Keep dry')}</Text>
+              </View>
+              <Text accessibilityRole="header" style={v.head}>
+                {tr('PET bottle')}
+              </Text>
+            </>
+          ) : species ? (
+            <>
+              <Cover
+                height={288}
+                edge
+                source={require('../../../assets/figma/mobile/88448.jpg')}
+                title={entry.title}
+                subtitle={entry.summary}
+              />
+              <Text accessibilityRole="header" style={s.section}>
+                {tr('Did you know?')}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Image source={beach} contentFit="cover" style={s.beach} accessible={false} />
+              <Text style={s.eyebrow}>
+                {tr('Green living')} · {tr('1 min')}
+              </Text>
+              <Text accessibilityRole="header" style={v.head}>
+                {tr('Less waste at the beach')}
+              </Text>
+            </>
+          )}
+          <Text style={s.body}>{entry.detail}</Text>
+          {species && (
+            <Text style={s.body}>
+              {tr('Threats include bycatch, marine debris and damage to nesting habitat.')}
             </Text>
           )}
-          {species && (
-            <Text accessibilityRole="header" style={styles.heading}>
-              {tr('About this species')}
+          {kind !== 'tips' && (
+            <Text accessibilityRole="header" style={s.section}>
+              {tr(waste ? 'Before recycling' : 'When you spot a turtle')}
             </Text>
           )}
-          <Text style={styles.body}>{entry.detail}</Text>
-          {species && (
-            <View style={s.habitat}>
-              <Text style={s.eyebrow}>{tr('Habitat')}</Text>
-              <Text style={styles.title}>{tr('Tropical and subtropical oceans')}</Text>
-              <Text style={styles.body}>
-                {tr('Threats include bycatch, marine debris and damage to nesting habitat.')}
+          <Checklist kind={kind} />
+          {kind === 'tips' && (
+            <View style={{ gap: 6, marginVertical: 12 }}>
+              <Text style={v.sub}>{tr('Before leaving the beach')}</Text>
+              <Text style={s.body}>
+                {tr(
+                  'Look for bottle caps and wrappers where you sat. Keep recyclables separate. Alert the cleanup team if you find something sharp.',
+                )}
               </Text>
             </View>
           )}
-          <Text accessibilityRole="header" style={styles.heading}>
-            {waste
-              ? tr('Before recycling')
-              : species
-                ? tr('How you can help')
-                : tr('On your next outing')}
-          </Text>
-          <Checklist kind={kind} />
+          {waste && (
+            <Primary
+              id="try-sorting"
+              label={tr('Try sorting this bottle')}
+              press={() => c.go('682:5716')}
+            />
+          )}
           <SmallButton
             label={tr('Source · {source_name}', { source_name: entry.source_name })}
             onPress={() => c.run(() => Linking.openURL(entry.source_url))}
@@ -193,21 +215,19 @@ export function GuideDetail({ kind }: { kind: Kind }) {
               <Text style={s.toolText}>{tr('Share guide')}</Text>
             </Pressable>
           </View>
-          <Pressable
-            testID={species ? '274:352' : waste ? '269:179' : '682:5623'}
-            accessibilityRole="button"
-            onPress={primary}
-            style={s.primary}
-          >
-            <Text style={s.primaryText}>
-              {waste
-                ? tr('Find a recycling point')
-                : species
-                  ? tr('Report a wildlife sighting')
-                  : c.binding.labels['682:5623']}
-            </Text>
-          </Pressable>
-          {species && <SmallButton label={tr('Explore more species')} onPress={() => c.go('272:204')} />}
+          {waste ? (
+            <SmallButton label={tr('Find a recycling point')} onPress={primary} />
+          ) : (
+            <Primary
+              id={species ? '274:352' : '682:5623'}
+              press={primary}
+              label={species ? tr('Report a wildlife sighting') : c.binding.labels['682:5623']}
+            />
+          )}
+          {species && <ActionGroup wildlife />}
+          {species && (
+            <SmallButton label={tr('Explore more species')} onPress={() => c.go('272:204')} />
+          )}
         </>
       ) : (
         <View style={s.habitat}>
@@ -225,94 +245,48 @@ export function GuideDetail({ kind }: { kind: Kind }) {
   );
 }
 const s = StyleSheet.create({
-  cover: {
-    minHeight: 178,
-    justifyContent: 'flex-end',
-    borderRadius: 15,
-    overflow: 'hidden',
-    backgroundColor: '#d8eef4',
+  bottle: { backgroundColor: '#FFC638', borderRadius: 20, height: 169 },
+  beach: { marginHorizontal: -20, height: 200, marginBottom: 6, backgroundColor: foam },
+  section: { ...v.sub, marginTop: 16, marginBottom: 4 },
+  hint: {
+    ...k.link,
+    paddingVertical: 5,
+    paddingHorizontal: 20,
+    borderRadius: 18,
+    backgroundColor: foam,
   },
-  caption: {
-    backgroundColor: 'rgba(7,37,48,0.75)',
-    paddingVertical: 9,
-    paddingHorizontal: 14,
+  eyebrow: { ...k.link, fontSize: 15, textTransform: 'uppercase' },
+  body: { ...v.body, color: colors.ink, marginTop: 6 },
+  step: { ...k.meta, fontSize: 16, lineHeight: 21 },
+  habitat: { padding: 15, gap: 4 },
+  row: { flexDirection: 'row', gap: 11, alignItems: 'flex-start', minHeight: 54, paddingTop: 6 },
+  selected: { backgroundColor: '#f3fbf8', borderRadius: 14 },
+  copy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 5,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
-  coverTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 25, color: '#fff' },
-  coverText: {
-    fontFamily: 'AfacadFlux_400Regular',
-    fontSize: 16,
-    color: '#fff',
-  },
-  bottle: {
-    backgroundColor: '#fec32d',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bottleIcon: { width: 104, height: 108 },
-  eyebrow: {
-    color: '#365d6f',
-    fontSize: 14,
-    fontFamily: 'AfacadFlux_600SemiBold',
-  },
-  title: { fontSize: 25, fontFamily: 'AfacadFlux_700Bold', color: '#091727' },
-  habitat: {
-    backgroundColor: '#eff8fa',
-    padding: 15,
-    borderRadius: 14,
-    gap: 4,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'flex-start',
-    padding: 13,
-    borderRadius: 14,
-    borderColor: '#d9e4e9',
-    borderWidth: 1,
-    backgroundColor: '#fff',
-  },
-  selected: { backgroundColor: '#effaf7', borderColor: '#78b5a1' },
-  copy: { flex: 1, minWidth: 0, gap: 2 },
   number: {
-    width: 30,
-    height: 30,
-    backgroundColor: '#e2f4f7',
-    borderRadius: 15,
+    width: 36,
+    height: 36,
+    backgroundColor: foam,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  checked: { backgroundColor: '#c4ebda' },
-  numberLabel: {
-    fontFamily: 'AfacadFlux_700Bold',
-    color: '#205e71',
-    fontSize: 16,
-  },
+  checked: { backgroundColor: '#b6efdc' },
+  numberLabel: { ...k.strong, color: colors.primary },
   tools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tool: {
+    flex: 1,
     minHeight: 44,
-    borderRadius: 14,
-    backgroundColor: '#eef8fa',
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-  },
-  toolText: {
-    fontFamily: 'AfacadFlux_600SemiBold',
-    color: '#08677e',
-    fontSize: 16,
-  },
-  primary: {
-    paddingVertical: 12,
-    minHeight: 48,
-    borderRadius: 14,
-    backgroundColor: '#087b94',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: {
+    borderRadius: 22,
+    backgroundColor: foam,
     paddingHorizontal: 8,
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 17,
-    fontFamily: 'AfacadFlux_700Bold',
+    justifyContent: 'center',
   },
+  toolText: { ...k.link, textAlign: 'center' },
 });

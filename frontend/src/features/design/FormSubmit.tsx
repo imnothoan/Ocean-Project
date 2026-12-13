@@ -1,6 +1,5 @@
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
-// Place this action in Frame.bottomControls so scrolling a long form never moves it behind a tab.
 export function FormSubmit({
   id,
   label,

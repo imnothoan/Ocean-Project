@@ -57,6 +57,9 @@ describe('events', () => {
     expect(code.body.code).toBeTruthy();
     await request(app).get(`/api/events/${eventId}/checkin-code`).set(member).expect(403);
     await request(app).post(`/api/events/${eventId}/checkin`).set(member).send({ code: 'wrong' }).expect(400);
+    // The event is a day away, so check-in is not open yet even with the right code.
+    await request(app).post(`/api/events/${eventId}/checkin`).set(member).send({ code: code.body.code }).expect(400);
+    await request(app).patch(`/api/events/${eventId}`).set(organizer).send({ event_date: new Date(Date.now() + 600000).toISOString() }).expect(200);
     await request(app).post(`/api/events/${eventId}/checkin`).set(member).send({ code: code.body.code }).expect(200);
     const mine = await request(app).get('/api/events/checkins').set(member);
     expect(mine.body.some((c: { event_id: string }) => c.event_id === eventId)).toBe(true);

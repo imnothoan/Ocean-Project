@@ -115,11 +115,37 @@ export function useEventConversation(eventId: string) {
       }
     }
 
-    refresh.current = update;
+    // Pick up edits and removals of messages that are already on screen.
+    async function syncRecent() {
+      if (signal.aborted || readingHead || !newest) return;
+      try {
+        const rows = await getMessages('newest');
+        if (signal.aborted || !rows.length) return;
+        const fresh = new Map(rows.map((row) => [row.id, row]));
+        setMessages((previous) => {
+          let changed = false;
+          const next = previous.map((row) => {
+            const row2 = fresh.get(row.id);
+            if (row2 && (row2.body !== row.body || row2.edited_at !== row.edited_at || row2.deleted_at !== row.deleted_at)) {
+              changed = true;
+              return row2;
+            }
+            return row;
+          });
+          return changed ? next : previous;
+        });
+      } catch {
+        /* the next poll retries */
+      }
+    }
+
+    refresh.current = () => {
+      void update().then(syncRecent);
+    };
     loadEarlier.current = previousPage;
     void update();
     const timer = setInterval(() => {
-      if (AppState.currentState === 'active') void update();
+      if (AppState.currentState === 'active') void update().then(syncRecent);
     }, 5000);
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void update();
@@ -139,6 +165,8 @@ export function useEventConversation(eventId: string) {
     hasEarlier,
     loadingEarlier,
     refresh: () => refresh.current(),
+    replace: (message: Message) =>
+      setMessages((previous) => previous.map((row) => (row.id === message.id ? { ...row, ...message } : row))),
     loadEarlier: () => loadEarlier.current(),
   };
 }

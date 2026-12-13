@@ -1,4 +1,8 @@
-import { tr } from '../../i18n/messages';
+import { k, Mark, Primary } from './CommunityKit';
+import { LevelSurface, Segments, v } from './CitizenKit';
+import { memberActivity } from './activity';
+import { colors } from '../../theme/tokens';
+import { tr, uiLocale } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
@@ -30,11 +34,6 @@ const artwork = [
   require('../../../assets/badges/first-reward.png'),
   require('../../../assets/badges/ocean-champion.png'),
 ];
-const ink = '#091727',
-  muted = '#445f71',
-  blue = '#066881',
-  bold = 'AfacadFlux_700Bold',
-  regular = 'AfacadFlux_400Regular';
 export function BadgeMedal({ badge }: { badge: Badge }) {
   const size = [0, 2, 3, 4].includes(badge.art) ? '100%' : '82%';
   return (
@@ -93,285 +92,248 @@ export function ProgressTrack({
 export function BadgeCollection() {
   const { c, data, loading } = useLiveData();
   const { width, fontScale } = useWindowDimensions();
-  const s = Math.min(width, 600) / 393;
-  const columns = width / Math.max(1, fontScale) < 345 ? 1 : 2;
-  const filter = c.values.badgeCategory || 'All';
-  const filtered = badges.filter((b) => filter === 'All' || b.category === filter);
-  const available = !c.user || data.badgeMetrics !== null;
+  const one = width / fontScale < 292;
+  const known = !c.user || data.badgeMetrics !== null;
   const metrics = data.badgeMetrics ?? {};
-  const earnedCount = (items: Badge[]) =>
-    items.filter((b) => badgeProgress(b, metrics) >= b.target).length;
-  const earnedTotal = earnedCount(badges);
-  const next = filtered.find((b) => badgeProgress(b, metrics) < b.target);
-  function open(b: Badge) {
+  const filter = c.values.badgeCategory || 'All';
+  const state = Number(c.values.badgeState || 0);
+  const earned = (b: Badge) => badgeProgress(b, metrics) === b.target;
+  const count = badges.filter(earned).length;
+  const items = badges.filter(
+    (b) =>
+      (filter === 'All' || filter === b.category) && (!state || (known && earned(b) === (state === 1))),
+  );
+  const next = badges
+    .filter((b) => !earned(b))
+    .sort((a, b) => badgeProgress(b, metrics) / b.target - badgeProgress(a, metrics) / a.target)[0];
+  const open = (b: Badge) => {
     c.setValue('badgeTitle', b.title);
     c.go('670:4529');
-  }
+  };
   return (
-    <FlowSection top={125} padding={18}>
-      <View style={styles.banner}>
-        <Image
-          source={require('../../../assets/figma/mobile/de2f0.svg')}
-          accessible={false}
-          contentFit="fill"
-          style={styles.background}
-        />
-        <Image
-          source={require('../../../assets/figma/mobile/99c5d.svg')}
-          accessible={false}
-          style={styles.sun}
-        />
-        <Text style={styles.eyebrow}>{tr('YOUR ECO JOURNEY')}</Text>
-        <Text style={styles.total} accessibilityLiveRegion="polite">
-          {available
-            ? tr('{earned} of {length} badges', { earned: earnedTotal, length: badges.length })
+    <FlowSection top={132}>
+      <LevelSurface>
+        <Text style={[k.link, { color: '#104056' }]}>{tr('YOUR ECO JOURNEY')}</Text>
+        <Text style={v.title} accessibilityLiveRegion="polite">
+          {known
+            ? tr('{earned} of {length} badges', { earned: count, length: badges.length })
             : tr(loading ? 'Loading…' : 'Records unavailable')}
         </Text>
-        <Text style={styles.hint}>{tr('Learn, report and attend events to earn badges.')}</Text>
-        {available && (
-          <View style={styles.track}>
-            <ProgressTrack fraction={earnedTotal / badges.length} track="#e3f6f8" fill="#0c6177" />
+        {known && next && (
+          <Pressable accessibilityRole="button" hitSlop={6} onPress={() => open(next)}>
+            <Text style={k.text}>{tr('Next up · {goal}', { goal: tr(next.goal) })} ›</Text>
+          </Pressable>
+        )}
+        {known && (
+          <View style={{ height: 8 }}>
+            <ProgressTrack fraction={count / badges.length} track="#EDFBFF" fill={colors.primary} />
           </View>
         )}
+      </LevelSurface>
+      <Segments
+        active={state}
+        choices={[
+          { label: tr('All badges') },
+          { label: tr('Earned'), weight: 1.18 },
+          { label: tr('In progress'), weight: 1.6 },
+        ]}
+        select={(i) => c.setValue('badgeState', String(i))}
+      />
+      <View style={[k.row, { justifyContent: 'space-between', marginTop: 5 }]}>
+        <Text accessibilityRole="header" style={v.sub}>
+          {tr('Collection')}
+        </Text>
+        <Text style={k.link}>{known ? tr('{earned} earned', { earned: count }) : '…'}</Text>
       </View>
-      <View style={styles.filters} accessibilityRole="radiogroup">
-        {['All', 'Community', 'Cleanup', 'Knowledge'].map((category, i) => {
-          const selected = category === filter;
+      <View accessibilityRole="radiogroup" style={[k.row, { flexWrap: 'wrap', gap: 6 }]}>
+        {['All', 'Community', 'Cleanup', 'Knowledge'].map((cat, i) => (
+          <Pressable
+            key={cat}
+            testID={'218:' + (2567 + i * 2)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: filter === cat }}
+            aria-checked={filter === cat}
+            onPress={() => c.setValue('badgeCategory', cat)}
+            style={[
+              k.action,
+              {
+                flexGrow: 1,
+                borderBottomWidth: 2,
+                borderColor: cat === filter ? colors.primary : 'transparent',
+              },
+            ]}
+          >
+            <Text style={[k.link, { color: cat === filter ? colors.primary : colors.ink }]}>
+              {tr(cat)}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        {items.map((b) => {
+          const done = known && earned(b);
+          const amount = badgeProgress(b, metrics);
           return (
             <Pressable
-              key={category}
-              testID={'218:' + (2567 + i * 2)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              aria-checked={selected}
-              onPress={() => c.setValue('badgeCategory', category)}
+              key={b.art}
+              testID={'badge-' + b.art}
+              accessibilityLabel={tr(b.title)}
+              accessibilityRole="button"
+              accessibilityValue={{
+                text: known
+                  ? done
+                    ? tr('EARNED')
+                    : amount + ' / ' + b.target
+                  : tr('Progress unavailable'),
+              }}
+              onPress={() => open(b)}
               style={({ pressed }) => [
-                styles.filter,
-                width / fontScale < 395 && styles.half,
-                selected && styles.active,
-                pressed && styles.pressed,
+                s.tile,
+                v.outline,
+                { width: one ? '100%' : '48%' },
+                pressed && k.press,
               ]}
             >
-              <Text style={[styles.filterLabel, selected && styles.selected]}>{tr(category)}</Text>
+              <View style={{ width: 56, height: 56 }}>
+                <BadgeMedal badge={b} />
+                {done && (
+                  <View style={s.tick}>
+                    <Mark name="check" size={14} color="white" />
+                  </View>
+                )}
+              </View>
+              <Text style={[k.strong, { textAlign: 'center' }]}>{tr(b.title)}</Text>
+              <Text style={[k.meta, { textAlign: 'center' }]}>{tr(b.goal)}</Text>
+              {known && !done && b.target > 1 && (
+                <View style={{ width: '100%', gap: 4, marginTop: 'auto' }}>
+                  <Text style={[k.link, { textAlign: 'center' }]}>
+                    {amount} / {b.target}
+                  </Text>
+                  <View style={{ height: 6 }}>
+                    <ProgressTrack
+                      fraction={amount / b.target}
+                      fill={colors.aquaPressed}
+                      track="#E3F6F9"
+                    />
+                  </View>
+                </View>
+              )}
             </Pressable>
           );
         })}
       </View>
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {tr('Your badges')}
+      {!items.length && (
+        <Text style={k.text}>
+          {tr(known ? 'No badges match these filters.' : loading ? 'Loading…' : 'Records unavailable')}
         </Text>
-        {available && (
-          <Text style={styles.count}>
-            {tr('{length} earned', { length: earnedCount(filtered) })}
-          </Text>
-        )}
-      </View>
-      <View style={{ gap: 10 * s }}>
-        {Array.from({ length: Math.ceil(filtered.length / columns) }, (_, row) => (
-          <View key={row} style={{ gap: 9 * s }}>
-            {row * columns === 6 && next && available && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => open(next)}
-                style={{
-                  borderWidth: 1,
-                  borderColor: '#c9d5de',
-                  borderRadius: 14 * s,
-                  padding: 14 * s,
-                  gap: 7 * s,
-                }}
-              >
-                <Text style={{ fontFamily: bold, color: ink, fontSize: 15 }}>
-                  {tr('Next up · {title}', { title: tr(next.title) })}
-                </Text>
-                <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 14 }}>
-                  {tr(next.goal)}
-                </Text>
-                <View style={{ height: 6 * s }}>
-                  <ProgressTrack fraction={badgeProgress(next, metrics) / next.target} />
-                </View>
-                <Text style={{ fontFamily: bold, color: blue, fontSize: 14 }}>
-                  {badgeProgress(next, metrics)} / {next.target}
-                </Text>
-              </Pressable>
-            )}
-            <View style={{ flexDirection: 'row', gap: 9 * s, alignItems: 'stretch' }}>
-              {filtered.slice(row * columns, (row + 1) * columns).map((b) => {
-                const earned = badgeProgress(b, metrics) >= b.target;
-                return (
-                  <Pressable
-                    key={b.title}
-                    testID={'badge-' + badges.indexOf(b)}
-                    accessibilityRole="button"
-                    accessibilityLabel={tr(b.title)}
-                    accessibilityHint={tr(b.goal)}
-                    accessibilityValue={{
-                      text: available ? tr(earned ? 'EARNED' : 'LOCKED') : tr('Unavailable'),
-                    }}
-                    onPress={() => open(b)}
-                    style={{
-                      flex: 1,
-                      minHeight: 106 * s,
-                      backgroundColor: '#fff',
-                      borderWidth: 0.9 * s,
-                      borderColor: '#c9d5de',
-                      borderRadius: 14 * s,
-                      padding: 11 * s,
-                      justifyContent: 'space-between',
-                      gap: 10 * s,
-                    }}
-                  >
-                    <View style={styles.badgeTitle}>
-                      <View style={{ width: 42, height: 42 }}>
-                        <BadgeMedal badge={b} />
-                      </View>
-                      <Text style={styles.badgeName}>{tr(b.title)}</Text>
-                    </View>
-                    <Text style={styles.goal}>{tr(b.goal)}</Text>
-                    <View
-                      style={{
-                        backgroundColor: earned ? '#def5eb' : '#eef2f4',
-                        alignSelf: 'flex-start',
-                        borderRadius: 12 * s,
-                        paddingHorizontal: 12 * s,
-                        paddingVertical: 2 * s,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: bold,
-                          fontSize: 14,
-                          color: earned ? '#096451' : muted,
-                        }}
-                      >
-                        {available
-                          ? earned
-                            ? tr('EARNED')
-                            : tr('LOCKED')
-                          : loading
-                            ? '…'
-                            : tr('Unavailable')}
-                      </Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
-              {columns === 2 && filtered.length === row * 2 + 1 && <View style={{ flex: 1 }} />}
-            </View>
-          </View>
-        ))}
-      </View>
+      )}
     </FlowSection>
   );
 }
 export function BadgeDetailBody({ badge }: { badge: Badge }) {
   const { c, data } = useLiveData();
-  const s = Math.min(useWindowDimensions().width, 600) / 393;
-  const has = !c.user || data.badgeMetrics !== null;
-  const current = badgeProgress(badge, data.badgeMetrics ?? {});
+  const known = !c.user || data.badgeMetrics !== null;
+  const amount = badgeProgress(badge, data.badgeMetrics ?? {});
+  const done = known && amount === badge.target;
   const related = badges
     .filter((b) => b.title !== badge.title && b.category === badge.category)
     .slice(0, 3);
+  const activity = memberActivity(data, c.user?.id)
+    .filter((a) =>
+      badge.metric === 'events'
+        ? a.kind === 'Event check-ins'
+        : badge.metric === 'claims'
+          ? a.kind === 'Rewards'
+          : badge.metric === 'learning'
+            ? a.kind === 'Learning'
+            : badge.metric === 'resolved'
+              ? a.kind === 'Verified reports'
+              : badge.metric === 'actions' && a.points > 0,
+    )
+    .slice(0, Math.min(3, amount));
   return (
-    <FlowSection top={352}>
-      <Text style={{ fontFamily: regular, color: '#3f596b', fontSize: 15 }}>{tr(badge.goal)}.</Text>
-      <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s, marginTop: 14 * s }}>
-        {tr('How to earn')}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => c.go(badge.route)}
-        style={{
-          borderColor: '#c9d5de',
-          borderWidth: 1,
-          borderRadius: 14 * s,
-          padding: 14 * s,
-          gap: 8 * s,
-        }}
-      >
-        <Text style={{ fontFamily: bold, fontSize: 16, color: ink }}>{tr(badge.goal)}</Text>
-        <View style={{ height: 7 * s }}>
-          <ProgressTrack fraction={current / badge.target} />
+    <FlowSection top={132}>
+      <LevelSurface>
+        <View style={s.medal}>
+          <BadgeMedal badge={badge} />
         </View>
-        <Text style={{ fontFamily: bold, fontSize: 15, color: blue }}>
-          {has ? current + ' / ' + badge.target : tr('Progress unavailable')} ›
+        <Text accessibilityRole="header" style={[v.title, { textAlign: 'center' }]}>
+          {tr(badge.title)}
         </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => c.go('218:2549')}
-        style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 12 * s }}
-      >
-        <Text style={{ fontFamily: bold, color: ink, fontSize: 17 * s }}>
-          {tr('Related badges')}
-        </Text>
-        <Text style={{ fontFamily: bold, color: blue, fontSize: 15 }}>{tr('View all')}</Text>
-      </Pressable>
-      <View style={{ flexDirection: 'row', gap: 8 * s }}>
+        <View style={[v.tag, { alignSelf: 'center' }]}>
+          <Text style={k.link}>
+            {known ? (done ? tr('EARNED') : tr('IN PROGRESS')) : tr('Progress unavailable')}
+          </Text>
+        </View>
+      </LevelSurface>
+      <Text style={[v.sub, { marginTop: 14 }]}>{tr('How to earn')}</Text>
+      <Text style={v.body}>{tr(badge.goal)}</Text>
+      {known && (
+        <View style={k.row}>
+          <View style={{ height: 8, flex: 1 }}>
+            <ProgressTrack fraction={amount / badge.target} fill={colors.primary} />
+          </View>
+          <Text style={k.link}>
+            {amount} / {badge.target}
+          </Text>
+        </View>
+      )}
+      {activity.map((a, i) => (
+        <View key={i} style={[k.row, k.line, { paddingVertical: 12 }]}>
+          <Mark name="check" color={colors.primary} />
+          <View style={k.grow}>
+            <Text style={k.strong}>{a.title}</Text>
+            <Text style={k.meta}>{new Date(a.date).toLocaleDateString(uiLocale())}</Text>
+          </View>
+          <Text style={k.link}>
+            {a.points > 0 ? '+' + a.points + ' XP' : tr('{points} pts', { points: a.points })}
+          </Text>
+        </View>
+      ))}
+      <Primary
+        label={tr(done ? 'See all badges' : 'Continue this activity')}
+        press={() => c.go(done ? '218:2549' : badge.route)}
+      />
+      <Text style={[v.sub, { marginTop: 12 }]}>{tr('Related badges')}</Text>
+      <View style={[k.row, { alignItems: 'flex-start' }]}>
         {related.map((b) => (
           <Pressable
             key={b.title}
             accessibilityRole="button"
             onPress={() => c.setValue('badgeTitle', b.title)}
-            style={{
-              flex: 1,
-              borderRadius: 12 * s,
-              padding: 10 * s,
-              gap: 6 * s,
-              backgroundColor: '#edfbff',
-            }}
+            style={[k.grow, { gap: 7, alignItems: 'center', paddingVertical: 8 }]}
           >
-            <View style={{ width: 28 * s, height: 28 * s }}>
+            <View style={{ width: 55, height: 55 }}>
               <BadgeMedal badge={b} />
             </View>
-            <Text style={{ fontFamily: bold, fontSize: 15, color: ink }}>{tr(b.title)}</Text>
+            <Text style={[k.link, { textAlign: 'center' }]}>{tr(b.title)}</Text>
           </Pressable>
         ))}
       </View>
     </FlowSection>
   );
 }
-
-const styles = StyleSheet.create({
-  banner: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#c9ecf1', padding: 18, gap: 4 },
-  background: { position: 'absolute', left: -3, right: -3, top: -10, bottom: -10 },
-  sun: { position: 'absolute', right: 0, top: 0, width: 70, height: 70 },
-  eyebrow: { fontFamily: bold, color: '#154657', fontSize: 14, paddingRight: 44 },
-  total: { fontFamily: bold, color: '#093342', fontSize: 26, paddingRight: 32 },
-  hint: { fontFamily: 'AfacadFlux_500Medium', color: '#123d4c', fontSize: 16, lineHeight: 20 },
-  track: { height: 7, marginTop: 7 },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 5 },
-  filter: {
-    minHeight: 44,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    backgroundColor: '#eaf6f9',
+const s = StyleSheet.create({
+  tile: { alignItems: 'center', padding: 10, gap: 5, minHeight: 134 },
+  tick: {
+    position: 'absolute',
+    bottom: -1,
+    right: -5,
+    backgroundColor: '#036D62',
+    borderColor: 'white',
+    borderWidth: 2,
+    borderRadius: 13,
+    width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 20,
-    flexGrow: 1,
   },
-  half: { flexBasis: '45%' },
-  active: { backgroundColor: '#006f86' },
-  pressed: { opacity: 0.72 },
-  filterLabel: {
-    color: '#24485a',
-    fontFamily: 'AfacadFlux_600SemiBold',
-    fontSize: 15,
-    textAlign: 'center',
+  medal: {
+    width: 126,
+    height: 126,
+    borderRadius: 65,
+    padding: 7,
+    alignSelf: 'center',
+    backgroundColor: '#FFFFFF88',
   },
-  selected: { color: '#fff' },
-  section: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-  title: { color: ink, fontFamily: bold, fontSize: 20 },
-  count: { color: muted, fontFamily: 'AfacadFlux_500Medium', fontSize: 16 },
-  badgeTitle: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  badgeName: { flex: 1, fontFamily: bold, fontSize: 16, color: ink, lineHeight: 19 },
-  goal: { flexGrow: 1, fontFamily: regular, fontSize: 15, color: muted, lineHeight: 19 },
 });

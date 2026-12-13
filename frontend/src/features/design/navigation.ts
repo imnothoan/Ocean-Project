@@ -20,6 +20,7 @@ export function entryTab(frame: string) {
 
 // Back from a saved result should never reopen a form which can submit twice.
 const finishedForms: Record<string, string[]> = {
+  '119:3037': ['115:422', '666:3173'],
   '258:1389': ['258:1226', '258:1279', '708:684', '700:264', '564:441'],
   '230:1402': [
     '230:1213',

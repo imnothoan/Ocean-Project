@@ -6,13 +6,18 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
-  View,
   useWindowDimensions,
+  View,
 } from 'react-native';
+import { colors } from '../../theme/tokens';
+import { k, Mark, Primary } from './CommunityKit';
+import { Cover, v } from './CitizenKit';
+import { SearchRow } from './ScreenHeader';
+import { useCommunity } from './CommunityContext';
+import { communityPhoto } from './communityPhotos';
 import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
-import { matchesGuide, useGuides, type Entry, type Kind } from './useGuides';
+import { guidePreview, matchesGuide, useGuides, type Entry, type Kind } from './useGuides';
 import { DetailPage } from './DetailPage';
 import { SmallButton, styles, useLiveData } from './live';
 
@@ -88,6 +93,7 @@ const art: Record<string, Art> = {
     color: '#658ca8',
   },
 };
+export const beach = require('../../../assets/figma/mobile/b459d.jpg');
 const titles: Record<Kind, string> = {
   waste: 'Waste sorting',
   species: 'Species library',
@@ -126,48 +132,99 @@ export function GuideThumbnail({ slug, compact }: { slug: string; compact: boole
     </View>
   );
 }
-function EntryCard({
+export function GuideRow({
   entry,
-  grid,
-  expanded,
   onPress,
+  expanded,
+  hub = false,
 }: {
   entry: Entry;
-  grid: boolean;
-  expanded: boolean;
   onPress: () => void;
+  expanded?: boolean;
+  hub?: boolean;
 }) {
+  const grid = !hub && entry.kind === 'waste';
+  const photo = entry.slug === 'water-bottle' ? beach : art[entry.slug]?.photo;
+  const feature = hub && !!photo;
+  const preview = hub ? guidePreview(entry) : entry;
+  const labels = { species: 'Wild species', waste: 'Waste sorting', tips: 'Green living' };
   return (
     <Pressable
+      testID={(hub ? 'knowledge-' : 'guide-') + entry.slug}
       accessibilityRole="button"
-      accessibilityLabel={entry.title}
-      accessibilityState={entry.frame_id ? undefined : { expanded }}
-      aria-expanded={entry.frame_id ? undefined : expanded}
-      testID={'guide-' + entry.slug}
+      accessibilityLabel={preview.title}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      aria-expanded={expanded}
       onPress={onPress}
       style={({ pressed }) => [
-        s.card,
-        grid ? s.gridCard : s.listCard,
-        expanded && s.activeBorder,
-        pressed && s.pressed,
+        grid
+          ? [v.outline, s.gridCard]
+          : feature
+            ? [k.row, v.outline, s.article]
+            : [k.row, s.listCard, !hub && k.grow],
+        expanded && s.current,
+        pressed && k.press,
       ]}
     >
-      <GuideThumbnail slug={entry.slug} compact={grid} />
-      <View style={s.cardText}>
-        {!grid && (
-          <Text style={s.meta}>{entry.categories.map((category) => tr(category)).join(' · ')}</Text>
+      {feature ? (
+        <Image accessible={false} source={photo} style={s.articlePhoto} contentFit="cover" />
+      ) : (
+        <GuideThumbnail slug={entry.slug} compact={grid} />
+      )}
+      <View style={[!grid && k.grow, { gap: 3 }]}>
+        {hub && (
+          <Text style={s.kicker}>
+            {tr(labels[entry.kind])} · {tr(entry.slug === 'green-turtle' ? '2 min' : '1 min')}
+          </Text>
         )}
-        <Text style={styles.title}>{entry.title}</Text>
-        <Text style={styles.body}>{entry.summary}</Text>
+        <Text style={k.strong}>{preview.title}</Text>
+        <Text style={k.meta}>{preview.summary}</Text>
       </View>
-      {!grid && (
-        <Image
-          source={require('../../../assets/figma/mobile/6262d.svg')}
-          style={[s.arrow, expanded && s.openArrow]}
-          accessible={false}
-        />
+      {!grid && !feature && (
+        <View style={expanded && { transform: [{ rotate: '90deg' }] }}>
+          <Mark name="arrow" size={17} />
+        </View>
       )}
     </Pressable>
+  );
+}
+
+export function ActionGroup({ wildlife = false }: { wildlife?: boolean }) {
+  const { controller: c, groups } = useCommunity();
+  const group =
+    groups.find((g) => g.id === (wildlife ? 'turtle-watch-circle' : 'da-nang-green-crew')) ??
+    groups.find((g) => g.category === (wildlife ? 'Wildlife' : 'Cleanup'));
+  if (!group) return null;
+  return (
+    <>
+      <Text accessibilityRole="header" style={[v.sub, { marginTop: 12 }]}>
+        {tr('Take action together')}
+      </Text>
+      <Pressable
+        testID={wildlife ? 'wildlife-community' : 'cleanup-community'}
+        accessibilityRole="button"
+        style={({ pressed }) => [k.row, s.listCard, pressed && k.press]}
+        onPress={() => {
+          c.setValue('groupId', group.id);
+          c.go('119:3037');
+        }}
+      >
+        <Image
+          accessible={false}
+          source={
+            wildlife ? art['green-turtle'].photo : (communityPhoto(group.image_key)?.source ?? beach)
+          }
+          style={s.photo}
+        />
+        <View style={k.grow}>
+          <Text style={k.strong}>{group.name}</Text>
+          <Text style={k.meta}>
+            {tr(wildlife ? 'Meet other wildlife observers' : 'Join a beach cleanup group')}
+          </Text>
+        </View>
+        <Mark name="arrow" size={17} />
+      </Pressable>
+    </>
   );
 }
 function EntryDetails({ entry }: { entry: Entry }) {
@@ -199,18 +256,18 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
   const query = c.values[kind + ':search'] || '';
   const category = c.values[kind + ':category'] || 'All';
   const entries = rows.filter(
-    (entry) => (category === 'All' || entry.categories.includes(category)) && matchesGuide(query, entry),
+    (entry) =>
+      (category === 'All' || entry.categories.includes(category)) && matchesGuide(query, entry),
   );
-  const filters = [
-    ...new Set([...defaultFilters[kind], ...rows.flatMap((entry) => entry.categories)]),
-  ];
+  const filters = [...new Set([...defaultFilters[kind], ...rows.flatMap((entry) => entry.categories)])];
   const featured =
     kind === 'waste' || query.trim() || category !== 'All'
       ? undefined
       : rows.find((entry) => entry.slug === (kind === 'species' ? 'green-turtle' : 'water-bottle'));
+  const catalog = kind === 'tips' && featured ? entries.filter((e) => e !== featured) : entries;
   const columns = kind === 'waste' && width / fontScale >= 310 ? 2 : 1;
   const rowsOfCards: Entry[][] = [];
-  for (let i = 0; i < entries.length; i += columns) rowsOfCards.push(entries.slice(i, i + columns));
+  for (let i = 0; i < catalog.length; i += columns) rowsOfCards.push(catalog.slice(i, i + columns));
   function open(entry: Entry) {
     Keyboard.dismiss();
     if (entry.frame_id) c.go(entry.frame_id);
@@ -227,100 +284,115 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
         ? 'Search species or habitat'
         : 'Search tips';
   return (
-    <DetailPage title={tr(titles[kind])}>
+    <DetailPage title={tr(titles[kind])} padding={20}>
       {(kind !== 'tips' || !!query) && (
-        <View style={s.search}>
-          <Image
-            source={require('../../../assets/figma/mobile/7e0fa.svg')}
-            style={s.searchIcon}
-            accessible={false}
-          />
-          <TextInput
-            accessibilityLabel={tr(searchLabel)}
-            placeholder={tr(searchLabel)}
-            value={query}
-            returnKeyType="search"
-            placeholderTextColor="#576d7a"
-            style={s.input}
-            onChangeText={(value) => {
-              setExpanded('');
-              c.setValue(kind + ':search', value);
-            }}
-            onSubmitEditing={() => Keyboard.dismiss()}
-          />
-          {!!query && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('Clear search')}
-              style={s.clear}
-              onPress={() => {
-                setExpanded('');
-                c.setValue(kind + ':search', '');
-              }}
-            >
-              <Text style={s.link}>{tr('Clear')}</Text>
-            </Pressable>
-          )}
-        </View>
+        <SearchRow
+          id="catalog-query"
+          label={tr(searchLabel)}
+          placeholder={tr(kind === 'waste' ? 'Find an item, like a bottle' : searchLabel)}
+          value={query}
+          change={(value) => {
+            setExpanded('');
+            c.setValue(kind + ':search', value);
+          }}
+        />
+      )}
+      {kind === 'tips' && featured && (
+        <Cover
+          source={beach}
+          title={tr('Pack fewer single-use items')}
+          subtitle={tr('Before heading to the beach')}
+          height={192}
+          label={tr('Featured · {title}', { title: featured.title })}
+          open={() => open(featured)}
+        />
       )}
       {kind !== 'waste' && (
-        <View style={s.chips}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6 }}>
           {['All', ...filters].map((name) => (
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr(name)}
               key={name}
+              accessibilityRole="button"
+              accessibilityLabel={tr(name === 'Home' ? 'At home' : name)}
               accessibilityState={{ selected: category === name }}
               aria-selected={category === name}
               onPress={() => selectCategory(name)}
-              style={[s.chip, category === name && s.selectedChip]}
+              style={[
+                s.chip,
+                kind === 'tips' && width / fontScale < 400 && { flexBasis: '29%' },
+              ]}
             >
-              <Text style={[s.link, category === name && s.selectedLabel]}>{tr(name)}</Text>
+              <View style={[s.pill, category === name && { backgroundColor: colors.aqua }]}>
+                <Text
+                  style={[k.link, { textAlign: 'center', color: category === name ? colors.navy : colors.ink }]}
+                >
+                  {tr(name === 'Home' ? 'At home' : name)}
+                </Text>
+              </View>
             </Pressable>
           ))}
         </View>
       )}
-      {featured && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr('Featured · {title}', { title: featured.title })}
-          onPress={() => open(featured)}
-          style={s.feature}
-        >
-          <Image
-            source={
-              kind === 'species'
-                ? art['green-turtle'].photo
-                : require('../../../assets/figma/mobile/b459d.jpg')
-            }
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            accessible={false}
-          />
-          <View style={s.featureCaption}>
-            <Text style={s.featureTitle}>{featured.title}</Text>
-            <Text style={s.featureBody}>{featured.summary}</Text>
-          </View>
-        </Pressable>
+      {kind === 'species' && featured && (
+        <Cover
+          height={188}
+          label={tr('Featured · {title}', { title: featured.title })}
+          source={art[featured.slug]?.photo}
+          title={featured.title}
+          subtitle={featured.summary}
+          open={() => open(featured)}
+        />
       )}
-      <Text accessibilityRole="header" style={styles.heading}>
-        {kind === 'waste'
-          ? tr('Choose a category')
-          : kind === 'species'
-            ? tr('Explore wildlife')
-            : tr('Quick tips')}
+      <Text
+        accessibilityRole="header"
+        style={[v.sub, { marginTop: kind === 'tips' ? 4 : 14, marginBottom: 6 }]}
+      >
+        {tr(
+          kind === 'waste'
+            ? 'Choose a category'
+            : kind === 'species'
+              ? 'Explore wildlife'
+              : 'Small changes to try',
+        )}
       </Text>
+      {kind === 'tips' && featured && (
+        <>
+          <GuideRow entry={featured} hub onPress={() => open(featured)} />
+          <Pressable
+            testID="tips-to-pet"
+            accessibilityRole="button"
+            onPress={() => c.go('269:124')}
+            style={({ pressed }) => [k.row, v.outline, s.article, pressed && k.press]}
+          >
+            <Image
+              style={s.articlePhoto}
+              accessible={false}
+              source={require('../../../assets/figma/mobile/688fb.jpg')}
+            />
+            <View style={k.grow}>
+              <Text style={s.kicker}>
+                {tr('Waste sorting')} · {tr('1 min')}
+              </Text>
+              <Text style={k.strong}>{tr('Keep PET bottles separate')}</Text>
+              <Text style={k.meta}>{tr('Prepare a bottle for collection.')}</Text>
+            </View>
+          </Pressable>
+          <ActionGroup />
+          <Text accessibilityRole="header" style={[v.sub, { marginTop: 12 }]}>
+            {tr('More tips')}
+          </Text>
+        </>
+      )}
       {rowsOfCards.map((group) => {
         const selected = group.find((entry) => entry.slug === expanded);
         return (
           <Fragment key={group[0].slug}>
             <View style={s.cardRow}>
               {group.map((entry) => (
-                <EntryCard
+                <GuideRow
                   key={entry.slug}
                   entry={entry}
-                  grid={kind === 'waste'}
-                  expanded={expanded === entry.slug}
+                  expanded={entry.frame_id ? undefined : expanded === entry.slug}
                   onPress={() => open(entry)}
                 />
               ))}
@@ -344,13 +416,17 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
       )}
       {kind === 'waste' && (
         <>
+          <View style={{ marginTop: 12 }}>
+            <Primary label={tr('Sorting quiz')} press={() => c.go('682:5716')} />
+          </View>
           <View style={s.notice}>
             <Text style={styles.title}>{tr('Local rules can vary')}</Text>
             <Text style={styles.body}>
-              {tr('Check your local collection program before disposing of hazardous or special items.')}
+              {tr(
+                'Check your local collection program before disposing of hazardous or special items.',
+              )}
             </Text>
           </View>
-          <SmallButton label={tr('Sorting quiz')} onPress={() => c.go('682:5716')} />
         </>
       )}
       {kind === 'tips' && <SmallButton label={tr('Daily missions')} onPress={() => c.go('670:5000')} />}
@@ -359,109 +435,32 @@ export function GuideCatalog({ kind }: { kind: Kind }) {
 }
 
 const s = StyleSheet.create({
-  search: {
-    flexDirection: 'row',
+  chip: { justifyContent: 'center', minHeight: 44, minWidth: 44, flexGrow: 1 },
+  pill: {
+    paddingVertical: 7,
+    paddingHorizontal: 6,
     alignItems: 'center',
-    gap: 10,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    borderRadius: 15,
-    backgroundColor: '#f3f7f9',
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 46,
-    color: '#233d4c',
-    fontFamily: 'AfacadFlux_400Regular',
-    fontSize: 17,
-    paddingVertical: 8,
-  },
-  searchIcon: { width: 17, height: 17 },
-  clear: { minHeight: 44, justifyContent: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: {
-    minHeight: 42,
     borderRadius: 22,
-    paddingHorizontal: 13,
-    backgroundColor: '#eff7fa',
-    justifyContent: 'center',
-  },
-  link: {
-    color: '#07667a',
-    fontSize: 15,
-    fontFamily: 'AfacadFlux_600SemiBold',
-  },
-  selectedChip: { backgroundColor: '#087b94' },
-  selectedLabel: { color: '#fff' },
-  feature: {
-    borderRadius: 18,
-    overflow: 'hidden',
-    minHeight: 156,
-    backgroundColor: '#2e5868',
-    justifyContent: 'flex-end',
-    paddingTop: 64,
-  },
-  featureCaption: {
-    backgroundColor: 'rgba(4,31,46,0.76)',
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-  },
-  featureTitle: {
-    fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 23,
-    color: '#fff',
-  },
-  featureBody: {
-    fontFamily: 'AfacadFlux_400Regular',
-    fontSize: 15,
-    color: '#fff',
+    backgroundColor: colors.surface,
   },
   cardRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
-  filler: { flex: 1 },
-  card: {
-    flex: 1,
-    minWidth: 0,
-    borderWidth: 1,
-    borderColor: '#d6e2e8',
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    gap: 9,
-  },
-  gridCard: { padding: 13 },
-  listCard: { padding: 10, flexDirection: 'row', alignItems: 'center' },
-  activeBorder: { borderColor: '#0186a8', backgroundColor: '#f3fbfd' },
-  pressed: { backgroundColor: '#e5f6fb' },
-  cardText: { flex: 1, minWidth: 0, gap: 2 },
-  meta: {
-    color: '#396578',
-    fontSize: 14,
-    fontFamily: 'AfacadFlux_600SemiBold',
+  gridCard: { flex: 1, minWidth: 0, padding: 12, gap: 5 },
+  listCard: { minWidth: 0, borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 12 },
+  current: { backgroundColor: '#EBF8FB', borderColor: colors.primary },
+  filler: { flex: 1, padding: 13 },
+  kicker: { ...k.link, fontSize: 14, lineHeight: 18, textTransform: 'uppercase' },
+  article: { minHeight: 120, padding: 7, marginBottom: 4, gap: 12 },
+  articlePhoto: {
+    width: '32%',
+    minHeight: 104,
+    alignSelf: 'stretch',
+    borderRadius: 12,
+    backgroundColor: colors.surface,
   },
   glyph: { width: 28, height: 28 },
-  circle: {
-    height: 44,
-    width: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconTile: {
-    width: 60,
-    height: 62,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  circle: { height: 44, width: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  iconTile: { width: 60, height: 62, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   photo: { width: 68, height: 72, borderRadius: 10 },
-  arrow: { width: 10, height: 14 },
-  openArrow: { transform: [{ rotate: '90deg' }] },
-  detail: { borderRadius: 12, backgroundColor: '#eef8fa', padding: 14, gap: 8 },
-  notice: {
-    borderRadius: 13,
-    backgroundColor: '#fff5d8',
-    padding: 14,
-    gap: 4,
-    marginTop: 8,
-  },
+  detail: { borderRadius: 14, backgroundColor: '#eef8fa', padding: 14, gap: 8 },
+  notice: { marginTop: 8, gap: 10 },
 });

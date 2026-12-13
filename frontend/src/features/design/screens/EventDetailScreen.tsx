@@ -7,13 +7,14 @@ import { api } from '../../../lib/api';
 import { Frame } from '../components';
 import { EventCover } from '../EventCover';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
-import { shareText } from '../share';
+import Svg, { Path } from 'react-native-svg';
 
 // Figma 258:735 · Event Detail
 export function EventDetailScreen() {
   const { c, data, loading } = useLiveData();
   const event = data.events.find((e) => e.id === c.values.eventId);
   const owner = event?.owner_id;
+  const registered = data.registrations.some((r) => r.event_id === event?.id && r.owner_id === c.user?.id);
   const campaign = data.campaigns.find((row) => row.id === event?.pledge_campaign_id);
   const [organizer, setOrganizer] = useState<{ id: string; name: string }>();
   useEffect(() => {
@@ -51,21 +52,25 @@ export function EventDetailScreen() {
     <Frame
       toolbar={{
         title: tr('Event detail'),
-        trailing: event ? (
+        trailing: event && (event.owner_id === c.user?.id || registered) ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={tr('Share event')}
+            accessibilityLabel={tr('Event checklist')}
             style={s.circle}
-            onPress={() =>
-              c.run(async () => {
-                await shareText([event.title, when, event.location].filter(Boolean).join(' · '));
-              })
-            }
+            onPress={() => c.go('258:842')}
           >
-            <Image
-              source={require('../../../../assets/figma/mobile/57e4f.svg')}
-              style={{ width: 24, height: 24 }}
-            />
+            <Svg
+              width={26}
+              height={26}
+              viewBox="0 0 24 24"
+              stroke="#21475c"
+              fill="none"
+              strokeWidth={1.9}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <Path d="M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1ZM8 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M8.8 14.2l2.1 2.1 4.3-4.6" />
+            </Svg>
           </Pressable>
         ) : (
           <View style={{ width: 44 }} />
@@ -75,6 +80,20 @@ export function EventDetailScreen() {
       width={393}
       height={941}
       background="#fff"
+      bottomControls={
+        event ? (
+          <View style={s.footer}>
+            <Pressable
+              testID="258:751"
+              accessibilityRole="button"
+              style={s.primary}
+              onPress={c.binding.actions['258:751']}
+            >
+              <Text style={s.primaryText}>{c.binding.labels['258:752']}</Text>
+            </Pressable>
+          </View>
+        ) : undefined
+      }
     >
       <FlowSection top={128}>
         {event ? (
@@ -137,15 +156,6 @@ export function EventDetailScreen() {
                 ? tr('{capacity} places', { capacity: event.capacity })
                 : tr('Open attendance')}
             </Text>
-            <Pressable
-              testID="258:751"
-              accessibilityRole="button"
-              style={s.primary}
-              onPress={c.binding.actions['258:751']}
-            >
-              <Text style={s.primaryText}>{c.binding.labels['258:752']}</Text>
-            </Pressable>
-            <SmallButton label={tr('Event checklist')} onPress={() => c.go('258:842')} />
           </>
         ) : (
           <>
@@ -176,12 +186,12 @@ const s = StyleSheet.create({
   link: { ...styles.body, color: '#07677d', fontFamily: 'AfacadFlux_600SemiBold' },
   primary: {
     minHeight: 49,
-    marginVertical: 8,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#43c4d6',
     borderRadius: 16,
   },
-  primaryText: { ...styles.title, color: '#083842', textAlign: 'center' },
+  primaryText: { ...styles.title, color: '#fff', textAlign: 'center' },
+  footer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: '#fff' },
 });
