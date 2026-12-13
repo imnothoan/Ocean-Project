@@ -8,9 +8,9 @@ Bản dành cho điện thoại có bài kiểm thử Expo Go trên iPhone 11 m�
 
 Trong luồng báo cáo sinh vật, em có thể tìm theo tên thường hoặc tên khoa học trong thư viện, kiểm tra lại ảnh và chọn có chia sẻ vị trí gần đúng sau khi duyệt hay không. Donate ghi cam kết ủng hộ riêng tư bằng USD. Thành viên xem lại cam kết trong hồ sơ và có thể lưu giấy ghi nhận PDF.
 
-[Thẻ hồ sơ mới](docs/implementation/PROFILE_CARD.png) · **[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
+[Thẻ hồ sơ trước đây](docs/implementation/PROFILE_CARD.png) · **[Xem 15 ảnh đăng nhập, hồ sơ và huy hiệu](docs/implementation/ACCOUNT_PROFILE.pdf)** · [Kết quả kiểm thử](docs/implementation/VERIFICATION.md) · [21 ảnh từ đợt trước](docs/implementation/PHONE_FEEDBACK.pdf)
 
-Trong **Hồ sơ**, chọn **Sửa hồ sơ** để cập nhật thông tin. Chạm thanh XP để xem cấp độ. Ba mục **Điểm xanh**, **Chuỗi ngày** và **Cộng đồng** lần lượt mở lịch sử điểm, nhiệm vụ hôm nay và bảng xếp hạng. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
+Trong **Hồ sơ**, chạm ảnh đại diện hoặc nút bút chì để **Sửa hồ sơ**. Chạm thanh XP để xem cấp độ. Ba mục **Điểm xanh**, **Chuỗi ngày** và **Xếp hạng** lần lượt mở lịch sử điểm, nhiệm vụ hôm nay và bảng xếp hạng. Nút xuất dữ liệu nằm cạnh chuông thông báo. Để đăng xuất, vào **Sửa hồ sơ**, cuộn xuống dưới **Lưu thay đổi** rồi chọn **Đăng xuất** và xác nhận.
 
 Chạm lại tab đang chọn để trở về màn hình gốc của tab. Nếu đã ở màn hình gốc, chạm lại để cuộn lên đầu. Trong **Báo cáo → Xem báo cáo của tôi**, chạm vào một trạng thái để lọc danh sách. Với sự kiện mình tạo, mở **Quản lý sự kiện → Sửa sự kiện** để cập nhật các vật dụng cần chuẩn bị.
 
@@ -26,6 +26,8 @@ Bản đối chiếu trước đợt sửa giao diện này gồm [116 màn trê
 4. Cấp độ được tính từ XP tích lũy. Đổi quà của lớp trừ 300 điểm xanh và giữ nguyên XP. Mỗi thành viên được đổi một lần trong 7 ngày. Có thể mở lại mã nhận quà từ giao dịch tương ứng trong **Lịch sử điểm**.
 
 ### Đối chiếu ứng dụng với Figma
+
+Khi chỉnh phần đầu trang, đối chiếu với [màn Sự kiện trong mã nguồn](frontend/src/features/design/screens/EventsHomeScreen.tsx). Bảng tin, Nhóm và Hồ sơ dùng chung [BrandHeader](frontend/src/features/design/ScreenHeader.tsx) và [chữ BlueCitizen](frontend/src/theme/Wordmark.tsx). Ô tìm kiếm nằm cố định khi cuộn Bảng tin và Nhóm. Mỗi bài viết hiển thị tác giả, nội dung, ảnh nếu có, rồi đến các nút tương tác.
 
 [Bảng tin](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7839-2) · [Hồ sơ](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7850-843) · [Kiến thức](https://www.figma.com/design/cyGGjt8PNXwgQi2v9k2u7B/Hoan---OP---GPT-Code?node-id=7850-1283)
 

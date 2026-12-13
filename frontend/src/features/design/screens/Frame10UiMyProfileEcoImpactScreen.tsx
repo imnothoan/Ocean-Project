@@ -1,3 +1,4 @@
+import { Mark } from '../CommunityKit';
 import { foam } from '../CitizenKit';
 import { colors } from '../../../theme/tokens';
 import { ProfileCard, ProfileExport } from '../ProfileCard';
@@ -7,7 +8,7 @@ import { LanguageSettings } from '../LanguageSettings';
 import { ProfileImpactChart } from '../ProfileImpactChart';
 import { regionalWeighIns, weightText } from '../impactMeasurements';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FlowSection, useLiveData } from '../live';
 import { Footer, Frame } from '../components';
 
@@ -15,14 +16,21 @@ import { Footer, Frame } from '../components';
 export function Frame10UiMyProfileEcoImpactScreen() {
   const { c, data, loading } = useLiveData();
   const { labels, actions } = c.binding;
+  const { width, fontScale } = useWindowDimensions();
+  const stack = width / fontScale < 390;
   const attended = new Set(data.checkins.map((row) => row.event_id));
   const weighed = regionalWeighIns(
     data.recaps,
     data.events.filter((event) => attended.has(event.id)),
   );
-  const teamWeight = weighed.length
-    ? weightText(weighed.reduce((sum, r) => sum + Number(r.total_kg), 0)) + ' kg'
-    : tr('Not weighed');
+  const teamWeight =
+    c.user && !data.hasCleanupReadings
+      ? loading
+        ? '…'
+        : '—'
+      : weighed.length
+        ? weightText(weighed.reduce((sum, r) => sum + Number(r.total_kg), 0)) + ' kg'
+        : tr('Not weighed');
   const shortcuts = [
     {
       id: '721:342',
@@ -87,39 +95,54 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             <Text style={s.linkText}>{tr('Go to Admin Dashboard')}</Text>
           </Pressable>
         )}
+        <LanguageSettings />
         <View style={s.sectionHead}>
           <Text accessibilityRole="header" style={s.heading}>
             {tr('Your impact')}
           </Text>
           <Pressable
             testID="721:239"
+            accessibilityLabel={tr('Impact overview')}
             accessibilityRole="button"
             onPress={() => c.go('311:1280')}
             style={s.textButton}
           >
-            <Text style={s.linkText}>{tr('Impact overview')}</Text>
+            <Text style={s.linkText}>{tr('Overview')} ›</Text>
           </Pressable>
         </View>
-        <View style={s.impactRow}>
+        <View testID="profile-impact" style={[s.impactRow, stack && s.impactList]}>
           {(
             [
               [
                 'Waste at your cleanups',
-                c.user && !data.hasCleanupReadings ? (loading ? '…' : '—') : teamWeight,
+                teamWeight,
                 require('../../../../assets/figma/mobile/9ec7f.svg'),
               ],
               [
                 'Wildlife reports',
                 labels['666:3986'],
-                require('../../../../assets/figma/mobile/ad9d0.svg'),
+                require('../../../../assets/figma/mobile/dc271.svg'),
               ],
-              ['Cleanups', labels['666:3992'], require('../../../../assets/figma/mobile/6c2c9.svg')],
+              [
+                'Cleanups',
+                labels['666:3992'],
+                require('../../../../assets/figma/mobile/6c2c9.svg'),
+              ],
             ] as const
           ).map(([name, value, icon]) => (
             <Pressable
               key={name}
               accessibilityRole="button"
-              style={s.metric}
+              accessibilityLabel={
+                tr(name) +
+                ', ' +
+                (name === 'Waste at your cleanups' && value === '—' ? tr('Not weighed') : value)
+              }
+              style={({ pressed }) => [
+                s.metric,
+                stack ? s.metricLine : s.metricTile,
+                pressed && s.metricPressed,
+              ]}
               testID={name === 'Cleanups' ? 'profile-cleanups' : 'impact-' + name}
               onPress={() => {
                 if (name === 'Cleanups') {
@@ -136,8 +159,21 @@ export function Frame10UiMyProfileEcoImpactScreen() {
                 style={{ width: 24, height: 21 }}
                 tintColor={colors.primary}
               />
-              <Text style={s.metricValue}>{value}</Text>
-              <Text style={[s.caption, { textAlign: 'center' }]}>{tr(name)}</Text>
+              {!stack && (
+                <Text style={[s.metricValue, value === tr('Not weighed') && s.unmeasured]}>
+                  {value}
+                </Text>
+              )}
+              <Text style={[s.caption, stack && s.lineCaption]}>
+                {tr(
+                  name === 'Waste at your cleanups'
+                    ? 'Waste collected'
+                    : name === 'Wildlife reports'
+                      ? 'Species reports'
+                      : name,
+                )}
+              </Text>
+              {stack && <Text style={[s.metricValue, s.lineValue]}>{value}</Text>}
             </Pressable>
           ))}
         </View>
@@ -157,23 +193,25 @@ export function Frame10UiMyProfileEcoImpactScreen() {
                 justifyContent: 'center',
               }}
             >
-              <Image
-                source={
-                  id === '721:342'
-                    ? require('../../../../assets/figma/mobile/66694.svg')
-                    : id === '721:348'
-                      ? require('../../../../assets/figma/mobile/2e0f9.svg')
+              {id === '721:348' ? (
+                <Mark name="clock" size={23} color={colors.primary} />
+              ) : (
+                <Image
+                  source={
+                    id === '721:342'
+                      ? require('../../../../assets/figma/mobile/66694.svg')
                       : id === '721:354'
                         ? require('../../../../assets/figma/mobile/66829.svg')
                         : id === '721:360'
                           ? require('../../../../assets/figma/mobile/f15be.svg')
                           : require('../../../../assets/figma/mobile/6c2c9.svg')
-                }
-                accessible={false}
-                contentFit="contain"
-                tintColor={colors.primary}
-                style={{ width: 23, height: 23 }}
-              />
+                  }
+                  accessible={false}
+                  contentFit="contain"
+                  tintColor={colors.primary}
+                  style={{ width: 23, height: 23 }}
+                />
+              )}
             </View>
             <View style={s.copy}>
               <Text style={s.rowTitle}>{tr(title)}</Text>
@@ -196,7 +234,6 @@ export function Frame10UiMyProfileEcoImpactScreen() {
           <Text style={s.linkText}>{tr('View network impact')}</Text>
         </Pressable>
         <ProfileImpactChart readings={weighed} />
-        <LanguageSettings />
       </FlowSection>
       <Footer top={751} />
     </Frame>
@@ -227,31 +264,29 @@ const s = StyleSheet.create({
   },
   textButton: { minHeight: 44, justifyContent: 'center' },
   linkText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 16, color: '#086c84' },
-  impactRow: {
-    flexDirection: 'row',
-    gap: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 12,
-    borderRadius: 18,
-    backgroundColor: foam,
-  },
+  impactRow: { flexDirection: 'row', gap: 7 },
+  impactList: { flexDirection: 'column' },
   metric: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 86,
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: 2,
+    backgroundColor: '#EDFBFF',
+    borderWidth: 1,
+    borderColor: '#CADBE2',
+    borderRadius: 12,
+    padding: 10,
+    gap: 5,
   },
+  metricTile: { flex: 1, minWidth: 0, paddingHorizontal: 8, alignItems: 'flex-start' },
+  metricLine: { flexDirection: 'row', minHeight: 48, gap: 10, alignItems: 'center' },
+  metricPressed: { backgroundColor: '#BCE5EC' },
   metricValue: {
-    color: colors.navy,
+    color: '#102435',
     fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 21,
+    fontSize: 20,
     lineHeight: 25,
-    textAlign: 'center',
   },
-  heading: { fontFamily: 'AfacadFlux_700Bold', color: '#091727', fontSize: 23, lineHeight: 29 },
+  lineValue: { flexShrink: 1 },
+  unmeasured: { fontSize: 18 },
+  lineCaption: { flex: 1 },
+  heading: { fontFamily: 'AfacadFlux_700Bold', color: '#102435', fontSize: 21, lineHeight: 26 },
   copy: { flex: 1, gap: 2 },
   journeyHeading: { marginTop: 6 },
   row: {

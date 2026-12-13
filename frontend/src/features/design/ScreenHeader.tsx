@@ -58,24 +58,12 @@ export function SearchHeader({ children }: { children: ReactNode }) {
 
 export function BrandHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { c, data } = useLiveData();
-  const section =
-    c.id === '666:3592'
-      ? tr('Profile')
-      : ['101:2769', '115:2686'].includes(c.id)
-        ? tr('Community')
-        : '';
   const unread = data.notifications.filter((n) => !n.read_at).length;
   const id = c.id === '403:2759' ? '1378:689' : c.id === '230:1093' ? '892:2992' : 'inbox-' + c.id;
   return (
     <View style={s.brandHeader} testID={'brand-' + c.id}>
       <View style={s.row}>
-        {section ? (
-          <Text accessibilityRole="header" style={s.section}>
-            {section}
-          </Text>
-        ) : (
-          <Wordmark accessibilityRole="header" />
-        )}
+        <Wordmark accessibilityRole="header" />
         <View style={s.icons}>
           {action}
           <Pressable
@@ -87,7 +75,7 @@ export function BrandHeader({ children, action }: { children?: ReactNode; action
               Keyboard.dismiss();
               c.go('230:2075');
             }}
-            style={({ pressed }) => [s.circle, section ? s.sky : s.outline, pressed && s.pressed]}
+            style={({ pressed }) => [s.circle, s.outline, pressed && s.pressed]}
           >
             <Bell />
             {unread > 0 && <View style={s.dot} />}
@@ -134,9 +122,7 @@ export function SearchRow({
   change,
   submit,
 }: SearchProps) {
-  const soft = ['701:495', '115:2700', '666:2990', '666:3387', 'guide-query', 'catalog-query'].includes(
-    id,
-  );
+  const soft = ['666:2990', '666:3387', 'guide-query', 'catalog-query'].includes(id);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={s.row}>
@@ -290,13 +276,6 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
   );
 }
 const s = StyleSheet.create({
-  section: {
-    fontFamily: 'AfacadFlux_700Bold',
-    flex: 1,
-    fontSize: 32,
-    lineHeight: 37,
-    color: colors.navy,
-  },
   sky: { backgroundColor: colors.sky },
   soft: {
     flexDirection: 'row-reverse',

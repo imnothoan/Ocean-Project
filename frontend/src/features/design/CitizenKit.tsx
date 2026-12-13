@@ -114,13 +114,15 @@ export function Segments({
   choices,
   active,
   select,
+  shortcuts = false,
 }: {
   choices: { label: string; id?: string; name?: string; weight?: number }[];
   active: number;
   select: (index: number) => void;
+  shortcuts?: boolean;
 }) {
   return (
-    <View style={[k.row, { gap: 8, alignItems: 'stretch' }]}>
+    <View style={[k.row, { gap: shortcuts ? 6 : 8, alignItems: 'stretch' }]}>
       {choices.map(({ label, id, name, weight }, index) => (
         <Pressable
           key={id || label}
@@ -147,6 +149,9 @@ export function Segments({
                       ? colors.aqua
                       : colors.surface,
                 },
+                shortcuts && v.shortcut,
+                shortcuts && active === index && v.activeShortcut,
+                shortcuts && pressed && v.pressedShortcut,
               ]}
             >
               <Text
@@ -157,6 +162,7 @@ export function Segments({
                     textAlign: 'center',
                     color: index === active ? colors.navy : colors.ink,
                   },
+                  shortcuts && v.shortcutLabel,
                 ]}
               >
                 {label}
@@ -177,7 +183,7 @@ export function LevelSurface({
   profile?: boolean;
 }) {
   return (
-    <View style={v.level}>
+    <View style={[v.level, profile && v.profile]}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Image
           testID={profile ? 'profile-level-sky' : undefined}
@@ -191,7 +197,7 @@ export function LevelSurface({
           accessible={false}
           contentFit="contain"
           source={require('../../../assets/figma/mobile/2d12f.svg')}
-          style={v.glow}
+          style={[v.glow, profile && v.profileGlow]}
         />
       </View>
       {children}
@@ -199,6 +205,17 @@ export function LevelSurface({
   );
 }
 export const v = StyleSheet.create({
+  shortcut: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 16,
+    backgroundColor: '#E9F7FA',
+    borderWidth: 1,
+    borderColor: '#9ABFC8',
+  },
+  activeShortcut: { backgroundColor: '#A0E3E8', borderColor: '#3D96A2' },
+  pressedShortcut: { backgroundColor: '#BCE5EC', borderColor: '#377B89' },
+  shortcutLabel: { color: '#164E60', fontSize: 16, lineHeight: 20 },
   head: { fontFamily: 'AfacadFlux_700Bold', fontSize: 32, lineHeight: 36, color: colors.navy },
   title: { fontFamily: 'AfacadFlux_700Bold', fontSize: 26, lineHeight: 30, color: colors.navy },
   sub: { fontFamily: 'AfacadFlux_700Bold', fontSize: 22, lineHeight: 26, color: colors.navy },
@@ -217,6 +234,8 @@ export const v = StyleSheet.create({
     padding: 18,
     gap: 12,
   },
+  profile: { padding: 10, gap: 0, borderRadius: 20 },
+  profileGlow: { width: 142, height: 142, top: -44, right: -18 },
   glow: { position: 'absolute', width: 176, height: 176, top: -60, right: -50 },
   outline: { borderWidth: 1, borderColor: '#CFE1EB', borderRadius: 18 },
   dock: {

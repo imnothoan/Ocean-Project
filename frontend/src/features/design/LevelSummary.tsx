@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { v } from './CitizenKit';
-import { k } from './CommunityKit';
+import { k, Mark } from './CommunityKit';
 import { colors } from '../../theme/tokens';
 import { tr, uiLocale } from '../../i18n/messages';
 import { ProgressTrack } from './BadgeCollection';
@@ -36,22 +36,52 @@ export function LevelSummary({
   compact?: boolean;
 }) {
   const { level, title, progress, ready } = member;
+  if (compact) {
+    return (
+      <View style={[k.row, s.summary]}>
+        <View style={[k.center, s.leaf]}>
+          <Mark name="leaf" size={23} color="#0B5264" />
+        </View>
+        <View style={[k.grow, s.copy]}>
+          <Text accessibilityLiveRegion="polite" style={s.title}>
+            {title}
+            {ready && (
+              <>
+                {' '}
+                · <Text>{tr(level.name)}</Text>
+              </>
+            )}
+          </Text>
+          {ready && (
+            <>
+              <Text style={s.xp}>{progress}</Text>
+              <View style={s.track}>
+                <ProgressTrack fraction={level.fraction} track="#E5F7FA" fill="#0C6177" />
+              </View>
+            </>
+          )}
+        </View>
+        <Mark name="arrow" color="#124359" size={18} />
+      </View>
+    );
+  }
   return (
-    <View style={{ gap: 8, paddingVertical: compact ? 9 : 0 }}>
+    <View style={{ gap: 8 }}>
       <View style={k.row}>
-        {!compact && (
-          <View
-            style={[k.center, { width: 54, height: 54, backgroundColor: '#C2F1F3', borderRadius: 28 }]}
-          >
-            <Image
-              accessible={false}
-              source={require('../../../assets/figma/mobile/d40bb.svg')}
-              contentFit="contain"
-              tintColor={colors.primary}
-              style={{ width: 27, height: 27 }}
-            />
-          </View>
-        )}
+        <View
+          style={[
+            k.center,
+            { width: 54, height: 54, backgroundColor: '#C2F1F3', borderRadius: 28 },
+          ]}
+        >
+          <Image
+            accessible={false}
+            source={require('../../../assets/figma/mobile/d40bb.svg')}
+            contentFit="contain"
+            tintColor={colors.primary}
+            style={{ width: 27, height: 27 }}
+          />
+        </View>
         <View style={[k.grow, { gap: 4 }]}>
           <Text style={[k.link, { color: '#124359', textTransform: 'uppercase' }]}>{title}</Text>
           {ready && (
@@ -79,3 +109,18 @@ export function LevelSummary({
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  summary: { paddingVertical: 13, minHeight: 60 },
+  leaf: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF7D' },
+  copy: { gap: 2 },
+  title: { ...k.strong, fontSize: 19, lineHeight: 23, color: '#093342' },
+  xp: {
+    ...k.meta,
+    fontFamily: 'AfacadFlux_500Medium',
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#123948',
+  },
+  track: { marginTop: 4, height: 7 },
+});

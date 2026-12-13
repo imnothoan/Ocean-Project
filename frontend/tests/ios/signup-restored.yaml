@@ -37,6 +37,8 @@ appId: host.exp.Exponent
 - assertVisible:
     id: "profile-level"
 - assertVisible:
+    id: "profile-stats"
+- assertVisible:
     id: "759:518"
 - assertNotVisible:
     id: "profile-sign-out"
@@ -44,6 +46,12 @@ appId: host.exp.Exponent
 - tapOn: "Community"
 - tapOn:
     id: "101:2785"
+- extendedWaitUntil:
+    visible:
+      id: "101:2793"
+    timeout: 15000
+- assertVisible:
+    id: "101:2794"
 - tapOn:
     id: "101:2793"
 - tapOn:

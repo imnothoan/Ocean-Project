@@ -100,8 +100,14 @@ def verify(browser, url, capture):
     pid = post['id']
     target('119:3040').click()
     target('101:2785').last.click()
+    expect(target('community-stream').get_by_test_id('101:2793')).to_be_visible()
     card = target('post-' + pid).last
     expect(card).to_contain_text(body)
+    summary = card.get_by_test_id('open-post-' + pid).bounding_box()
+    photos = card.get_by_test_id('post-album').bounding_box()
+    comment = card.get_by_test_id('discussion-' + pid).bounding_box()
+    assert summary['y'] + summary['height'] <= photos['y']
+    assert photos['y'] + photos['height'] <= comment['y'] + 1
     snap(member, 'following')
     target('post-menu-' + pid).last.click()
     button(member, 'Edit post').click()

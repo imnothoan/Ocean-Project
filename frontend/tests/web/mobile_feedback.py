@@ -292,7 +292,8 @@ def verify(browser, url, capture, cleanup):
     now = datetime.now(timezone.utc)
     event = call('POST', '/api/events', reviewer, {
         'title': 'Weigh-in at the field station', 'location': 'Class field station',
-        'event_date': (now + timedelta(days=1)).isoformat(), 'capacity': 5})
+        # Attendance for the impact chart must be within the one-hour check-in window.
+        'event_date': (now + timedelta(minutes=30)).isoformat(), 'capacity': 5})
     path = '/api/events/' + event['id']
     reg = call('POST', path + '/registrations', token, {'participant_name': 'Field observer', 'participant_email': email})
     call('PATCH', '/api/events/registrations/' + reg['id'], reviewer, {'status': 'approved'})

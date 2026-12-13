@@ -1,6 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
-import { ScrollView, useWindowDimensions } from 'react-native';
 import { Segments, foam, reef, v } from './CitizenKit';
 import { communityPhoto } from './communityPhotos';
 import { tr } from '../../i18n/messages';
@@ -10,9 +9,31 @@ import { SearchRow } from './ScreenHeader';
 import { Avatar, k, Mark } from './CommunityKit';
 import { addPostPhoto } from './community';
 
-export function FeedControls({ groups = false }: { groups?: boolean }) {
+export function CommunitySearch({ groups = false }: { groups?: boolean }) {
   const { controller: c } = useCommunity();
   const { width, fontScale } = useWindowDimensions();
+  return groups ? (
+    <SearchRow
+      id="115:2700"
+      label={tr('Search groups or causes')}
+      placeholder={tr('Search groups')}
+      value={c.values.groupSearch}
+      change={(v) => c.setValue('groupSearch', v)}
+    />
+  ) : (
+    <SearchRow
+      id="701:495"
+      label={tr('Search community')}
+      placeholder={tr(
+        width / fontScale < 370 ? 'Search community' : 'Search posts, groups or people',
+      )}
+      open={() => c.go('666:2965')}
+    />
+  );
+}
+
+export function FeedControls({ groups = false }: { groups?: boolean }) {
+  const { controller: c } = useCommunity();
   const active = groups ? 2 : c.values.feedFilter === 'following' ? 1 : 0;
   const select = (index: number) => {
     if (index === active) return;
@@ -22,25 +43,8 @@ export function FeedControls({ groups = false }: { groups?: boolean }) {
   };
   return (
     <View style={{ gap: 12 }}>
-      {groups ? (
-        <SearchRow
-          id="115:2700"
-          label={tr('Search groups or causes')}
-          placeholder={tr('Search groups')}
-          value={c.values.groupSearch}
-          change={(v) => c.setValue('groupSearch', v)}
-        />
-      ) : (
-        <SearchRow
-          id="701:495"
-          label={tr('Search community')}
-          placeholder={tr(
-            width / fontScale < 370 ? 'Search community' : 'Search posts, groups or people',
-          )}
-          open={() => c.go('666:2965')}
-        />
-      )}
       <Segments
+        shortcuts
         active={active}
         select={select}
         choices={[
@@ -60,10 +64,15 @@ function Following() {
   const teams = groups.filter((g) =>
     members.some((m) => m.user_id === c.user?.id && m.group_id === g.id),
   );
+  if (!people.length && !teams.length) return null;
   return (
-    <View style={{ gap: 14, paddingTop: 12 }}>
+    <View style={{ gap: 12, paddingTop: 4 }}>
       <Text style={v.sub}>{tr('People and groups you follow')}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 6 }}
+      >
         {people.map((p) => (
           <Pressable
             key={p.id}
@@ -104,25 +113,12 @@ function Following() {
           style={{ alignItems: 'center', gap: 6, width: 78 }}
           onPress={() => c.go('115:2686')}
         >
-          <View style={[k.center, { backgroundColor: foam, width: 54, height: 54, borderRadius: 27 }]}>
+          <View
+            style={[k.center, { backgroundColor: foam, width: 54, height: 54, borderRadius: 27 }]}
+          >
             <Mark name="plus" color={colors.primary} />
           </View>
           <Text style={[k.link, { textAlign: 'center' }]}>{tr('Find groups')}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr('Add photos')}
-          onPress={() => {
-            c.setValue('postGroup', '');
-            c.go('115:422');
-            if (c.user) addPostPhoto(c, false);
-          }}
-          style={{ alignItems: 'center', gap: 6, width: 78 }}
-        >
-          <View style={[k.center, { backgroundColor: foam, width: 54, height: 54, borderRadius: 27 }]}>
-            <Mark name="image" color={colors.primary} />
-          </View>
-          <Text style={k.link}>{tr('Add photos')}</Text>
         </Pressable>
       </ScrollView>
     </View>
@@ -136,7 +132,19 @@ export function ComposeRow({ groupId = '' }: { groupId?: string }) {
     if (pick && c.user) addPostPhoto(c, false);
   }
   return (
-    <View style={[k.row, v.outline, { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 22 }]}>
+    <View
+      style={[
+        k.row,
+        v.outline,
+        {
+          paddingHorizontal: 9,
+          paddingVertical: 4,
+          borderRadius: 14,
+          backgroundColor: '#EDFBFF',
+          borderColor: '#CADBE2',
+        },
+      ]}
+    >
       <Pressable
         testID="101:2793"
         accessibilityRole="button"
@@ -156,7 +164,10 @@ export function ComposeRow({ groupId = '' }: { groupId?: string }) {
         accessibilityRole="button"
         accessibilityLabel={tr('Add photos')}
         onPress={() => compose(true)}
-        style={[k.action, { borderRadius: 22, backgroundColor: foam }]}
+        style={({ pressed }) => [
+          k.action,
+          { borderRadius: 22, backgroundColor: pressed ? colors.sky : 'white' },
+        ]}
       >
         <Mark name="image" size={25} color={colors.primary} />
       </Pressable>

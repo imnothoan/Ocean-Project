@@ -1,4 +1,5 @@
 import { CommunityReview } from '../CommunityReview';
+import { CommunitySearch } from '../FeedControls';
 import { BrandHeader } from '../ScreenHeader';
 import { CommunityFeed } from '../CommunityContent';
 import { useCommunity } from '../CommunityContext';
@@ -12,7 +13,11 @@ export function Frame01UiCommunityFeedScreen() {
       key={c.values.publishedPostId || 'feed'}
       id="101:2769"
       scroll="list"
-      header={<BrandHeader action={<CommunityReview />} />}
+      header={
+        <BrandHeader action={<CommunityReview />}>
+          <CommunitySearch />
+        </BrandHeader>
+      }
     >
       <CommunityFeed />
     </PhoneTabPage>

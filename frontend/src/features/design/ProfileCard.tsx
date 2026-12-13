@@ -1,10 +1,10 @@
-import { LevelSurface, v } from './CitizenKit';
-import { k } from './CommunityKit';
+import { LevelSurface } from './CitizenKit';
+import { k, Mark } from './CommunityKit';
 import { useLeaderboard } from './useLeaderboard';
 import { colors } from '../../theme/tokens';
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { tr, uiLocale } from '../../i18n/messages';
 import { useLiveData } from './live';
 import { initials } from './communityView';
@@ -36,6 +36,9 @@ export function ProfileCard() {
   const { c, data } = useLiveData();
   const { labels, actions } = c.binding;
   const member = useMemberLevel();
+  const { width, fontScale } = useWindowDimensions();
+  const stack = width / fontScale < 300;
+  const narrow = width < 360;
   const ranked = !!data.profile.public_ranking;
   const { own, current } = useLeaderboard('all', ranked);
   const rank = !ranked
@@ -49,14 +52,14 @@ export function ProfileCard() {
   const edit = actions['666:3963'];
   const name = labels['666:3898'];
   return (
-    <View testID="profile-card" style={{ gap: 9 }}>
+    <View testID="profile-card" style={s.card}>
       <LevelSurface profile>
-        <View style={[k.row, { flexWrap: 'wrap' }]}>
-          <View style={[k.row, { flexGrow: 1, flexBasis: 175 }]}>
+        <View style={s.identity}>
+          <View style={[k.row, k.grow, stack && s.stacked]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={tr('Profile picture')}
-              style={s.avatar}
+              style={[s.avatar, narrow && s.smallAvatar]}
               onPress={edit}
             >
               {data.avatarUrl && data.avatarUrl !== failedAvatar ? (
@@ -73,123 +76,151 @@ export function ProfileCard() {
                 <Text style={s.initials}>{initials(name)}</Text>
               )}
             </Pressable>
-            <View style={k.grow}>
-              <Text testID="profile-name" accessibilityRole="header" style={s.name}>
+            <View style={stack ? s.full : k.grow}>
+              <Text
+                testID="profile-name"
+                accessibilityRole="header"
+                style={[s.name, narrow && s.smallName]}
+              >
                 {name}
               </Text>
               {!!data.profile.handle && <Text style={s.meta}>@{data.profile.handle}</Text>}
               {!!data.profile.location && <Text style={s.meta}>{data.profile.location}</Text>}
             </View>
           </View>
-          <View style={{ alignSelf: 'flex-end' }}>
-            <Pressable
-              testID="759:518"
-              accessibilityRole="button"
-              accessibilityLabel={tr('Edit profile')}
-              onPress={edit}
-              style={({ pressed }) => [
-                k.action,
-                k.row,
-                { borderRadius: 24, paddingHorizontal: 12, backgroundColor: 'white', gap: 4 },
-                pressed && k.press,
-              ]}
-            >
-              <Image
-                source={require('../../../assets/figma/mobile/profile-edit.svg')}
-                accessible={false}
-                tintColor={colors.primary}
-                style={{ width: 17, height: 17 }}
-              />
-              <Text style={k.link}>{tr('Edit profile')}</Text>
-            </Pressable>
-          </View>
+          <Pressable
+            testID="759:518"
+            accessibilityRole="button"
+            accessibilityLabel={tr('Edit profile')}
+            onPress={edit}
+            style={({ pressed }) => [s.icon, s.edit, pressed && s.pressed]}
+          >
+            <Mark name="edit" color={colors.primary} size={22} />
+          </Pressable>
         </View>
+        {!!data.profile.bio && (
+          <Text testID="profile-bio" style={s.bio}>
+            {data.profile.bio}
+          </Text>
+        )}
         <Pressable
           testID="profile-level"
           accessibilityRole="button"
           accessibilityLabel={tr('View levels and rewards')}
           accessibilityValue={{ text: [member.title, member.progress].filter(Boolean).join(', ') }}
           onPress={() => c.go('240:442')}
-          style={({ pressed }) => pressed && s.pressed}
+          style={({ pressed }) => [s.level, pressed && s.pressed]}
         >
           <LevelSummary compact member={member} />
         </Pressable>
-      </LevelSurface>
-      <View
-        testID="profile-stats"
-        style={[k.row, k.line, { alignItems: 'stretch', paddingBottom: 8, gap: 4 }]}
-      >
-        {(
-          [
+        <View testID="profile-stats" style={[s.stats, stack && s.stacked]}>
+          {(
             [
-              '759:523',
-              'Eco points',
-              member.ready ? data.points.toLocaleString(uiLocale()) : '…',
-              '263:2756',
-            ],
-            ['759:548', 'Streak', member.ready ? labels['666:3969'] : '…', '670:5000'],
-            ['759:521', 'Community', rank, '238:299'],
-          ] as const
-        ).map(([id, label, value, route]) => (
-          <Pressable
-            key={id}
-            testID={id}
-            accessibilityRole="button"
-            accessibilityLabel={
-              id === '759:521' ? tr('View public rankings') : tr(label) + ', ' + value
-            }
-            accessibilityValue={{ text: value }}
-            onPress={() => {
-              if (id === '759:521') c.setValue('rankingPeriod', 'all');
-              c.go(route);
-            }}
-            style={({ pressed }) => [
-              k.grow,
-              k.action,
-              { paddingVertical: 7, gap: 4 },
-              pressed && k.press,
-            ]}
-          >
-            <View style={[k.row, { gap: 3 }]}>
-              {id === '759:521' && (
-                <Image
-                  source={require('../../../assets/figma/mobile/profile-rank.svg')}
-                  accessible={false}
-                  style={{ width: 18, height: 18 }}
-                  tintColor={colors.primary}
-                />
-              )}
-              <Text style={[v.sub, { color: colors.primary, textAlign: 'center', flexShrink: 1 }]}>
-                {value}
-              </Text>
-            </View>
-            <Text style={[k.meta, { textAlign: 'center' }]}>{tr(label)}</Text>
-          </Pressable>
-        ))}
-      </View>
-      {!!data.profile.bio && (
-        <Text testID="profile-bio" style={k.text}>
-          {data.profile.bio}
-        </Text>
-      )}
+              [
+                '759:523',
+                'Eco points',
+                member.ready ? data.points.toLocaleString(uiLocale()) : '…',
+                '263:2756',
+              ],
+              ['759:548', 'Streak', member.ready ? labels['666:3969'] : '…', '670:5000'],
+              ['759:521', 'Ranking', rank, '238:299'],
+            ] as const
+          ).map(([id, label, value, route]) => (
+            <Pressable
+              key={id}
+              testID={id}
+              accessibilityRole="button"
+              accessibilityLabel={
+                id === '759:521' ? tr('View public rankings') : tr(label) + ', ' + value
+              }
+              accessibilityValue={{ text: value }}
+              onPress={() => {
+                if (id === '759:521') c.setValue('rankingPeriod', 'all');
+                c.go(route);
+              }}
+              style={({ pressed }) => [
+                k.action,
+                s.stat,
+                stack ? s.wideStat : k.grow,
+                pressed && k.press,
+              ]}
+            >
+              <View style={[k.row, s.statContent]}>
+                {id === '759:521' && (
+                  <Image
+                    source={require('../../../assets/figma/mobile/profile-rank.svg')}
+                    accessible={false}
+                    style={{ width: 16, height: 16 }}
+                    tintColor={colors.primary}
+                  />
+                )}
+                <Text style={s.statValue}>{value}</Text>
+              </View>
+              <Text style={s.statLabel}>{tr(label)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </LevelSurface>
     </View>
   );
 }
 const s = StyleSheet.create({
   icon: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
-  outline: { backgroundColor: '#E5F7FA' },
+  outline: { backgroundColor: 'white', borderWidth: 1, borderColor: '#BDD0DA' },
+  card: { width: '100%' },
+  identity: { ...k.row, alignItems: 'flex-start', padding: 6, paddingBottom: 0 },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start' },
+  full: { width: '100%' },
+  edit: { backgroundColor: 'white' },
+  bio: { ...k.text, lineHeight: 21, paddingHorizontal: 6, marginTop: 10, color: '#0E3545' },
+  level: { marginTop: 12, marginHorizontal: 6, borderTopWidth: 1, borderColor: '#FFFFFFA8' },
+  stats: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    borderRadius: 13,
+    backgroundColor: '#F5FCFE',
+    padding: 4,
+  },
+  stat: { paddingHorizontal: 1, paddingVertical: 6, gap: 1, borderRadius: 10 },
+  wideStat: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: 6,
+    paddingHorizontal: 8,
+  },
+  statContent: { gap: 3, maxWidth: '100%', flexShrink: 1 },
+  statValue: {
+    ...k.strong,
+    fontSize: 18,
+    lineHeight: 23,
+    color: colors.primary,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+  statLabel: { ...k.meta, color: '#274A59', textAlign: 'center', flexShrink: 1 },
   export: { width: 22, height: 22 },
   avatar: {
     width: 64,
     height: 64,
     borderRadius: 32,
     overflow: 'hidden',
-    backgroundColor: 'white',
+    backgroundColor: '#F3FCFE',
+    borderColor: 'white',
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  initials: { ...v.title, color: colors.primary },
-  name: { ...v.title },
-  meta: { ...k.meta, color: '#123948' },
+  smallAvatar: { width: 52, height: 52, borderRadius: 26 },
+  smallName: { fontSize: 21, lineHeight: 25 },
+  initials: { ...k.strong, fontSize: 23, lineHeight: 28, color: colors.primary },
+  name: { ...k.strong, color: '#082D3C', fontSize: 23, lineHeight: 27 },
+  meta: {
+    ...k.meta,
+    color: '#113847',
+    fontFamily: 'AfacadFlux_500Medium',
+    fontSize: 16,
+    lineHeight: 20,
+  },
   pressed: { opacity: 0.75 },
 });

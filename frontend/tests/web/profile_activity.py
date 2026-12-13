@@ -40,7 +40,24 @@ def check(browser, url, width):
         screen('115:2686')
         tap('115:2689', '101:2769')
         post = btn(re.compile('^What counts as marine debris'))
+        # New posts can move this article outside the FlatList render window.
+        feed = page.get_by_test_id('community-stream')
+        expect(feed.get_by_test_id(re.compile('^open-post-')).first).to_be_visible()
+        for _ in range(55):
+            if post.is_visible():
+                break
+            feed.evaluate('el => el.scrollBy(0, el.clientHeight * 0.65)')
+            page.wait_for_timeout(150)
         expect(post.get_by_text('Read full post ›')).to_be_visible()
+        # Read the text, view the photo, then react. A reordering must not hide the actions.
+        card = post.locator('..')
+        photo = card.get_by_test_id('post-album')
+        expect(photo).to_be_visible()
+        summary, album, share_button = (node.bounding_box() for node in
+            (post, photo, card.get_by_role('button', name='Share post')))
+        assert summary['y'] + summary['height'] <= album['y']
+        assert album['y'] + album['height'] <= share_button['y'] + 1
+        assert abs(album['x'] - summary['x']) <= 1
         post.click()
         screen('105:2895')
         expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()

@@ -88,7 +88,12 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
                   press={() => select('delete')}
                 />
               ) : (
-                <Option label={tr('Report post')} icon="flag" danger press={() => select('report')} />
+                <Option
+                  label={tr('Report post')}
+                  icon="flag"
+                  danger
+                  press={() => select('report')}
+                />
               )}
             </View>
           )}
@@ -107,7 +112,10 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
                   <TextInput
                     testID={'edit-post-' + key}
                     accessibilityLabel={tr(label)}
-                    style={[k.input, key === 'body' && { minHeight: 110, textAlignVertical: 'top' }]}
+                    style={[
+                      k.input,
+                      key === 'body' && { minHeight: 110, textAlignVertical: 'top' },
+                    ]}
                     multiline={key === 'body'}
                     maxLength={max}
                     value={fields[key]}
@@ -143,7 +151,9 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
           )}
           {mode === 'report' && (
             <>
-              <Text style={k.text}>{tr('Choose a reason to send this post to the moderators.')}</Text>
+              <Text style={k.text}>
+                {tr('Choose a reason to send this post to the moderators.')}
+              </Text>
               <View>
                 {Object.entries(reasons).map(([reason, label]) => (
                   <Pressable
@@ -292,7 +302,7 @@ export function PostCard({
   const original = !article && citedPost(post.body).original;
   const title = postTitle(item);
   const media = picture ? [picture.source] : (post.photo_paths || []).map(postUrl);
-  const photoStory = !detail && media.length > 0;
+  const body = postBody(item);
   const showGroup = (id: string) => {
     c.setValue('groupId', id);
     c.go('119:3037');
@@ -336,20 +346,24 @@ export function PostCard({
       {!!title && !original && (
         <Text
           accessibilityRole={detail ? 'header' : undefined}
-          style={[article ? k.strong : k.link, { marginBottom: 3 }]}
+          style={[
+            article ? k.strong : k.link,
+            article && { fontSize: 20, lineHeight: 24 },
+            { marginBottom: 3 },
+          ]}
         >
           {title}
         </Text>
       )}
       <Text
         testID={detail ? 'post-detail-body' : undefined}
-        style={[k.text, { fontSize: 19, lineHeight: 23 }]}
+        style={[k.text, { fontSize: detail ? 19 : 18, lineHeight: detail ? 24 : 23 }]}
         numberOfLines={detail ? undefined : 3}
       >
-        {postBody(item)}
+        {body}
       </Text>
       {detail && !!post.mention && <Text style={k.meta}>{post.mention}</Text>}
-      {!detail && (article || postBody(item).length > 100) && (
+      {!detail && (article || body.length > 100 || body.split('\n').length > 3) && (
         <Text style={[k.link, { marginTop: 4 }]}>{tr('Read full post ›')}</Text>
       )}
     </>
@@ -369,7 +383,7 @@ export function PostCard({
     <View
       testID={'post-' + post.id}
       style={[
-        { gap: photoStory ? 5 : 9, paddingTop: 9, paddingBottom: 16 },
+        { gap: 8, paddingTop: 10, paddingBottom: detail ? 16 : 8 },
         !detail && !stream && k.line,
       ]}
     >
@@ -422,15 +436,16 @@ export function PostCard({
           </Pressable>
         )}
       </View>
-      {!photoStory && summary}
-      {!!group && !!post.location && <Text style={k.meta}>{post.location}</Text>}
-      {original && original !== post.id && <OriginalLink id={post.id} source={original} />}
-      {media.length > 0 && (
-        <View style={stream && { marginHorizontal: -6 }}>
-          <Album uris={media} />
+      {summary}
+      {!!group && !!post.location && (
+        <View style={[k.row, { gap: 5 }]}>
+          <Mark name="pin" size={16} color={colors.ink} />
+          <Text style={[k.meta, k.grow]}>{post.location}</Text>
         </View>
       )}
-      <View style={[k.row, { gap: 24 }]}>
+      {original && original !== post.id && <OriginalLink id={post.id} source={original} />}
+      {media.length > 0 && <Album uris={media} />}
+      <View style={[k.row, { gap: 20, marginTop: -4 }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr(liked ? 'Unlike post' : 'Like post')}
@@ -467,7 +482,6 @@ export function PostCard({
         </Pressable>
       </View>
 
-      {photoStory && summary}
       {likeError && (
         <Text accessibilityRole="alert" style={k.error}>
           {tr('Could not update your like. Tap the heart to retry.')}

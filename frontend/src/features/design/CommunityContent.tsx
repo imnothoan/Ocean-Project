@@ -158,9 +158,9 @@ export function CommunityFeed() {
       posts={posts}
       showGuide={!following}
       header={
-        <View style={{ paddingHorizontal: 18, gap: 14, marginBottom: 10 }}>
+        <View style={{ paddingHorizontal: 20, gap: 12, marginBottom: 6 }}>
           <FeedControls />
-          {!following && <ComposeRow />}
+          <ComposeRow />
         </View>
       }
       empty={empty()}
@@ -195,12 +195,12 @@ function PostStream({ posts, header, empty, showGuide = false }: {
       windowSize={7}
       keyboardShouldPersistTaps="handled"
       scrollIndicatorInsets={{ bottom }}
-      contentContainerStyle={{ paddingTop: home ? 8 : 4, paddingBottom: bottom + 14 }}
+      contentContainerStyle={{ paddingTop: home ? 10 : 4, paddingBottom: bottom + 14 }}
       ListHeaderComponent={header}
       ListEmptyComponent={<View style={{ paddingHorizontal: 18 }}>{empty}</View>}
       ItemSeparatorComponent={StoryDivider}
       renderItem={({ item, index }) => (
-        <View style={{ paddingHorizontal: 18 }}>
+        <View style={{ paddingHorizontal: 20 }}>
           <PostCard item={item} stream />
           {showGuide && index === Math.min(posts.length - 1, 1) && (
             <Pressable

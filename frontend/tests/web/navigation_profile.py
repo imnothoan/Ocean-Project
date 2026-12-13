@@ -40,6 +40,13 @@ def verify(browser, base, width, capture, safe_area=False):
     def frame(key):
         expect(target('frame-' + key)).to_be_visible()
 
+    def wordmark(key):
+        logo = target('brand-' + key).get_by_role('heading')
+        expect(logo).to_have_text('BlueCitizen')
+        expect(logo).to_be_in_viewport(ratio=1)
+        page.evaluate('document.fonts.ready')
+        return logo.bounding_box()
+
     def snap(name):
         if capture:
             page.screenshot(path=capture / f'{width}-{name}.png')
@@ -97,6 +104,7 @@ def verify(browser, base, width, capture, safe_area=False):
         expect(target('profile-card').get_by_test_id('profile-level')).to_be_visible()
         expect(target('profile-card').get_by_test_id('profile-stats')).to_be_visible()
         expect(target('brand-666:3592').get_by_test_id('721:900')).to_be_visible()
+        profile_logo = wordmark('666:3592')
         expect(page.get_by_role('progressbar')).to_have_count(1)
         level = target('profile-level').bounding_box()
         title = target('profile-level').get_by_text('Mầm non', exact=True).bounding_box()
@@ -106,6 +114,13 @@ def verify(browser, base, width, capture, safe_area=False):
         assert progress['y'] + progress['height'] <= level['y'] + level['height'] - 8
         expect(target('profile-name')).to_have_text('Hải An')
         expect(target('public-badges')).to_have_count(0)
+        # Profile text and activity stay in the same card, in reading order.
+        sky = target('profile-level-sky').bounding_box()
+        bio = target('profile-bio').bounding_box()
+        stats = target('profile-stats').bounding_box()
+        assert bio['y'] + bio['height'] <= level['y']
+        assert level['y'] + level['height'] <= stats['y'] + 1
+        assert stats['y'] + stats['height'] < sky['y'] + sky['height']
         # Keep the original translucent rings on the profile, without the yellow center.
         for asset in ('profile-level-sky', 'profile-level-rings'):
             assert target(asset).locator('img').evaluate('async el => { await el.decode(); return el.naturalWidth > 0; }')
@@ -118,6 +133,12 @@ def verify(browser, base, width, capture, safe_area=False):
         for node in ['759:518', '759:521', '721:900']:
             hit = target(node).bounding_box()
             assert min(hit['width'], hit['height']) >= 44
+            if node == '759:518':
+                expect(target(node).locator('svg path')).to_have_count(1)
+                expect(target(node)).to_have_accessible_name('Sửa hồ sơ')
+                name = target('profile-name').bounding_box()
+                assert name['x'] + name['width'] <= hit['x']
+                continue
             count = target(node).locator('img')
             assert count.evaluate_all('async nodes => nodes.length > 0 && (await Promise.all(nodes.map(async el => {await el.decode(); return el.naturalWidth > 0}))).every(Boolean)')
         expect(target('profile-avatar')).to_be_visible()
@@ -160,6 +181,8 @@ def verify(browser, base, width, capture, safe_area=False):
         expect(target('759:518')).to_be_in_viewport()
         tab('Sự kiện').click()
         frame('258:426')
+        event_logo = wordmark('258:426')
+        assert profile_logo == event_logo
         expect(page.get_by_text('Khám phá sự kiện', exact=True)).to_be_visible()
         expect(page.get_by_text('Xem tất cả',exact=True).first).to_be_visible()
         before = target('event-search').bounding_box()
@@ -173,6 +196,16 @@ def verify(browser, base, width, capture, safe_area=False):
         frame('258:426')
         expect(target('frame-258:614')).to_have_count(0)
         tab('Cộng đồng').click()
+        frame('101:2769')
+        assert wordmark('101:2769') == event_logo
+        search = target('701:495').bounding_box()
+        target('community-stream').evaluate('feed => feed.scrollBy(0, 300)')
+        assert target('701:495').bounding_box() == search
+        tab('Cộng đồng').click()
+        target('755:459').click()
+        frame('115:2686')
+        assert wordmark('115:2686') == event_logo
+        target('115:2689').click()
         frame('101:2769')
         target('701:495').click()
         frame('666:2965')
