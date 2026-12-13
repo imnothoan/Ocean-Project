@@ -31,7 +31,7 @@ import { CommunityProvider, communityFrames } from './CommunityContext';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
-import { linkedPost } from './postLinks';
+import { linkedGroup, linkedPost } from './postLinks';
 import { useProjectData } from './useProjectData';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
@@ -136,7 +136,7 @@ function Navigation() {
   const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
-  const [link, setLink] = useState<{ frame: FrameId; post?: string } | null>(null);
+  const [link, setLink] = useState<{ frame: FrameId; post?: string; group?: string } | null>(null);
   const [auth, setAuth] = useState(false);
   const [accountNotice, setAccountNotice] = useState('');
   const pendingLink = useRef(false);
@@ -395,6 +395,11 @@ function Navigation() {
         setLink({ frame: '105:2895', post });
         return true;
       }
+      const group = linkedGroup(url);
+      if (group) {
+        setLink({ frame: '119:3037', group });
+        return true;
+      }
       const m = url?.match(/(?:frame\/|[?&]frame=)(\d+)[-:](\d+)/);
       if (!m) return false;
       const to = m[1] + ':' + m[2];
@@ -418,6 +423,7 @@ function Navigation() {
     if (!restored || !link) return;
     setLink(null);
     if (link.post) setValue('postId', link.post);
+    if (link.group) setValue('groupId', link.group);
     navigateRef.current(link.frame, 'deep-link');
   }, [restored, link]);
   function run(task: () => Promise<void>, needsUser = false) {

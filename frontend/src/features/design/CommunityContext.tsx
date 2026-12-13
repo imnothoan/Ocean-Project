@@ -1,5 +1,6 @@
 import { tr } from '../../i18n/messages';
-import { shareText } from './share';
+import { shareLinkOptions, shareText } from './share';
+import { groupLink } from './postLinks';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
 import { SceneActive } from './PhoneTabScenes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -46,6 +47,8 @@ type Social = Props &
     retry: () => void;
     follow: (id: string) => void;
     join: (id: string) => void;
+    invite: () => void;
+    inviteCopied: boolean;
   };
 const Context = createContext<Social | null>(null);
 
@@ -131,10 +134,18 @@ export function CommunityProvider({
       { count: groupSize },
     ),
   };
+  const [copiedGroup, setCopiedGroup] = useState('');
+  useEffect(() => {
+    if (!copiedGroup) return;
+    const timer = setTimeout(() => setCopiedGroup(''), 2400);
+    return () => clearTimeout(timer);
+  }, [copiedGroup]);
   const invite = () =>
     controller.run(async () => {
-      if (group)
-        await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
+      if (!group) return;
+      const url = groupLink(group.id, shareLinkOptions());
+      const message = tr('Join {name} on BlueCitizen', { name: group.name });
+      if ((await shareText(message + '\n' + url)) === 'copied') setCopiedGroup(group.id);
     });
   const actions = { ...bindings.actions, '666:3382': invite, '666:3383': invite };
   return (
@@ -150,6 +161,8 @@ export function CommunityProvider({
         retry,
         follow,
         join,
+        invite,
+        inviteCopied: copiedGroup === group?.id,
       }}
     >
       <Interaction.Provider value={{ ...bindings, labels, actions }}>{children}</Interaction.Provider>

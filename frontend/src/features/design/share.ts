@@ -1,9 +1,19 @@
 import type { Controller } from './workflow';
 import { Platform, Share } from 'react-native';
+import Constants from 'expo-constants';
+
+export function shareLinkOptions() {
+  return {
+    webPage: Platform.OS === 'web' ? window.location.href : undefined,
+    expoHost:
+      Constants.executionEnvironment === 'storeClient' ? Constants.expoConfig?.hostUri : undefined,
+  };
+}
 
 export async function shareText(message: string) {
   if (Platform.OS === 'web' && typeof navigator.share !== 'function') {
-    if (!navigator.clipboard) throw new Error('Trình duyệt này chưa hỗ trợ chia sẻ. Hãy mở bằng Expo Go.');
+    if (!navigator.clipboard)
+      throw new Error('Trình duyệt này chưa hỗ trợ chia sẻ. Hãy mở bằng Expo Go.');
     await navigator.clipboard.writeText(message);
     return 'copied';
   }

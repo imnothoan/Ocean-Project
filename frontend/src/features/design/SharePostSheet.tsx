@@ -24,7 +24,7 @@ import { useLiveData } from './live';
 import { useMyGroups } from './PostDestination';
 import { SlidingSheet } from './SlidingSheet';
 import { postLink, withCitation } from './postLinks';
-import { shareText } from './share';
+import { shareLinkOptions, shareText } from './share';
 import { publishPost } from './media';
 import type { CommunityItem } from './data';
 
@@ -96,10 +96,7 @@ export function SharePostSheet({ item, close }: { item: CommunityItem; close: ()
   const text = postBody(item);
   const expo = Constants.executionEnvironment === 'storeClient';
   const community = { id: '', name: tr('Community') };
-  const url = postLink(post.id, {
-    webPage: Platform.OS === 'web' ? window.location.href : undefined,
-    expoHost: expo ? Constants.expoConfig?.hostUri : undefined,
-  });
+  const url = postLink(post.id, shareLinkOptions());
   const title = { send: 'Send to', copy: 'Copy text', repost: 'Repost', posted: 'Post published' };
 
   function go(next: Step) {

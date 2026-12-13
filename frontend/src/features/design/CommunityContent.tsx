@@ -1,6 +1,5 @@
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { Cover, reef, shore, v, Segments } from './CitizenKit';
-import { shareText } from './share';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
@@ -492,7 +491,8 @@ export function GroupDirectory() {
   );
 }
 export function GroupDetail() {
-  const { controller: c, groups, members, items, join, loading, error } = useCommunity();
+  const { controller: c, groups, members, items, join, invite, inviteCopied, loading, error } =
+    useCommunity();
   const g = groups.find((g) => g.id === c.values.groupId);
   if (!g)
     return loading || error ? (
@@ -564,13 +564,9 @@ export function GroupDetail() {
         <Pressable
           accessibilityRole="button"
           style={k.action}
-          onPress={() =>
-            c.run(async () => {
-              await shareText(tr('Join {name} in the Ocean Project community.', { name: g.name }));
-            })
-          }
+          onPress={invite}
         >
-          <Text style={k.link}>{tr('Invite friends')}</Text>
+          <Text style={k.link}>{tr(inviteCopied ? 'Invitation copied' : 'Invite friends')}</Text>
         </Pressable>
       </View>
       {error && <DirectoryStatus />}

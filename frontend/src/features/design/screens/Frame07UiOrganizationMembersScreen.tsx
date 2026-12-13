@@ -11,7 +11,7 @@ import { SearchRow } from '../ScreenHeader';
 // Figma 666:3366 · 07_UI_Organization_Members
 export function Frame07UiOrganizationMembersScreen() {
   const { labels, fields, actions } = useContext(Interaction);
-  const { controller: c, groups } = useCommunity();
+  const { controller: c, groups, inviteCopied } = useCommunity();
   const group = groups.find((g) => g.id === c.values.groupId);
   const search = fields?.['666:3387'];
   return (
@@ -44,7 +44,7 @@ export function Frame07UiOrganizationMembersScreen() {
           style={k.action}
           onPress={actions?.['666:3383']}
         >
-          <Text style={k.link}>{tr('Invite')}</Text>
+          <Text style={k.link}>{tr(inviteCopied ? 'Invitation copied' : 'Invite')}</Text>
         </Pressable>
       </CommunitySection>
     </Frame>
