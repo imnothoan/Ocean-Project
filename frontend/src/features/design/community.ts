@@ -1,20 +1,23 @@
 import { tr } from '../../i18n/messages';
-import { createElement } from 'react';
-import { PhotoSelection } from './CommunityContent';
+
 import { action, field, required, type Controller } from './workflow';
 import type { Post, Profile } from './data';
-import { pickPhoto, publishPost, type Photo } from './media';
+import { pickPhotos, publishPost, type Photo } from './media';
 
 export function addPostPhoto(c: Controller, camera: boolean) {
   c.run(async () => {
     const photos: Photo[] = JSON.parse(c.values.postPhotos || '[]');
     if (photos.length >= 4) throw new Error('Tối đa 4 ảnh.');
-    const picked = await pickPhoto(camera);
-    if (picked) c.setValue('postPhotos', JSON.stringify([...photos, picked]));
+    const picked = await pickPhotos(camera, 4 - photos.length);
+    if (picked.length) c.setValue('postPhotos', JSON.stringify([...photos, ...picked]));
   }, true);
 }
 
-export function community(c: Controller, profile: Profile, showPublishedPost: (post: Post, author: Profile) => void) {
+export function community(
+  c: Controller,
+  profile: Profile,
+  showPublishedPost: (post: Post, author: Profile) => void,
+) {
   const { id, values: v, binding: b } = c;
   const own = profile.display_name || tr(c.user ? 'Community member' : 'Guest');
   if (id === '115:422') {
@@ -22,9 +25,6 @@ export function community(c: Controller, profile: Profile, showPublishedPost: (p
     b.labels['115:447'] = own;
     b.labels['115:446'] = own[0];
     b.labels['115:455'] = tr('{length}/4 photos', { length: photos.length });
-    if (photos.length) b.replacements['115:459'] = createElement(PhotoSelection);
-    else b.hidden.add('115:459');
-    b.hidden.add('115:452');
     field(c, '115:451', 'postBody', tr('What would you like to share?'), { multiline: true });
     field(c, '115:486', 'postLocation', tr('Add a location'));
     field(c, '115:494', 'mention', tr('Mention your cleanup team'));
@@ -39,13 +39,20 @@ export function community(c: Controller, profile: Profile, showPublishedPost: (p
           v.postLocation || '',
           v.mention || '',
           photos,
+          v.postGroup,
         );
-        for (const key of ['postBody', 'postPhotos', 'postLocation', 'mention', 'postId', 'topic'])
+        for (const key of ['postBody', 'postPhotos', 'postLocation', 'mention', 'topic', 'postGroup'])
           c.setValue(key, '');
         c.setValue('feedFilter', 'all');
         c.setValue('publishedPostId', post.id);
         showPublishedPost(post, profile);
-        c.go('101:2769');
+        if (post.group_id) {
+          c.setValue('groupId', post.group_id);
+          c.go('119:3037');
+        } else {
+          c.setValue('postId', '');
+          c.go('101:2769');
+        }
       }, true),
     );
   }

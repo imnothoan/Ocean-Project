@@ -5,6 +5,7 @@ import {
   Animated,
   Easing,
   Keyboard,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
   Platform,
@@ -25,6 +26,7 @@ const webGrip: (ViewStyle & { touchAction: 'none' }) | undefined =
 type Props = {
   id: string;
   title: string;
+  leading?: ReactNode;
   edge: 'top' | 'bottom';
   onClose: () => void;
   dismissible?: boolean;
@@ -36,6 +38,7 @@ type Props = {
 export function SlidingSheet({
   id,
   title,
+  leading,
   edge,
   onClose,
   dismissible = true,
@@ -148,7 +151,8 @@ export function SlidingSheet({
       statusBarTranslucent
       onRequestClose={() => dismiss()}
     >
-      <View
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[s.overlay, { justifyContent: top ? 'flex-start' : 'flex-end' }]}
         accessibilityViewIsModal
       >
@@ -185,7 +189,8 @@ export function SlidingSheet({
         >
           {!top && grip}
           <View testID="sheet-header" style={[s.header, webGrip]} {...responders.header.panHandlers}>
-            <Text accessibilityRole="header" style={s.title}>
+            {leading}
+            <Text accessibilityRole="header" style={[s.title, !!leading && { flex: 1, textAlign: 'center' }]}>
               {title}
             </Text>
             <Pressable
@@ -220,7 +225,7 @@ export function SlidingSheet({
           {footer && <View style={s.footer}>{footer(dismiss)}</View>}
           {top && grip}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -230,6 +235,7 @@ const s = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     maxWidth: 600,
+    flexShrink: 1,
     backgroundColor: '#fff',
     overflow: 'hidden',
   },

@@ -1,8 +1,6 @@
-import { edition, tr } from '../../i18n/messages';
-import { shareText } from './share';
-import { Image } from 'expo-image';
-import { StyleSheet } from 'react-native';
-import { communityPhoto } from './communityPhotos';
+import { tr } from '../../i18n/messages';
+import { shareLinkOptions, shareText } from './share';
+import { groupLink } from './postLinks';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
 import { SceneActive } from './PhoneTabScenes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -23,7 +21,7 @@ type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
 const blank: Directory = { groups: [], members: [], followed: [], profiles: [] };
-const communityFrames = new Set([
+export const communityFrames = new Set<string>([
   '101:2769',
   '105:2895',
   '115:422',
@@ -33,6 +31,11 @@ const communityFrames = new Set([
   '666:3366',
   '666:4125',
   '666:3173',
+]);
+const directoryFrames = new Set([
+  ...communityFrames,
+  '682:5379', // The guides link to real cleanup and observation groups.
+  '274:297',
 ]);
 
 type Props = { controller: Controller; items: CommunityItem[]; profile: Profile };
@@ -44,6 +47,8 @@ type Social = Props &
     retry: () => void;
     follow: (id: string) => void;
     join: (id: string) => void;
+    invite: () => void;
+    inviteCopied: boolean;
   };
 const Context = createContext<Social | null>(null);
 
@@ -54,9 +59,13 @@ export function CommunityProvider({
   children,
 }: Props & { children: ReactNode }) {
   const focused = useContext(SceneActive);
-  const active = focused && communityFrames.has(controller.id);
+  const active = focused && directoryFrames.has(controller.id);
   const userId = controller.user?.id;
-  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, focused && controller.id === '666:4125');
+  const memberActivity = usePublicMemberActivity(
+    controller.values.publicUserId,
+    userId,
+    focused && controller.id === '666:4125',
+  );
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;
@@ -95,14 +104,13 @@ export function CommunityProvider({
     return () => {
       current = false;
     };
-  }, [active, userId, version, profile]);
+  }, [active, userId, version]);
 
   const directory = state.owner === userId ? state.directory : blank;
   const follow = (id: string) =>
     controller.run(async () => {
       if (!id || id === userId) throw new Error('Select another community member.');
-      if (directory.followed.includes(id))
-        result(await api.delete(`/api/community/follows/${id}`));
+      if (directory.followed.includes(id)) result(await api.delete(`/api/community/follows/${id}`));
       else result(await api.put(`/api/community/follows/${id}`));
       retry();
     }, true);
@@ -118,20 +126,26 @@ export function CommunityProvider({
   const group = directory.groups.find((g) => g.id === controller.values.groupId);
   const groupSize = directory.members.filter((m) => m.group_id === group?.id).length;
   const bindings = controller.binding;
-  const cover = communityPhoto(group?.image_key);
-  const replacements = cover && group?.image_key !== 'ocean-waves'
-    ? { ...bindings.replacements, '119:3050': <Image source={cover.source} contentFit="cover" style={StyleSheet.absoluteFill} /> }
-    : bindings.replacements;
   const labels = {
     ...bindings.labels,
-    '119:3054': group?.name || tr('Community'),
-    '119:3055': group ? edition(group.description, group.description_vi) : '',
     '666:3380': group?.name || tr('Community'),
-    '666:3381': tr(groupSize === 1 ? '{count} member · Public group' : '{count} members · Public group', { count: groupSize }),
+    '666:3381': tr(
+      groupSize === 1 ? '{count} member · Public group' : '{count} members · Public group',
+      { count: groupSize },
+    ),
   };
+  const [copiedGroup, setCopiedGroup] = useState('');
+  useEffect(() => {
+    if (!copiedGroup) return;
+    const timer = setTimeout(() => setCopiedGroup(''), 2400);
+    return () => clearTimeout(timer);
+  }, [copiedGroup]);
   const invite = () =>
     controller.run(async () => {
-      if (group) await shareText(tr('Join {name} in the Ocean Project community.', { name: group.name }));
+      if (!group) return;
+      const url = groupLink(group.id, shareLinkOptions());
+      const message = tr('Join {name} on BlueCitizen', { name: group.name });
+      if ((await shareText(message + '\n' + url)) === 'copied') setCopiedGroup(group.id);
     });
   const actions = { ...bindings.actions, '666:3382': invite, '666:3383': invite };
   return (
@@ -147,9 +161,11 @@ export function CommunityProvider({
         retry,
         follow,
         join,
+        invite,
+        inviteCopied: copiedGroup === group?.id,
       }}
     >
-      <Interaction.Provider value={{ ...bindings, labels, actions, replacements }}>{children}</Interaction.Provider>
+      <Interaction.Provider value={{ ...bindings, labels, actions }}>{children}</Interaction.Provider>
     </Context.Provider>
   );
 }

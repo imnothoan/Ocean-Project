@@ -97,7 +97,9 @@ def verify(browser, url, capture, cleanup):
         assert abs(left['y'] - right['y']) <= 1, boxes
         bases = [b['y'] + b['height'] for b in boxes]
         assert max(bases) - min(bases) <= 1, boxes
-        expect(podium.get_by_text(member_name, exact=True)).to_be_visible()
+        long_name = podium.get_by_text(member_name, exact=True)
+        expect(long_name).to_be_visible()
+        assert long_name.evaluate('el => el.scrollHeight <= el.clientHeight + 1')
         snap('ranking-' + str(width))
     snap('ranking')
     note = 'The survey team recorded living coral along the coast.'
@@ -154,21 +156,59 @@ def verify(browser, url, capture, cleanup):
 
     notes = [item for item in call('GET', '/api/community/feed') if item.get('article')][:3]
     assert len(notes) == 3
+    def open_note(post):
+        # Older notes are mounted only once the list scrolls near them.
+        stream = page.get_by_test_id('community-stream')
+        expect(page.locator('[data-testid^="post-"]').first).to_be_visible()
+        entry = page.get_by_test_id('open-post-' + post['id'])
+        for _ in range(55):
+            # Off-screen cells can unmount while a driver tries to click them.
+            ready = stream.evaluate("""(view, id) => {
+                const cell = view.querySelector('[data-testid="open-post-' + id + '"]');
+                const top = view.getBoundingClientRect().top;
+                const h = view.clientHeight;
+                const y = cell ? cell.getBoundingClientRect().top - top : null;
+                const dock = document.querySelector('[data-testid="ocean-tab-bar"]');
+                const bottom = dock ? dock.getBoundingClientRect().top - top : h;
+                if (cell && y >= 0 && y + cell.clientHeight / 2 < bottom) return true;
+                view.scrollBy(0, y === null ? h * .55 : y - h * .25);
+                return false;
+            }""", post['id'])
+            if ready:
+                entry.first.click()
+                return
+            page.wait_for_timeout(180)
+        raise AssertionError('Missing field note ' + post['id'])
+
     for i, note in enumerate(notes):
         post = note['post']
         like_path = '/api/community/notes/' + post['id'] + '/like'
         goto('101:2769')
-        page.get_by_text(post['topic'], exact=True).first.click()
+        open_note(post)
         like = page.get_by_test_id('like-post')
         expect(like).to_be_visible()
         if i == 0:
-            # Acknowledged writes must update the heart before the feed's next GET finishes.
+            # The heart updates before the write resolves and rolls back on failure.
+            # Acknowledging either operation must not fetch the whole project.
             count = int(like.inner_text().split()[0])
             held = []
-            reads = '**/api/community/feed'
-            def hold_read(route):
+            def hold_write(route):
                 held.append(route)
-            page.route(reads, hold_read)
+            page.route('**' + like_path, hold_write)
+            like.click()
+            undo = page.get_by_test_id('unlike-post')
+            expect(undo).to_be_disabled()
+            expect(undo).to_have_text('1 like' if count == 0 else f'{count + 1} likes')
+            assert held
+            held[0].abort()
+            page.unroute('**' + like_path, hold_write)
+            expect(like).to_be_enabled()
+            expect(page.get_by_text('Could not update your like. Tap the heart to retry.')).to_be_visible()
+            reads = []
+            def record_read(request):
+                if request.method == 'GET' and '/api/' in request.url:
+                    reads.append(urlsplit(request.url).path)
+            page.on('request', record_read)
             try:
                 with page.expect_response(lambda r: urlsplit(r.url).path == like_path and r.request.method == 'PUT') as added:
                     like.click()
@@ -179,21 +219,20 @@ def verify(browser, url, capture, cleanup):
                     undo.click()
                 assert removed.value.ok
                 expect(like).to_have_text('1 like' if count == 1 else f'{count} likes')
-                assert held
+                expect(like).to_be_enabled()
+                assert not reads, reads
             finally:
-                for request in held:
-                    request.continue_()
-                page.unroute(reads, hold_read)
+                page.remove_listener('request', record_read)
         like.click()
-        expect(page.get_by_test_id('unlike-post')).to_be_visible()
+        expect(page.get_by_test_id('unlike-post')).to_be_enabled()
         if i == 0:
             goto('101:2769')
-            page.get_by_text(post['topic'], exact=True).first.click()
+            open_note(post)
             expect(page.get_by_test_id('unlike-post')).to_be_visible()
             page.get_by_test_id('unlike-post').click()
             expect(page.get_by_test_id('like-post')).to_be_visible()
             page.get_by_test_id('like-post').click()
-            expect(page.get_by_test_id('unlike-post')).to_be_visible()
+            expect(page.get_by_test_id('unlike-post')).to_be_enabled()
             snap('field-note-liked')
         saved = next(item for item in call('GET', '/api/community/feed', token) if item['post']['id'] == post['id'])
         public = next(item for item in call('GET', '/api/community/feed', reviewer) if item['post']['id'] == post['id'])
@@ -227,7 +266,9 @@ def verify(browser, url, capture, cleanup):
         expect(page.get_by_role('button', name='View levels and rewards')).to_contain_text('10 / 400 XP this level')
         assert metric.evaluate("el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor")
         snap('profile-' + str(width))
-        under = page.get_by_test_id('721:342').evaluate("""target => {
+        # The first shortcut is already above the floating bar on tall phones.
+        # Scroll a lower row up into the transparent part of the bar instead.
+        under = page.get_by_test_id('721:360').evaluate("""target => {
           const dock = document.querySelector('[data-testid="ocean-tab-bar"]').getBoundingClientRect();
           let scroll = target.parentElement;
           while (scroll && !['scroll','auto'].includes(getComputedStyle(scroll).overflowY)) scroll = scroll.parentElement;

@@ -5,6 +5,36 @@ import { tr } from '../../i18n/messages';
 import { Wordmark } from '../../theme/Wordmark';
 import { useLiveData } from './live';
 
+import { colors } from '../../theme/tokens';
+
+// Limit the High Fidelity 2.0 toolbar to Community & Gamification.
+const citizenDetails = new Set([
+  '105:2895',
+  '115:422',
+  '666:2965',
+  '119:3037',
+  '666:3366',
+  '666:4125',
+  '666:3173',
+  '666:4366',
+  '218:2549',
+  '670:4529',
+  '238:299',
+  '263:2756',
+  '240:442',
+  '670:4692',
+  '670:5000',
+  '670:5193',
+  '244:550',
+  '263:2582',
+  '269:124',
+  '272:204',
+  '274:297',
+  '682:5379',
+  '682:5569',
+  '682:5716',
+]);
+
 export function Bell({ size = 23 }: { size?: number }) {
   return (
     <Svg
@@ -28,12 +58,24 @@ export function SearchHeader({ children }: { children: ReactNode }) {
 
 export function BrandHeader({ children, action }: { children?: ReactNode; action?: ReactNode }) {
   const { c, data } = useLiveData();
+  const section =
+    c.id === '666:3592'
+      ? tr('Profile')
+      : ['101:2769', '115:2686'].includes(c.id)
+        ? tr('Community')
+        : '';
   const unread = data.notifications.filter((n) => !n.read_at).length;
   const id = c.id === '403:2759' ? '1378:689' : c.id === '230:1093' ? '892:2992' : 'inbox-' + c.id;
   return (
     <View style={s.brandHeader} testID={'brand-' + c.id}>
       <View style={s.row}>
-        <Wordmark accessibilityRole="header" />
+        {section ? (
+          <Text accessibilityRole="header" style={s.section}>
+            {section}
+          </Text>
+        ) : (
+          <Wordmark accessibilityRole="header" />
+        )}
         <View style={s.icons}>
           {action}
           <Pressable
@@ -45,7 +87,7 @@ export function BrandHeader({ children, action }: { children?: ReactNode; action
               Keyboard.dismiss();
               c.go('230:2075');
             }}
-            style={({ pressed }) => [s.circle, s.outline, pressed && s.pressed]}
+            style={({ pressed }) => [s.circle, section ? s.sky : s.outline, pressed && s.pressed]}
           >
             <Bell />
             {unread > 0 && <View style={s.dot} />}
@@ -92,11 +134,14 @@ export function SearchRow({
   change,
   submit,
 }: SearchProps) {
+  const soft = ['701:495', '115:2700', '666:2990', '666:3387', 'guide-query', 'catalog-query'].includes(
+    id,
+  );
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={s.row}>
       {change ? (
-        <View style={[s.search, s.outline]}>
+        <View style={[s.search, soft ? s.soft : s.outline]}>
           <TextInput
             ref={input}
             testID={id}
@@ -124,7 +169,7 @@ export function SearchRow({
           accessibilityRole="button"
           accessibilityLabel={label}
           onPress={open}
-          style={({ pressed }) => [s.search, s.outline, pressed && s.pressed]}
+          style={({ pressed }) => [s.search, soft ? s.soft : s.outline, pressed && s.pressed]}
         >
           <Text style={s.query} numberOfLines={1}>
             {value || placeholder}
@@ -179,6 +224,7 @@ export type ToolbarProps = {
 };
 export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut }: ToolbarProps) {
   const { c } = useLiveData();
+  const citizen = citizenDetails.has(c.id);
   return (
     <View testID={'toolbar-' + c.id} collapsable={false} style={s.toolbar}>
       <Pressable
@@ -186,7 +232,7 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
         accessibilityRole="button"
         accessibilityLabel={tr('Back')}
         onPress={back ?? c.back}
-        style={({ pressed }) => [s.circle, s.surface, pressed && s.pressed]}
+        style={({ pressed }) => [s.circle, citizen ? s.sky : s.surface, pressed && s.pressed]}
       >
         <Svg
           width={24}
@@ -202,8 +248,8 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
         </Svg>
       </Pressable>
       <View style={s.center}>
-        <View style={[s.surface, s.titlePlate]}>
-          <Text testID={titleId} accessibilityRole="header" style={s.title}>
+        <View style={[s.surface, s.titlePlate, citizen && s.plate]}>
+          <Text testID={titleId} accessibilityRole="header" style={[s.title, citizen && s.blueTitle]}>
             {(titleId && c.binding.labels[titleId]) || tr(title)}
           </Text>
         </View>
@@ -244,6 +290,23 @@ export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut 
   );
 }
 const s = StyleSheet.create({
+  section: {
+    fontFamily: 'AfacadFlux_700Bold',
+    flex: 1,
+    fontSize: 32,
+    lineHeight: 37,
+    color: colors.navy,
+  },
+  sky: { backgroundColor: colors.sky },
+  soft: {
+    flexDirection: 'row-reverse',
+    backgroundColor: colors.surface,
+    borderRadius: 17,
+    paddingLeft: 2,
+    paddingRight: 14,
+  },
+  plate: { backgroundColor: colors.sky, width: 211, borderRadius: 25, paddingHorizontal: 10 },
+  blueTitle: { fontSize: 20, lineHeight: 24, color: colors.ink },
   brandHeader: {
     paddingHorizontal: 20,
     paddingTop: 4,

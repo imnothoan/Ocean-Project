@@ -1,3 +1,4 @@
+import { foam } from '../CitizenKit';
 import { colors } from '../../../theme/tokens';
 import { ProfileCard, ProfileExport } from '../ProfileCard';
 import { BrandHeader } from '../ScreenHeader';
@@ -10,7 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from '../live';
 import { Footer, Frame } from '../components';
 
-// Figma 666:3592 · 10_UI_My_Profile_Eco_Impact
+// High Fidelity 2.0 · 7850:843
 export function Frame10UiMyProfileEcoImpactScreen() {
   const { c, data, loading } = useLiveData();
   const { labels, actions } = c.binding;
@@ -38,11 +39,15 @@ export function Frame10UiMyProfileEcoImpactScreen() {
     { id: '721:354', title: 'Rewards', subtitle: labels['721:357'], open: () => c.go('240:442') },
     {
       id: '721:360',
-      title: labels['721:362'],
+      title: 'Browse guides',
       subtitle: c.user
         ? trCount(data.saved.length, '{count} saved guide', '{count} saved guides')
         : 'Waste, wildlife and green living',
-      open: actions['721:360'],
+      open: () => {
+        c.setValue('knowledgeView', '');
+        c.setValue('knowledgeQuery', '');
+        c.go('244:550');
+      },
     },
     {
       id: 'profile-volunteer',
@@ -71,7 +76,7 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             <Text style={s.signInText}>{labels['666:3961']}</Text>
           </Pressable>
         )}
-        <LanguageSettings />
+
         {!c.binding.hidden.has('737:908') && (
           <Pressable
             accessibilityRole="button"
@@ -108,45 +113,68 @@ export function Frame10UiMyProfileEcoImpactScreen() {
                 labels['666:3986'],
                 require('../../../../assets/figma/mobile/ad9d0.svg'),
               ],
-              [
-                'Cleanups',
-                labels['666:3992'],
-                require('../../../../assets/figma/mobile/6c2c9.svg'),
-              ],
+              ['Cleanups', labels['666:3992'], require('../../../../assets/figma/mobile/6c2c9.svg')],
             ] as const
           ).map(([name, value, icon]) => (
-            <View key={name} style={s.metric} testID={'impact-' + name}>
+            <Pressable
+              key={name}
+              accessibilityRole="button"
+              style={s.metric}
+              testID={name === 'Cleanups' ? 'profile-cleanups' : 'impact-' + name}
+              onPress={() => {
+                if (name === 'Cleanups') {
+                  c.setValue('historyKind', 'Event check-ins');
+                  c.setValue('historyPeriod', 'All time');
+                  c.go('311:1412');
+                } else c.go(name === 'Wildlife reports' ? '230:1379' : '311:1280');
+              }}
+            >
               <Image
                 source={icon}
                 contentFit="contain"
                 accessible={false}
-                style={{ width: 21, height: 18 }}
+                style={{ width: 24, height: 21 }}
+                tintColor={colors.primary}
               />
               <Text style={s.metricValue}>{value}</Text>
-              <Text style={s.caption}>{tr(name)}</Text>
-            </View>
+              <Text style={[s.caption, { textAlign: 'center' }]}>{tr(name)}</Text>
+            </Pressable>
           ))}
         </View>
-        <Pressable
-          testID="721:240"
-          accessibilityRole="button"
-          onPress={() => c.go('311:488')}
-          style={[s.textButton, { alignSelf: 'flex-end' }]}
-        >
-          <Text style={s.linkText}>{tr('View network impact')}</Text>
-        </Pressable>
-        <ProfileImpactChart readings={weighed} />
+
         <Text accessibilityRole="header" style={[s.heading, s.journeyHeading]}>
           {tr('Your journey')}
         </Text>
         {shortcuts.map(({ id, title, subtitle, open }) => (
           <Pressable key={id} accessibilityRole="button" testID={id} onPress={open} style={s.row}>
-            <Image
-              source={require('../../../../assets/figma/mobile/a54be.svg')}
-              accessible={false}
-              contentFit="fill"
-              style={StyleSheet.absoluteFill}
-            />
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: foam,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Image
+                source={
+                  id === '721:342'
+                    ? require('../../../../assets/figma/mobile/66694.svg')
+                    : id === '721:348'
+                      ? require('../../../../assets/figma/mobile/2e0f9.svg')
+                      : id === '721:354'
+                        ? require('../../../../assets/figma/mobile/66829.svg')
+                        : id === '721:360'
+                          ? require('../../../../assets/figma/mobile/f15be.svg')
+                          : require('../../../../assets/figma/mobile/6c2c9.svg')
+                }
+                accessible={false}
+                contentFit="contain"
+                tintColor={colors.primary}
+                style={{ width: 23, height: 23 }}
+              />
+            </View>
             <View style={s.copy}>
               <Text style={s.rowTitle}>{tr(title)}</Text>
               <Text style={s.caption}>{tr(subtitle)}</Text>
@@ -159,6 +187,16 @@ export function Frame10UiMyProfileEcoImpactScreen() {
             />
           </Pressable>
         ))}
+        <Pressable
+          testID="721:240"
+          accessibilityRole="button"
+          onPress={() => c.go('311:488')}
+          style={[s.textButton, { alignSelf: 'flex-end' }]}
+        >
+          <Text style={s.linkText}>{tr('View network impact')}</Text>
+        </Pressable>
+        <ProfileImpactChart readings={weighed} />
+        <LanguageSettings />
       </FlowSection>
       <Footer top={751} />
     </Frame>
@@ -171,11 +209,11 @@ const s = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.aqua,
     paddingHorizontal: 14,
   },
   signInText: {
-    color: '#fff',
+    color: colors.navy,
     fontSize: 17,
     textAlign: 'center',
     fontFamily: 'AfacadFlux_700Bold',
@@ -189,19 +227,30 @@ const s = StyleSheet.create({
   },
   textButton: { minHeight: 44, justifyContent: 'center' },
   linkText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 16, color: '#086c84' },
-  impactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  impactRow: {
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 12,
+    borderRadius: 18,
+    backgroundColor: foam,
+  },
   metric: {
     flex: 1,
-    minWidth: 78,
-    minHeight: 82,
-    padding: 11,
-    gap: 3,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#b9d6df',
-    backgroundColor: '#e8f5f8',
+    minWidth: 0,
+    minHeight: 86,
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
   },
-  metricValue: { color: '#103d50', fontFamily: 'AfacadFlux_700Bold', fontSize: 19, lineHeight: 23 },
+  metricValue: {
+    color: colors.navy,
+    fontFamily: 'AfacadFlux_700Bold',
+    fontSize: 21,
+    lineHeight: 25,
+    textAlign: 'center',
+  },
   heading: { fontFamily: 'AfacadFlux_700Bold', color: '#091727', fontSize: 23, lineHeight: 29 },
   copy: { flex: 1, gap: 2 },
   journeyHeading: { marginTop: 6 },
@@ -209,11 +258,12 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    paddingVertical: 12,
     minHeight: 48,
   },
-  rowTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 16, lineHeight: 20, color: '#091727' },
-  caption: { fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 18, color: '#4a6678' },
+  rowTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 22, color: '#091727' },
+  caption: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19, color: colors.ink },
   chevron: { width: 7, height: 12 },
 });

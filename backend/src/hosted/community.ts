@@ -1,6 +1,15 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { feedFilters, memberPage, memberPageSize } from '../modules/community/community.service.js';
+import {
+  postFiles,
+  postEdit,
+  noteText,
+  reply,
+  flag,
+  feedFilters,
+  memberPage,
+  memberPageSize,
+} from '../modules/community/community.service.js';
 import { allPages, fields, route, value } from './client.js';
 
 export const community = Router();
@@ -55,28 +64,43 @@ community.put(
     );
   }),
 );
-const postFields = 'id,author_id,body,topic,created_at,location,mention,photo_paths';
-const comments = 'id,body,author_id,created_at';
+const postFields = 'id,author_id,body,topic,created_at,location,mention,photo_paths,group_id';
+const comments = 'id,body,author_id,created_at,parent_id';
 community.get(
   '/community/feed',
   route(async (db, req, uid) => {
     const filter = feedFilters.parse(req.query);
-    let postsQuery = db.from('community_posts')
+    let postsQuery = db
+      .from('community_posts')
       .select(`${postFields},reactions:post_likes(user_id),replies:post_comments(${comments})`);
-    let notesQuery = db.from('community_field_notes').select(
-      'id,title,body,title_vi,body_vi,created_at,source_name,source_url,image_key,' +
-      'publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,body_vi,author_id,created_at),reactions:field_note_likes(user_id)',
-    );
+    let notesQuery = db
+      .from('community_field_notes')
+      .select(
+        'id,title,body,title_vi,body_vi,created_at,source_name,source_url,image_key,' +
+          'publisher:community_groups(id,name,image_key),replies:field_note_comments(id,body,body_vi,author_id,created_at,parent_id),reactions:field_note_likes(user_id)',
+      );
     if (filter.author) postsQuery = postsQuery.eq('author_id', filter.author);
+    if (filter.group) {
+      postsQuery = postsQuery.eq('group_id', filter.group);
+      notesQuery = notesQuery.eq('group_id', filter.group);
+    }
     if (filter.post) {
       postsQuery = postsQuery.eq('id', filter.post);
       notesQuery = notesQuery.eq('id', filter.post);
     }
     const [posts, notes] = await Promise.all([
-      postsQuery.order('created_at', { ascending: false }).order('id')
-        .order('created_at', { referencedTable: 'replies', ascending: false }).limit(30),
-      filter.author ? null : notesQuery.order('created_at', { ascending: false }).order('id')
-        .order('created_at', { referencedTable: 'replies', ascending: false }).limit(30),
+      postsQuery
+        .order('created_at', { ascending: false })
+        .order('id')
+        .order('created_at', { referencedTable: 'replies', ascending: false })
+        .limit(30),
+      filter.author
+        ? null
+        : notesQuery
+            .order('created_at', { ascending: false })
+            .order('id')
+            .order('created_at', { referencedTable: 'replies', ascending: false })
+            .limit(30),
     ]);
     const members = value(posts) || [];
     // The columns above belong to two distinct foreign-key joins.
@@ -94,7 +118,7 @@ community.get(
       replies: unknown[];
       reactions: { user_id: string }[];
     };
-    const published = (notes ? value(notes) ?? [] : []) as unknown as Note[];
+    const published = (notes ? (value(notes) ?? []) : []) as unknown as Note[];
     const authors = [...new Set(members.map((p) => p.author_id))];
     const profiles = authors.length
       ? value(await db.from('ocean_profiles').select(profile).in('id', authors)) || []
@@ -132,7 +156,8 @@ community.get(
       })),
     ];
     return feed.sort(
-      (a, b) => b.post.created_at.localeCompare(a.post.created_at) || a.post.id.localeCompare(b.post.id),
+      (a, b) =>
+        b.post.created_at.localeCompare(a.post.created_at) || a.post.id.localeCompare(b.post.id),
     );
   }, 'optional'),
 );
@@ -141,13 +166,24 @@ community.get(
   route(async (db, req, uid) => {
     const author = z.uuid().parse(req.params.id);
     const { before, afterId } = memberPage.parse(req.query);
-    let posts = db.from('community_posts').select('id,body,topic,location,photo_paths,created_at',
-      before ? undefined : { count: 'exact' }).eq('author_id', author);
-    if (before) posts = posts.or(`created_at.lt.${before},and(created_at.eq.${before},id.gt.${afterId})`);
+    let posts = db
+      .from('community_posts')
+      .select('id,body,topic,location,photo_paths,created_at', before ? undefined : { count: 'exact' })
+      .eq('author_id', author);
+    if (before)
+      posts = posts.or(`created_at.lt.${before},and(created_at.eq.${before},id.gt.${afterId})`);
     const [response, rank] = await Promise.all([
-      posts.order('created_at', { ascending: false }).order('id').limit(memberPageSize + 1),
-      !before && uid ? db.rpc('ocean_leaderboard', { period: 'all' })
-        .select('points,place').eq('member_id', author).maybeSingle() : null,
+      posts
+        .order('created_at', { ascending: false })
+        .order('id')
+        .limit(memberPageSize + 1),
+      !before && uid
+        ? db
+            .rpc('ocean_leaderboard', { period: 'all' })
+            .select('points,place')
+            .eq('member_id', author)
+            .maybeSingle()
+        : null,
     ]);
     const rows = value(response) ?? [];
     const page = { posts: rows.slice(0, memberPageSize), hasMore: rows.length > memberPageSize };
@@ -175,7 +211,10 @@ community.post(
       value(
         await db
           .from('community_posts')
-          .insert({ ...fields(req.body, 'id body topic location mention photo_paths'), author_id: uid })
+          .insert({
+            ...fields(req.body, 'id body topic location mention photo_paths group_id'),
+            author_id: uid,
+          })
           .select(postFields)
           .single(),
       ),
@@ -204,6 +243,38 @@ for (const [kind, likes, replies] of [
   ['notes', 'field_note_likes', 'field_note_comments'],
   ['posts', 'post_likes', 'post_comments'],
 ]) {
+  const commentRoute = '/community/' + kind + '/:id/comments/:comment';
+  community.patch(
+    commentRoute,
+    route(async (db, req) =>
+      value(
+        await db
+          .from(replies)
+          .update(noteText.parse(req.body))
+          .eq('post_id', req.params.id)
+          .eq('id', req.params.comment)
+          .select('id,body')
+          .single(),
+      ),
+    ),
+  );
+  community.delete(
+    commentRoute,
+    route(
+      async (db, req) =>
+        value(
+          await db
+            .from(replies)
+            .delete()
+            .eq('post_id', req.params.id)
+            .eq('id', req.params.comment)
+            .select('id')
+            .single(),
+        ),
+      'member',
+      204,
+    ),
+  );
   community.put(
     '/community/' + kind + '/:id/like',
     route(
@@ -232,7 +303,7 @@ for (const [kind, likes, replies] of [
         value(
           await db
             .from(replies)
-            .insert({ post_id: req.params.id, body: req.body.body })
+            .insert({ post_id: req.params.id, ...reply.parse(req.body) })
             .select(comments)
             .single(),
         ),
@@ -297,9 +368,68 @@ for (const [path, table, column, owner] of [
   community.delete(
     path,
     route(
-      async (db, req, uid) => value(await db.from(table).delete().eq(column, req.params.id).eq(owner, uid)),
+      async (db, req, uid) =>
+        value(await db.from(table).delete().eq(column, req.params.id).eq(owner, uid)),
       'member',
       204,
     ),
   );
 }
+
+community.patch(
+  '/community/posts/:id',
+  route(async (db, req) =>
+    value(
+      await db
+        .from('community_posts')
+        .update(postEdit.parse(req.body))
+        .eq('id', req.params.id)
+        .select(postFields)
+        .single(),
+    ),
+  ),
+);
+community.delete(
+  '/community/posts/:id',
+  route(async (db, req) => {
+    const post = value(
+      await db
+        .from('community_posts')
+        .delete()
+        .eq('id', req.params.id)
+        .select('id,author_id,photo_paths')
+        .single(),
+    );
+    if (!post) throw new Error('Post not found.');
+    const files = postFiles(post);
+    if (!files.length) return { mediaPending: false };
+    const result = await db.storage.from('community-photos').remove(files);
+    return { mediaPending: !!result.error || (result.data?.length ?? 0) < files.length };
+  }),
+);
+community.post(
+  '/community/posts/:id/flags',
+  route(
+    async (db, req) => {
+      const write = await db
+        .from('community_flags')
+        .insert({ post_id: req.params.id, ...flag.parse(req.body) });
+      if (write.error?.code !== '23505') value(write);
+    },
+    'member',
+    204,
+  ),
+);
+community.get(
+  '/community/moderation',
+  route(async (db) => value(await db.rpc('community_review_queue'))),
+);
+community.delete(
+  '/community/moderation/:id',
+  route(
+    async (db, req) =>
+      value(await db.from('community_flags').delete().eq('id', req.params.id).select('id').single()),
+    'member',
+    204,
+  ),
+);

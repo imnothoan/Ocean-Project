@@ -341,7 +341,7 @@ export function PhoneTabPage({
 }: {
   id: string;
   header: React.ReactNode;
-  scroll?: boolean;
+  scroll?: boolean | 'list';
   children: React.ReactNode;
 }) {
   const scrolls = useContext(TabScrolls);
@@ -361,7 +361,9 @@ export function PhoneTabPage({
       }}
     >
       {header}
-      {scroll ? (
+      {scroll === 'list' ? (
+        <View style={{ width, flex: 1 }}>{children}</View>
+      ) : scroll ? (
         <ScrollView
           ref={el => { scrolls[id] = el; }}
           style={{ width, flex: 1 }}

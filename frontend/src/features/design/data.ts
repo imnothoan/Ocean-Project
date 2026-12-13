@@ -23,9 +23,17 @@ export type Post = {
   created_at: string;
   location: string;
   mention: string;
+  group_id?: string | null;
   photo_paths?: string[];
 };
-export type Comment = { id: string; body: string; body_vi?: string | null; author_id: string | null; created_at: string };
+export type Comment = {
+  id: string;
+  parent_id?: string | null;
+  body: string;
+  body_vi?: string | null;
+  author_id: string | null;
+  created_at: string;
+};
 export type CommunityItem = {
   post: Post;
   profile: Profile | null;

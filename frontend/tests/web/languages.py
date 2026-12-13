@@ -74,9 +74,10 @@ def check(browser, base, width):
     expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()
     expect(page.get_by_text(re.compile(r'^Ghi chép thực địa: Số món rác'))).to_be_visible()
     comment = 'Map · ' + secrets.token_hex(5)
+    button('Viết bình luận…').click()
     page.get_by_label('Viết bình luận', exact=True).fill(comment)
     button('Gửi bình luận').click()
-    expect(page.get_by_text(comment, exact=True)).to_be_visible()
+    expect(page.get_by_test_id('frame-comment-thread').get_by_text(comment, exact=True)).to_be_visible()
     page.goto(base + '/?frame=1581-1359', wait_until='domcontentloaded')
     board = 'Cam kết dọn rác ven biển'
     button(board).click()

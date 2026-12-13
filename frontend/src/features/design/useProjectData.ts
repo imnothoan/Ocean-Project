@@ -18,6 +18,7 @@ import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
+import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
 import { storage } from '../../lib/storage';
 
 export type Campaign = {
@@ -88,7 +89,10 @@ const empty: ProjectData = {
   claims: [],
 };
 
-async function readProject(session: Session | null, full: boolean) {
+type Scope = 'map' | 'community' | 'all';
+
+async function readProject(session: Session | null, scope: Scope) {
+  const full = scope === 'all';
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -101,16 +105,24 @@ async function readProject(session: Session | null, full: boolean) {
   }
   const now = new Date().toISOString();
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
-  const mapQueries = {
+  // The social tab can render with the directory, the feed and the member's own profile.
+  const common = { notifications: uid ? loadNotifications().then(result) : [] };
+  const discussion = scope === 'map' ? {} : {
+    items: fetchFeed(session),
+    profile: fetchProfile(session),
+    avatarUrl: ownAvatar(),
+  };
+  const mapQueries = scope === 'community' ? common : {
+    ...common,
     observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
     sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
     events: api.get<OceanEvent[]>(`/api/events${full ? '?scope=all' : ''}`).then(result),
     reports: uid ? loadReports().then(result) : [],
-    notifications: uid ? loadNotifications().then(result) : [],
   };
   const queries = full
     ? {
         ...mapQueries,
+        ...discussion,
         campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
         badgeMetrics: uid
           ? api
@@ -127,9 +139,6 @@ async function readProject(session: Session | null, full: boolean) {
               .get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
               .then((r) => result(r)?.count ?? 0)
           : 0,
-        avatarUrl: ownAvatar(),
-        items: fetchFeed(session),
-        profile: fetchProfile(session),
         metrics: loadImpactMetrics().then(result),
         registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
         checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
@@ -146,7 +155,7 @@ async function readProject(session: Session | null, full: boolean) {
           : [],
         claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
       }
-    : mapQueries;
+    : { ...mapQueries, ...discussion };
   const entries = Object.entries(queries);
   const results = await Promise.allSettled(entries.map(([, query]) => query));
   const values: Partial<ProjectData> = {};
@@ -163,28 +172,23 @@ async function readProject(session: Session | null, full: boolean) {
   return { values, error: errors[0] || '' };
 }
 
-function withPostLike(items: CommunityItem[], id: string, liked: boolean) {
-  return items.map(item => item.post.id === id && item.liked !== liked
-    ? { ...item, liked, likes: Math.max(0, item.likes + (liked ? 1 : -1)) }
-    : item);
-}
-
 export function useProjectData(
   session: Session | null,
   ready: boolean,
-  needsAll: boolean,
+  requested: Scope,
   feedQuery: string,
 ) {
   const uid = session?.user.id;
   const identity = uid ?? 'guest';
   const loadedFullFor = useRef('');
-  const full = needsAll || loadedFullFor.current === identity;
+  const scope = loadedFullFor.current === identity ? 'all' : requested;
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
     data: ProjectData;
     error: string;
   }>({ data: empty, error: '' });
-  // Opening a detail or share sheet keeps the latest community feed available on back.
+  // Keep the current home feed available on back from a group or post.
+  const reading = useRef(new Set<{ uid?: string; query?: string; changes: DiscussionUpdate[] }>());
   const feedKey = identity + feedQuery;
   const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);
@@ -211,16 +215,25 @@ export function useProjectData(
     const timer = setTimeout(refresh, Math.max(1, midnight - Date.now() + 100));
     return () => clearTimeout(timer);
   }, [ready, uid, reload, refresh]);
-  const applyPostLike = useCallback((postId: string, liked: boolean) => {
+  const applyDiscussion: ApplyDiscussion = useCallback((postId, change) => {
+    if (!uid) return;
+    const update = { postId, change };
+    const applies = (query?: string) => !query || change.type !== 'repost' ||
+      (!!change.item.post.group_id && query === qs({ group: change.item.post.group_id }));
+    for (const read of reading.current) {
+      if (read.uid === uid && applies(read.query)) read.changes.push(update);
+    }
     setSnapshot(previous => {
-      if (!uid || previous.uid !== uid) return previous;
-      return { ...previous, data: { ...previous.data, items: withPostLike(previous.data.items, postId, liked) } };
+      if (previous.uid !== uid) return previous;
+      const items = updatedFeed(previous.data.items, update);
+      if (items === previous.data.items) return previous;
+      return { ...previous, data: { ...previous.data, items } };
     });
-    setFocusedFeed(previous => previous?.key === feedKey && previous.items
-      ? { ...previous, items: withPostLike(previous.items, postId, liked) }
+    setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items && applies(previous.key.slice(uid.length))
+      ? { ...previous, items: updatedFeed(previous.items, update) }
       : previous);
-    refresh();
-  }, [uid, refresh, feedKey]);
+    // Profile and daily missions already fetch server-calculated XP when opened.
+  }, [uid]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
@@ -235,13 +248,20 @@ export function useProjectData(
   useEffect(() => {
     if (!ready) return;
     let active = true;
+    const read = { uid, changes: [] as DiscussionUpdate[] };
+    reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
-    loadedFullFor.current = full ? identity : '';
+    loadedFullFor.current = scope === 'all' ? identity : '';
     setLoading(true);
-    readProject(session, full)
-      .then(({ values, error }) => {
-        if (!current()) return;
+    // Entering Profile or Missions can request a refresh in this same effect pass.
+    // Let that invalidate this read before sending the entire batch to the phone API.
+    Promise.resolve()
+      .then(() => current() ? readProject(session, scope) : undefined)
+      .then((response) => {
+        if (!response || !current()) return;
+        const { values, error } = response;
+        if (values.items) values.items = read.changes.reduce(updatedFeed, values.items);
         setSnapshot((old) => {
           const previous = old.uid === uid ? old.data : empty;
           return {
@@ -260,31 +280,38 @@ export function useProjectData(
           }));
       })
       .finally(() => {
+        reading.current.delete(read);
         if (current()) setLoading(false);
       });
     return () => {
       active = false;
+      reading.current.delete(read);
     };
-  }, [uid, reload, full, ready]);
+  }, [uid, reload, scope, ready]);
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;
+    const read = { uid, query: feedQuery, changes: [] as DiscussionUpdate[] };
+    reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
     fetchFeed(session, feedQuery).then(items => {
-      if (current()) setFocusedFeed({ key: feedKey, items, error: '' });
+      if (current()) setFocusedFeed({ key: feedKey, items: read.changes.reduce(updatedFeed, items), error: '' });
     }).catch(e => {
       if (current()) setFocusedFeed(old => ({
         key: feedKey, items: old?.key === feedKey ? old.items : undefined,
         error: e?.message || 'Không thể tải dữ liệu.',
       }));
-    });
-    return () => { active = false; };
+    }).finally(() => reading.current.delete(read));
+    return () => {
+      active = false;
+      reading.current.delete(read);
+    };
   }, [feedKey, feedQuery, reload, ready, session]);
   const own = snapshot.uid === uid;
   const base = own ? snapshot.data : empty;
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost };
+  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost };
 }
