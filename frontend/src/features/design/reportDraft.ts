@@ -16,6 +16,7 @@ export function startFieldReport(c: Controller, kind: 'pollution' | 'animal', sp
     'reportPhotos',
     'previewPhoto',
     'reportLocation',
+    'reportLocationName',
     'shareMapPin',
     'observation',
     'reportAmount',
@@ -100,6 +101,7 @@ export function reportDraft(c: Controller) {
         }
         const title = animal ? required(v.species, 'Chọn loài vừa quan sát.') : observation;
         const details = {
+          locationName: v.reportLocationName?.trim() || "",
           observation,
           severity: v.severity || '',
           waste: v.waste || '',

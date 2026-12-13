@@ -1,0 +1,53 @@
+{
+  "classes": [
+    {
+      "id": 0,
+      "scientific_name": "Chelonia mydas",
+      "species": "Green sea turtle",
+      "name_vi": "Rùa xanh"
+    },
+    {
+      "id": 1,
+      "scientific_name": "Eretmochelys imbricata",
+      "species": "Hawksbill sea turtle",
+      "name_vi": "Đồi mồi"
+    },
+    {
+      "id": 2,
+      "scientific_name": "Caretta caretta",
+      "species": "Loggerhead sea turtle",
+      "name_vi": "Rùa đầu to"
+    },
+    {
+      "id": 3,
+      "scientific_name": "Lepidochelys olivacea",
+      "species": "Olive ridley sea turtle",
+      "name_vi": "Đồi mồi dứa"
+    },
+    {
+      "id": 4,
+      "scientific_name": "Other",
+      "species": "Other",
+      "name_vi": "Ngoài phạm vi"
+    }
+  ],
+  "input_size": 320,
+  "resize": 352,
+  "center_crop": 320,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "threshold": 0.6500000000000001,
+  "margin": 0.15,
+  "tta": false,
+  "other_id": 4,
+  "selected": "species_fp32.onnx",
+  "note": "Softmax scores are not calibrated probabilities; Other is limited."
+}
