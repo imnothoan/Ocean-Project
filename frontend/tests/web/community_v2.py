@@ -33,10 +33,15 @@ def verify(browser, url, capture):
         page.get_by_test_id('auth-submit').click()
         expect(page.get_by_test_id('auth-submit')).to_have_count(0)
         if admin:
+            expect(page.get_by_test_id('frame-666:3592')).to_be_visible()
+            page.get_by_test_id('737:908').last.click()
             expect(page.get_by_test_id('frame-722:6967')).to_be_visible()
-        else:
-            page.get_by_role('tab', name='Community').click()
-            expect(page.get_by_test_id('frame-101:2769')).to_be_visible()
+            expect(page.get_by_test_id('727:434')).to_be_visible()
+            snap(page, 'dashboard')
+        page.get_by_role('tab', name='Community').click()
+        expect(page.get_by_test_id('frame-101:2769')).to_be_visible()
+        if not admin:
+            expect(page.get_by_test_id('review-community')).to_have_count(0)
         return page, token
 
     def snap(page, name):
@@ -125,7 +130,6 @@ def verify(browser, url, capture):
     send.click()
     expect(other.get_by_text('Report sent', exact=True)).to_be_visible()
     reviewer, _ = account(375, True)
-    snap(reviewer, 'dashboard')
     reviewer.get_by_test_id('review-community').click()
     entry = reviewer.get_by_test_id('flagged-post-' + pid)
     expect(entry).to_contain_text(body + ' updated')

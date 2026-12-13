@@ -257,10 +257,6 @@ function Navigation() {
         setNotice('');
         pending.current = null;
       }
-      if (nextId && nextId !== currentUser.current && next?.user.app_metadata?.role === 'admin' && !pendingLink.current) {
-        pending.current = null;
-        setStack(['722:6967']);
-      }
       // Preserve the action that led to sign-up. Offer help only on the first map visit.
       if (event === 'SIGNED_UP' && nextId && next?.user.app_metadata?.role !== 'admin') {
         drafts.current = { ...drafts.current, showMapGuide: 'yes' };
@@ -504,7 +500,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !['115:422', '666:3173', '105:2895', '670:4692', '682:5716'].includes(id);
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {
