@@ -1,7 +1,7 @@
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { Cover, reef, shore, v, Segments } from './CitizenKit';
 import { shareText } from './share';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
 import { citedPost } from './postLinks';
@@ -15,8 +15,7 @@ import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
 import { Avatar, k, Mark, Primary, postUrl as url } from './CommunityKit';
 import { ComposeRow, FeedControls } from './FeedControls';
-import { useCallback, useContext } from 'react';
-import { FlatList } from 'react-native';
+import { useCallback, useContext, type ReactElement } from 'react';
 import type { CommunityItem } from './data';
 import { TabScrolls } from './TabScrolls';
 import { useTabLayout } from './OceanTabBar';
@@ -138,13 +137,6 @@ export function CommunityFeed() {
           (post.author_id && followed.includes(post.author_id)),
       )
     : items;
-  const scrolls = useContext(TabScrolls);
-  const { clearance } = useTabLayout();
-  const remember = useCallback((list: FlatList<CommunityItem> | null) => {
-    scrolls['101:2769'] = list
-      ? { scrollTo: ({ y, animated }) => list.scrollToOffset({ offset: y, animated }) }
-      : null;
-  }, [scrolls]);
   function empty() {
     if (fetching)
       return (
@@ -163,29 +155,55 @@ export function CommunityFeed() {
     );
   }
   return (
+    <PostStream
+      posts={posts}
+      showGuide={!following}
+      header={
+        <View style={{ paddingHorizontal: 18, gap: 14, marginBottom: 10 }}>
+          <FeedControls />
+          {!following && <ComposeRow />}
+        </View>
+      }
+      empty={empty()}
+    />
+  );
+}
+
+function PostStream({ posts, header, empty, showGuide = false }: {
+  posts: CommunityItem[];
+  header: ReactElement;
+  empty: ReactElement;
+  showGuide?: boolean;
+}) {
+  const { controller: c } = useCommunity();
+  const scrolls = useContext(TabScrolls);
+  const { clearance } = useTabLayout();
+  const home = c.id === '101:2769';
+  const bottom = home ? clearance : 0;
+  const remember = useCallback((list: FlatList<CommunityItem> | null) => {
+    scrolls['101:2769'] = list
+      ? { scrollTo: ({ y, animated }) => list.scrollToOffset({ offset: y, animated }) }
+      : null;
+  }, [scrolls]);
+  return (
     <FlatList
-      ref={remember}
-      testID="community-stream"
+      ref={home ? remember : undefined}
+      testID={home ? 'community-stream' : 'group-stream'}
       data={posts}
       keyExtractor={(item) => item.post.id}
       initialNumToRender={4}
       maxToRenderPerBatch={4}
       windowSize={7}
       keyboardShouldPersistTaps="handled"
-      scrollIndicatorInsets={{ bottom: clearance }}
-      contentContainerStyle={{ paddingTop: 8, paddingBottom: clearance + 14 }}
-      ListHeaderComponent={
-        <View style={{ paddingHorizontal: 18, gap: 14, marginBottom: 10 }}>
-          <FeedControls />
-          {!following && <ComposeRow />}
-        </View>
-      }
-      ListEmptyComponent={<View style={{ paddingHorizontal: 18 }}>{empty()}</View>}
+      scrollIndicatorInsets={{ bottom }}
+      contentContainerStyle={{ paddingTop: home ? 8 : 4, paddingBottom: bottom + 14 }}
+      ListHeaderComponent={header}
+      ListEmptyComponent={<View style={{ paddingHorizontal: 18 }}>{empty}</View>}
       ItemSeparatorComponent={StoryDivider}
       renderItem={({ item, index }) => (
         <View style={{ paddingHorizontal: 18 }}>
           <PostCard item={item} stream />
-          {!following && index === Math.min(posts.length - 1, 1) && (
+          {showGuide && index === Math.min(posts.length - 1, 1) && (
             <Pressable
               accessibilityRole="button"
               testID="community-feature"
@@ -487,8 +505,8 @@ export function GroupDetail() {
   const wildlife = g.category === 'Wildlife';
   const sorting = g.category === 'Education';
   const posts = items.filter((i) => i.publisher?.id === g.id || i.post.group_id === g.id);
-  return (
-    <>
+  const header = (
+    <View style={{ paddingHorizontal: 20, gap: 8, marginBottom: 8 }}>
       <Cover
         edge
         height={207}
@@ -557,12 +575,15 @@ export function GroupDetail() {
       </View>
       {error && <DirectoryStatus />}
       {joined && <ComposeRow groupId={g.id} />}
-      {posts.length ? (
-        posts.map((item) => <PostCard key={item.post.id} item={item} />)
-      ) : (
-        <PostStatus empty="No group posts yet." />
-      )}
-    </>
+    </View>
+  );
+  return (
+    <PostStream
+      key={g.id}
+      posts={posts}
+      header={header}
+      empty={<PostStatus empty="No group posts yet." />}
+    />
   );
 }
 export function GroupMembers() {

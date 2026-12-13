@@ -254,9 +254,13 @@ export function useProjectData(
     const current = () => active && readVersion.current === version;
     loadedFullFor.current = scope === 'all' ? identity : '';
     setLoading(true);
-    readProject(session, scope)
-      .then(({ values, error }) => {
-        if (!current()) return;
+    // Entering Profile or Missions can request a refresh in this same effect pass.
+    // Let that invalidate this read before sending the entire batch to the phone API.
+    Promise.resolve()
+      .then(() => current() ? readProject(session, scope) : undefined)
+      .then((response) => {
+        if (!response || !current()) return;
+        const { values, error } = response;
         if (values.items) values.items = read.changes.reduce(updatedFeed, values.items);
         setSnapshot((old) => {
           const previous = old.uid === uid ? old.data : empty;

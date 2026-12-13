@@ -161,12 +161,23 @@ def verify(browser, url, capture, cleanup):
         stream = page.get_by_test_id('community-stream')
         expect(page.locator('[data-testid^="post-"]').first).to_be_visible()
         entry = page.get_by_test_id('open-post-' + post['id'])
-        for _ in range(36):
-            if entry.count():
+        for _ in range(55):
+            # Off-screen cells can unmount while a driver tries to click them.
+            ready = stream.evaluate("""(view, id) => {
+                const cell = view.querySelector('[data-testid="open-post-' + id + '"]');
+                const top = view.getBoundingClientRect().top;
+                const h = view.clientHeight;
+                const y = cell ? cell.getBoundingClientRect().top - top : null;
+                const dock = document.querySelector('[data-testid="ocean-tab-bar"]');
+                const bottom = dock ? dock.getBoundingClientRect().top - top : h;
+                if (cell && y >= 0 && y + cell.clientHeight / 2 < bottom) return true;
+                view.scrollBy(0, y === null ? h * .55 : y - h * .25);
+                return false;
+            }""", post['id'])
+            if ready:
                 entry.first.click()
                 return
-            stream.evaluate('(el) => el.scrollBy(0, el.clientHeight * .85)')
-            page.wait_for_timeout(120)
+            page.wait_for_timeout(180)
         raise AssertionError('Missing field note ' + post['id'])
 
     for i, note in enumerate(notes):

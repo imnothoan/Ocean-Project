@@ -1,18 +1,15 @@
-import { CommunitySection, GroupDetail } from '../CommunityContent';
-import { Frame } from '../components';
+import { GroupDetail } from '../CommunityContent';
+import { PhoneTabPage } from '../components';
+import { ScreenHeader } from '../ScreenHeader';
 
 export function Frame06UiOrganizationDetailScreen() {
   return (
-    <Frame
-      toolbar={{ title: 'Group details', backId: '119:3040' }}
+    <PhoneTabPage
       id="119:3037"
-      width={393}
-      height={852}
-      background="#fff"
+      scroll="list"
+      header={<ScreenHeader title="Group details" backId="119:3040" />}
     >
-      <CommunitySection top={120} padding={20}>
-        <GroupDetail />
-      </CommunitySection>
-    </Frame>
+      <GroupDetail />
+    </PhoneTabPage>
   );
 }
