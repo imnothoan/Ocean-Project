@@ -18,6 +18,7 @@ import type { CoastalObservation, SharedPin } from './mapResults';
 import type { Pledge } from './donations';
 import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
+import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
 import { storage } from '../../lib/storage';
 
 export type Campaign = {
@@ -163,12 +164,6 @@ async function readProject(session: Session | null, full: boolean) {
   return { values, error: errors[0] || '' };
 }
 
-function withPostLike(items: CommunityItem[], id: string, liked: boolean) {
-  return items.map(item => item.post.id === id && item.liked !== liked
-    ? { ...item, liked, likes: Math.max(0, item.likes + (liked ? 1 : -1)) }
-    : item);
-}
-
 export function useProjectData(
   session: Session | null,
   ready: boolean,
@@ -184,7 +179,8 @@ export function useProjectData(
     data: ProjectData;
     error: string;
   }>({ data: empty, error: '' });
-  // Opening a detail or share sheet keeps the latest community feed available on back.
+  // Keep the current home feed available on back from a group or post.
+  const reading = useRef(new Set<{ uid?: string; changes: DiscussionUpdate[] }>());
   const feedKey = identity + feedQuery;
   const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);
@@ -211,16 +207,23 @@ export function useProjectData(
     const timer = setTimeout(refresh, Math.max(1, midnight - Date.now() + 100));
     return () => clearTimeout(timer);
   }, [ready, uid, reload, refresh]);
-  const applyPostLike = useCallback((postId: string, liked: boolean) => {
+  const applyDiscussion: ApplyDiscussion = useCallback((postId, change) => {
+    if (!uid) return;
+    const update = { postId, change };
+    for (const read of reading.current) {
+      if (read.uid === uid) read.changes.push(update);
+    }
     setSnapshot(previous => {
-      if (!uid || previous.uid !== uid) return previous;
-      return { ...previous, data: { ...previous.data, items: withPostLike(previous.data.items, postId, liked) } };
+      if (previous.uid !== uid) return previous;
+      const items = updatedFeed(previous.data.items, update);
+      if (items === previous.data.items) return previous;
+      return { ...previous, data: { ...previous.data, items } };
     });
-    setFocusedFeed(previous => previous?.key === feedKey && previous.items
-      ? { ...previous, items: withPostLike(previous.items, postId, liked) }
+    setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items
+      ? { ...previous, items: updatedFeed(previous.items, update) }
       : previous);
-    refresh();
-  }, [uid, refresh, feedKey]);
+    // Profile and daily missions already fetch server-calculated XP when opened.
+  }, [uid]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
@@ -235,6 +238,8 @@ export function useProjectData(
   useEffect(() => {
     if (!ready) return;
     let active = true;
+    const read = { uid, changes: [] as DiscussionUpdate[] };
+    reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
     loadedFullFor.current = full ? identity : '';
@@ -242,6 +247,7 @@ export function useProjectData(
     readProject(session, full)
       .then(({ values, error }) => {
         if (!current()) return;
+        if (values.items) values.items = read.changes.reduce(updatedFeed, values.items);
         setSnapshot((old) => {
           const previous = old.uid === uid ? old.data : empty;
           return {
@@ -260,31 +266,38 @@ export function useProjectData(
           }));
       })
       .finally(() => {
+        reading.current.delete(read);
         if (current()) setLoading(false);
       });
     return () => {
       active = false;
+      reading.current.delete(read);
     };
   }, [uid, reload, full, ready]);
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;
+    const read = { uid, changes: [] as DiscussionUpdate[] };
+    reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
     fetchFeed(session, feedQuery).then(items => {
-      if (current()) setFocusedFeed({ key: feedKey, items, error: '' });
+      if (current()) setFocusedFeed({ key: feedKey, items: read.changes.reduce(updatedFeed, items), error: '' });
     }).catch(e => {
       if (current()) setFocusedFeed(old => ({
         key: feedKey, items: old?.key === feedKey ? old.items : undefined,
         error: e?.message || 'Không thể tải dữ liệu.',
       }));
-    });
-    return () => { active = false; };
+    }).finally(() => reading.current.delete(read));
+    return () => {
+      active = false;
+      reading.current.delete(read);
+    };
   }, [feedKey, feedQuery, reload, ready, session]);
   const own = snapshot.uid === uid;
   const base = own ? snapshot.data : empty;
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost };
+  return { data, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost };
 }

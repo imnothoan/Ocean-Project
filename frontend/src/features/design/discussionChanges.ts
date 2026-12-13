@@ -1,0 +1,58 @@
+import type { Comment, CommunityItem, Post } from './data';
+
+type Change =
+  | { type: 'like'; liked: boolean }
+  | { type: 'comment'; comment: Comment }
+  | { type: 'edit'; id: string; body: string }
+  | { type: 'delete'; id: string }
+  | { type: 'editPost'; fields: Pick<Post, 'body' | 'topic' | 'location' | 'mention'> }
+  | { type: 'deletePost' };
+
+export type DiscussionUpdate = { postId: string; change: Change };
+export type ApplyDiscussion = (postId: string, change: Change) => void;
+
+// A response may already include a write made while that request was in flight.
+// Apply the server's acknowledgement once in the home, group and detail views.
+export function updatedFeed(items: CommunityItem[], { postId, change }: DiscussionUpdate) {
+  const index = items.findIndex((item) => item.post.id === postId);
+  if (index < 0) return items;
+  const item = items[index];
+  const next = items.slice();
+  switch (change.type) {
+    case 'like':
+      if (item.liked === change.liked) return items;
+      next[index] = {
+        ...item,
+        liked: change.liked,
+        likes: Math.max(0, item.likes + (change.liked ? 1 : -1)),
+      };
+      break;
+    case 'comment':
+      if (item.comments.some((row) => row.id === change.comment.id)) return items;
+      next[index] = { ...item, comments: [change.comment, ...item.comments] };
+      break;
+    case 'edit':
+      next[index] = {
+        ...item,
+        comments: item.comments.map((row) =>
+          row.id === change.id ? { ...row, body: change.body } : row,
+        ),
+      };
+      break;
+    case 'delete':
+      next[index] = {
+        ...item,
+        comments: item.comments
+          .filter((row) => row.id !== change.id)
+          .map((row) => (row.parent_id === change.id ? { ...row, parent_id: null } : row)),
+      };
+      break;
+    case 'editPost':
+      next[index] = { ...item, post: { ...item.post, ...change.fields } };
+      break;
+    case 'deletePost':
+      next.splice(index, 1);
+      break;
+  }
+  return next;
+}

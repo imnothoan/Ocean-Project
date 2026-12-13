@@ -18,6 +18,7 @@ type Action = 'options' | 'report' | 'reported' | 'edit' | 'delete';
 
 function PostOptions({ post, close, detail }: { post: Post; close: () => void; detail: boolean }) {
   const { controller: c } = useCommunity();
+  const { applyDiscussion } = useLiveData();
   const owner = post.author_id === c.user?.id;
   const canDelete = owner || c.user?.app_metadata?.role === 'admin';
   const [mode, select] = useState<Action>('options');
@@ -52,7 +53,10 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
       else result(await api.patch(path, fields));
       close();
       if (mode === 'delete' && detail) c.back();
-      c.refresh();
+      applyDiscussion(
+        post.id,
+        mode === 'delete' ? { type: 'deletePost' } : { type: 'editPost', fields },
+      );
     } catch {
       fail(tr('Could not save. Please try again.'));
     } finally {
@@ -73,7 +77,12 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
             <View>
               {owner && <Option label={tr('Edit post')} icon="edit" press={() => select('edit')} />}
               {canDelete ? (
-                <Option label={tr('Delete post')} icon="trash" danger press={() => select('delete')} />
+                <Option
+                  label={tr('Delete post')}
+                  icon="trash"
+                  danger
+                  press={() => select('delete')}
+                />
               ) : (
                 <Option label={tr('Report post')} icon="flag" danger press={() => select('report')} />
               )}
@@ -198,9 +207,21 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
 }
 
 type Focus = NonNullable<ComponentProps<typeof CommentThread>['initial']>;
-export function PostCard({ item, detail = false }: { item: CommunityItem; detail?: boolean }) {
+export function PostCard({
+  item,
+  detail = false,
+  stream = false,
+}: {
+  item: CommunityItem;
+  detail?: boolean;
+  stream?: boolean;
+}) {
   const { controller: c, groups } = useCommunity();
-  const { applyPostLike } = useLiveData();
+  const { applyDiscussion } = useLiveData();
+  const [pendingLike, setPendingLike] = useState<boolean | null>(null);
+  const [likeError, setLikeError] = useState(false);
+  const liked = pendingLike ?? item.liked;
+  const likes = Math.max(0, item.likes + Number(liked) - Number(item.liked));
   const [options, setOptions] = useState(false);
   const [thread, setThread] = useState<Focus | null>(null);
   const { post, publisher, article } = item;
@@ -209,6 +230,8 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
   const picture = communityPhoto(article?.image_key);
   const publisherPhoto = communityPhoto(publisher?.image_key);
   const title = postTitle(item);
+  const media = picture ? [picture.source] : (post.photo_paths || []).map(postUrl);
+  const photoStory = !detail && media.length > 0;
   const showGroup = (id: string) => {
     c.setValue('groupId', id);
     c.go('119:3037');
@@ -236,12 +259,20 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
     }
     setThread(mode);
   }
-  function toggleLike() {
-    c.run(async () => {
+  async function toggleLike() {
+    if (!c.user) return c.run(async () => {}, true);
+    if (pendingLike !== null) return;
+    setLikeError(false);
+    setPendingLike(!item.liked);
+    try {
       const path = '/api/community/' + (publisher ? 'notes' : 'posts') + '/' + post.id + '/like';
       result(item.liked ? await api.delete(path) : await api.put(path));
-      applyPostLike(post.id, !item.liked);
-    }, true);
+      applyDiscussion(post.id, { type: 'like', liked: !item.liked });
+    } catch {
+      setLikeError(true);
+    } finally {
+      setPendingLike(null);
+    }
   }
   const content = (
     <>
@@ -266,10 +297,24 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
       )}
     </>
   );
+  const summary = detail ? (
+    content
+  ) : (
+    <Pressable
+      testID={'open-post-' + post.id}
+      accessibilityRole="button"
+      onPress={() => open('105:2895')}
+    >
+      {content}
+    </Pressable>
+  );
   return (
     <View
       testID={'post-' + post.id}
-      style={[{ gap: 10, paddingTop: 6, paddingBottom: 12 }, !detail && k.line]}
+      style={[
+        { gap: photoStory ? 5 : 9, paddingTop: 9, paddingBottom: 16 },
+        !detail && !stream && k.line,
+      ]}
     >
       <View style={k.row}>
         <Pressable
@@ -328,31 +373,26 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
           </Pressable>
         )}
       </View>
-      {detail ? (
-        content
-      ) : (
-        <Pressable
-          testID={'open-post-' + post.id}
-          accessibilityRole="button"
-          onPress={() => open('105:2895')}
-        >
-          {content}
-        </Pressable>
+      {!photoStory && summary}
+      {media.length > 0 && (
+        <View style={stream && { marginHorizontal: -6 }}>
+          <Album uris={media} />
+        </View>
       )}
-      <Album uris={picture ? [picture.source] : (post.photo_paths || []).map(postUrl)} />
-      <View style={[k.row, { gap: 18 }]}>
+      <View style={[k.row, { gap: 24 }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr(item.liked ? 'Unlike post' : 'Like post')}
-          testID={detail ? (item.liked ? 'unlike-post' : 'like-post') : undefined}
-          accessibilityState={{ selected: item.liked }}
-          aria-pressed={item.liked}
+          accessibilityLabel={tr(liked ? 'Unlike post' : 'Like post')}
+          testID={detail ? (liked ? 'unlike-post' : 'like-post') : undefined}
+          accessibilityState={{ selected: liked }}
+          aria-pressed={liked}
+          disabled={pendingLike !== null}
           onPress={toggleLike}
           style={[k.row, k.action, { gap: 7 }]}
         >
-          <Mark name="like" fill={item.liked} color={item.liked ? '#B42C3F' : colors.ink} />
+          <Mark name="like" fill={liked} color={liked ? '#B42C3F' : colors.ink} />
           <Text style={k.meta}>
-            {detail ? trCount(item.likes, '{count} like', '{count} likes') : item.likes}
+            {detail ? trCount(likes, '{count} like', '{count} likes') : likes}
           </Text>
         </Pressable>
         <Pressable
@@ -376,6 +416,12 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
         </Pressable>
       </View>
 
+      {photoStory && summary}
+      {likeError && (
+        <Text accessibilityRole="alert" style={k.error}>
+          {tr('Could not update your like. Tap the heart to retry.')}
+        </Text>
+      )}
       {detail && article && (
         <View style={{ gap: 3 }}>
           <Pressable
@@ -391,7 +437,9 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
               accessibilityRole="link"
               onPress={() => c.run(() => Linking.openURL(picture.original!))}
             >
-              <Text style={k.meta}>{tr('Photo · {credit} ↗', { credit: picture.credit ?? '' })}</Text>
+              <Text style={k.meta}>
+                {tr('Photo · {credit} ↗', { credit: picture.credit ?? '' })}
+              </Text>
             </Pressable>
           )}
         </View>

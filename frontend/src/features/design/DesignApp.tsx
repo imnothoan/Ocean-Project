@@ -153,7 +153,7 @@ function Navigation() {
       : id === '119:3037' && values.groupId
         ? qs({ group: values.groupId })
         : '';
-  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyPostLike, showPublishedPost } = useProjectData(
+  const { data, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost } = useProjectData(
     session,
     restored,
     !intro.includes(id) &&
@@ -469,7 +469,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, loading, feedStatus, applyReportStatus, applyPostLike }}>
+      <LiveData.Provider value={{ c, data, loading, feedStatus, applyReportStatus, applyDiscussion }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
           <BodyFontsReady.Provider value={bodyFontsReady}>
             {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}

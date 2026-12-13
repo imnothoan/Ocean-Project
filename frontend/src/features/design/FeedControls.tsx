@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { ScrollView, useWindowDimensions } from 'react-native';
-import { Cover, Segments, foam, reef, v } from './CitizenKit';
+import { Segments, foam, reef, v } from './CitizenKit';
 import { communityPhoto } from './communityPhotos';
 import { tr } from '../../i18n/messages';
 import { colors } from '../../theme/tokens';
@@ -38,16 +38,6 @@ export function FeedControls({ groups = false }: { groups?: boolean }) {
             width / fontScale < 370 ? 'Search community' : 'Search posts, groups or people',
           )}
           open={() => c.go('666:2965')}
-        />
-      )}
-      {active === 0 && (
-        <Cover
-          testID="community-feature"
-          source={reef}
-          tag={tr('Our coast')}
-          title={tr('Beneath the waves at Sơn Trà')}
-          subtitle={tr('Meet the green turtle')}
-          open={() => c.go('274:297')}
         />
       )}
       <Segments

@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View, Keyboard } from 'react-native';
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { colors } from '../../theme/tokens';
 import { api } from '../../lib/api';
+import { useLiveData } from './live';
 import { useCommunity } from './CommunityContext';
 import { Avatar, k, Mark, Option, Primary } from './CommunityKit';
 import { SlidingSheet } from './SlidingSheet';
@@ -145,6 +146,7 @@ export function CommentThread({
   initial?: Mode;
 }) {
   const { controller: c } = useCommunity();
+  const { applyDiscussion } = useLiveData();
   const [mode, setMode] = useState<Mode>(initial || { type: 'write' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -172,17 +174,26 @@ export function CommentThread({
     setError('');
     try {
       const body = text.trim();
-      if (mode.type === 'delete') result(await api.delete(base + '/' + mode.comment.id));
-      else if (mode.type === 'edit') result(await api.patch(base + '/' + mode.comment.id, { body }));
-      else {
-        result(
-          await api.post(base, { body, parent_id: mode.type === 'reply' ? mode.comment.id : null }),
+      if (mode.type === 'delete') {
+        result(await api.delete(base + '/' + mode.comment.id));
+        applyDiscussion(item.post.id, { type: 'delete', id: mode.comment.id });
+      } else if (mode.type === 'edit') {
+        const row = result(
+          await api.patch<Pick<Comment, 'id' | 'body'>>(base + '/' + mode.comment.id, { body }),
         );
+        applyDiscussion(item.post.id, { type: 'edit', id: mode.comment.id, body: row?.body ?? body });
+      } else {
+        const comment = result(
+          await api.post<Comment>(base, {
+            body,
+            parent_id: mode.type === 'reply' ? mode.comment.id : null,
+          }),
+        );
+        if (comment) applyDiscussion(item.post.id, { type: 'comment', comment });
         setDraft('');
       }
       setMode({ type: 'write' });
       Keyboard.dismiss();
-      c.refresh();
     } catch {
       setError(tr('Could not save the comment. Please try again.'));
     } finally {
@@ -339,7 +350,11 @@ export function InlineComments({ item, open }: { item: CommunityItem; open: (mod
             count: item.comments.length,
           })}
         </Text>
-        <Pressable accessibilityRole="button" style={k.action} onPress={() => open({ type: 'write' })}>
+        <Pressable
+          accessibilityRole="button"
+          style={k.action}
+          onPress={() => open({ type: 'write' })}
+        >
           <Text style={k.link}>{tr('View all')}</Text>
         </Pressable>
       </View>

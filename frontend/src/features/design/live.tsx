@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { Controller } from './workflow';
+import type { ApplyDiscussion } from './discussionChanges';
 import type { ApplyReportStatus, FeedStatus, ProjectData } from './useProjectData';
 
 export const LiveData = createContext<{
@@ -9,7 +10,7 @@ export const LiveData = createContext<{
   loading: boolean;
   feedStatus: FeedStatus;
   applyReportStatus: ApplyReportStatus;
-  applyPostLike: (id: string, liked: boolean) => void;
+  applyDiscussion: ApplyDiscussion;
 } | null>(null);
 export function useLiveData() {
   const state = useContext(LiveData);

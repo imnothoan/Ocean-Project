@@ -265,7 +265,16 @@ export function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: numb
       testID="post-album"
       onLayout={(e) => measure(e.nativeEvent.layout.width)}
     >
-      {!!w && (
+      {!!w && uris.length === 1 && !remove ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('View photo {number}', { number: 1 })}
+          onPress={() => show(0)}
+          style={[k.album, { width, height }]}
+        >
+          <Photo uri={uris[0]} />
+        </Pressable>
+      ) : !!w && (
         <ScrollView
           horizontal
           key={w + '-' + uris.length}

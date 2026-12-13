@@ -13,7 +13,12 @@ import { useLiveData } from './live';
 import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
 import { Avatar, k, Mark, Primary, postUrl as url } from './CommunityKit';
-import { ComposeRow } from './FeedControls';
+import { ComposeRow, FeedControls } from './FeedControls';
+import { useCallback, useContext } from 'react';
+import { FlatList } from 'react-native';
+import type { CommunityItem } from './data';
+import { TabScrolls } from './TabScrolls';
+import { useTabLayout } from './OceanTabBar';
 import { PostCard } from './Discussion';
 export { Avatar } from './CommunityKit';
 const blue = colors.primary;
@@ -132,7 +137,14 @@ export function CommunityFeed() {
           (post.author_id && followed.includes(post.author_id)),
       )
     : items;
-  if (!posts.length) {
+  const scrolls = useContext(TabScrolls);
+  const { clearance } = useTabLayout();
+  const remember = useCallback((list: FlatList<CommunityItem> | null) => {
+    scrolls['101:2769'] = list
+      ? { scrollTo: ({ y, animated }) => list.scrollToOffset({ offset: y, animated }) }
+      : null;
+  }, [scrolls]);
+  function empty() {
     if (fetching)
       return (
         <Text accessibilityLiveRegion="polite" style={k.meta}>
@@ -150,13 +162,52 @@ export function CommunityFeed() {
     );
   }
   return (
-    <>
-      {posts.map((item) => (
-        <PostCard key={item.post.id} item={item} />
-      ))}
-    </>
+    <FlatList
+      ref={remember}
+      testID="community-stream"
+      data={posts}
+      keyExtractor={(item) => item.post.id}
+      initialNumToRender={4}
+      maxToRenderPerBatch={4}
+      windowSize={7}
+      keyboardShouldPersistTaps="handled"
+      scrollIndicatorInsets={{ bottom: clearance }}
+      contentContainerStyle={{ paddingTop: 8, paddingBottom: clearance + 14 }}
+      ListHeaderComponent={
+        <View style={{ paddingHorizontal: 18, gap: 14, marginBottom: 10 }}>
+          <FeedControls />
+          {!following && <ComposeRow />}
+        </View>
+      }
+      ListEmptyComponent={<View style={{ paddingHorizontal: 18 }}>{empty()}</View>}
+      ItemSeparatorComponent={StoryDivider}
+      renderItem={({ item, index }) => (
+        <View style={{ paddingHorizontal: 18 }}>
+          <PostCard item={item} stream />
+          {!following && index === Math.min(posts.length - 1, 1) && (
+            <Pressable
+              accessibilityRole="button"
+              testID="community-feature"
+              onPress={() => c.go('274:297')}
+              style={[k.row, { paddingVertical: 14, borderTopWidth: 1, borderColor: colors.line }]}
+            >
+              <Image accessible={false} source={reef} style={{ width: 72, height: 56, borderRadius: 12 }} />
+              <View style={k.grow}>
+                <Text style={k.meta}>{tr('Our coast')}</Text>
+                <Text style={k.strong}>{tr('Beneath the waves at Sơn Trà')}</Text>
+              </View>
+              <Mark name="arrow" size={18} />
+            </Pressable>
+          )}
+        </View>
+      )}
+    />
   );
 }
+function StoryDivider() {
+  return <View style={{ height: 8, backgroundColor: colors.surface }} />;
+}
+
 function PostStatus({ empty }: { empty: string }) {
   const { c, feedStatus } = useLiveData();
   if (feedStatus === 'error') return <Button label={tr('Retry loading posts')} onPress={c.refresh} />;
