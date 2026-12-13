@@ -1,5 +1,7 @@
 import { postBody, postTitle } from '../communityView';
-import { tr } from '../../../i18n/messages';
+import { Cover, v } from '../CitizenKit';
+import { Primary } from '../CommunityKit';
+import { tr, uiLocale } from '../../../i18n/messages';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
@@ -32,9 +34,7 @@ export function Frame09UiShareActivityScreen() {
   const path = item?.post.photo_paths?.[0];
   const image =
     picture?.source ||
-    (path
-      ? { uri: storage.from('community-photos').getPublicUrl(path).data.publicUrl }
-      : undefined);
+    (path ? { uri: storage.from('community-photos').getPublicUrl(path).data.publicUrl } : undefined);
   const source = item?.article?.source_url;
   const message = [
     caption.trim(),
@@ -51,6 +51,7 @@ export function Frame09UiShareActivityScreen() {
       'postBody',
       [caption.trim(), postBody(item), includeAuthor && author, source].filter(Boolean).join('\n'),
     );
+    c.setValue('postGroup', '');
     c.setValue('postPhotos', '[]');
     c.setValue('postLocation', includeLocation ? location : '');
     c.setValue('mention', '');
@@ -73,42 +74,40 @@ export function Frame09UiShareActivityScreen() {
     });
   }
   return (
-    <Frame toolbar={{ title: 'Share', backId: '666:3176' }} id="666:3173" width={393} height={852} background="#fff">
+    <Frame
+      toolbar={{ title: 'Share', backId: '666:3176' }}
+      bottomControls={
+        item && (
+          <View style={v.dock}>
+            <Primary press={compose} label={tr('Share to Community')} />
+          </View>
+        )
+      }
+      id="666:3173"
+      width={393}
+      height={852}
+      background="#fff"
+    >
       <FlowSection top={130}>
         {item ? (
           <>
-            <View style={s.preview}>
-              {image && (
-                <Image
-                  testID="share-post-photo"
-                  source={image}
-                  accessible={false}
-                  contentFit="cover"
-                  style={StyleSheet.absoluteFill}
-                />
-              )}
-              {image && <View style={s.shade} />}
-              <View style={s.byline}>
-                <Text style={s.tag}>{postTitle(item) || tr('Community')}</Text>
-                {includeAuthor && <Text style={s.author}>{author}</Text>}
-              </View>
-              <Text style={s.excerpt} numberOfLines={4}>
-                {postBody(item)}
-              </Text>
-              {includeLocation && <Text style={s.light}>{location}</Text>}
-              <View style={s.stats}>
-                {[
-                  [item.likes, 'Likes'],
-                  [item.comments.length, 'Comments'],
-                  [(picture ? 1 : 0) + (item.post.photo_paths?.length || 0), 'Photos'],
-                ].map(([n, label]) => (
-                  <View key={label} style={s.stat}>
-                    <Text style={s.count}>{n}</Text>
-                    <Text style={s.light}>{tr(String(label))}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <Cover
+              photoID="share-post-photo"
+              height={231}
+              source={image}
+              tag={postTitle(item) || tr('Community')}
+              title={postBody(item)}
+              subtitle={[
+                includeAuthor && author,
+                includeLocation && location,
+                new Date(item.post.created_at).toLocaleDateString(uiLocale(), {
+                  day: 'numeric',
+                  month: 'long',
+                }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
             <View style={s.card}>
               <Text style={s.title}>{tr('Add a caption')}</Text>
               <TextInput
@@ -177,14 +176,6 @@ export function Frame09UiShareActivityScreen() {
                 />
               </View>
             </View>
-            <Pressable accessibilityRole="button" onPress={compose} style={s.primary}>
-              <Image
-                source={require('../../../../assets/figma/mobile/b3689.svg')}
-                accessible={false}
-                style={s.sendIcon}
-              />
-              <Text style={s.primaryText}>{tr('Share to Community')}</Text>
-            </Pressable>
           </>
         ) : (
           <>
@@ -200,46 +191,14 @@ export function Frame09UiShareActivityScreen() {
 const bold = 'AfacadFlux_700Bold',
   regular = 'AfacadFlux_400Regular';
 const s = StyleSheet.create({
-  preview: {
-    minHeight: 230,
-    padding: 16,
-    gap: 8,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-    borderRadius: 24,
-    backgroundColor: '#134657',
-  },
-  shade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(6,27,38,0.66)' },
-  byline: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 'auto' },
-  tag: {
-    flexShrink: 1,
-    borderRadius: 14,
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    backgroundColor: '#fff',
-    color: '#087088',
-    fontFamily: bold,
-    fontSize: 14,
-  },
-  author: { flex: 1, textAlign: 'right', color: '#fff', fontFamily: bold, fontSize: 15 },
-  excerpt: { color: '#fff', fontFamily: bold, fontSize: 22, lineHeight: 27 },
-  stats: { flexDirection: 'row', gap: 10, paddingTop: 3 },
-  stat: { flex: 1 },
-  count: { fontFamily: bold, color: '#fff', fontSize: 19 },
-  light: { fontFamily: regular, color: '#d6f6ff', fontSize: 14 },
-  card: {
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderColor: '#c3d4df',
-    borderWidth: 1,
-    borderRadius: 16,
-    marginVertical: 4,
-  },
+  card: { gap: 6, marginVertical: 8 },
   title: { fontSize: 17, lineHeight: 22, fontFamily: bold, color: '#112c3b' },
   input: {
-    paddingHorizontal: 0,
-    minHeight: 44,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: '#F1F6F8',
+    borderRadius: 16,
+    minHeight: 66,
     color: '#112c3b',
     textAlignVertical: 'top',
     fontSize: 16,
@@ -264,16 +223,4 @@ const s = StyleSheet.create({
   settingText: { flex: 1 },
   divider: { borderTopWidth: 1, borderColor: '#dce6e9' },
   note: { fontSize: 14, lineHeight: 18, color: '#526e7e', fontFamily: regular },
-  primary: {
-    minHeight: 50,
-    borderRadius: 14,
-    marginVertical: 8,
-    backgroundColor: '#43c4d6',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  primaryText: { fontFamily: bold, fontSize: 17, color: '#083744' },
-  sendIcon: { width: 16, height: 16 },
 });

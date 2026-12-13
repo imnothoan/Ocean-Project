@@ -515,7 +515,7 @@ function Navigation() {
   ) : <Screen />;
   const isTab = tabs.has(id);
   const root = isTab ? id : stack.find(frame => tabs.has(frame)) ?? entryTab(id);
-  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && id !== '115:422';
+  const showTabs = introIndex < 0 && !keyboardOpen && id !== '666:4366' && !adminScreens.has(id) && !['115:422', '666:3173', '105:2895'].includes(id);
   function selectTab(target: string) {
     if (busy || base) return;
     if (target === root) {

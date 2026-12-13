@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../../theme/tokens';
 import { tr } from '../../i18n/messages';
@@ -164,7 +165,8 @@ export function Option({
 export function postUrl(path: string) {
   return storage.from('community-photos').getPublicUrl(path).data.publicUrl;
 }
-function Photo({ uri }: { uri: string }) {
+type AlbumSource = string | number;
+function Photo({ uri, full = false }: { uri: AlbumSource; full?: boolean }) {
   const [error, setError] = useState(false);
   return error ? (
     <Pressable
@@ -172,72 +174,136 @@ function Photo({ uri }: { uri: string }) {
       style={[StyleSheet.absoluteFill, k.center]}
       onPress={() => setError(false)}
     >
-      <Text style={k.link}>{tr('Retry photo')}</Text>
+      <Text style={[k.link, full && { color: colors.sky }]}>{tr('Retry photo')}</Text>
     </Pressable>
   ) : (
     <Image
-      source={{ uri }}
-      contentFit="cover"
+      source={typeof uri === 'string' ? { uri } : uri}
+      contentFit={full ? 'contain' : 'cover'}
       accessibilityLabel={tr('Post photo')}
       style={StyleSheet.absoluteFill}
       onError={() => setError(true)}
     />
   );
 }
-export function Album({ uris, remove }: { uris: string[]; remove?: (i: number) => void }) {
+function Viewer({ uris, start, close }: { uris: AlbumSource[]; start: number; close: () => void }) {
+  const insets = useSafeAreaInsets();
+  const [width, setWidth] = useState(0);
+  const [page, go] = useState(start);
+  const pages = useRef<ComponentRef<typeof ScrollView>>(null);
+  return (
+    <Modal visible animationType="fade" onRequestClose={close} presentationStyle="fullScreen">
+      <View
+        testID="photo-viewer"
+        accessibilityViewIsModal
+        style={{
+          flex: 1,
+          backgroundColor: colors.navy,
+          paddingTop: insets.top + 6,
+          paddingBottom: insets.bottom + 6,
+        }}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      >
+        <View style={[k.row, { paddingHorizontal: 16, justifyContent: 'space-between' }]}>
+          <Text accessibilityLiveRegion="polite" style={[k.strong, { color: 'white' }]}>
+            {page + 1} / {uris.length}
+          </Text>
+          <Pressable
+            testID="close-viewer"
+            accessibilityRole="button"
+            accessibilityLabel={tr('Close')}
+            onPress={close}
+            style={k.action}
+          >
+            <Mark name="close" color="white" size={28} />
+          </Pressable>
+        </View>
+        {!!width && (
+          <ScrollView
+            horizontal
+            pagingEnabled
+            key={width}
+            style={{ flex: 1 }}
+            showsHorizontalScrollIndicator={false}
+            ref={pages}
+            onContentSizeChange={() => pages.current?.scrollTo({ x: page * width, animated: false })}
+            scrollEventThrottle={60}
+            onScroll={(e) =>
+              go(
+                Math.max(
+                  0,
+                  Math.min(uris.length - 1, Math.round(e.nativeEvent.contentOffset.x / width)),
+                ),
+              )
+            }
+          >
+            {uris.map((uri, i) => (
+              <View key={i} style={{ width }}>
+                <Photo uri={uri} full />
+              </View>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+    </Modal>
+  );
+}
+
+export function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: number) => void }) {
   const [w, measure] = useState(0);
-  const [index, select] = useState(0);
-  const current = Math.max(0, Math.min(uris.length - 1, index));
+  const [active, show] = useState<number | null>(null);
   if (!uris.length) return null;
+  const width = uris.length > 1 ? Math.max(1, w - 30) : w;
+  const height = Math.max(1, width / (remove ? 1.43 : 1.55));
   return (
     <View
+      style={{ width: '100%', height: w ? height : 190 }}
       testID="post-album"
-      style={k.album}
-      onLayout={(e) => {
-        const width = e.nativeEvent.layout.width;
-        if (width !== w) {
-          measure(width);
-          select(0);
-        }
-      }}
+      onLayout={(e) => measure(e.nativeEvent.layout.width)}
     >
       {!!w && (
         <ScrollView
-          key={w}
-          style={{ width: w, height: w / 1.34 }}
           horizontal
-          pagingEnabled
+          key={w + '-' + uris.length}
+          snapToInterval={width + 8}
+          decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          onScroll={(e) => select(Math.round(e.nativeEvent.contentOffset.x / w))}
-          scrollEventThrottle={64}
+          contentContainerStyle={{ gap: 8, paddingRight: w - width }}
         >
           {uris.map((uri, i) => (
-            <View key={i + uri.slice(-20)} style={{ width: w, height: w / 1.34 }}>
-              <Photo uri={uri} />
+            <View key={i + String(uri).slice(-20)} style={[k.album, { width, height }]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('View photo {number}', { number: i + 1 })}
+                onPress={() => show(i)}
+                style={StyleSheet.absoluteFill}
+              >
+                <Photo uri={uri} />
+              </Pressable>
+              {uris.length > 1 && (
+                <View pointerEvents="none" style={k.count}>
+                  <Text style={k.countLabel}>
+                    {i + 1} / {uris.length}
+                  </Text>
+                </View>
+              )}
+              {remove && (
+                <Pressable
+                  accessibilityLabel={tr('Remove selected photo')}
+                  accessibilityRole="button"
+                  style={[k.remove, k.center]}
+                  onPress={() => remove(i)}
+                >
+                  <Mark name="close" color={colors.ink} />
+                </Pressable>
+              )}
             </View>
           ))}
         </ScrollView>
       )}
-      {uris.length > 1 && (
-        <View pointerEvents="none" style={k.count}>
-          <Text style={k.countLabel}>
-            {current + 1} / {uris.length}
-          </Text>
-        </View>
-      )}
-      {remove && (
-        <Pressable
-          accessibilityLabel={tr('Remove selected photo')}
-          accessibilityRole="button"
-          style={[k.remove, k.center]}
-          onPress={() => {
-            remove(current);
-            select(0);
-          }}
-        >
-          <Mark name="close" color="white" />
-        </Pressable>
+      {active !== null && active < uris.length && (
+        <Viewer uris={uris} start={active} close={() => show(null)} />
       )}
     </View>
   );
@@ -270,9 +336,7 @@ export const k = StyleSheet.create({
   },
   initial: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#DDF4F6' },
   album: {
-    aspectRatio: 1.34,
-    width: '100%',
-    borderRadius: 14,
+    borderRadius: 17,
     overflow: 'hidden',
     backgroundColor: '#EAF3F5',
   },
@@ -293,7 +357,7 @@ export const k = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(9,23,39,0.72)',
+    backgroundColor: 'white',
   },
   error: { fontFamily: 'AfacadFlux_500Medium', fontSize: 16, color: '#A22B37' },
   input: {

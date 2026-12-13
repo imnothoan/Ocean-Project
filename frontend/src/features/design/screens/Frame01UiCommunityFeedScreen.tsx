@@ -10,7 +10,7 @@ export function Frame01UiCommunityFeedScreen() {
   return (
     <PhoneTabPage key={c.values.publishedPostId || 'feed'} id="101:2769" header={<BrandHeader />}>
       <FeedControls />
-      <ComposeRow />
+      {c.values.feedFilter !== 'following' && <ComposeRow />}
       <CommunityFeed />
     </PhoneTabPage>
   );

@@ -61,10 +61,7 @@ function Messages({
           k.row,
           { alignItems: 'flex-start', gap: 10, paddingTop: 8 },
           m !== root && {
-            marginLeft: 16,
-            paddingLeft: 18,
-            borderLeftWidth: 2,
-            borderColor: colors.line,
+            marginLeft: 34,
           },
         ]}
       >
@@ -81,7 +78,13 @@ function Messages({
             disabled={!mine}
             onLongPress={mine ? options : undefined}
             onPress={mine ? () => {} : undefined}
-            style={{ gap: 3 }}
+            style={{
+              gap: 5,
+              backgroundColor: '#F1F6F8',
+              borderRadius: 17,
+              paddingHorizontal: 13,
+              paddingVertical: 11,
+            }}
           >
             <Text style={[k.strong, { fontSize: 17, paddingRight: mine ? 42 : 0 }]}>{name(m)}</Text>
             <Text selectable={!mine} style={k.text}>
@@ -91,7 +94,7 @@ function Messages({
           {mine && (
             <Pressable
               testID={'comment-menu-' + m.id}
-              style={[k.action, { position: 'absolute', right: -5, top: -11 }]}
+              style={[k.action, { position: 'absolute', right: 2, top: 0 }]}
               accessibilityRole="button"
               accessibilityLabel={tr('Comment options')}
               onPress={options}
@@ -329,14 +332,18 @@ function visitAuthor(
 export function InlineComments({ item, open }: { item: CommunityItem; open: (mode: Mode) => void }) {
   const { controller: c } = useCommunity();
   return (
-    <View style={{ gap: 8, paddingTop: 12 }}>
-      <Text accessibilityRole="header" style={[k.strong, { fontSize: 21 }]}>
-        {tr('Comments')}
-      </Text>
+    <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
+      <View style={[k.row, { justifyContent: 'space-between' }]}>
+        <Text accessibilityRole="header" style={[k.strong, k.grow, { fontSize: 21 }]}>
+          {tr(item.comments.length === 1 ? '{count} comment' : '{count} comments', {
+            count: item.comments.length,
+          })}
+        </Text>
+        <Pressable accessibilityRole="button" style={k.action} onPress={() => open({ type: 'write' })}>
+          <Text style={k.link}>{tr('View all')}</Text>
+        </Pressable>
+      </View>
       <Messages item={item} choose={open} visit={(m) => visitAuthor(c, item, m)} />
-      <Pressable accessibilityRole="button" style={k.input} onPress={() => open({ type: 'write' })}>
-        <Text style={k.meta}>{tr('Write a comment…')}</Text>
-      </Pressable>
     </View>
   );
 }

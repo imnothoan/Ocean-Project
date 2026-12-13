@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
 import { colors } from '../../../theme/tokens';
+import { v } from '../CitizenKit';
 import { PostTopics } from '../FormChoices';
 import { Frame } from '../components';
 import { FlowSection } from '../live';
@@ -28,7 +29,7 @@ export function Frame03UiCreatePostScreen() {
       height={852}
       background="#fff"
       bottomControls={
-        <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
+        <View style={v.dock}>
           <Primary
             id="115:502"
             label={tr('Publish post')}
@@ -38,7 +39,7 @@ export function Frame03UiCreatePostScreen() {
         </View>
       }
     >
-      <FlowSection top={122}>
+      <FlowSection top={122} padding={20}>
         <View style={k.row}>
           <Avatar userId={c.user?.id} name={labels['115:447']} size={40} />
           <View style={k.grow}>
@@ -84,6 +85,12 @@ export function Frame03UiCreatePostScreen() {
             </View>
           )}
         </View>
+        {!!photos.length && (
+          <View style={[k.row, { justifyContent: 'space-between' }]}>
+            <Text style={v.sub}>{tr('Selected photos')}</Text>
+            <Text style={k.link}>{labels['115:455']}</Text>
+          </View>
+        )}
         <Album
           uris={photos.map((p) => p.uri)}
           remove={(i) => c.setValue('postPhotos', JSON.stringify(photos.filter((_, j) => j !== i)))}
@@ -109,7 +116,9 @@ export function Frame03UiCreatePostScreen() {
               <Text style={k.link}>{tr(title)}</Text>
             </Pressable>
           ))}
-          <Text style={[k.meta, { marginLeft: 'auto' }]}>{labels['115:455']}</Text>
+          <Text style={[k.meta, { marginLeft: 'auto' }]}>
+            {photos.length > 1 ? tr('Swipe to view') : !photos.length ? labels['115:455'] : ''}
+          </Text>
         </View>
         <Text style={k.strong}>{tr('Post topic')}</Text>
         <PostTopics />

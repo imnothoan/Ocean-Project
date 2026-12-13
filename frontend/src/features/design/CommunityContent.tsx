@@ -1,4 +1,5 @@
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
+import { Cover, reef, shore, v, Segments } from './CitizenKit';
 import { shareText } from './share';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -41,11 +42,13 @@ function Row({
   title,
   detail,
   accessibilityLabel,
+  source,
   onPress,
 }: {
   title: string;
   detail?: string;
   accessibilityLabel?: string;
+  source?: number | string;
   onPress: () => void;
 }) {
   return (
@@ -55,11 +58,21 @@ function Row({
       onPress={onPress}
       style={s.row}
     >
+      {source && (
+        <Image
+          source={source}
+          style={{ width: 62, height: 62, borderRadius: 14 }}
+          contentFit="cover"
+          accessible={false}
+        />
+      )}
       <View style={s.flex}>
-        <Text style={s.title}>{title}</Text>
+        <Text style={s.title} numberOfLines={2}>
+          {title}
+        </Text>
         {!!detail && <Text style={s.meta}>{detail}</Text>}
       </View>
-      <Text style={s.meta}>›</Text>
+      <Mark name="arrow" size={17} />
     </Pressable>
   );
 }
@@ -80,16 +93,28 @@ function DirectoryStatus() {
 export { FlowSection as CommunitySection } from './live';
 function useRoutes() {
   const { controller: c } = useCommunity();
+  function remember() {
+    const query = c.values.search?.trim();
+    if (c.id !== '666:2965' || !query) return;
+    const recent: string[] = JSON.parse(c.values.recentQueries || '[]');
+    c.setValue(
+      'recentQueries',
+      JSON.stringify([query, ...recent.filter((q) => q !== query)].slice(0, 3)),
+    );
+  }
   return {
     post: (id: string) => {
+      remember();
       c.setValue('postId', id);
       c.go('105:2895');
     },
     profile: (id: string) => {
+      remember();
       c.setValue('publicUserId', id);
       c.go('666:4125');
     },
     group: (id: string) => {
+      remember();
       c.setValue('groupId', id);
       c.go('119:3037');
     },
@@ -155,17 +180,13 @@ export function PostDetail() {
 export function DirectoryFilters() {
   const { controller: c } = useCommunity();
   const tab = c.values.searchTab || 'All';
+  const filters = ['All', 'Posts', 'Groups', 'People'];
   return (
-    <View style={s.tabs}>
-      {['All', 'Posts', 'Groups', 'People', 'Hashtags'].map((name) => (
-        <Button
-          key={name}
-          label={tr(name)}
-          selected={tab === name}
-          onPress={() => c.setValue('searchTab', name)}
-        />
-      ))}
-    </View>
+    <Segments
+      choices={filters.map((name, i) => ({ label: tr(name), weight: i === 3 ? 1.18 : 1 }))}
+      active={Math.max(filters.indexOf(tab), 0)}
+      select={(i) => c.setValue('searchTab', filters[i])}
+    />
   );
 }
 
@@ -174,6 +195,11 @@ export function SearchDirectory() {
   const routes = useRoutes();
   const query = c.values.search || '';
   const tab = c.values.searchTab || 'All';
+  const recent: string[] = JSON.parse(c.values.recentQueries || '[]');
+  const suggested = tab === 'All' && !query.trim();
+  const popular = [...items].sort(
+    (a, b) => b.likes + b.comments.length - a.likes - a.comments.length,
+  )[0];
   const posts = items.filter((i) =>
     matchesQuery(
       query,
@@ -194,6 +220,10 @@ export function SearchDirectory() {
         <Row
           key={i.post.id}
           title={postBody(i)}
+          source={
+            communityPhoto(i.article?.image_key)?.source ||
+            (i.post.photo_paths?.[0] ? url(i.post.photo_paths[0]) : undefined)
+          }
           detail={i.publisher?.name || i.profile?.display_name}
           onPress={() => routes.post(i.post.id)}
         />
@@ -206,7 +236,13 @@ export function SearchDirectory() {
           matchesQuery(query, g.name, g.category, tr(g.category), g.description, g.description_vi),
         )
         .map((g) => (
-          <Row key={g.id} title={g.name} detail={tr(g.category)} onPress={() => routes.group(g.id)} />
+          <Row
+            key={g.id}
+            source={groupImage(g.image_key)}
+            title={g.name}
+            detail={tr(g.category)}
+            onPress={() => routes.group(g.id)}
+          />
         )),
     },
     {
@@ -242,21 +278,78 @@ export function SearchDirectory() {
   return (
     <>
       <DirectoryStatus />
-      {sections
-        .filter((g) => g.rows.length)
-        .map((g) => (
-          <View key={g.name}>
-            <Text style={s.heading}>{tr(g.name)}</Text>
-            {g.rows}
-          </View>
-        ))}
-      {sections.every((g) => !g.rows.length) && <Text style={s.meta}>{tr('No matches.')}</Text>}
+      {suggested ? (
+        <View>
+          {!!recent.length && (
+            <>
+              <View style={[k.row, { justifyContent: 'space-between' }]}>
+                <Text style={s.heading}>{tr('Recent searches')}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => c.setValue('recentQueries', '[]')}
+                  style={k.action}
+                >
+                  <Text style={k.link}>{tr('Clear')}</Text>
+                </Pressable>
+              </View>
+              {recent.map((q) => (
+                <Row key={q} title={q} onPress={() => c.setValue('search', q)} />
+              ))}
+            </>
+          )}
+          <Text style={s.heading}>{tr('Popular now')}</Text>
+          {popular && (
+            <Row
+              title={postTitle(popular) || postBody(popular)}
+              detail={popular.publisher?.name || popular.profile?.display_name}
+              source={
+                communityPhoto(popular.article?.image_key)?.source ||
+                (popular.post.photo_paths?.[0] ? url(popular.post.photo_paths[0]) : undefined)
+              }
+              onPress={() => routes.post(popular.post.id)}
+            />
+          )}
+          {groups.slice(0, 2).map((g) => (
+            <Row
+              key={g.id}
+              source={groupImage(g.image_key)}
+              title={g.name}
+              detail={tr(g.category)}
+              onPress={() => routes.group(g.id)}
+            />
+          ))}
+          <Row
+            source={require('../../../assets/figma/mobile/688fb.jpg')}
+            title={tr('Waste sorting')}
+            detail={tr('Knowledge')}
+            onPress={() => c.go('263:2582')}
+          />
+        </View>
+      ) : (
+        sections
+          .filter((g) => g.rows.length)
+          .map((g) => (
+            <View key={g.name}>
+              <Text style={s.heading}>{tr(g.name)}</Text>
+              {g.rows}
+            </View>
+          ))
+      )}
+      {!suggested && sections.every((g) => !g.rows.length) && (
+        <Text style={s.meta}>{tr('No matches.')}</Text>
+      )}
     </>
   );
 }
 
+export function groupImage(key?: string | null) {
+  return key === 'ocean-waves' || key === 'green-turtle'
+    ? reef
+    : (communityPhoto(key)?.source ?? shore);
+}
+
 export function GroupDirectory() {
-  const { controller: c, groups, members, join, loading, error } = useCommunity();
+  const { controller: c, groups, members, loading, error } = useCommunity();
   const routes = useRoutes();
   const joined = new Set(members.filter((m) => m.user_id === c.user?.id).map((m) => m.group_id));
   const visible = groups.filter((g) =>
@@ -265,6 +358,13 @@ export function GroupDirectory() {
   return (
     <>
       <DirectoryStatus />
+      {!c.values.groupSearch && (
+        <Cover
+          source={shore}
+          title={tr('Better together')}
+          subtitle={tr('Find a coastal cleanup team near you')}
+        />
+      )}
       {[true, false].map((mine) => {
         const list = visible.filter((g) => joined.has(g.id) === mine);
         if (!list.length) return null;
@@ -273,50 +373,47 @@ export function GroupDirectory() {
             <Text accessibilityRole="header" style={s.heading}>
               {tr(mine ? 'Your groups' : 'Discover groups')}
             </Text>
-            {list.map((g) => {
-              const photo = communityPhoto(g.image_key);
-              return (
-                <View key={g.id} style={[k.line, { paddingVertical: 8 }]}>
-                  <Pressable
-                    accessibilityRole="button"
-                    style={[k.row, { alignItems: 'flex-start', gap: 14 }]}
-                    onPress={() => routes.group(g.id)}
-                  >
-                    {photo ? (
-                      <Image
-                        accessible={false}
-                        source={photo.source}
-                        contentFit={g.image_key === 'ocean-waves' ? 'contain' : 'cover'}
-                        style={{ width: 66, height: 66, borderRadius: 13 }}
-                      />
-                    ) : (
-                      <Avatar name={g.name} size={66} />
-                    )}
-                    <View style={[k.grow, { gap: 3 }]}>
-                      <Text style={k.strong}>{g.name}</Text>
-                      <Text style={k.meta} numberOfLines={2}>
-                        {edition(g.description, g.description_vi)}
-                      </Text>
+            {list.map((g) => (
+              <Pressable
+                key={g.id}
+                accessibilityRole="button"
+                onPress={() => routes.group(g.id)}
+                style={({ pressed }) => [
+                  k.row,
+                  { gap: 14, marginBottom: 8 },
+                  mine ? [k.line, { paddingVertical: 10 }] : [v.outline, { padding: 12 }],
+                  pressed && k.press,
+                ]}
+              >
+                <Image
+                  source={groupImage(g.image_key)}
+                  contentFit="cover"
+                  accessible={false}
+                  style={{ width: mine ? 66 : 84, height: mine ? 66 : 92, borderRadius: 14 }}
+                />
+                <View style={[k.grow, { gap: 5 }]}>
+                  <Text style={k.strong}>{g.name}</Text>
+                  <Text style={k.meta} numberOfLines={2}>
+                    {edition(g.description, g.description_vi)}
+                  </Text>
+                  {!mine && (
+                    <View
+                      style={{
+                        backgroundColor: colors.aqua,
+                        borderRadius: 20,
+                        paddingVertical: 6,
+                        paddingHorizontal: 18,
+                        alignSelf: 'flex-start',
+                        marginTop: 5,
+                      }}
+                    >
+                      <Text style={[k.link, { color: colors.navy }]}>{tr('View group')}</Text>
                     </View>
-                    <View style={{ paddingTop: 16 }}>
-                      <Mark name="arrow" size={18} />
-                    </View>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    style={{
-                      alignSelf: 'flex-start',
-                      paddingLeft: 80,
-                      minHeight: 44,
-                      justifyContent: 'center',
-                    }}
-                    onPress={() => (mine ? routes.group(g.id) : join(g.id))}
-                  >
-                    <Text style={k.link}>{tr(mine ? 'Joined' : 'Join')}</Text>
-                  </Pressable>
+                  )}
                 </View>
-              );
-            })}
+                {mine && <Mark name="arrow" size={19} />}
+              </Pressable>
+            ))}
           </View>
         );
       })}
@@ -335,31 +432,18 @@ export function GroupDetail() {
     );
   const people = members.filter((m) => m.group_id === g.id);
   const joined = people.some((m) => m.user_id === c.user?.id);
-  const photo = communityPhoto(g.image_key);
+  const wildlife = g.image_key === 'green-turtle' || g.image_key === 'ocean-waves';
   const posts = items.filter((i) => i.publisher?.id === g.id || i.post.group_id === g.id);
   return (
     <>
-      {photo && (
-        <Image
-          accessible={false}
-          source={photo.source}
-          contentFit={g.image_key === 'ocean-waves' ? 'contain' : 'cover'}
-          style={{ width: '100%', aspectRatio: 2.7, borderRadius: 14, backgroundColor: '#E6F6F8' }}
-        />
-      )}
-      <Text style={[s.heading, { fontSize: 24 }]}>{g.name}</Text>
-      <Text style={k.text}>{edition(g.description, g.description_vi)}</Text>
-      <Pressable
-        style={[k.row, { minHeight: 44 }]}
-        accessibilityRole="button"
-        onPress={() => c.go('666:3366')}
-      >
-        <Mark name="people" />
-        <Text style={[k.grow, k.link]}>
-          {trCount(people.length, '{count} member · Public group', '{count} members · Public group')}
-        </Text>
-        <Mark name="arrow" size={18} />
-      </Pressable>
+      <Cover
+        edge
+        height={207}
+        source={groupImage(g.image_key)}
+        tag={tr('Public group')}
+        title={g.name}
+        subtitle={tr(g.category)}
+      />
       <View style={[k.row, k.line, { paddingBottom: 12, marginBottom: 4 }]}>
         <View style={k.grow}>
           {joined ? (
@@ -371,8 +455,31 @@ export function GroupDetail() {
           )}
         </View>
         <Pressable
-          style={[k.action, k.grow]}
+          style={[k.action, k.grow, v.outline, { borderColor: colors.aquaPressed }]}
           accessibilityRole="button"
+          onPress={() => c.go(wildlife ? '272:204' : '244:550')}
+        >
+          <Text style={k.link}>{tr(wildlife ? 'Species library' : 'Knowledge')}</Text>
+        </Pressable>
+      </View>
+      <Pressable
+        style={[k.row, { minHeight: 44 }]}
+        accessibilityRole="button"
+        onPress={() => c.go('666:3366')}
+      >
+        <Mark name="people" />
+        <Text style={[k.grow, k.link]}>
+          {trCount(people.length, '{count} member · Public group', '{count} members · Public group')}
+        </Text>
+        <Mark name="arrow" size={18} />
+      </Pressable>
+      <Text style={v.sub}>{tr('About the group')}</Text>
+      <Text style={[k.text, { color: colors.ink }]}>{edition(g.description, g.description_vi)}</Text>
+      <View style={[k.row, { justifyContent: 'space-between', marginTop: 10 }]}>
+        <Text style={v.sub}>{tr('Posts')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={k.action}
           onPress={() =>
             c.run(async () => {
               await shareText(tr('Join {name} in the Ocean Project community.', { name: g.name }));
@@ -506,8 +613,15 @@ export function PublicProfile() {
   }
   return (
     <>
+      <Image
+        source={reef}
+        accessible={false}
+        style={{ width: '100%', height: 136, borderRadius: 20 }}
+      />
       <View style={s.profile}>
-        <Avatar name={name} userId={id} size={88} />
+        <View style={{ backgroundColor: 'white', padding: 5, borderRadius: 52, marginTop: -60 }}>
+          <Avatar name={name} userId={id} size={86} />
+        </View>
         <Text accessibilityRole="header" testID="public-member-name" style={s.profileName}>
           {name}
         </Text>
@@ -690,13 +804,13 @@ const s = StyleSheet.create({
     minHeight: 44,
     minWidth: 100,
     borderRadius: 22,
-    backgroundColor: '#17677f',
+    backgroundColor: colors.aqua,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 8,
   },
-  profileActionText: { color: '#fff', fontFamily: 'AfacadFlux_700Bold', fontSize: 16 },
+  profileActionText: { color: colors.navy, fontFamily: 'AfacadFlux_700Bold', fontSize: 16 },
   following: { backgroundColor: '#dff0f6' },
   followingText: { color: '#245263' },
   memberRank: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
@@ -760,7 +874,8 @@ const s = StyleSheet.create({
   pillText: { color: blue, fontFamily: 'AfacadFlux_700Bold', fontSize: 14 },
   activeText: { color: '#fff', fontFamily: 'AfacadFlux_700Bold' },
   row: {
-    padding: 12,
+    paddingVertical: 12,
+    minHeight: 56,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
     flexDirection: 'row',
@@ -776,8 +891,15 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   body: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 20 },
-  meta: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 17 },
+  meta: { color: colors.ink, fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19 },
   author: { flexDirection: 'row', gap: 9, alignItems: 'center' },
   tabs: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  member: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
+  member: {
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+  },
 });

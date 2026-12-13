@@ -27,6 +27,7 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
     location: post.location || '',
     mention: post.mention || '',
   });
+  const [selected, choose] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, fail] = useState('');
   const path = '/api/community/posts/' + post.id;
@@ -136,15 +137,45 @@ function PostOptions({ post, close, detail }: { post: Post; close: () => void; d
                     key={reason}
                     testID={'flag-' + reason}
                     disabled={saving}
-                    accessibilityRole="button"
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected === reason }}
+                    aria-checked={selected === reason}
                     style={[k.row, k.option, k.line]}
-                    onPress={() => apply(reason)}
+                    onPress={() => choose(reason)}
                   >
                     <Text style={[k.strong, k.grow]}>{tr(label)}</Text>
-                    <Mark name="arrow" size={18} />
+                    <View
+                      style={[
+                        k.center,
+                        {
+                          width: 24,
+                          height: 24,
+                          borderRadius: 12,
+                          borderWidth: 1.5,
+                          borderColor: selected === reason ? colors.primary : colors.muted,
+                        },
+                      ]}
+                    >
+                      {selected === reason && (
+                        <View
+                          style={{
+                            width: 14,
+                            height: 14,
+                            borderRadius: 7,
+                            backgroundColor: colors.primary,
+                          }}
+                        />
+                      )}
+                    </View>
                   </Pressable>
                 ))}
               </View>
+              <Primary
+                id="send-post-report"
+                label={tr('Send report')}
+                press={() => apply(selected)}
+                disabled={!selected || saving}
+              />
             </>
           )}
           {mode === 'reported' && (
@@ -224,7 +255,7 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
       )}
       <Text
         testID={detail ? 'post-detail-body' : undefined}
-        style={k.text}
+        style={[k.text, { fontSize: 19, lineHeight: 23 }]}
         numberOfLines={detail ? undefined : 3}
       >
         {postBody(item)}
@@ -238,7 +269,7 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
   return (
     <View
       testID={'post-' + post.id}
-      style={[{ gap: 6, paddingTop: 4, paddingBottom: 16 }, !detail && k.line]}
+      style={[{ gap: 10, paddingTop: 6, paddingBottom: 12 }, !detail && k.line]}
     >
       <View style={k.row}>
         <Pressable
@@ -272,6 +303,19 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
             </Text>
           </View>
         </Pressable>
+        {!!group && (
+          <Pressable
+            style={{ minHeight: 44, maxWidth: '39%', justifyContent: 'center' }}
+            hitSlop={5}
+            accessibilityRole="button"
+            disabled={c.id === '119:3037'}
+            onPress={() => showGroup(group.id)}
+          >
+            <Text numberOfLines={2} style={[k.link, { fontSize: 15 }]}>
+              {group.name}
+            </Text>
+          </Pressable>
+        )}
         {!!post.author_id && (
           <Pressable
             testID={'post-menu-' + post.id}
@@ -284,22 +328,18 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
           </Pressable>
         )}
       </View>
-      {!!group && (
+      {detail ? (
+        content
+      ) : (
         <Pressable
-          style={{ minHeight: 32, justifyContent: 'center' }}
-          hitSlop={5}
+          testID={'open-post-' + post.id}
           accessibilityRole="button"
-          disabled={c.id === '119:3037'}
-          onPress={() => showGroup(group.id)}
+          onPress={() => open('105:2895')}
         >
-          <Text style={k.link}>{group.name}</Text>
+          {content}
         </Pressable>
       )}
-      {picture ? (
-        <Image source={picture.source} contentFit="cover" accessibilityLabel={title} style={k.album} />
-      ) : (
-        <Album uris={(post.photo_paths || []).map(postUrl)} />
-      )}
+      <Album uris={picture ? [picture.source] : (post.photo_paths || []).map(postUrl)} />
       <View style={[k.row, { gap: 18 }]}>
         <Pressable
           accessibilityRole="button"
@@ -335,17 +375,7 @@ export function PostCard({ item, detail = false }: { item: CommunityItem; detail
           <Mark name="share" />
         </Pressable>
       </View>
-      {detail ? (
-        content
-      ) : (
-        <Pressable
-          testID={'open-post-' + post.id}
-          accessibilityRole="button"
-          onPress={() => open('105:2895')}
-        >
-          {content}
-        </Pressable>
-      )}
+
       {detail && article && (
         <View style={{ gap: 3 }}>
           <Pressable
