@@ -93,6 +93,8 @@ type SearchProps = {
   placeholder: string;
   value?: string;
   submit?: () => void;
+  autoFocus?: boolean;
+  onFinish?: () => void;
   filter?: { id: string; label: string; active: boolean; open: () => void };
 } & ({ open: () => void; change?: never } | { open?: never; change: (text: string) => void });
 
@@ -121,8 +123,11 @@ export function SearchRow({
   open,
   change,
   submit,
+  autoFocus,
+  onFinish,
 }: SearchProps) {
-  const soft = ['666:2990', '666:3387', 'guide-query', 'catalog-query'].includes(id);
+  const communityQuery = id === '666:2990' || id === '115:2700';
+  const soft = ['666:3387', 'guide-query', 'catalog-query'].includes(id);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <View style={s.row}>
@@ -130,6 +135,8 @@ export function SearchRow({
         <View style={[s.search, soft ? s.soft : s.outline]}>
           <TextInput
             ref={input}
+            autoFocus={autoFocus}
+            onEndEditing={onFinish}
             testID={id}
             accessibilityLabel={label}
             placeholder={placeholder}
@@ -138,7 +145,11 @@ export function SearchRow({
             onChangeText={change}
             onSubmitEditing={submit ?? Keyboard.dismiss}
             returnKeyType="search"
-            style={[s.query, s.input]}
+            style={[
+              s.query,
+              s.input,
+              communityQuery && { fontSize: 17, outlineWidth: 0, outlineStyle: 'solid' },
+            ]}
           />
           <Pressable
             style={s.circle}

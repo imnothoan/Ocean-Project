@@ -114,16 +114,12 @@ def check(browser, url, capture):
     print('Cancel, claim, private code recovery, 320 XP and 20 remaining points passed.', flush=True)
 
     visit('101:2769')
-    # An active group can push this story below the FlatList render window.
-    article = page.get_by_role('button', name=re.compile('^What counts as marine debris')).first
-    feed = target('community-stream')
-    expect(feed.get_by_test_id(re.compile('^open-post-')).first).to_be_visible()
-    for _ in range(55):
-        if article.is_visible():
-            break
-        feed.evaluate('el => el.scrollBy(0, el.clientHeight * 0.65)')
-        page.wait_for_timeout(150)
-    article.click()
+    # Find a field note even when many group posts precede it on the feed.
+    target('701:495').click()
+    target('666:2990').fill('What counts as marine debris')
+    directory = target('frame-666:2965')
+    # The same note may already be suggested. An immediate tap must retain the query.
+    directory.get_by_role('button', name=re.compile('^What counts as marine debris')).first.click()
     original = target('post-detail-body').inner_text()
     pid = next(r['post']['id'] for r in call('GET', '/api/community/feed', token)
                if r['post']['topic'].startswith('What counts as marine debris'))
@@ -154,6 +150,8 @@ def check(browser, url, capture):
     assert len(posts) == 1 and posts[0]['group_id'] == 'da-nang-green-crew'
     assert posts[0]['body'] == caption + '\n\noceanproject://post/' + pid
     target('105:2898').click()
+    expect(target('666:2990')).to_have_value('What counts as marine debris')
+    target('666:2968').click()
     new_id = posts[0]['id']
     expect(target('post-' + new_id)).to_contain_text(caption)
     target('open-post-' + new_id).click()

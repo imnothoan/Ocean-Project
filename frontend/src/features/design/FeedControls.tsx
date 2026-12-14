@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Segments, foam, reef, v } from './CitizenKit';
@@ -9,17 +10,55 @@ import { SearchRow } from './ScreenHeader';
 import { Avatar, k, Mark } from './CommunityKit';
 import { addPostPhoto } from './community';
 
+// Keep keystrokes in the field. Updating the shared controller also rebuilds
+// navigation bindings and the results, so publish only after a short pause.
+export function CommunityQuery({ groups = false }: { groups?: boolean }) {
+  const { controller: c } = useCommunity();
+  const key = groups ? 'groupSearch' : 'search';
+  const query = c.values[key] || '';
+  const [input, setInput] = useState(query);
+  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; publish: () => void } | null>(null);
+  function cancel() {
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = null;
+  }
+  useEffect(() => {
+    // A recent search or a hashtag takes precedence over an unfinished query.
+    cancel();
+    setInput(query);
+  }, [query]);
+  // A tap on a suggestion can unmount the field before native onEndEditing.
+  // Preserve the last keystroke for Back without keeping a timer alive.
+  useEffect(() => () => pending.current?.publish(), []);
+  function change(value: string) {
+    setInput(value);
+    cancel();
+    if (query === value) return;
+    function publish() {
+      cancel();
+      c.setValue(key, value);
+    }
+    if (value) pending.current = { timer: setTimeout(publish, 120), publish };
+    else publish();
+  }
+  return (
+    <SearchRow
+      id={groups ? '115:2700' : '666:2990'}
+      label={tr(groups ? 'Search groups or causes' : 'Search posts, groups or people')}
+      placeholder={tr(groups ? 'Search groups' : 'Search community')}
+      autoFocus={!groups && !query}
+      value={input}
+      onFinish={() => pending.current?.publish()}
+      change={change}
+    />
+  );
+}
+
 export function CommunitySearch({ groups = false }: { groups?: boolean }) {
   const { controller: c } = useCommunity();
   const { width, fontScale } = useWindowDimensions();
   return groups ? (
-    <SearchRow
-      id="115:2700"
-      label={tr('Search groups or causes')}
-      placeholder={tr('Search groups')}
-      value={c.values.groupSearch}
-      change={(v) => c.setValue('groupSearch', v)}
-    />
+    <CommunityQuery groups />
   ) : (
     <SearchRow
       id="701:495"

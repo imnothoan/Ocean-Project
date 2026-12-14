@@ -252,7 +252,11 @@ export function DirectoryFilters() {
   const filters = ['All', 'Posts', 'Groups', 'People'];
   return (
     <Segments
-      choices={filters.map((name, i) => ({ label: tr(name), weight: i === 3 ? 1.18 : 1 }))}
+      shortcuts
+      choices={filters.map((name, i) => ({
+        label: tr(name),
+        weight: i === 3 ? 1.27 : i === 0 ? 0.89 : 1,
+      }))}
       active={Math.max(filters.indexOf(tab), 0)}
       select={(i) => c.setValue('searchTab', filters[i])}
     />
@@ -260,16 +264,25 @@ export function DirectoryFilters() {
 }
 
 export function SearchDirectory() {
-  const { controller: c, groups, profiles, items } = useCommunity();
+  const { controller: c, groups, profiles, items, loading, error } = useCommunity();
+  const { loading: fetching } = useLiveData();
   const routes = useRoutes();
   const query = c.values.search || '';
   const tab = c.values.searchTab || 'All';
   const recent: string[] = JSON.parse(c.values.recentQueries || '[]');
   const suggested = tab === 'All' && !query.trim();
-  const popular = [...items].sort(
-    (a, b) => b.likes + b.comments.length - a.likes - a.comments.length,
-  )[0];
-  const posts = items.filter((i) =>
+  const include = (name: string) => !suggested && (tab === 'All' || tab === name);
+  const score = (post: CommunityItem) => post.likes + post.comments.length;
+  const popular = suggested
+    ? items.reduce<CommunityItem | undefined>(
+        (best, item) => (!best || score(item) > score(best) ? item : best),
+        undefined,
+      )
+    : undefined;
+  // Show a cross-section before a long list of posts pushes groups and people
+  // out of reach. Only build React rows for results the reader can see.
+  const limit = tab === 'All' ? 3 : Infinity;
+  const posts = (include('Posts') ? items : []).filter((i) =>
     matchesQuery(
       query,
       postBody(i),
@@ -281,29 +294,39 @@ export function SearchDirectory() {
       i.publisher?.name || i.profile?.display_name,
     ),
   );
-  const tags = [...new Set(items.flatMap(postTags))].filter((tag) => matchesQuery(query, tag));
+  const matchingGroups = (include('Groups') ? groups : []).filter((g) =>
+    matchesQuery(query, g.name, g.category, tr(g.category), g.description, g.description_vi),
+  );
+  const people = (include('People') ? profiles : []).filter((p) =>
+    matchesQuery(query, p.display_name, p.handle),
+  );
+  const tags = include('Hashtags')
+    ? [...new Set(items.flatMap(postTags))].filter((tag) => matchesQuery(query, tag))
+    : [];
   const sections = [
     {
       name: 'Posts',
-      rows: posts.map((i) => (
-        <Row
-          key={i.post.id}
-          title={postBody(i)}
-          source={
-            communityPhoto(i.article?.image_key)?.source ||
-            (i.post.photo_paths?.[0] ? url(i.post.photo_paths[0]) : undefined)
-          }
-          detail={i.publisher?.name || i.profile?.display_name}
-          onPress={() => routes.post(i.post.id)}
-        />
-      )),
+      more: posts.length > limit,
+      rows: posts
+        .slice(0, limit)
+        .map((i) => (
+          <Row
+            key={i.post.id}
+            title={(i.article && postTitle(i)) || postBody(i)}
+            source={
+              communityPhoto(i.article?.image_key)?.source ||
+              (i.post.photo_paths?.[0] ? url(i.post.photo_paths[0]) : undefined)
+            }
+            detail={i.publisher?.name || i.profile?.display_name}
+            onPress={() => routes.post(i.post.id)}
+          />
+        )),
     },
     {
       name: 'Groups',
-      rows: groups
-        .filter((g) =>
-          matchesQuery(query, g.name, g.category, tr(g.category), g.description, g.description_vi),
-        )
+      more: matchingGroups.length > limit,
+      rows: matchingGroups
+        .slice(0, limit)
         .map((g) => (
           <Row
             key={g.id}
@@ -316,19 +339,18 @@ export function SearchDirectory() {
     },
     {
       name: 'People',
-      rows: profiles
-        .filter((p) => matchesQuery(query, p.display_name, p.handle))
-        .map((p) => (
-          <Row
-            key={p.id}
-            title={p.display_name || tr('Community member')}
-            detail={p.handle ?? undefined}
-            accessibilityLabel={tr('View profile of {name}', {
-              name: p.display_name || p.handle || tr('Community member'),
-            })}
-            onPress={() => routes.profile(p.id)}
-          />
-        )),
+      more: people.length > limit,
+      rows: people.slice(0, limit).map((p) => (
+        <Row
+          key={p.id}
+          title={p.display_name || tr('Community member')}
+          detail={p.handle ?? undefined}
+          accessibilityLabel={tr('View profile of {name}', {
+            name: p.display_name || p.handle || tr('Community member'),
+          })}
+          onPress={() => routes.profile(p.id)}
+        />
+      )),
     },
     {
       name: 'Hashtags',
@@ -399,12 +421,27 @@ export function SearchDirectory() {
           .filter((g) => g.rows.length)
           .map((g) => (
             <View key={g.name}>
-              <Text style={s.heading}>{tr(g.name)}</Text>
+              <View style={[k.row, { justifyContent: 'space-between', minHeight: 44 }]}>
+                <Text accessibilityRole="header" style={s.heading}>
+                  {tr(g.name)}
+                </Text>
+                {g.more && (
+                  <Pressable
+                    testID={'all-results-' + g.name}
+                    accessibilityRole="button"
+                    accessibilityLabel={tr('View all') + ' · ' + tr(g.name)}
+                    style={k.action}
+                    onPress={() => c.setValue('searchTab', g.name)}
+                  >
+                    <Text style={k.link}>{tr('View all')}</Text>
+                  </Pressable>
+                )}
+              </View>
               {g.rows}
             </View>
           ))
       )}
-      {!suggested && sections.every((g) => !g.rows.length) && (
+      {!suggested && !loading && !fetching && !error && sections.every((g) => !g.rows.length) && (
         <Text style={s.meta}>{tr('No matches.')}</Text>
       )}
     </>

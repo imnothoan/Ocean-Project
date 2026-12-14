@@ -69,15 +69,25 @@ def check(browser, base, width):
     page.goto(base + '/?frame=666-2965', wait_until='domcontentloaded')
     lookup = page.get_by_test_id('666:2990')
     lookup.fill('rac bien')
-    page.get_by_role('button', name=re.compile(r'^Nắp chai')).click()
+    expect(page.get_by_text('Được quan tâm', exact=True)).to_have_count(0)
+    page.get_by_role('button', name=re.compile(r'^Những gì được xem là rác biển')).click()
     expect(page.get_by_text('Những gì được xem là rác biển?', exact=True)).to_be_visible()
     expect(page.get_by_role('link', name=re.compile('NOAA'))).to_be_visible()
-    expect(page.get_by_text(re.compile(r'^Ghi chép thực địa: Số món rác'))).to_be_visible()
-    comment = 'Map · ' + secrets.token_hex(5)
+    # Older field notes can fall outside the three-comment preview.
     button('Viết bình luận…').click()
+    thread = page.get_by_test_id('frame-comment-thread')
+    note = thread.get_by_text(re.compile(r'^Ghi chép thực địa: Số món rác'))
+    more = thread.get_by_role('button', name='Xem thêm bình luận', exact=True)
+    expect(thread).to_be_visible()
+    for _ in range(25):
+        if note.count() or not more.count():
+            break
+        more.click()
+    expect(note).to_be_visible()
+    comment = 'Map · ' + secrets.token_hex(5)
     page.get_by_label('Viết bình luận', exact=True).fill(comment)
     button('Gửi bình luận').click()
-    expect(page.get_by_test_id('frame-comment-thread').get_by_text(comment, exact=True)).to_be_visible()
+    expect(thread.get_by_text(comment, exact=True)).to_be_visible()
     page.goto(base + '/?frame=1581-1359', wait_until='domcontentloaded')
     board = 'Cam kết dọn rác ven biển'
     button(board).click()

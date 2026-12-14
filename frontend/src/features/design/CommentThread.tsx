@@ -244,7 +244,7 @@ function Composer({
           style={[
             k.input,
             k.grow,
-            Platform.OS === 'web' && { outlineWidth: 0 },
+            Platform.OS === 'web' && { outlineWidth: 0, outlineStyle: 'solid' },
             { minHeight: 44, maxHeight: 108, paddingLeft: 16, paddingRight: 4, borderWidth: 0 },
           ]}
         />
