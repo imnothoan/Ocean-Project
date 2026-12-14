@@ -222,10 +222,10 @@ const adminStyles = StyleSheet.create({
   swatch: { width: 15, height: 15, borderRadius: 4 },
 });
 
-export function RecapPhotos({ cover, recap }: { cover?: string | null; recap?: string | null }) {
+export function RecapPhotos({ cover, recap = [] }: { cover?: string | null; recap?: string[] }) {
   const photos = [
     [cover, 'Event cover'],
-    [recap, 'Recap photo'],
+    ...recap.map((path, i) => [path, 'Recap photo ' + (i + 1)]),
   ].filter(([path]) => path);
   return (
     <View

@@ -5,7 +5,8 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { PhoneDatePicker } from './PhoneDatePicker';
 import { EventCampaignOptions } from './EventPledgeCampaign';
 import { Frame } from './components';
-import { FlowSection, SmallButton, useLiveData } from './live';
+import { StepHeader } from './EventFormKit';
+import { FlowSection, useLiveData } from './live';
 import ReportLocationMap from './ReportLocationMap';
 import { currentMapLocation } from './FilterPanels';
 import { eventCoordinates, formatCoordinates } from './reportLocation';
@@ -31,13 +32,14 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
     pick?: 'date' | 'time',
     people = false,
   ) {
-    if (edit && pick) {
+    if (pick) {
       return (
         <View style={{ gap: 4 }}>
           <Text style={s.label}>{tr(label)}</Text>
           <PhoneDatePicker
             label={tr(label)}
             mode={pick}
+            minimumDate={pick === 'date' && !edit ? new Date() : undefined}
             value={v[k] ?? defaultValue}
             row={{ text: v[k] ?? defaultValue, placeholder: tr(placeholder) }}
             onChange={(text) => c.setValue(k, text)}
@@ -48,8 +50,8 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
     return (
       <View style={{ gap: 4 }}>
         <Text style={s.label}>{tr(label)}</Text>
-        <View style={[s.inputRow, edit && people && s.indent]}>
-          {edit && people && (
+        <View style={[s.inputRow, people && s.indent]}>
+          {people && (
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#09667c" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
               <Circle cx={12} cy={8} r={3.6} />
               <Path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6" />
@@ -85,51 +87,41 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
     if (!place.trim() || place === point) c.setValue(placeKey, value);
   }
   const save = edit ? '564:454' : '258:1298';
-  const wide = (label: string, onPress: () => void, selected = false) =>
-    edit ? (
-      <Pressable
-        key={label}
-        accessibilityRole="button"
-        accessibilityState={{ selected }}
-        onPress={onPress}
-        style={[s.wide, selected && s.wideOn]}
-      >
-        <Text style={[s.wideLabel, selected && s.wideLabelOn]}>{label}</Text>
-      </Pressable>
-    ) : (
-      <SmallButton key={label} label={label} selected={selected} onPress={onPress} />
-    );
+  const wide = (label: string, onPress: () => void, selected = false) => (
+    <Pressable
+      key={label}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[s.wide, selected && s.wideOn]}
+    >
+      <Text style={[s.wideLabel, selected && s.wideLabelOn]}>{label}</Text>
+    </Pressable>
+  );
   const cta = (
     <Pressable
       testID={save}
       accessibilityRole="button"
       onPress={c.binding.actions[save]}
-      style={edit ? s.pinned : s.cta}
+      style={s.pinned}
     >
       <Text style={s.ctaText}>{edit ? tr('Save changes') : tr('Continue')}</Text>
     </Pressable>
   );
   return (
     <Frame
-      toolbar={{ title: edit ? tr('Edit event') : tr('Create event') }}
+      toolbar={{ title: edit ? tr('Edit event') : tr('Create event'), back: edit ? undefined : () => c.go('564:290') }}
+      header={edit ? undefined : <StepHeader step={2} title={tr('Set the place and time')} />}
       id={c.id}
       width={393}
       height={852}
       background="#fff"
-      bottomControls={edit && event ? <View style={s.footer}>{cta}</View> : undefined}
+      bottomControls={!edit || event ? <View style={s.footer}>{cta}</View> : undefined}
     >
-      <FlowSection top={128}>
+      <FlowSection top={edit ? 128 : 124}>
         {(!edit || event) && (
-          <View style={{ gap: edit ? 20 : 8 }}>
-            {!edit && (
-              <>
-                <Text style={s.label}>{tr('Step 2 of 4')}</Text>
-                <View style={s.track}>
-                  <View style={s.fill} />
-                </View>
-                <Text style={s.title}>{tr('Set the place and time')}</Text>
-              </>
-            )}
+          <View style={{ gap: 20 }}>
+
             {edit && input('Event name', 'editName', 'Event name', event?.title)}
             {input('Location', placeKey, 'Place or street address', event?.location)}
             <View style={s.map}>
@@ -162,17 +154,15 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
               false,
               'time',
             )}
-            {!edit
-              ? input('Duration in minutes', 'duration', 'Optional', '', true)
-              : input(
-                  'Maximum participants',
-                  'editCapacity',
-                  '0 for open capacity',
-                  String(event?.capacity ?? 0),
-                  true,
-                  undefined,
-                  true,
-                )}
+            {input(
+              'Maximum participants',
+              key('capacity', 'editCapacity'),
+              '0 for open capacity',
+              edit ? String(event?.capacity ?? 0) : '',
+              true,
+              undefined,
+              true,
+            )}
             <Text style={s.label}>{tr('Difficulty')}</Text>
             <View style={s.row}>
               {['Easy', 'Moderate', 'Advanced'].map((level) => {
@@ -190,7 +180,6 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
                 />
               </>
             )}
-            {!edit && cta}
           </View>
         )}
         {edit && !event && (
@@ -230,7 +219,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#087f96',
   },
-  footer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: '#fff' },
+  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12, backgroundColor: '#fff' },
   pinned: { minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#43c4d6' },
   wide: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: '#edfbff' },
   wideOn: { backgroundColor: '#43c4d6' },

@@ -53,9 +53,16 @@ export function EventFeedbackScreen() {
       }
     >
       <FlowSection top={128}>
-        <Text accessibilityRole="header" style={s.title}>
-          {rating ? tr('Your rating: {rating}/5', { rating }) : tr('How was your cleanup experience?')}
-        </Text>
+        {rating ? (
+          // The old "Your rating" line is gone, but its space stays so nothing below moves.
+          <Text accessible={false} importantForAccessibility="no-hide-descendants" style={[s.title, { opacity: 0 }]}>
+            {tr('Your rating: {rating}/5', { rating })}
+          </Text>
+        ) : (
+          <Text accessibilityRole="header" style={s.title}>
+            {tr('How was your cleanup experience?')}
+          </Text>
+        )}
         <Text style={s.sub}>{tr('Your feedback helps our community improve.')}</Text>
         <View style={s.stars}>
           {[1, 2, 3, 4, 5].map((n) => (

@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { api } from '../../../lib/api';
 import { Frame } from '../components';
 import { EventCover } from '../EventCover';
+import { eventPhase } from '../eventPhase';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import Svg, { Path } from 'react-native-svg';
 
@@ -52,7 +53,7 @@ export function EventDetailScreen() {
     <Frame
       toolbar={{
         title: tr('Event detail'),
-        trailing: event && (event.owner_id === c.user?.id || registered) ? (
+        trailing: event && eventPhase(event) !== 'ended' && (event.owner_id === c.user?.id || registered) ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr('Event checklist')}

@@ -10,7 +10,7 @@ export type Photo = { uri: string; mime: string };
 export async function pickPhoto(camera: boolean): Promise<Photo | null> {
   return (await pickPhotos(camera, 1))[0] ?? null;
 }
-export async function pickPhotos(camera: boolean, limit: number): Promise<Photo[]> {
+export async function pickPhotos(camera: boolean, limit: number, total = limit): Promise<Photo[]> {
   if (limit < 1) return [];
   if (camera && !(await Picker.requestCameraPermissionsAsync()).granted)
     throw new Error('Cho phép sử dụng camera hoặc chọn ảnh từ thư viện.');
@@ -28,7 +28,7 @@ export async function pickPhotos(camera: boolean, limit: number): Promise<Photo[
         orderedSelection: limit > 1,
       });
   if (response.canceled) return [];
-  if (response.assets.length > limit) throw new Error('Tối đa 4 ảnh.');
+  if (response.assets.length > limit) throw new Error(total === 4 ? 'Tối đa 4 ảnh.' : 'Tối đa ' + total + ' ảnh.');
   return response.assets.map((photo) => {
     const mime = photo.mimeType || (/\.png$/i.test(photo.uri) ? 'image/png' : 'image/jpeg');
     if (!['image/jpeg', 'image/webp', 'image/png'].includes(mime))

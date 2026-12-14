@@ -4,7 +4,7 @@
 
 insert into auth.users (id, email, encrypted_password, raw_app_meta_data) values
   ('00000000-0000-4000-8000-000000000001', 'admin@ocean.local',  crypt('Ocean@123', gen_salt('bf', 10)), '{"role":"admin"}'),
-  ('00000000-0000-4000-8000-000000000002', 'demo@ocean.local',   crypt('Ocean@123', gen_salt('bf', 10)), '{}'),
+  ('00000000-0000-4000-8000-000000000002', 'demo@ocean.local',   crypt('Ocean@123', gen_salt('bf', 10)), '{"role":"ctv"}'),
   ('00000000-0000-4000-8000-000000000003', 'linh@ocean.local',   crypt('Ocean@123', gen_salt('bf', 10)), '{}'),
   ('00000000-0000-4000-8000-000000000004', 'minh@ocean.local',   crypt('Ocean@123', gen_salt('bf', 10)), '{}')
 on conflict do nothing;

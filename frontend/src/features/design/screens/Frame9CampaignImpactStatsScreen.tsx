@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { Frame } from '../components';
 import { FlowSection, SmallButton, useLiveData } from '../live';
 import { RecapPhotos } from '../Impact';
+import { recapPhotoPaths } from '../eventPhotos';
 import { SlidingSheet } from '../SlidingSheet';
 import { eventRecapReadings, weightText } from '../impactMeasurements';
 
@@ -87,7 +88,7 @@ export function Frame9CampaignImpactStatsScreen() {
                 .join(' · ')}
             </Text>
             <View style={s.photos}>
-              <RecapPhotos cover={event.cover_path} recap={recap?.photo_path} />
+              <RecapPhotos cover={event.cover_path} recap={recapPhotoPaths(recap)} />
             </View>
             <Text style={s.heading}>{tr('Event recap')}</Text>
             <Text style={s.body}>

@@ -162,9 +162,9 @@ create policy "authenticated can delete own reports" on public.reports for delet
 drop policy if exists "public can read events" on public.events;
 create policy "public can read events" on public.events for select to anon, authenticated using (true);
 drop policy if exists "authenticated can create own events" on public.events;
-create policy "authenticated can create own events" on public.events for insert to authenticated with check (owner_id = auth.uid());
+create policy "authenticated can create own events" on public.events for insert to authenticated with check (owner_id = auth.uid() and ((select auth.jwt())->'app_metadata'->>'role') in ('ctv', 'admin'));
 drop policy if exists "authenticated can update own events" on public.events;
-create policy "authenticated can update own events" on public.events for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "authenticated can update own events" on public.events for update to authenticated using (owner_id = auth.uid() and ((select auth.jwt())->'app_metadata'->>'role') in ('ctv', 'admin')) with check (owner_id = auth.uid() and ((select auth.jwt())->'app_metadata'->>'role') in ('ctv', 'admin'));
 drop policy if exists "public can register events" on public.event_registrations;
 create policy "authenticated can register own events" on public.event_registrations for insert to authenticated with check (owner_id = auth.uid());
 drop policy if exists "authenticated can read own event registrations" on public.event_registrations;

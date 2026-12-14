@@ -26,7 +26,7 @@ import { Frame24UiSpeciesDetailScreen } from "./screens/Frame24UiSpeciesDetailSc
 import { Frame25UiGreenLivingTipsScreen } from "./screens/Frame25UiGreenLivingTipsScreen";
 import { Frame26UiGuideDetailScreen } from "./screens/Frame26UiGuideDetailScreen";
 import { Frame27UiSortingQuizScreen } from "./screens/Frame27UiSortingQuizScreen";
-import { EventsSearchFilterScreen } from "./screens/EventsSearchFilterScreen";
+import { EventsSearchFilterScreen, OrganizerFilterScreen } from "./screens/EventsSearchFilterScreen";
 import { EventCalendarScreen } from "./screens/EventCalendarScreen";
 import { EventDetailScreen } from "./screens/EventDetailScreen";
 import { EventRegistrationScreen } from "./screens/EventRegistrationScreen";
@@ -150,6 +150,7 @@ export const frames = {
   "682:5569": Frame26UiGuideDetailScreen,
   "682:5716": Frame27UiSortingQuizScreen,
   "258:516": EventsSearchFilterScreen,
+  "564:500": OrganizerFilterScreen,
   "258:614": EventCalendarScreen,
   "258:735": EventDetailScreen,
   "258:792": EventRegistrationScreen,

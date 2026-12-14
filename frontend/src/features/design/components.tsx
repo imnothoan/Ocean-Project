@@ -1,6 +1,6 @@
 import { tr } from '../../i18n/messages';
 import { useDesignTypeface } from './DesignFonts';
-import React, { createContext, isValidElement, useContext } from 'react';
+import React, { createContext, isValidElement, useContext, useState } from 'react';
 import {
   textSlots,
   phoneTextMetrics,
@@ -419,12 +419,17 @@ export function Frame({
   header,
   scrollResetKey,
   bottomControls,
+  onScrollY,
+  immersive = false,
   children,
 }: {
   id: string;
   width: number;
   height: number;
   background: string;
+  onScrollY?: (y: number) => void;
+  // Content scrolls under a transparent toolbar and bottom controls, filling the whole screen.
+  immersive?: boolean;
   toolbar?: ToolbarProps;
   scrollResetKey?: string;
   header?: React.ReactNode;
@@ -438,6 +443,8 @@ export function Frame({
   const keyboardOpen = useKeyboardOpen(!hasModalComposer(id));
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const [barTop, setBarTop] = useState(0);
+  const [barBottom, setBarBottom] = useState(0);
   const scale = Math.min(window.width, 600) / width;
   const all = React.Children.toArray(children);
   const footer = all.find((child) => isValidElement<{ top: number }>(child) && child.type === Footer) as
@@ -529,24 +536,40 @@ export function Frame({
       style={{
         flex: 1,
         backgroundColor: background,
-        paddingTop: logo ? 0 : insets.top,
+        paddingTop: logo || immersive ? 0 : insets.top,
         alignItems: 'center',
       }}
     >
-      {toolbar && <ScreenHeader {...toolbar} />}
+      {toolbar && immersive ? (
+        <View
+          style={{ position: 'absolute', top: insets.top, left: 0, right: 0, zIndex: 2, alignItems: 'center' }}
+          onLayout={(e) => setBarTop(e.nativeEvent.layout.height)}
+        >
+          <ScreenHeader {...toolbar} transparent />
+        </View>
+      ) : (
+        toolbar && <ScreenHeader {...toolbar} />
+      )}
       {header}
       <ScrollView
         ref={footer ? el => { scrolls[id] = el; } : undefined}
         key={id + (scrollResetKey ?? '')}
-        style={{ width: width * scale, flex: 1 }}
+        style={
+          immersive
+            ? { width: width * scale, position: 'absolute', top: 0, bottom: 0 }
+            : { width: width * scale, flex: 1 }
+        }
         keyboardShouldPersistTaps="handled"
+        onScroll={onScrollY ? (e) => onScrollY(e.nativeEvent.contentOffset.y) : undefined}
+        scrollEventThrottle={onScrollY ? 16 : undefined}
         showsVerticalScrollIndicator={!!footer}
         contentInset={dockInset ? { bottom: dockInset } : undefined}
         scrollIndicatorInsets={dockInset ? { bottom: dockInset } : undefined}
         contentContainerStyle={{
           // Only absolutely positioned Figma layers need an artificial canvas height.
           minHeight: layers.length || logo ? Math.max(0, (bodyEnd - offset) * scale) + bottomPadding : undefined,
-          paddingBottom: bottomPadding + (footer ? 12 : 0),
+          paddingBottom: bottomPadding + (footer ? 12 : 0) + (immersive ? barBottom : 0),
+          paddingTop: immersive ? insets.top + barTop : undefined,
         }}
       >
         <Interaction.Provider value={{ ...binding, actions, linkActions, labels }}>
@@ -567,7 +590,13 @@ export function Frame({
         </Interaction.Provider>
       </ScrollView>
       {bottomControls && (
-        <View style={{ width: width * scale, paddingBottom: keyboardOpen ? 0 : insets.bottom }}>
+        <View
+          onLayout={immersive ? (e) => setBarBottom(e.nativeEvent.layout.height) : undefined}
+          style={[
+            { width: width * scale, paddingBottom: keyboardOpen ? 0 : insets.bottom },
+            immersive && { position: 'absolute', bottom: 0, zIndex: 2 },
+          ]}
+        >
           {bottomControls}
         </View>
       )}

@@ -219,12 +219,13 @@ export type ToolbarProps = {
   shortcut?: { id: string; kind: 'chat' | 'people' };
   back?: () => void;
   trailing?: ReactNode;
+  transparent?: boolean;
 };
-export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut }: ToolbarProps) {
+export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut, transparent }: ToolbarProps) {
   const { c } = useLiveData();
   const citizen = citizenDetails.has(c.id);
   return (
-    <View testID={'toolbar-' + c.id} collapsable={false} style={s.toolbar}>
+    <View testID={'toolbar-' + c.id} collapsable={false} style={[s.toolbar, transparent && { backgroundColor: 'transparent' }]}>
       <Pressable
         testID={backId}
         accessibilityRole="button"

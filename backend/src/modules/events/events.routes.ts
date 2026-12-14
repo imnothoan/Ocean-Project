@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { forRequest, insertSql, one, rpc, updateSql } from '../../db/request.js';
-import { requireUser } from '../../middleware/auth.js';
+import { requireOrganizer, requireUser } from '../../middleware/auth.js';
 import { HttpError } from '../../middleware/errors.js';
 
 export const eventRoutes = Router();
@@ -40,7 +40,7 @@ eventRoutes.get('/', async (req, res) => {
   res.json(rows);
 });
 
-eventRoutes.post('/', requireUser, async (req, res) => {
+eventRoutes.post('/', requireUser, requireOrganizer, async (req, res) => {
   const body = eventFields.omit({ ended_at: true }).partial({
     description: true, capacity: true, latitude: true, longitude: true, difficulty: true, category: true,
     duration_minutes: true, preparation: true, safety: true, cover_path: true, pledge_campaign_id: true,
@@ -51,16 +51,30 @@ eventRoutes.post('/', requireUser, async (req, res) => {
 });
 
 // Only the organizer can change an event (checked here and by row level security).
-eventRoutes.patch('/:id', requireUser, async (req, res) => {
+eventRoutes.patch('/:id', requireUser, requireOrganizer, async (req, res) => {
   const body = eventFields.partial().parse(req.body);
   const sql = updateSql('public.events', body, `id = $1 and owner_id = auth.uid()`, req.params.id, eventColumns);
   const row = await forRequest(req, async db => one((await db.query(sql.text, sql.values)).rows, 'Only the organizer can edit this event.'));
   res.json(row);
 });
 
+// Deleting an event also removes its registrations, check-ins, feedback and recaps.
+eventRoutes.delete('/:id', requireUser, requireOrganizer, async (req, res) => {
+  await forRequest(req, async db =>
+    one((await db.query('delete from public.events where id = $1 and owner_id = auth.uid() returning id', [req.params.id])).rows, 'Only the organizer can delete this event.'),
+  );
+  res.json({ ok: true });
+});
+
 // Registrations the member can see: their own, plus every request for events they organise.
 eventRoutes.get('/participant-counts', async (req, res) => {
   const { rows } = await forRequest(req, db => db.query('select event_id, participants from public.event_participant_counts()'));
+  res.json(rows);
+});
+
+// Check-in totals for the events the member organizes.
+eventRoutes.get('/checkin-counts', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, db => db.query('select event_id, checked_in from public.event_checkin_counts()'));
   res.json(rows);
 });
 
@@ -149,6 +163,14 @@ eventRoutes.post('/:id/checkin', requireUser, async (req, res) => {
 eventRoutes.get('/:id/checkin-code', requireUser, async (req, res) => {
   const rows = await forRequest(req, db => rpc<{ get_event_checkin_code: string }>(db, 'get_event_checkin_code', { target: req.params.id }));
   res.json({ code: rows[0]?.get_event_checkin_code ?? null });
+});
+
+// Written feedback for the recap page (author name, stars and note).
+eventRoutes.get('/:id/feedback', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, db =>
+    db.query('select user_id, display_name, rating, thoughts, created_at from public.event_feedback_list($1)', [req.params.id]),
+  );
+  res.json(rows);
 });
 
 eventRoutes.put('/:id/feedback', requireUser, async (req, res) => {
@@ -259,7 +281,7 @@ eventRoutes.delete('/:id/messages/:messageId', requireUser, async (req, res) => 
   res.json(row);
 });
 
-const recapColumns = 'id, event_id, author_id, body, created_at, total_kg, recyclable_kg, participant_count, restored_area_m2, photo_path';
+const recapColumns = 'id, event_id, author_id, body, created_at, total_kg, recyclable_kg, participant_count, restored_area_m2, photo_path, photo_paths';
 
 eventRoutes.get('/recaps', async (req, res) => {
   const { rows } = await forRequest(req, db => db.query(`select ${recapColumns} from public.event_recaps order by created_at desc`));
@@ -282,6 +304,7 @@ eventRoutes.post('/:id/recaps', requireUser, async (req, res) => {
       participant_count: z.number().int().min(0).nullable().optional(),
       restored_area_m2: z.number().min(0).nullable().optional(),
       photo_path: z.string().nullable().optional(),
+      photo_paths: z.array(z.string()).max(10).optional(),
     })
     .parse(req.body);
   const sql = insertSql('public.event_recaps', { ...body, event_id: req.params.id, author_id: req.user!.id }, recapColumns);

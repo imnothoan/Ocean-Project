@@ -1,7 +1,7 @@
 import { tr, uiLocale } from '../../i18n/messages';
-import { eventPhotoUrl } from './eventPhotos';
-import { Image } from 'expo-image';
-import { Text, View } from 'react-native';
+import { recapPhotoPaths } from './eventPhotos';
+import { Animated, Text, View } from 'react-native';
+import { RecapGallery } from './RecapGallery';
 import { useLiveData, FlowSection, ListRow, SmallButton, styles } from './live';
 import type { OceanEvent } from '../../lib/services';
 import { EventCover } from './EventCover';
@@ -82,10 +82,7 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
     <FlowSection top={124}>
       <View style={styles.actions}>
         <SmallButton label={tr('Calendar')} onPress={() => c.go('258:614')} />
-        <SmallButton
-          label={organizer ? tr('Create event') : tr('Organizer')}
-          onPress={() => c.go(organizer ? '258:1226' : '564:290')}
-        />
+        {organizer && <SmallButton label={tr('Create event')} onPress={() => c.go('258:1226')} />}
       </View>
       {group(organizer ? tr('Your events') : tr('Your next events'), true)}
       {group(tr('Past activities'), false)}
@@ -93,36 +90,21 @@ export function EventList({ organizer = false }: { organizer?: boolean }) {
   );
 }
 
-export function EventRecapMemories() {
+export function EventRecapMemories({ scrollY }: { scrollY: Animated.Value }) {
   const { c, data, loading } = useLiveData();
   const eventId = c.values.eventId;
-  const checked = data.checkins.some((r) => r.event_id === eventId);
   const recaps = data.recaps.filter((r) => r.event_id === eventId);
+  const paths = [...new Set(recaps.flatMap((r) => recapPhotoPaths(r)))];
   return (
     <>
-      <Text style={[styles.heading, { textAlign: 'center' }]}>{tr('Some memories…')}</Text>
-      {recaps.map((r) => (
-        <View key={r.id} style={{ gap: 10 }}>
-          <Text style={styles.body}>{r.body}</Text>
-          {r.photo_path && (
-            <Image
-              accessible
-              accessibilityLabel={tr('Event recap photo')}
-              source={{ uri: eventPhotoUrl(r.photo_path) }}
-              contentFit="cover"
-              style={{ aspectRatio: 285 / 165, width: '88%', borderRadius: 16 }}
-            />
-          )}
-        </View>
-      ))}
+      {!!paths.length && (
+        <>
+          <Text style={[styles.heading, { textAlign: 'center' }]}>{tr('Some memories…')}</Text>
+          <RecapGallery paths={paths} scrollY={scrollY} />
+        </>
+      )}
       {!recaps.length && (
         <Text style={styles.body}>{loading ? tr('Loading recap…') : tr('No recap published yet.')}</Text>
-      )}
-      {checked && (
-        <View style={styles.actions}>
-          <SmallButton label={tr('View certificate')} selected onPress={() => c.go('258:1450')} />
-          <SmallButton label={tr('Add feedback')} onPress={() => c.go('258:1500')} />
-        </View>
       )}
     </>
   );

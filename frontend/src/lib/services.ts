@@ -95,6 +95,7 @@ export type EventRecap = {
   total_kg?: number | null;
   recyclable_kg?: number | null;
   photo_path?: string | null;
+  photo_paths?: string[] | null;
   id: string;
   event_id: string;
   author_id: string;
@@ -207,6 +208,10 @@ export async function updateEvent(eventId: string, input: Partial<Omit<OceanEven
   return api.patch<OceanEvent>(`/api/events/${eventId}`, input);
 }
 
+export async function deleteEvent(eventId: string) {
+  return api.delete<unknown>(`/api/events/${eventId}`);
+}
+
 export async function recordEventCheckIn(eventId: string, code: string) {
   return api.post(`/api/events/${eventId}/checkin`, { code: code.trim() });
 }
@@ -254,7 +259,7 @@ export async function loadParticipantCounts() {
 export async function createEventRecap(
   eventId: string,
   body: string,
-  extra: Pick<EventRecap, 'total_kg' | 'recyclable_kg' | 'participant_count' | 'restored_area_m2' | 'photo_path'> = {},
+  extra: Pick<EventRecap, 'total_kg' | 'recyclable_kg' | 'participant_count' | 'restored_area_m2' | 'photo_path' | 'photo_paths'> = {},
 ) {
   return api.post<EventRecap>(`/api/events/${eventId}/recaps`, { body, ...extra });
 }

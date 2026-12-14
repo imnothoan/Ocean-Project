@@ -4,6 +4,7 @@ import { tr } from '../../../i18n/messages';
 import { Frame } from '../components';
 import { FlowSection, useLiveData } from '../live';
 import { EventCover } from '../EventCover';
+import { PinnedAction, StepHeader, k } from '../EventFormKit';
 
 const types = [
   ['258:1239', 'Cleanup'],
@@ -18,27 +19,24 @@ export function CreateEventStep1Screen() {
   const cover = images['258:1256'];
   return (
     <Frame
-      toolbar={{ title: 'Create event', backId: '258:1249' }}
+      toolbar={{ title: 'Create event', backId: '258:1249', back: () => c.go('564:290') }}
       id="258:1226"
       width={393}
       height={852}
       background="#fff"
+      header={<StepHeader step={1} title={tr('Start with an idea')} />}
+      bottomControls={<PinnedAction testID="258:1245" label={tr('Continue')} onPress={actions['258:1245']} />}
     >
-      <FlowSection top={126}>
-        <Text style={s.label}>{tr('Step 1 of 4')}</Text>
-        <View style={s.track}>
-          <View style={s.fill} />
-        </View>
-        <Text style={s.heading}>{tr('Start with an idea')}</Text>
+      <FlowSection top={124}>
         <Text style={s.label}>{tr('Event name')}</Text>
         <TextInput
           testID="258:1235"
           accessibilityLabel={tr('Event name')}
-          style={s.input}
+          style={k.field}
           value={fields['258:1235'].value}
           onChangeText={fields['258:1235'].update}
           placeholder={tr('e.g. Beach cleanup day')}
-          placeholderTextColor="#566d79"
+          placeholderTextColor="#627680"
           returnKeyType="done"
         />
         <Text style={s.label}>{tr('Activity type')}</Text>
@@ -52,9 +50,9 @@ export function CreateEventStep1Screen() {
                 accessibilityState={{ checked }}
                 testID={id}
                 onPress={actions[id]}
-                style={[s.option, checked && s.on]}
+                style={[k.wide, checked && k.wideOn]}
               >
-                <Text style={[s.type, checked && s.button]}>{tr(label)}</Text>
+                <Text style={[k.wideLabel, checked && k.wideLabelOn]}>{tr(label)}</Text>
               </Pressable>
             );
           })}
@@ -90,21 +88,13 @@ export function CreateEventStep1Screen() {
         <TextInput
           testID="258:1254"
           accessibilityLabel={tr('Description')}
-          style={[s.input, s.notes]}
+          style={[k.field, k.notes]}
           multiline
           placeholder={tr('Goals and activity details…')}
-          placeholderTextColor="#566d79"
+          placeholderTextColor="#627680"
           value={fields['258:1254'].value}
           onChangeText={fields['258:1254'].update}
         />
-        <Pressable
-          testID="258:1245"
-          accessibilityRole="button"
-          onPress={actions['258:1245']}
-          style={s.action}
-        >
-          <Text style={s.cta}>{tr('Continue')}</Text>
-        </Pressable>
       </FlowSection>
     </Frame>
   );
@@ -112,8 +102,8 @@ export function CreateEventStep1Screen() {
 const s = StyleSheet.create({
   track: { height: 4, borderRadius: 2, backgroundColor: '#d9e1e4' },
   fill: { height: 4, borderRadius: 2, backgroundColor: '#38aba6', width: '25%' },
-  heading: { fontFamily: 'AfacadFlux_700Bold', fontSize: 24, color: '#132f42' },
-  label: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 17, color: '#284758' },
+  heading: { fontFamily: 'AfacadFlux_700Bold', fontSize: 24, color: '#152a34' },
+  label: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 17, color: '#314e5b' },
   input: {
     minHeight: 48,
     padding: 12,
@@ -125,7 +115,7 @@ const s = StyleSheet.create({
     fontFamily: 'AfacadFlux_400Regular',
   },
   notes: { minHeight: 90, textAlignVertical: 'top' },
-  options: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  options: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   option: {
     minHeight: 44,
     paddingHorizontal: 10,
@@ -149,7 +139,7 @@ const s = StyleSheet.create({
     top: 12,
     left: 12,
     borderRadius: 16,
-    backgroundColor: '#103a4b',
+    backgroundColor: 'rgba(16,36,53,0.78)',
     paddingHorizontal: 12,
     paddingVertical: 6,
   },

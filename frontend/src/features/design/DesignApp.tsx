@@ -61,6 +61,7 @@ import { OceanTabBar, useTabLayout } from "./OceanTabBar";
 import { badgeDock, hasModalComposer, useKeyboardOpen } from "./components";
 
 import { phoneTabs } from "./tabMotion";
+import { isOrganizer, organizerScreens } from "./roles";
 
 const tabs = new Set(phoneTabs);
 const guarded = new Set([
@@ -70,6 +71,7 @@ const guarded = new Set([
   ...lessons,
   "666:4366",
   "564:290",
+  "564:500",
   "230:1379",
   "230:2075",
   "230:2052",
@@ -113,7 +115,7 @@ const receipts = new Set([
   "670:5193",
 ]);
 // Full-screen event tools: manage, group chat and participants keep their own pinned actions instead of the tab bar.
-const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347']);
+const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347', '1356:310', '258:1226', '258:1279', '708:684', '700:264']);
 const intro: readonly FrameId[] = openingFrames;
 const interReports = new Set<FrameId>(["1253:343", "1253:427"]);
 const fonts = {
@@ -125,6 +127,7 @@ const fonts = {
 
 function sheetBase(id: FrameId): FrameId | undefined {
   if (id === "258:516") return "258:426";
+  if (id === "564:500") return "564:290";
   if (id === "689:327" || id === "689:426") return "692:816";
   if (id === "292:3312" || id === "292:3829") return "403:2759";
 }
@@ -354,6 +357,10 @@ function Navigation() {
       setNotice("Trang quản trị dành cho tài khoản được cấp quyền.");
       return;
     }
+    if (organizerScreens.has(to) && !isOrganizer(session?.user)) {
+      setNotice("Chức năng này dành cho cộng tác viên.");
+      return;
+    }
     if (to === '682:5716') {
       setValue('quizOrigin', ['670:5000', '269:124', '670:5193'].includes(id) ? id : '263:2582');
       setValue('quizAnswer', '');
@@ -497,7 +504,7 @@ function Navigation() {
   };
   community(c, data.profile, showPublishedPost);
   reports(c, data.reports);
-  events(c, data.events, data.registrations, data.checkins);
+  events(c, data.events, data.registrations, data.checkins, data.recaps);
   donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth);
   volunteer(c, data);
@@ -587,6 +594,11 @@ function Navigation() {
         y: 0,
         animated: isTab && reducedMotion === false,
       });
+    }
+    // Organizers get their own Events home and a "+" that opens event creation.
+    if (isOrganizer(session?.user)) {
+      if (target === "258:426") return go("564:290");
+      if (target === "230:1093") return go("258:1226");
     }
     go(target);
   }

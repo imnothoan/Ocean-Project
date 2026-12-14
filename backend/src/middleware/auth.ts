@@ -26,3 +26,10 @@ export const requireAdmin: RequestHandler = (req, _res, next) => {
   if (req.user?.role !== 'admin') return next(new HttpError(403, 'Administrator role required.', 'forbidden'));
   next();
 };
+
+/** Event organizers are volunteers (ctv) or administrators; plain members can only join events. */
+export const requireOrganizer: RequestHandler = (req, _res, next) => {
+  if (req.user?.role !== 'ctv' && req.user?.role !== 'admin')
+    return next(new HttpError(403, 'Volunteer organizer role required.', 'forbidden'));
+  next();
+};

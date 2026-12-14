@@ -43,6 +43,7 @@ export type ProjectData = {
   campaigns: Campaign[];
   avatarUrl: string;
   participantCounts: Record<string, number>;
+  checkinCounts: Record<string, number>;
   postCount: number;
   supportedToday: number;
   points: number;
@@ -70,6 +71,7 @@ const empty: ProjectData = {
   campaigns: [],
   avatarUrl: '',
   participantCounts: {},
+  checkinCounts: {},
   postCount: 0,
   supportedToday: 0,
   points: 0,
@@ -164,6 +166,12 @@ async function readProject(
     participantCounts: api.get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
       .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.participants])))
       .catch(() => ({})),
+    // Organizer view only; quiet if the function has not been deployed yet.
+    checkinCounts: uid
+      ? api.get<Array<{ event_id: string; checked_in: number }>>('/api/events/checkin-counts')
+          .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.checked_in])))
+          .catch(() => ({}))
+      : {},
     metrics: loadImpactMetrics().then(result),
     registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
     pledges: uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],

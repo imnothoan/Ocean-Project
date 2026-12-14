@@ -7,11 +7,15 @@ export function DetailPage({
   children,
   padding = 24,
   bottomControls,
+  header,
+  back,
 }: {
   title: string;
   children: ReactNode;
   padding?: number;
   bottomControls?: ReactNode;
+  header?: ReactNode;
+  back?: () => void;
 }) {
   const { c } = useLiveData();
 
@@ -21,8 +25,9 @@ export function DetailPage({
       width={393}
       height={852}
       background="#fff"
-      toolbar={{ title }}
+      toolbar={{ title, back }}
       bottomControls={bottomControls}
+      header={header}
     >
       <FlowSection top={128} padding={padding}>
         {children}

@@ -4,6 +4,7 @@ import { updateEvent } from '../../../lib/services';
 import { CodeDialog } from '../CheckInTools';
 import { Frame } from '../components';
 import { EventCover } from '../EventCover';
+import { eventPhase } from '../eventPhase';
 import { withEventPhoto } from '../eventPhotos';
 import { FlowSection, useLiveData } from '../live';
 import { pickPhoto } from '../media';
@@ -20,6 +21,8 @@ export function EventManageScreen() {
     { label: 'Pending', value: people.filter((r) => r.status === 'pending').length, color: '#fdbd4a' },
   ];
   const { actions, labels } = c.binding;
+  const ended = !!event && eventPhase(event) === 'ended';
+  const recapped = data.recaps.some((r) => r.event_id === event?.id);
   const owner = !!event && !!c.user && event.owner_id === c.user.id;
   const progress: Array<[string, string, boolean, (() => void) | undefined]> = [
     ['Event information', 'Complete', true, undefined],
@@ -52,24 +55,35 @@ export function EventManageScreen() {
       background="#ffffff"
       bottomControls={
         <View style={s.footer}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={!owner}
-            onPress={() => actions['1356:2950']?.()}
-            style={[s.edit, !owner && s.disabled]}
-          >
-            <Text style={s.editLabel}>{tr('Edit event')}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={!owner || !!event?.ended_at}
-            onPress={() => actions['258:1418']?.()}
-            style={[s.end, (!owner || !!event?.ended_at) && s.disabled]}
-          >
-            <Text style={s.endLabel}>
-              {labels['258:1418'] || (event?.ended_at ? tr('Event ended') : tr('End event'))}
-            </Text>
-          </Pressable>
+          {ended ? (
+            <Pressable
+              accessibilityRole="button"
+              disabled={!owner}
+              onPress={() => c.go(recapped ? '1356:3049' : '1356:310')}
+              style={[s.edit, !owner && s.disabled]}
+            >
+              <Text style={s.editLabel}>{recapped ? tr('View recap') : tr('Post recap')}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                disabled={!owner}
+                onPress={() => actions['1356:2950']?.()}
+                style={[s.edit, !owner && s.disabled]}
+              >
+                <Text style={s.editLabel}>{tr('Edit event')}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                disabled={!owner}
+                onPress={() => actions['258:1418']?.()}
+                style={[s.end, !owner && s.disabled]}
+              >
+                <Text style={s.endLabel}>{labels['258:1418'] || tr('Delete event')}</Text>
+              </Pressable>
+            </>
+          )}
         </View>
       }
     >
@@ -93,7 +107,7 @@ export function EventManageScreen() {
         {!!event && (
           <Text style={s.date}>
             {new Date(event.event_date).toLocaleString(uiLocale())}
-            {event.ended_at ? ' · ' + tr('Event ended') : ''}
+            {ended ? ' · ' + tr('Event ended') : ''}
           </Text>
         )}
         <View style={s.stats}>

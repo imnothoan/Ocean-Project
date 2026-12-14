@@ -25,6 +25,10 @@ describe('events', () => {
     expect(all.body.length).toBeGreaterThan(res.body.length);
   });
 
+  it('lets only volunteer organizers create or edit events, and only the owner edits', async () => {
+    await request(app).post('/api/events').set(member).send({ title: 'Nope', location: 'Mỹ Khê', event_date: new Date(Date.now() + 86400000).toISOString() }).expect(403);
+  });
+
   it('creates an event owned by the organizer, editable only by them', async () => {
     const created = await request(app)
       .post('/api/events')
@@ -33,7 +37,7 @@ describe('events', () => {
     expect(created.status).toBe(201);
     expect(created.body.owner_id).toBe(ids.demo);
     eventId = created.body.id;
-    await request(app).patch(`/api/events/${eventId}`).set(member).send({ title: 'Mine now' }).expect(404);
+    await request(app).patch(`/api/events/${eventId}`).set(member).send({ title: 'Mine now' }).expect(403);
     const edited = await request(app).patch(`/api/events/${eventId}`).set(organizer).send({ title: 'Test cleanup 2' });
     expect(edited.body.title).toBe('Test cleanup 2');
   });

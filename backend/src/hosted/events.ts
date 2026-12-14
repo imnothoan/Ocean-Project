@@ -8,7 +8,7 @@ const eventFields =
 const columns = 'id,owner_id,ended_at,' + eventFields.replaceAll(' ', ',');
 const registration = 'id,event_id,owner_id,status,participant_name,volunteer_role,created_at';
 const recap =
-  'id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path';
+  'id,event_id,author_id,body,created_at,total_kg,recyclable_kg,participant_count,restored_area_m2,photo_path,photo_paths';
 const message = 'id,event_id,user_id,body,created_at,edited_at,deleted_at';
 events.get(
   '/events',
@@ -53,9 +53,19 @@ events.patch(
     ),
   ),
 );
+events.delete(
+  '/events/:id',
+  route(async (db, req, uid) =>
+    value(await db.from('events').delete().eq('id', req.params.id).eq('owner_id', uid).select('id').single()),
+  ),
+);
 events.get(
   '/events/participant-counts',
   route(async (db) => value(await db.rpc('event_participant_counts')), 'public'),
+);
+events.get(
+  '/events/checkin-counts',
+  route(async (db) => value(await db.rpc('event_checkin_counts')), 'member'),
 );
 events.get(
   '/events/registrations',
@@ -142,6 +152,10 @@ events.get(
   route(async (db, req) => ({
     code: value(await db.rpc('get_event_checkin_code', { target: req.params.id })),
   })),
+);
+events.get(
+  '/events/:id/feedback',
+  route(async (db, req) => value(await db.rpc('event_feedback_list', { target: req.params.id })), 'member'),
 );
 events.put(
   '/events/:id/feedback',
@@ -268,7 +282,7 @@ events.post(
         await db
           .from('event_recaps')
           .insert({
-            ...fields(req.body, 'body total_kg recyclable_kg participant_count restored_area_m2 photo_path'),
+            ...fields(req.body, 'body total_kg recyclable_kg participant_count restored_area_m2 photo_path photo_paths'),
             event_id: req.params.id,
             author_id: uid,
           })

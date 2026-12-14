@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SlidingSheet } from './SlidingSheet';
-import { eventFilterKeys, mapFilterKeys } from './eventFilters';
+import { eventFilterKeys, mapFilterKeys, organizerFilterKeys } from './eventFilters';
 import { formatCoordinates } from './reportLocation';
 import { useLiveData } from './live';
 import type { Values } from './workflow';
@@ -116,7 +116,15 @@ function Radius({ value, change }: { value?: string; change: (next: string) => v
   );
 }
 
-export function FilterPanel({ events = false, onClose }: { events?: boolean; onClose: () => void }) {
+export function FilterPanel({
+  events = false,
+  organizer = false,
+  onClose,
+}: {
+  events?: boolean;
+  organizer?: boolean;
+  onClose: () => void;
+}) {
   const { c } = useLiveData();
   const [draft, setDraft] = useState<Values>(() => ({ ...c.values }));
   const [busy, setBusy] = useState(false);
@@ -128,12 +136,12 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
       active.current = false;
     };
   }, []);
-  const keys = events ? eventFilterKeys : mapFilterKeys;
+  const keys = organizer ? organizerFilterKeys : events ? eventFilterKeys : mapFilterKeys;
   const set = (key: string, next: string) => {
     setError('');
     setDraft((prev) => ({ ...prev, [key]: next }));
   };
-  const needsOrigin = !!(events ? draft.eventRadius || draft.eventSort === 'distance' : draft.mapRadius);
+  const needsOrigin = !organizer && !!(events ? draft.eventRadius || draft.eventSort === 'distance' : draft.mapRadius);
   async function apply(dismiss: (after?: () => void) => void) {
     if (busy) return;
     setBusy(true);
@@ -143,7 +151,7 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
       dismiss(() => {
         if (point) c.setValue('mapOrigin', point);
         for (const key of keys) c.setValue(key, draft[key] || '');
-        if (!events) c.setValue('listStatus', '');
+        if (!events && !organizer) c.setValue('listStatus', '');
       });
     } catch (e) {
       if (active.current) {
@@ -155,9 +163,9 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
   return (
     <SlidingSheet
       backdropLabel={tr('Close without applying')}
-      id={events ? '258:516' : '292:3312'}
-      title={events ? tr('Event filters') : tr('Map filters')}
-      edge={events ? 'top' : 'bottom'}
+      id={organizer ? '564:500' : events ? '258:516' : '292:3312'}
+      title={events || organizer ? tr('Event filters') : tr('Map filters')}
+      edge={events || organizer ? 'top' : 'bottom'}
       onClose={onClose}
       headerAction={() => (
         <Pressable
@@ -189,7 +197,40 @@ export function FilterPanel({ events = false, onClose }: { events?: boolean; onC
       )}
     >
       {() =>
-        events ? (
+        organizer ? (
+          <>
+            <Options
+              title={tr('Status')}
+              options={[
+                ['upcoming', 'Upcoming'],
+                ['ongoing', 'Ongoing'],
+                ['ended', 'Ended'],
+              ]}
+              value={draft.organizerStatus}
+              change={(v) => set('organizerStatus', v)}
+            />
+            <Options
+              title={tr('Date')}
+              options={[
+                ['today', 'Today'],
+                ['week', 'This week'],
+                ['month', 'This month'],
+              ]}
+              value={draft.organizerDate}
+              change={(v) => set('organizerDate', v)}
+            />
+            <Options
+              title={tr('Sort by')}
+              options={[
+                ['', 'Latest'],
+                ['soonest', 'Soonest'],
+                ['volunteers', 'Most volunteers'],
+              ]}
+              value={draft.organizerSort}
+              change={(v) => set('organizerSort', v)}
+            />
+          </>
+        ) : events ? (
           <>
             <Options
               title={tr('Category')}

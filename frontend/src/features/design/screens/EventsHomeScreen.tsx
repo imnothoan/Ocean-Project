@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
+import { isOrganizer } from '../roles';
 import { useLiveData } from '../live';
 import type { OceanEvent } from '../../../lib/services';
 
@@ -74,7 +75,7 @@ export function EventsHomeScreen() {
         {([
           ['Calendar', '258:614'],
           ['My events', '258:906'],
-          ['Organizer', '564:290'],
+          ...(isOrganizer(c.user) ? [['Organizer', '564:290'] as const] : []),
         ] as const).map(([label, route]) => (
           <Pressable
             key={route}
@@ -104,7 +105,7 @@ export function EventsHomeScreen() {
             ? link(tr("Clear filters"), () => {
                 for (const key of [...eventFilterKeys, 'eventSearch']) c.setValue(key, '');
               })
-            : link(tr("Organize an event"), () => c.go('258:1226'))}
+            : isOrganizer(c.user) && link(tr("Organize an event"), () => c.go('258:1226'))}
         </View>
       )}
       <Text style={s.title}>{tr("Discover events")}</Text>

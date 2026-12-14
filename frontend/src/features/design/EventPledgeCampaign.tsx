@@ -3,6 +3,7 @@ import { tr } from '../../i18n/messages';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DetailPage as CampaignPage } from './DetailPage';
 import { styles, useLiveData } from './live';
+import { PinnedAction, StepHeader } from './EventFormKit';
 
 export function EventCampaignOptions({
   value,
@@ -49,14 +50,12 @@ export function EventCampaignOptions({
 export function EventPledgeStep() {
   const { c } = useLiveData();
   return (
-    <CampaignPage title={tr('Create event')}>
-      <Text style={s.step}>{tr('Step 3 of 4')}</Text>
-      <View style={s.track}>
-        <View style={s.fill} />
-      </View>
-      <Text accessibilityRole="header" style={s.title}>
-        {tr('Link a pledge campaign')}
-      </Text>
+    <CampaignPage
+      title={tr('Create event')}
+      back={() => c.go('564:290')}
+      header={<StepHeader step={3} title={tr('Link a pledge campaign')} />}
+      bottomControls={<PinnedAction testID="708:703" label={tr('Continue')} onPress={() => c.go('700:264')} />}
+    >
       <Text style={styles.body}>
         {tr(
           'Choose a campaign if participants can pledge support for this event. A pledge records their intention to contribute.',
@@ -66,14 +65,6 @@ export function EventPledgeStep() {
         value={c.values.eventCampaign || ''}
         onChange={(id) => c.setValue('eventCampaign', id)}
       />
-      <Pressable
-        testID="708:703"
-        accessibilityRole="button"
-        onPress={() => c.go('700:264')}
-        style={s.next}
-      >
-        <Text style={s.nextText}>{tr('Continue')}</Text>
-      </Pressable>
       <Pressable
         testID="708:705"
         accessibilityRole="button"
