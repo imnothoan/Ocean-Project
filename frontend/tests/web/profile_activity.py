@@ -110,7 +110,13 @@ def check(browser, url, width):
         tap('666:2968', '101:2769')
         tap('101:2793', '115:422')
         tap('115:425', '101:2769')
+        requests = []
+        page.on('request', lambda req: requests.append(req.url))
         tab('Profile', '666:3592')
+        expect(page.get_by_test_id('profile-level')).to_be_visible()
+        assert not any(path in req for req in requests for path in
+                       ('/api/map/', '/api/donations/', '/api/community/feed',
+                        '/api/events/participant-counts', '/api/volunteers/')), requests
         btn(re.compile(r'^Volunteering')).click()
         screen('1358:343')
         btn(re.compile(r'^Become a volunteer')).click()
@@ -124,6 +130,15 @@ def check(browser, url, width):
         expect(badges).to_have_count(24)
         summary = page.get_by_text('0 of 24 badges', exact=True)
         expect(summary).to_be_visible()
+        outlines = badges.evaluate_all("""tiles => tiles.map(tile =>
+            tile.querySelector('svg g path:last-child')?.getAttribute('d'))""")
+        assert None not in outlines and len(set(outlines)) == 24
+        tap('next-achievement', '670:4529')
+        expect(page.get_by_text('First Step', exact=True)).to_be_visible()
+        btn('Daily missions').click()
+        screen('670:5000')
+        tap('670:5003', '670:4529')
+        tap('670:4532', '218:2549')
         for category, count in [('Cleanup', 9), ('Knowledge', 5), ('Community', 10), ('All', 24)]:
             chip = page.get_by_role('radio', name=category, exact=True)
             expect(chip).to_be_in_viewport()

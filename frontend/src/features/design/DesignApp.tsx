@@ -38,7 +38,7 @@ import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { linkedGroup, linkedPost } from './postLinks';
-import { useProjectData } from './useProjectData';
+import { journeyFrames, useProjectData } from './useProjectData';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
 import { impactBindings } from './Impact';
@@ -58,7 +58,7 @@ import { entryTab, pushFrame } from "./navigation";
 import { TabScrolls, type TabScrollRefs } from "./TabScrolls";
 import { useReducedMotion } from "./useReducedMotion";
 import { OceanTabBar, useTabLayout } from "./OceanTabBar";
-import { hasModalComposer, useKeyboardOpen } from "./components";
+import { badgeDock, hasModalComposer, useKeyboardOpen } from "./components";
 
 import { phoneTabs } from "./tabMotion";
 
@@ -165,6 +165,7 @@ function Navigation() {
         : '';
   const scope = communityFrames.has(id)
     ? 'community'
+    : journeyFrames.has(id) ? 'journey'
     : intro.includes(id) || ['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id)
       ? 'map'
       : 'all';
@@ -609,7 +610,7 @@ function Navigation() {
           key={uid ?? "guest"}
           tab={isTab ? id : undefined}
           content={withData(screen)}
-          detailInset={showTabs && id !== "564:290" ? clearance : 0}
+          detailInset={showTabs && id !== "564:290" && !badgeDock(id) ? clearance : 0}
           profileInHistory={stack.includes("666:4125")}
           profileVisible={id === "666:4125"}
           memberId={values.publicUserId}

@@ -1,0 +1,29 @@
+appId: host.exp.Exponent
+---
+- openLink: "exp://127.0.0.1:8081/--/frame/101-2769"
+- extendedWaitUntil:
+    visible:
+      id: "frame-101:2769"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "discussion-.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "discussion-.*"
+    index: 0
+- assertVisible:
+    id: "comment-input"
+# No extra tap on the text field. Opening the thread should already own focus.
+- waitForAnimationToEnd
+- inputText: "Where is the cleanup meeting point?"
+- assertVisible: "Where is the cleanup meeting point[?]"
+- assertVisible:
+    id: "comment-submit"
+- takeScreenshot: community-keyboard
+- tapOn: "Close"
+- assertNotVisible:
+    id: "comment-input"
+- assertVisible:
+    id: "frame-101:2769"

@@ -35,7 +35,7 @@ function badge(
   return { title, category, metric, target, goal, route, art };
 }
 export const badges = [
-  badge('First Step', 'Community', 'actions', 1, 'Earn points for one activity', '263:2756', 0),
+  badge('First Step', 'Community', 'actions', 1, 'Earn points for one activity', '670:5000', 0),
   badge('Report Guardian', 'Cleanup', 'resolved', 3, 'Have 3 reports resolved', '230:1379', 1),
   badge('Team Player', 'Cleanup', 'events', 3, 'Check in at 3 events', '258:426', 2),
   badge('Nature Guide', 'Knowledge', 'learning', 2, 'Finish both learning activities', '244:550', 3),
@@ -66,7 +66,7 @@ export const badges = [
   badge('Cleanup Veteran', 'Cleanup', 'events', 10, 'Check in at 10 events', '258:426', 20),
   badge('Ocean Advocate', 'Cleanup', 'resolved', 10, 'Have 10 reports resolved', '230:1379', 21),
   badge('First Reward', 'Community', 'claims', 1, 'Redeem a reward with your points', '240:442', 22),
-  badge('Ocean Champion', 'Community', 'actions', 25, 'Earn points for 25 activities', '263:2756', 23),
+  badge('Ocean Champion', 'Community', 'actions', 25, 'Earn points for 25 activities', '670:5000', 23),
 ];
 export function badgeProgress(b: Badge, metrics: BadgeMetrics) {
   return Math.min(b.target, Math.max(0, metrics[b.metric] ?? 0));

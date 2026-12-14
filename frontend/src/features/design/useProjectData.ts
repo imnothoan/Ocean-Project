@@ -91,7 +91,13 @@ const empty: ProjectData = {
   claims: [],
 };
 
-type Scope = 'map' | 'community' | 'all';
+type Scope = 'map' | 'community' | 'journey' | 'all';
+
+// Profile, badges, leaderboard, rewards, history, missions and level progress.
+export const journeyFrames = new Set<string>([
+  '666:3592', '218:2549', '670:4529', '238:299',
+  '240:442', '263:2756', '670:5000', '670:5193',
+]);
 
 async function readProject(
   session: Session | null,
@@ -99,6 +105,7 @@ async function readProject(
   onFeed: (items: CommunityItem[]) => void,
 ) {
   const full = scope === 'all';
+  const activity = full || scope === 'journey';
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -113,63 +120,57 @@ async function readProject(
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
   // The social tab can render with the directory, the feed and the member's own profile.
   const common = { notifications: uid ? loadNotifications().then(result) : [] };
-  const discussion = scope === 'map' ? {} : {
-    // A private avatar may require two storage round trips. Do not hold the
-    // community stream behind it, and don't replace subsequent likes or replies.
-    items: scope === 'community' ? fetchFeed(session).then(onFeed) : fetchFeed(session),
+  const member = scope === 'map' ? {} : {
     profile: fetchProfile(session),
     avatarUrl: ownAvatar(),
   };
-  const mapQueries = scope === 'community' ? common : {
-    ...common,
+  // Don't hold the first feed behind avatar storage (two round trips). Its
+  // early result is merged once so a late photo can't replace a new comment.
+  const stream = scope === 'community' || full ? {
+    items: full ? fetchFeed(session) : fetchFeed(session).then(onFeed),
+  } : {};
+  const map = scope === 'map' || full ? {
     observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
     sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
-    events: api.get<OceanEvent[]>(`/api/events${full ? '?scope=all' : ''}`).then(result),
+  } : {};
+  // Check-in history needs titles of past events too.
+  const history = scope === 'community' ? {} : {
+    events: api.get<OceanEvent[]>(`/api/events${activity ? '?scope=all' : ''}`).then(result),
     reports: uid ? loadReports().then(result) : [],
   };
-  const queries = full
-    ? {
-        ...mapQueries,
-        ...discussion,
-        campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
-        badgeMetrics: uid
-          ? api
-              .get<BadgeMetrics>(
-                `/api/gamification/badges${qs({ zone: missionTimeZone })}`,
-              )
-              .then(result)
-          : null,
-        postCount: uid
-          ? api.get<{ count: number }>('/api/community/posts/mine/count').then((r) => result(r)?.count ?? 0)
-          : 0,
-        supportedToday: uid
-          ? api
-              .get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
-              .then((r) => result(r)?.count ?? 0)
-          : 0,
-        // Ranking input only: stay quiet if the counts function has not been deployed yet.
-        participantCounts: api
-          .get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
-          .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.participants])))
-          .catch(() => ({})),
-        metrics: loadImpactMetrics().then(result),
-        registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
-        checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
-        pledges: uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
-        earnings: uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
-        points: uid
-          ? api.get<{ points: number }>('/api/gamification/points').then((r) => result(r)?.points ?? 0)
-          : 0,
-        saved: uid ? api.get<string[]>('/api/learning/saved').then(result) : [],
-        applications: uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
-        recaps: api.get<EventRecap[]>('/api/events/recaps').then(result),
-        learning: uid
-          ? api.get<ProjectData['learning']>('/api/learning/progress').then(result)
-          : [],
-        claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
-      }
-    : { ...mapQueries, ...discussion };
-  const entries = Object.entries(queries);
+  const journey = activity ? {
+    badgeMetrics: uid
+      ? api.get<BadgeMetrics>(`/api/gamification/badges${qs({ zone: missionTimeZone })}`).then(result)
+      : null,
+    supportedToday: uid
+      ? api.get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
+          .then((r) => result(r)?.count ?? 0)
+      : 0,
+    checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
+    earnings: uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
+    points: uid
+      ? api.get<{ points: number }>('/api/gamification/points').then((r) => result(r)?.points ?? 0)
+      : 0,
+    saved: uid ? api.get<string[]>('/api/learning/saved').then(result) : [],
+    recaps: api.get<EventRecap[]>('/api/events/recaps').then(result),
+    claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
+  } : {};
+  const other = full ? {
+    campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
+    postCount: uid
+      ? api.get<{ count: number }>('/api/community/posts/mine/count').then((r) => result(r)?.count ?? 0)
+      : 0,
+    // Ranking input only: stay quiet if the counts function has not been deployed yet.
+    participantCounts: api.get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
+      .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.participants])))
+      .catch(() => ({})),
+    metrics: loadImpactMetrics().then(result),
+    registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
+    pledges: uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
+    applications: uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
+    learning: uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],
+  } : {};
+  const entries = Object.entries({ ...common, ...member, ...stream, ...map, ...history, ...journey, ...other });
   const results = await Promise.allSettled(entries.map(([, query]) => query));
   const values: Partial<ProjectData> = {};
   const errors: string[] = [];
@@ -182,7 +183,7 @@ async function readProject(
       errors.push(response.reason?.message || 'Không thể tải dữ liệu.');
     }
   });
-  if (full) values.hasCleanupReadings = !!(values.events && values.checkins && values.recaps);
+  if (activity) values.hasCleanupReadings = !!(values.events && values.checkins && values.recaps);
   return { values, error: errors[0] || '' };
 }
 
@@ -195,7 +196,7 @@ export function useProjectData(
   const uid = session?.user.id;
   const identity = uid ?? 'guest';
   const loadedFullFor = useRef('');
-  const scope = loadedFullFor.current === identity ? 'all' : requested;
+  const scope = requested !== 'journey' && loadedFullFor.current === identity ? 'all' : requested;
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
     data: ProjectData;

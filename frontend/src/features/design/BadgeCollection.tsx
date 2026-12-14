@@ -1,62 +1,38 @@
 import { k, Mark, Primary } from './CommunityKit';
-import { LevelSurface, Segments, v } from './CitizenKit';
+import { Segments, v } from './CitizenKit';
 import { memberActivity } from './activity';
 import { colors } from '../../theme/tokens';
 import { tr, uiLocale } from '../../i18n/messages';
-import { Image } from 'expo-image';
+import { memo } from 'react';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { badgeArt } from './badgeArt';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
 import { FlowSection, useLiveData } from './live';
 
-const artwork = [
-  require('../../../assets/figma/mobile/badge-218-2621.png'),
-  require('../../../assets/badges/report-guardian.png'),
-  require('../../../assets/figma/mobile/badge-218-2624.png'),
-  require('../../../assets/figma/mobile/badge-218-2627.png'),
-  require('../../../assets/figma/mobile/badge-218-2630.png'),
-  require('../../../assets/badges/community-builder.png'),
-  require('../../../assets/badges/first-cleanup.png'),
-  require('../../../assets/badges/field-observer.png'),
-  require('../../../assets/badges/wildlife-friend.png'),
-  require('../../../assets/badges/zero-waste.png'),
-  require('../../../assets/badges/coast-watch.png'),
-  require('../../../assets/badges/first-lesson.png'),
-  require('../../../assets/badges/bookmarker.png'),
-  require('../../../assets/badges/field-library.png'),
-  require('../../../assets/badges/first-voice.png'),
-  require('../../../assets/badges/conversation-starter.png'),
-  require('../../../assets/badges/eco-mentor.png'),
-  require('../../../assets/badges/community-reporter.png'),
-  require('../../../assets/badges/steady-steps.png'),
-  require('../../../assets/badges/ocean-regular.png'),
-  require('../../../assets/badges/cleanup-veteran.png'),
-  require('../../../assets/badges/ocean-advocate.png'),
-  require('../../../assets/badges/first-reward.png'),
-  require('../../../assets/badges/ocean-champion.png'),
-];
-export function BadgeMedal({ badge }: { badge: Badge }) {
-  const size = [0, 2, 3, 4].includes(badge.art) ? '100%' : '82%';
+const palette = {
+  Community: ['#E4F1FF', '#C4E1FA', '#86C4F5', '#20588A'],
+  Cleanup: ['#DAF6F3', '#A6E7DE', '#56CEBC', '#095D5B'],
+  Knowledge: ['#FFF3D8', '#FFE0A4', '#FFC75E', '#8B4A10'],
+} as const;
+
+export const BadgeMedal = memo(function BadgeMedal({ badge }: { badge: Badge }) {
+  const [base, surf, highlight, ink] = palette[badge.category];
+  const [wash, outline] = badgeArt[badge.art];
   return (
-    <View
-      style={{
-        width: '100%',
-        height: '100%',
-        borderRadius: 999,
-        overflow: 'hidden',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#edfbff',
-      }}
-    >
-      <Image
-        accessible={false}
-        source={artwork[badge.art]}
-        contentFit="contain"
-        style={{ width: size, height: size }}
-      />
-    </View>
+    <Svg width="100%" height="100%" viewBox="0 0 100 100" accessible={false}>
+      <Circle cx={50} cy={50} r={48} fill={base} />
+      <Path d="M8 72 Q20 64 34 71 T60 71 T86 71 L92 72 A47.41 47.41 0 0 1 8 72Z" fill={surf} />
+      <Circle cx={50} cy={50} r={48} stroke={ink} strokeWidth={1.8} fill="none" />
+      <Circle cx={50} cy={50} r={43} stroke="white" strokeWidth={2} fill="none" />
+      <G transform="translate(18 15) scale(0.25)">
+        <Path d={wash} fill={highlight} />
+        <Path d={outline} fill={ink} />
+      </G>
+    </Svg>
   );
-}
+});
+
 export function ProgressTrack({
   fraction,
   track = '#d8e7ea',
@@ -92,7 +68,7 @@ export function ProgressTrack({
 export function BadgeCollection() {
   const { c, data, loading } = useLiveData();
   const { width, fontScale } = useWindowDimensions();
-  const one = width / fontScale < 292;
+  const one = width / fontScale < 286;
   const known = !c.user || data.badgeMetrics !== null;
   const metrics = data.badgeMetrics ?? {};
   const filter = c.values.badgeCategory || 'All';
@@ -101,7 +77,8 @@ export function BadgeCollection() {
   const count = badges.filter(earned).length;
   const items = badges.filter(
     (b) =>
-      (filter === 'All' || filter === b.category) && (!state || (known && earned(b) === (state === 1))),
+      (filter === 'All' || filter === b.category) &&
+      (!state || (known && earned(b) === (state === 1))),
   );
   const next = badges
     .filter((b) => !earned(b))
@@ -112,40 +89,55 @@ export function BadgeCollection() {
   };
   return (
     <FlowSection top={132}>
-      <LevelSurface>
-        <Text style={[k.link, { color: '#104056' }]}>{tr('YOUR ECO JOURNEY')}</Text>
-        <Text style={v.title} accessibilityLiveRegion="polite">
+      <View style={s.summary}>
+        <Text style={v.sub} accessibilityLiveRegion="polite">
           {known
             ? tr('{earned} of {length} badges', { earned: count, length: badges.length })
             : tr(loading ? 'Loading…' : 'Records unavailable')}
         </Text>
-        {known && next && (
-          <Pressable accessibilityRole="button" hitSlop={6} onPress={() => open(next)}>
-            <Text style={k.text}>{tr('Next up · {goal}', { goal: tr(next.goal) })} ›</Text>
-          </Pressable>
-        )}
         {known && (
           <View style={{ height: 8 }}>
-            <ProgressTrack fraction={count / badges.length} track="#EDFBFF" fill={colors.primary} />
+            <ProgressTrack fraction={count / badges.length} track="#D2E6EE" fill={colors.primary} />
           </View>
         )}
-      </LevelSurface>
-      <Segments
-        active={state}
-        choices={[
-          { label: tr('All badges') },
-          { label: tr('Earned'), weight: 1.18 },
-          { label: tr('In progress'), weight: 1.6 },
-        ]}
-        select={(i) => c.setValue('badgeState', String(i))}
-      />
-      <View style={[k.row, { justifyContent: 'space-between', marginTop: 5 }]}>
-        <Text accessibilityRole="header" style={v.sub}>
-          {tr('Collection')}
-        </Text>
-        <Text style={k.link}>{known ? tr('{earned} earned', { earned: count }) : '…'}</Text>
+        {known && next && (
+          <Pressable
+            accessibilityRole="button"
+            testID="next-achievement"
+            style={[k.row, { minHeight: 44, paddingVertical: 4 }]}
+            onPress={() => open(next)}
+          >
+            <Text style={[k.text, k.grow, { color: '#164E60' }]}>
+              {tr('Next up · {goal}', { goal: tr(next.goal) })}
+            </Text>
+            <Mark name="arrow" color={colors.primary} size={19} />
+          </Pressable>
+        )}
       </View>
-      <View accessibilityRole="radiogroup" style={[k.row, { flexWrap: 'wrap', gap: 6 }]}>
+      {(count > 0 || state !== 0) && (
+        <Segments
+          shortcuts
+          active={state}
+          choices={[
+            { label: tr('All badges') },
+            { label: tr('Earned'), weight: 1.18 },
+            { label: tr('In progress'), weight: 1.6 },
+          ]}
+          select={(i) => c.setValue('badgeState', String(i))}
+        />
+      )}
+      <View
+        accessibilityRole="radiogroup"
+        style={[
+          k.row,
+          {
+            flexWrap: 'wrap',
+            gap: 4,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: colors.line,
+          },
+        ]}
+      >
         {['All', 'Community', 'Cleanup', 'Knowledge'].map((cat, i) => (
           <Pressable
             key={cat}
@@ -169,7 +161,14 @@ export function BadgeCollection() {
           </Pressable>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          rowGap: 12,
+        }}
+      >
         {items.map((b) => {
           const done = known && earned(b);
           const amount = badgeProgress(b, metrics);
@@ -187,14 +186,9 @@ export function BadgeCollection() {
                   : tr('Progress unavailable'),
               }}
               onPress={() => open(b)}
-              style={({ pressed }) => [
-                s.tile,
-                v.outline,
-                { width: one ? '100%' : '48%' },
-                pressed && k.press,
-              ]}
+              style={({ pressed }) => [s.tile, { width: one ? '100%' : '48%' }, pressed && k.press]}
             >
-              <View style={{ width: 56, height: 56 }}>
+              <View style={{ width: 86, height: 86 }}>
                 <BadgeMedal badge={b} />
                 {done && (
                   <View style={s.tick}>
@@ -202,9 +196,17 @@ export function BadgeCollection() {
                   </View>
                 )}
               </View>
-              <Text style={[k.strong, { textAlign: 'center' }]}>{tr(b.title)}</Text>
-              <Text style={[k.meta, { textAlign: 'center' }]}>{tr(b.goal)}</Text>
-              {known && !done && b.target > 1 && (
+              <Text style={[k.strong, { textAlign: 'center', fontSize: 18, lineHeight: 21 }]}>
+                {tr(b.title)}
+              </Text>
+              {done ? (
+                <Text style={[k.link, { color: '#036D62' }]}>{tr('Earned')}</Text>
+              ) : (
+                <Text style={[k.meta, { textAlign: 'center', fontSize: 16, lineHeight: 19 }]}>
+                  {tr(b.goal)}
+                </Text>
+              )}
+              {known && !done && amount > 0 && (
                 <View style={{ width: '100%', gap: 4, marginTop: 'auto' }}>
                   <Text style={[k.link, { textAlign: 'center' }]}>
                     {amount} / {b.target}
@@ -224,7 +226,9 @@ export function BadgeCollection() {
       </View>
       {!items.length && (
         <Text style={k.text}>
-          {tr(known ? 'No badges match these filters.' : loading ? 'Loading…' : 'Records unavailable')}
+          {tr(
+            known ? 'No badges match these filters.' : loading ? 'Loading…' : 'Records unavailable',
+          )}
         </Text>
       )}
     </FlowSection>
@@ -253,21 +257,22 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
     .slice(0, Math.min(3, amount));
   return (
     <FlowSection top={132}>
-      <LevelSurface>
+      <View style={{ alignItems: 'center', gap: 6, paddingVertical: 6 }}>
         <View style={s.medal}>
           <BadgeMedal badge={badge} />
         </View>
         <Text accessibilityRole="header" style={[v.title, { textAlign: 'center' }]}>
           {tr(badge.title)}
         </Text>
-        <View style={[v.tag, { alignSelf: 'center' }]}>
-          <Text style={k.link}>
-            {known ? (done ? tr('EARNED') : tr('IN PROGRESS')) : tr('Progress unavailable')}
-          </Text>
-        </View>
-      </LevelSurface>
-      <Text style={[v.sub, { marginTop: 14 }]}>{tr('How to earn')}</Text>
-      <Text style={v.body}>{tr(badge.goal)}</Text>
+        <Text style={[k.link, { color: palette[badge.category][3] }]}>
+          {tr(badge.category)} ·{' '}
+          {known ? (done ? tr('Earned') : tr('In progress')) : tr('Progress unavailable')}
+        </Text>
+      </View>
+      <View style={{ gap: 4, marginTop: 6 }}>
+        {!done && <Text style={v.sub}>{tr('How to earn')}</Text>}
+        <Text style={v.body}>{tr(badge.goal)}</Text>
+      </View>
       {known && (
         <View style={k.row}>
           <View style={{ height: 8, flex: 1 }}>
@@ -291,7 +296,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
         </View>
       ))}
       <Primary
-        label={tr(done ? 'See all badges' : 'Continue this activity')}
+        label={tr(done ? 'See all badges' : actionLabel[badge.route] || 'Continue this activity')}
         press={() => c.go(done ? '218:2549' : badge.route)}
       />
       <Text style={[v.sub, { marginTop: 12 }]}>{tr('Related badges')}</Text>
@@ -313,8 +318,37 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
     </FlowSection>
   );
 }
+const actionLabel: Record<string, string> = {
+  '670:5000': 'Daily missions',
+  '230:1379': 'View my reports',
+  '258:426': 'Explore events',
+  '244:550': 'Browse guides',
+  '101:2769': 'Community',
+  '230:1093': 'Report',
+  '230:1356': 'Report a wildlife sighting',
+  '230:1213': 'Report pollution',
+  '115:422': 'Create a post',
+  '240:442': 'View rewards',
+};
+
 const s = StyleSheet.create({
-  tile: { alignItems: 'center', padding: 10, gap: 5, minHeight: 134 },
+  summary: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 8,
+    gap: 8,
+    backgroundColor: '#EDFBFF',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#C4DFE7',
+  },
+  tile: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 3,
+    gap: 5,
+    borderRadius: 16,
+  },
   tick: {
     position: 'absolute',
     bottom: -1,
@@ -328,12 +362,5 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  medal: {
-    width: 126,
-    height: 126,
-    borderRadius: 65,
-    padding: 7,
-    alignSelf: 'center',
-    backgroundColor: '#FFFFFF88',
-  },
+  medal: { width: 134, height: 134, alignSelf: 'center' },
 });

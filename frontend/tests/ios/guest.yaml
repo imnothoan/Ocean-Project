@@ -15,7 +15,21 @@ appId: host.exp.Exponent
 - openLink: "exp://127.0.0.1:8081/--/frame/218-2549"
 - assertVisible: "Achievements"
 - tapOn: "Cleanup"
+- assertVisible:
+    id: "badge-1"
+- assertNotVisible:
+    id: "badge-0"
 - takeScreenshot: badges-cleanup
+- tapOn:
+    id: "badge-1"
+- assertVisible:
+    id: "frame-670:4529"
+- assertVisible: "Report Guardian"
+- assertVisible: "View my reports"
+- tapOn:
+    id: "670:4532"
+- assertVisible:
+    id: "badge-1"
 - openLink: "exp://127.0.0.1:8081/--/frame/403-2759"
 - extendedWaitUntil:
     visible:

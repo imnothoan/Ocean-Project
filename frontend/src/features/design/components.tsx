@@ -326,6 +326,12 @@ export function hasModalComposer(id: string) {
   return id === '101:2769' || id === '105:2895' || id === '119:3037';
 }
 
+// Badge pages use the same floating dock as the Community feed. Put the
+// clearance inside the scroll content instead of cropping the entire screen.
+export function badgeDock(id: string) {
+  return id === '218:2549' || id === '670:4529';
+}
+
 export function useKeyboardOpen(enabled = true) {
   const [keyboardOpen, setKeyboardOpen] = React.useState(() => enabled && Keyboard.isVisible());
   React.useEffect(() => {
@@ -509,10 +515,11 @@ export function Frame({
   const offset = logo ? 0 : toolbar ? 116 : 59;
   const bottom = footer?.props.top ?? 818;
   const bodyEnd = height > 852 ? height : bottom;
-  const bottomInset = logo || keyboardOpen ? 0 : footer ? clearance : insets.bottom;
+  const floating = !!footer || badgeDock(id);
+  const bottomInset = logo || keyboardOpen ? 0 : floating ? clearance : insets.bottom;
   // Tell UIKit where the floating controls start so it can reveal a focused row
   // above them while content continues to scroll behind the floating dock.
-  const dockInset = footer && Platform.OS === 'ios' ? bottomInset : 0;
+  const dockInset = floating && Platform.OS === 'ios' ? bottomInset : 0;
   const bottomPadding = bottomInset - dockInset;
   return (
     <KeyboardAvoidingView

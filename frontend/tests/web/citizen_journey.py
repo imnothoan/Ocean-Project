@@ -114,7 +114,16 @@ def check(browser, url, capture):
     print('Cancel, claim, private code recovery, 320 XP and 20 remaining points passed.', flush=True)
 
     visit('101:2769')
-    page.get_by_role('button', name=re.compile('^What counts as marine debris')).first.click()
+    # An active group can push this story below the FlatList render window.
+    article = page.get_by_role('button', name=re.compile('^What counts as marine debris')).first
+    feed = target('community-stream')
+    expect(feed.get_by_test_id(re.compile('^open-post-')).first).to_be_visible()
+    for _ in range(55):
+        if article.is_visible():
+            break
+        feed.evaluate('el => el.scrollBy(0, el.clientHeight * 0.65)')
+        page.wait_for_timeout(150)
+    article.click()
     original = target('post-detail-body').inner_text()
     pid = next(r['post']['id'] for r in call('GET', '/api/community/feed', token)
                if r['post']['topic'].startswith('What counts as marine debris'))
