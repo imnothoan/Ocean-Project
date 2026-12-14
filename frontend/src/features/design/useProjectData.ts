@@ -93,7 +93,11 @@ const empty: ProjectData = {
 
 type Scope = 'map' | 'community' | 'all';
 
-async function readProject(session: Session | null, scope: Scope) {
+async function readProject(
+  session: Session | null,
+  scope: Scope,
+  onFeed: (items: CommunityItem[]) => void,
+) {
   const full = scope === 'all';
   const uid = session?.user.id;
   async function ownAvatar() {
@@ -110,7 +114,9 @@ async function readProject(session: Session | null, scope: Scope) {
   // The social tab can render with the directory, the feed and the member's own profile.
   const common = { notifications: uid ? loadNotifications().then(result) : [] };
   const discussion = scope === 'map' ? {} : {
-    items: fetchFeed(session),
+    // A private avatar may require two storage round trips. Do not hold the
+    // community stream behind it, and don't replace subsequent likes or replies.
+    items: scope === 'community' ? fetchFeed(session).then(onFeed) : fetchFeed(session),
     profile: fetchProfile(session),
     avatarUrl: ownAvatar(),
   };
@@ -170,6 +176,7 @@ async function readProject(session: Session | null, scope: Scope) {
   results.forEach((response, i) => {
     const key = entries[i][0] as keyof ProjectData;
     if (response.status === 'fulfilled') {
+      if (key === 'items' && scope === 'community') return;
       Object.assign(values, { [key]: response.value ?? empty[key] });
     } else {
       errors.push(response.reason?.message || 'Không thể tải dữ liệu.');
@@ -264,7 +271,18 @@ export function useProjectData(
     // Entering Profile or Missions can request a refresh in this same effect pass.
     // Let that invalidate this read before sending the entire batch to the phone API.
     Promise.resolve()
-      .then(() => current() ? readProject(session, scope) : undefined)
+      .then(() => {
+        if (!current()) return;
+        return readProject(session, scope, (feed) => {
+          if (!current()) return;
+          const items = read.changes.reduce(updatedFeed, feed);
+          setSnapshot((old) => ({
+            uid,
+            data: { ...(old.uid === uid ? old.data : empty), items },
+            error: '',
+          }));
+        });
+      })
       .then((response) => {
         if (!response || !current()) return;
         const { values, error } = response;

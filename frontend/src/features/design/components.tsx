@@ -320,17 +320,25 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
 export function Footer(_props: { top: number }) {
   return null;
 }
-export function useKeyboardOpen() {
-  const [keyboardOpen, setKeyboardOpen] = React.useState(Keyboard.isVisible());
+// These screens have no inline editor. A modal owns the keyboard and its inset.
+// Reflowing the feed behind it also moves the post the member is replying to.
+export function hasModalComposer(id: string) {
+  return id === '101:2769' || id === '105:2895' || id === '119:3037';
+}
+
+export function useKeyboardOpen(enabled = true) {
+  const [keyboardOpen, setKeyboardOpen] = React.useState(() => enabled && Keyboard.isVisible());
   React.useEffect(() => {
+    if (!enabled) return;
+    setKeyboardOpen(Keyboard.isVisible());
     const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardOpen(true));
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardOpen(false));
     return () => {
       show.remove();
       hide.remove();
     };
-  }, []);
-  return keyboardOpen;
+  }, [enabled]);
+  return enabled && keyboardOpen;
 }
 
 export function PhoneTabPage({
@@ -348,9 +356,10 @@ export function PhoneTabPage({
   const { clearance } = useTabLayout();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, 600);
-  const keyboard = useKeyboardOpen();
+  const keyboard = useKeyboardOpen(!hasModalComposer(id));
   return (
     <KeyboardAvoidingView
+      enabled={!hasModalComposer(id)}
       testID={'frame-' + id}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{
@@ -420,7 +429,7 @@ export function Frame({
   const { clearance } = useTabLayout();
   const binding = useContext(Interaction);
   const { navigate } = binding;
-  const keyboardOpen = useKeyboardOpen();
+  const keyboardOpen = useKeyboardOpen(!hasModalComposer(id));
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scale = Math.min(window.width, 600) / width;
@@ -507,6 +516,7 @@ export function Frame({
   const bottomPadding = bottomInset - dockInset;
   return (
     <KeyboardAvoidingView
+      enabled={!hasModalComposer(id)}
       testID={'frame-' + id}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{

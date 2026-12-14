@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react';
+import { useMemo, useState, type ComponentProps } from 'react';
 import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { api } from '../../lib/api';
@@ -301,7 +301,11 @@ export function PostCard({
   const publisherPhoto = communityPhoto(publisher?.image_key);
   const original = !article && citedPost(post.body).original;
   const title = postTitle(item);
-  const media = picture ? [picture.source] : (post.photo_paths || []).map(postUrl);
+  const source = picture?.source;
+  const media = useMemo(
+    () => source != null ? [source] : (post.photo_paths || []).map(postUrl),
+    [source, post.photo_paths],
+  );
   const body = postBody(item);
   const showGroup = (id: string) => {
     c.setValue('groupId', id);

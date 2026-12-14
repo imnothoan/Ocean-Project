@@ -30,6 +30,8 @@ type Props = {
   edge: 'top' | 'bottom';
   onClose: () => void;
   dismissible?: boolean;
+  discussion?: boolean;
+  onShow?: () => void;
   backdropLabel?: string;
   children: (dismiss: (after?: () => void) => void) => ReactNode;
   footer?: (dismiss: (after?: () => void) => void) => ReactNode;
@@ -44,6 +46,8 @@ export function SlidingSheet({
   edge,
   onClose,
   dismissible = true,
+  discussion = false,
+  onShow,
   backdropLabel,
   children,
   footer,
@@ -66,14 +70,14 @@ export function SlidingSheet({
     (to: number, done?: () => void) => {
       Animated.timing(progress, {
         toValue: to,
-        duration: reduced ? 0 : to ? 230 : 180,
+        duration: reduced ? 0 : discussion ? (to ? 165 : 140) : to ? 230 : 180,
         easing: to ? Easing.out(Easing.cubic) : Easing.in(Easing.quad),
         useNativeDriver: Platform.OS !== 'web',
       }).start(({ finished }) => {
         if (finished) done?.();
       });
     },
-    [progress, reduced],
+    [progress, reduced, discussion],
   );
   useEffect(() => {
     if (reduced != null && !closing.current && !dragging.current) animate(1);
@@ -140,15 +144,19 @@ export function SlidingSheet({
     return { panel: responder(false), header: responder(true), grip: responder(true, true) };
   }, [progress, sign, top]);
   const grip = (
-    <View testID="sheet-grip" accessible={false} style={[s.gripArea, webGrip]} {...responders.grip.panHandlers}>
-      <View style={s.grip} />
+    <View testID="sheet-grip" accessible={false} style={[s.gripArea, discussion && { minHeight: 22 }, webGrip]} {...responders.grip.panHandlers}>
+      <View style={[s.grip, discussion && { width: 38, height: 4, backgroundColor: '#BDD0D8' }]} />
     </View>
   );
-  const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [sign * extent, 0] });
+  const translateY = useMemo(
+    () => progress.interpolate({ inputRange: [0, 1], outputRange: [sign * extent, 0] }),
+    [progress, sign, extent],
+  );
   return (
     <Modal
       visible
       transparent
+      onShow={onShow}
       animationType="none"
       presentationStyle="overFullScreen"
       statusBarTranslucent
@@ -191,9 +199,10 @@ export function SlidingSheet({
           ]}
         >
           {!top && grip}
-          <View testID="sheet-header" style={[s.header, webGrip]} {...responders.header.panHandlers}>
+          <View testID="sheet-header" style={[s.header, discussion && s.discussionHeader, webGrip]} {...responders.header.panHandlers}>
+            {discussion && <View style={s.close} />}
             {leading}
-            <Text accessibilityRole="header" style={[s.title, !!leading && { flex: 1, textAlign: 'center' }]}>
+            <Text accessibilityRole="header" style={[s.title, (discussion || !!leading) && { flex: 1, textAlign: 'center' }]}>
               {title}
             </Text>
             {headerAction ? (
@@ -229,7 +238,7 @@ export function SlidingSheet({
           >
             {children(dismiss)}
           </ScrollView>
-          {footer && <View style={s.footer}>{footer(dismiss)}</View>}
+          {footer && <View style={[s.footer, discussion && s.discussionFooter]}>{footer(dismiss)}</View>}
           {top && grip}
         </Animated.View>
       </KeyboardAvoidingView>
@@ -250,6 +259,18 @@ const s = StyleSheet.create({
   bottom: { borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   gripArea: { minHeight: 44, justifyContent: 'center', flexShrink: 0 },
   grip: { alignSelf: 'center', height: 5, width: 52, borderRadius: 4, backgroundColor: '#096477' },
+  discussionHeader: {
+    borderBottomColor: '#DFEAEE',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    paddingBottom: 4,
+  },
+  discussionFooter: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#DFEAEE',
+    paddingHorizontal: 14,
+    paddingTop: 10,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

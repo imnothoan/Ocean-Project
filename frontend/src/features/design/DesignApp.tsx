@@ -58,7 +58,7 @@ import { entryTab, pushFrame } from "./navigation";
 import { TabScrolls, type TabScrollRefs } from "./TabScrolls";
 import { useReducedMotion } from "./useReducedMotion";
 import { OceanTabBar, useTabLayout } from "./OceanTabBar";
-import { useKeyboardOpen } from "./components";
+import { hasModalComposer, useKeyboardOpen } from "./components";
 
 import { phoneTabs } from "./tabMotion";
 
@@ -141,11 +141,11 @@ function Navigation() {
   const id = base ?? route;
   const Overlay = base ? frames[route] : null;
   const insets = useSafeAreaInsets();
-  const keyboardOpen = useKeyboardOpen();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
   const [link, setLink] = useState<{ frame: FrameId; post?: string; group?: string } | null>(null);
   const [auth, setAuth] = useState(false);
+  const keyboardOpen = useKeyboardOpen(auth || !hasModalComposer(id));
   const [accountNotice, setAccountNotice] = useState('');
   const pendingLink = useRef(false);
   const pending = useRef<FrameId | null>(null);

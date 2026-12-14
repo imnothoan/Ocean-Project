@@ -1,5 +1,13 @@
 import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, Text, TextInput, View, Keyboard } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+  Keyboard,
+} from 'react-native';
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { colors } from '../../theme/tokens';
 import { api } from '../../lib/api';
@@ -11,14 +19,18 @@ import type { Comment, CommunityItem } from './data';
 import { discussionThreads } from './discussionChanges';
 import { result } from './workflow';
 
-type Mode = { type: 'write' } | { type: 'reply' | 'options' | 'edit' | 'delete'; comment: Comment };
+type Mode =
+  | { type: 'write'; browse?: boolean }
+  | { type: 'reply' | 'options' | 'edit' | 'delete'; comment: Comment };
 
 function useCommentName(item: CommunityItem) {
   const { profiles, controller: c, profile } = useCommunity();
+  const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.display_name])), [profiles]);
   return (m: Comment) =>
     (m.author_id
-      ? (m.author_id === c.user?.id ? profile : profiles.find((p) => p.id === m.author_id))
-          ?.display_name
+      ? m.author_id === c.user?.id
+        ? profile.display_name
+        : names.get(m.author_id)
       : item.publisher?.name) || tr('Community member');
 }
 
@@ -36,6 +48,17 @@ const Messages = memo(function Messages({
   const { controller: c } = useCommunity();
   const name = useCommentName(item);
   const { byId, roots, replies } = useMemo(() => discussionThreads(item.comments), [item.comments]);
+  const locale = uiLocale();
+  const date = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    [locale],
+  );
   const [visible, show] = useState(preview ? 3 : 12);
   const [limits, setLimits] = useState<Record<string, number>>({});
   if (!roots.length)
@@ -53,24 +76,21 @@ const Messages = memo(function Messages({
         key={m.id}
         style={[
           k.row,
-          { alignItems: 'flex-start', gap: 10, paddingTop: 8 },
+          { alignItems: 'flex-start', gap: 11, paddingTop: 12 },
           m !== root && {
             marginLeft: 34,
           },
         ]}
       >
-        {m !== root && (
-          <View style={{ position: 'absolute', left: -28, top: 12 }}>
-            <Mark name="reply" size={18} color={colors.muted} />
-          </View>
-        )}
         <Pressable
           accessibilityRole="button"
           hitSlop={4}
           accessibilityLabel={tr('View profile of {name}', { name: name(m) })}
-          onPress={() => (dismiss ? dismiss(() => visitAuthor(c, item, m)) : visitAuthor(c, item, m))}
+          onPress={() =>
+            dismiss ? dismiss(() => visitAuthor(c, item, m)) : visitAuthor(c, item, m)
+          }
         >
-          <Avatar name={name(m)} userId={m.author_id} size={34} />
+          <Avatar name={name(m)} userId={m.author_id} size={m === root ? 38 : 30} />
         </Pressable>
         <View style={k.grow}>
           <Pressable
@@ -78,14 +98,11 @@ const Messages = memo(function Messages({
             onLongPress={mine ? options : undefined}
             onPress={mine ? () => {} : undefined}
             style={{
-              gap: 5,
-              backgroundColor: '#F1F6F8',
-              borderRadius: 17,
-              paddingHorizontal: 13,
-              paddingVertical: 11,
+              gap: 2,
+              paddingRight: mine ? 40 : 0,
             }}
           >
-            <Text style={[k.strong, { fontSize: 17, paddingRight: mine ? 42 : 0 }]}>{name(m)}</Text>
+            <Text style={[k.strong, { fontSize: 18 }]}>{name(m)}</Text>
             {parent && parent !== root && (
               <Text style={k.meta}>{tr('Replying to {name}', { name: name(parent) })}</Text>
             )}
@@ -105,14 +122,7 @@ const Messages = memo(function Messages({
             </Pressable>
           )}
           <View style={[k.row, { flexWrap: 'wrap', gap: 12 }]}>
-            <Text style={[k.meta, { fontSize: 14 }]}>
-              {new Date(m.created_at).toLocaleString(uiLocale(), {
-                day: 'numeric',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Text>
+            <Text style={[k.meta, { fontSize: 14 }]}>{date.format(new Date(m.created_at))}</Text>
             <Pressable
               accessibilityRole="button"
               style={k.action}
@@ -155,6 +165,124 @@ const Messages = memo(function Messages({
   );
 });
 
+type Field = ComponentRef<typeof TextInput>;
+
+// Keep the native input in charge of typing and IME composition. A change of
+// sendability is the only keystroke that needs to repaint even this small row.
+function Composer({
+  input,
+  draft,
+  edit,
+  focus,
+  saving,
+  submit,
+}: {
+  input: React.RefObject<Field | null>;
+  draft: React.RefObject<string>;
+  edit: boolean;
+  focus: boolean;
+  saving: boolean;
+  submit: () => Promise<boolean>;
+}) {
+  const { profile, controller: c } = useCommunity();
+  const [ready, setReady] = useState(() => !!draft.current.trim());
+  const canSend = useRef(ready);
+  const [focused, setFocused] = useState(false);
+  const enabled = ready && !saving;
+  async function send() {
+    const sent = draft.current;
+    if ((await submit()) && !edit && sent === draft.current) {
+      draft.current = '';
+      input.current?.clear();
+      canSend.current = false;
+      setReady(false);
+    }
+  }
+  return (
+    <View style={[k.row, { gap: 10, alignItems: 'flex-end' }]}>
+      <View style={{ paddingBottom: 4 }}>
+        <Avatar
+          name={profile.display_name || tr('Community member')}
+          userId={c.user?.id}
+          size={38}
+        />
+      </View>
+      <View
+        style={[
+          k.row,
+          k.grow,
+          {
+            borderWidth: 1,
+            borderColor: focused ? colors.primary : '#C9DEE5',
+            borderRadius: 24,
+            paddingRight: 2,
+            gap: 0,
+          },
+        ]}
+      >
+        <TextInput
+          testID="comment-input"
+          ref={input}
+          autoFocus={focus && Platform.OS === 'web'}
+          accessibilityLabel={tr('Write a comment')}
+          placeholder={tr('Write a comment…')}
+          placeholderTextColor={colors.ink}
+          multiline
+          maxLength={2000}
+          editable={!edit || !saving}
+          defaultValue={draft.current}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChangeText={(text) => {
+            draft.current = text;
+            const next = !!text.trim();
+            if (next !== canSend.current) {
+              canSend.current = next;
+              setReady(next);
+            }
+          }}
+          style={[
+            k.input,
+            k.grow,
+            Platform.OS === 'web' && { outlineWidth: 0 },
+            { minHeight: 44, maxHeight: 108, paddingLeft: 16, paddingRight: 4, borderWidth: 0 },
+          ]}
+        />
+        <Pressable
+          testID="comment-submit"
+          accessibilityRole="button"
+          accessibilityLabel={tr(edit ? 'Save changes' : 'Send comment')}
+          onPress={send}
+          disabled={!enabled}
+          style={k.action}
+        >
+          <View
+            style={[
+              k.center,
+              {
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: enabled ? colors.primary : '#E6F5F9',
+              },
+            ]}
+          >
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Mark
+                name={edit ? 'check' : 'send'}
+                size={20}
+                color={enabled ? colors.white : '#497886'}
+              />
+            )}
+          </View>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 export function CommentThread({
   item,
   close,
@@ -169,29 +297,30 @@ export function CommentThread({
   const [mode, setMode] = useState<Mode>(initial || { type: 'write' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [draft, setDraft] = useState('');
-  const [editing, setEditing] = useState('');
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const draft = useRef('');
+  const editing = useRef('');
+  const busy = useRef(false);
+  const input = useRef<Field>(null);
+  const focus = initial?.type !== 'write' || !initial.browse;
   const name = useCommentName(item);
   const base =
     '/api/community/' + (item.publisher ? 'notes' : 'posts') + '/' + item.post.id + '/comments';
   const count = trCount(item.comments.length, '{count} comment', '{count} comments');
   const actions = mode.type === 'options' || mode.type === 'delete';
-  const text = mode.type === 'edit' ? editing : draft;
-  const choose = useCallback(
-    (next: Mode) => {
-      if (saving) return;
-      setError('');
-      if (next.type === 'edit') setEditing(next.comment.body);
-      setMode(next);
-      if (next.type === 'reply' || next.type === 'edit')
-        requestAnimationFrame(() => input.current?.focus());
-      else Keyboard.dismiss();
-    },
-    [saving],
-  );
+  const choose = useCallback((next: Mode) => {
+    if (busy.current) return;
+    setError('');
+    if (next.type === 'edit') editing.current = next.comment.body;
+    setMode(next);
+    if (next.type === 'reply' || next.type === 'edit')
+      requestAnimationFrame(() => input.current?.focus());
+    else if (next.type !== 'write') Keyboard.dismiss();
+  }, []);
   async function submit() {
-    if (saving || mode.type === 'options' || (mode.type !== 'delete' && !text.trim())) return;
+    const text = mode.type === 'edit' ? editing.current : draft.current;
+    if (busy.current || mode.type === 'options' || (mode.type !== 'delete' && !text.trim()))
+      return false;
+    busy.current = true;
     setSaving(true);
     setError('');
     try {
@@ -203,7 +332,11 @@ export function CommentThread({
         const row = result(
           await api.patch<Pick<Comment, 'id' | 'body'>>(base + '/' + mode.comment.id, { body }),
         );
-        applyDiscussion(item.post.id, { type: 'edit', id: mode.comment.id, body: row?.body ?? body });
+        applyDiscussion(item.post.id, {
+          type: 'edit',
+          id: mode.comment.id,
+          body: row?.body ?? body,
+        });
       } else {
         const comment = result(
           await api.post<Comment>(base, {
@@ -211,20 +344,26 @@ export function CommentThread({
             parent_id: mode.type === 'reply' ? mode.comment.id : null,
           }),
         );
-        if (comment) applyDiscussion(item.post.id, { type: 'comment', comment });
-        setDraft('');
+        if (!comment) throw new Error('Missing comment');
+        applyDiscussion(item.post.id, { type: 'comment', comment });
       }
       setMode({ type: 'write' });
-      Keyboard.dismiss();
+      return true;
     } catch {
       setError(tr('Could not save the comment. Please try again.'));
+      return false;
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }
   return (
     <SlidingSheet
       id="comment-thread"
+      discussion
+      onShow={() => {
+        if (focus && Platform.OS !== 'web') input.current?.focus();
+      }}
       title={actions ? tr(mode.type === 'delete' ? 'Delete comment?' : 'Your comment') : count}
       edge="bottom"
       onClose={close}
@@ -256,35 +395,15 @@ export function CommentThread({
                     </Pressable>
                   </View>
                 )}
-                <View style={k.row}>
-                  <TextInput
-                    testID="comment-input"
-                    ref={input}
-                    accessibilityLabel={tr('Write a comment')}
-                    placeholder={tr('Write a comment…')}
-                    placeholderTextColor={colors.ink}
-                    multiline
-                    maxLength={2000}
-                    editable={!saving}
-                    value={text}
-                    onChangeText={mode.type === 'edit' ? setEditing : setDraft}
-                    style={[k.input, k.grow, { maxHeight: 112, backgroundColor: '#F7FAFB' }]}
-                  />
-                  <Pressable
-                    testID="comment-submit"
-                    accessibilityRole="button"
-                    accessibilityLabel={tr(mode.type === 'edit' ? 'Save changes' : 'Send comment')}
-                    onPress={submit}
-                    disabled={saving || !text.trim()}
-                    style={k.action}
-                  >
-                    <Mark
-                      name={mode.type === 'edit' ? 'check' : 'send'}
-                      size={25}
-                      color={saving || !text.trim() ? colors.muted : colors.primary}
-                    />
-                  </Pressable>
-                </View>
+                <Composer
+                  key={mode.type === 'edit' ? mode.comment.id : 'new'}
+                  input={input}
+                  draft={mode.type === 'edit' ? editing : draft}
+                  focus={focus}
+                  edit={mode.type === 'edit'}
+                  saving={saving}
+                  submit={submit}
+                />
               </View>
             )
       }
@@ -358,7 +477,13 @@ function visitAuthor(
   }
 }
 
-export function InlineComments({ item, open }: { item: CommunityItem; open: (mode: Mode) => void }) {
+export function InlineComments({
+  item,
+  open,
+}: {
+  item: CommunityItem;
+  open: (mode: Mode) => void;
+}) {
   return (
     <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
       <View style={[k.row, { justifyContent: 'space-between' }]}>
@@ -370,7 +495,7 @@ export function InlineComments({ item, open }: { item: CommunityItem; open: (mod
         <Pressable
           accessibilityRole="button"
           style={k.action}
-          onPress={() => open({ type: 'write' })}
+          onPress={() => open({ type: 'write', browse: true })}
         >
           <Text style={k.link}>{tr('View all')}</Text>
         </Pressable>

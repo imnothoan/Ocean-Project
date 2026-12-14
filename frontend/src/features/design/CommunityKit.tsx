@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { memo, useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -258,26 +258,27 @@ function Viewer({ uris, start, close }: { uris: AlbumSource[]; start: number; cl
   );
 }
 
-export function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: number) => void }) {
+export const Album = memo(function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: number) => void }) {
   const [w, measure] = useState(0);
   const [active, show] = useState<number | null>(null);
   if (!uris.length) return null;
+  const single = uris.length === 1 && !remove;
   const width = uris.length > 1 ? Math.max(1, w - 30) : w;
   const height = Math.max(1, width / (remove ? 1.43 : 1.55));
   return (
     <View
-      style={{ width: '100%', height: w ? height : 190 }}
+      style={single ? { width: '100%', aspectRatio: 1.55 } : { width: '100%', height: w ? height : 190 }}
       testID="post-album"
-      onLayout={(e) => measure(e.nativeEvent.layout.width)}
+      onLayout={single ? undefined : (e) => measure(e.nativeEvent.layout.width)}
     >
-      {!!w && uris.length === 1 && !remove ? (
+      {single ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr('View photo {number}', { number: 1 })}
           onPress={() => show(0)}
-          style={[k.album, { width, height }]}
+          style={[k.album, StyleSheet.absoluteFill]}
         >
-          <Photo uri={uris[0]} />
+          <Photo key={uris[0]} uri={uris[0]} />
         </Pressable>
       ) : (
         !!w && (
@@ -327,7 +328,7 @@ export function Album({ uris, remove }: { uris: AlbumSource[]; remove?: (i: numb
       )}
     </View>
   );
-}
+});
 export const k = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grow: { flex: 1, minWidth: 0 },
