@@ -7,6 +7,7 @@ import { community } from './community.js';
 import { events } from './events.js';
 import { reports } from './reports.js';
 import { files } from './storage.js';
+import { species } from './species.js';
 
 export function createHostedApp() {
   const app = baseApp();
@@ -15,7 +16,7 @@ export function createHostedApp() {
     res.json({ service: 'bluecitizen-api', status: 'ok', database: 'up', provider: 'supabase', origin: url });
   });
   app.use('/api/auth', authRoutes);
-  app.use('/api', catalog, community, events, reports);
+  app.use('/api', catalog, community, events, reports, species);
   app.use(files);
   app.use(notFound, errorHandler);
   return app;

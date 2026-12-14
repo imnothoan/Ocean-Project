@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export function useTabLayout() {
   const scale = Math.min(useWindowDimensions().width, 600) / 393;
   const bottom = Math.max(useSafeAreaInsets().bottom, 12) + 4 * scale;
-  return { scale, bottom, clearance: bottom + 75 * scale + 10 };
+  return { scale, bottom, clearance: bottom + 75 * scale + 7 };
 }
 
 // BottomAppBar 403:2835 and the four selected variants in the Figma phone frames.

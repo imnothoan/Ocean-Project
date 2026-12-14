@@ -1,6 +1,5 @@
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
-// Place this action in Frame.bottomControls so scrolling a long form never moves it behind a tab.
 export function FormSubmit({
   id,
   label,
@@ -28,15 +27,25 @@ export function FormSubmit({
 }
 
 const s = StyleSheet.create({
-  bar: { paddingHorizontal: 20, paddingVertical: 8, backgroundColor: '#fff' },
+  bar: {
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    paddingBottom: 0,
+    backgroundColor: "#fff",
+  },
   action: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 50,
-    padding: 12,
-    backgroundColor: '#43c4d6',
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 46,
+    padding: 10,
+    backgroundColor: "#43c4d6",
     borderRadius: 25,
   },
-  pressed: { backgroundColor: '#35aebf' },
-  label: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#fff', textAlign: 'center' },
+  pressed: { backgroundColor: "#094f60" },
+  label: {
+    fontFamily: "AfacadFlux_700Bold",
+    fontSize: 16,
+    color: "#fff",
+    textAlign: "center",
+  },
 });
