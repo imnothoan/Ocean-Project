@@ -60,6 +60,9 @@ export function CommunityProvider({
 }: Props & { children: ReactNode }) {
   const focused = useContext(SceneActive);
   const active = focused && directoryFrames.has(controller.id);
+  // Moving from a guide or group into People can reuse this provider. Read
+  // the directory again on entry, never in response to a search keystroke.
+  const searching = active && controller.id === '666:2965';
   const userId = controller.user?.id;
   const memberActivity = usePublicMemberActivity(
     controller.values.publicUserId,
@@ -104,7 +107,7 @@ export function CommunityProvider({
     return () => {
       current = false;
     };
-  }, [active, userId, version]);
+  }, [active, searching, userId, version]);
 
   const directory = state.owner === userId ? state.directory : blank;
   const follow = (id: string) =>

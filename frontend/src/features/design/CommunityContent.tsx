@@ -19,6 +19,7 @@ import type { CommunityItem } from './data';
 import { TabScrolls } from './TabScrolls';
 import { useTabLayout } from './OceanTabBar';
 import { PostCard } from './Discussion';
+import { CommentHost } from './CommentThread';
 export { Avatar } from './CommunityKit';
 const blue = colors.primary;
 const date = (timestamp: string) => new Date(timestamp).toLocaleDateString(uiLocale());
@@ -184,7 +185,7 @@ function PostStream({ posts, header, empty, showGuide = false }: {
       ? { scrollTo: ({ y, animated }) => list.scrollToOffset({ offset: y, animated }) }
       : null;
   }, [scrolls]);
-  return (
+  const list = (
     <FlatList
       ref={home ? remember : undefined}
       testID={home ? 'community-stream' : 'group-stream'}
@@ -221,6 +222,7 @@ function PostStream({ posts, header, empty, showGuide = false }: {
       )}
     />
   );
+  return <CommentHost>{list}</CommentHost>;
 }
 function StoryDivider() {
   return <View style={{ height: 8, backgroundColor: colors.surface }} />;

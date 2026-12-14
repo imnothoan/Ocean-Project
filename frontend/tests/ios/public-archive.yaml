@@ -5,6 +5,7 @@ appId: host.exp.Exponent
     visible:
       id: "666:2990"
     timeout: 30000
+- waitForAnimationToEnd
 - tapOn:
     text: "^People$"
     index: 0
@@ -13,6 +14,7 @@ appId: host.exp.Exponent
 - eraseText: 100
 - inputText: "Coastal archive surveyor"
 - hideKeyboard
+- takeScreenshot: community-people-search
 - extendedWaitUntil:
     visible: "View profile of Coastal archive surveyor"
     timeout: 30000

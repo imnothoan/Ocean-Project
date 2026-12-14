@@ -12,8 +12,12 @@ appId: host.exp.Exponent
     element:
       id: "guide-pet"
     direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
 - tapOn:
     id: "guide-pet"
+    point: "50%,20%"
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: "recycling-step-1"

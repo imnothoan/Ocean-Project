@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { api } from '../../lib/api';
@@ -11,7 +11,7 @@ import type { CommunityItem, Post } from './data';
 import { postTitle, postBody, reasons } from './communityView';
 import { communityPhoto } from './communityPhotos';
 import { Album, Avatar, k, Mark, Option, postUrl, Primary } from './CommunityKit';
-import { CommentThread, InlineComments } from './CommentThread';
+import { InlineComments, useOpenThread, type CommentMode } from './CommentThread';
 import { SharePostSheet } from './SharePostSheet';
 import { citedPost, withCitation } from './postLinks';
 import { SlidingSheet } from './SlidingSheet';
@@ -271,7 +271,6 @@ function OriginalLink({ id, source }: { id: string; source: string }) {
   );
 }
 
-type Focus = NonNullable<ComponentProps<typeof CommentThread>['initial']>;
 export function PostCard({
   item,
   detail = false,
@@ -289,7 +288,7 @@ export function PostCard({
   const likes = Math.max(0, item.likes + Number(liked) - Number(item.liked));
   const [options, setOptions] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [thread, setThread] = useState<Focus | null>(null);
+  const openThread = useOpenThread();
   const { post, publisher, article } = item;
   const group = c.id !== '119:3037' && groups.find((g) => g.id === post.group_id);
   const date = new Date(post.created_at).toLocaleDateString(uiLocale(), {
@@ -322,13 +321,13 @@ export function PostCard({
     c.setValue('postId', post.id);
     c.go(id);
   };
-  function comments(mode: Focus) {
+  function comments(mode: CommentMode) {
     if (!c.user) {
       if (!detail) open('105:2895');
       else c.run(async () => {}, true);
       return;
     }
-    setThread(mode);
+    openThread({ id: post.id, mode });
   }
   async function toggleLike() {
     if (!c.user) return c.run(async () => {}, true);
@@ -514,7 +513,6 @@ export function PostCard({
         </View>
       )}
       {detail && <InlineComments item={item} open={comments} />}
-      {thread && <CommentThread item={item} initial={thread} close={() => setThread(null)} />}
       {sharing && <SharePostSheet item={item} close={() => setSharing(false)} />}
       {options && <PostOptions post={post} detail={detail} close={() => setOptions(false)} />}
     </View>

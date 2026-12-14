@@ -1,22 +1,29 @@
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
 import { colors } from '../../../theme/tokens';
 import { CommunitySection, PostDetail } from '../CommunityContent';
 import { useCommunity } from '../CommunityContext';
 import { Avatar, k, Mark } from '../CommunityKit';
-import { CommentThread } from '../CommentThread';
+import { CommentHost, useOpenThread } from '../CommentThread';
 import { v } from '../CitizenKit';
 import { Frame } from '../components';
 
 // High Fidelity 2.0 · 7839:206
 export function Frame02UiPostDetailsScreen() {
+  const { controller: c } = useCommunity();
+  return (
+    <CommentHost key={c.values.postId}>
+      <PostScreen />
+    </CommentHost>
+  );
+}
+
+function PostScreen() {
   const { controller: c, items, profile } = useCommunity();
   const item = items.find((i) => i.post.id === c.values.postId);
-  const [write, setWrite] = useState(false);
+  const openThread = useOpenThread();
   return (
     <Frame
-      key={c.values.postId}
       toolbar={{ title: 'Post details', backId: '105:2898' }}
       id="105:2895"
       width={393}
@@ -39,7 +46,11 @@ export function Frame02UiPostDetailsScreen() {
                 k.row,
                 { backgroundColor: colors.surface, borderRadius: 24, padding: 5, paddingLeft: 14 },
               ]}
-              onPress={() => (c.user ? setWrite(true) : c.run(async () => {}, true))}
+              onPress={() =>
+                c.user
+                  ? openThread({ id: item.post.id, mode: { type: 'write' } })
+                  : c.run(async () => {}, true)
+              }
             >
               <Text style={[k.meta, k.grow]}>{tr('Write a comment…')}</Text>
               <View
@@ -51,7 +62,6 @@ export function Frame02UiPostDetailsScreen() {
                 <Mark name="send" size={19} color={colors.navy} />
               </View>
             </Pressable>
-            {write && <CommentThread item={item} close={() => setWrite(false)} />}
           </View>
         )
       }

@@ -6,23 +6,19 @@ import { tr, uiLocale } from '../../i18n/messages';
 import { memo } from 'react';
 import { Image } from 'expo-image';
 import { badgeImages } from './badgeImages';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
 import { FlowSection, useLiveData } from './live';
 
-const palette = {
-  Community: ['#E4F1FF', '#C4E1FA', '#86C4F5', '#20588A'],
-  Cleanup: ['#DAF6F3', '#A6E7DE', '#56CEBC', '#095D5B'],
-  Knowledge: ['#FFF3D8', '#FFE0A4', '#FFC75E', '#8B4A10'],
-} as const;
-
+// The same local image is used on profiles, in the collection and in detail.
 export const BadgeMedal = memo(function BadgeMedal({ badge }: { badge: Badge }) {
+  const { source, photo } = badgeImages[badge.art];
   return (
     <Image
-      source={badgeImages[badge.art]}
-      contentFit="contain"
+      source={source}
+      contentFit={photo ? 'cover' : 'contain'}
       accessible={false}
-      style={{ width: '100%', height: '100%' }}
+      style={s.medalArt}
     />
   );
 });
@@ -127,8 +123,7 @@ export function BadgeCollection() {
           {
             flexWrap: 'wrap',
             gap: 4,
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: colors.line,
+            paddingVertical: 2,
           },
         ]}
       >
@@ -144,12 +139,13 @@ export function BadgeCollection() {
               k.action,
               {
                 flexGrow: 1,
-                borderBottomWidth: 2,
-                borderColor: cat === filter ? colors.primary : 'transparent',
+                backgroundColor: cat === filter ? '#A0E3E8' : '#EEF3F4',
+                borderRadius: 19,
+                paddingHorizontal: 6,
               },
             ]}
           >
-            <Text style={[k.link, { color: cat === filter ? colors.primary : colors.ink }]}>
+            <Text style={[s.name, { fontSize: 16 }]}>
               {tr(cat)}
             </Text>
           </Pressable>
@@ -190,13 +186,13 @@ export function BadgeCollection() {
                   </View>
                 )}
               </View>
-              <Text style={[k.strong, { textAlign: 'center', fontSize: 18, lineHeight: 21 }]}>
+              <Text style={s.name}>
                 {tr(b.title)}
               </Text>
               {done ? (
                 <Text style={[k.link, { color: '#036D62' }]}>{tr('Earned')}</Text>
               ) : (
-                <Text style={[k.meta, { textAlign: 'center', fontSize: 16, lineHeight: 19 }]}>
+                <Text style={s.detail}>
                   {tr(b.goal)}
                 </Text>
               )}
@@ -231,6 +227,7 @@ export function BadgeCollection() {
 export function BadgeDetailBody({ badge }: { badge: Badge }) {
   const { c, data } = useLiveData();
   const known = !c.user || data.badgeMetrics !== null;
+  const { photo } = badgeImages[badge.art];
   const amount = badgeProgress(badge, data.badgeMetrics ?? {});
   const done = known && amount === badge.target;
   const related = badges
@@ -258,7 +255,7 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
         <Text accessibilityRole="header" style={[v.title, { textAlign: 'center' }]}>
           {tr(badge.title)}
         </Text>
-        <Text style={[k.link, { color: palette[badge.category][3] }]}>
+        <Text style={[k.link, { color: '#164E60' }]}>
           {tr(badge.category)} ·{' '}
           {known ? (done ? tr('Earned') : tr('In progress')) : tr('Progress unavailable')}
         </Text>
@@ -309,6 +306,17 @@ export function BadgeDetailBody({ badge }: { badge: Badge }) {
           </Pressable>
         ))}
       </View>
+      {photo && (
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => c.run(() => Linking.openURL(photo.page))}
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={[s.detail, { color: '#066D84' }]}>
+            {tr('Photo · {credit} ↗', { credit: photo.author + ' · ' + photo.license })}
+          </Text>
+        </Pressable>
+      )}
     </FlowSection>
   );
 }
@@ -326,6 +334,13 @@ const actionLabel: Record<string, string> = {
 };
 
 const s = StyleSheet.create({
+  medalArt: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 999,
+    overflow: 'hidden',
+    backgroundColor: 'white',
+  },
   summary: {
     paddingHorizontal: 16,
     paddingTop: 14,
@@ -338,10 +353,20 @@ const s = StyleSheet.create({
   },
   tile: {
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 3,
+    padding: 12,
     gap: 5,
-    borderRadius: 16,
+    borderRadius: 12,
+    backgroundColor: '#EDFBFF',
+    borderColor: '#CADBE2',
+    borderWidth: 1,
+  },
+  name: {
+    fontFamily: 'AfacadFlux_600SemiBold', color: '#193645',
+    fontSize: 18, lineHeight: 21, textAlign: 'center',
+  },
+  detail: {
+    fontFamily: 'AfacadFlux_400Regular', color: '#405A68',
+    fontSize: 15, lineHeight: 20, textAlign: 'center',
   },
   tick: {
     position: 'absolute',

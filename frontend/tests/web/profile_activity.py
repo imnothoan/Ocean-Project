@@ -105,11 +105,11 @@ def check(browser, url, width):
         tap('701:495', '666:2965')
         search = page.get_by_test_id('666:2990')
         expect(search).to_be_focused()
-        search.fill('Shoreline Notebook')
+        search.fill('Shoreline\u00a0Notebook')
         btn(re.compile('^Shoreline Notebook')).first.click()
         screen('119:3037')
         tap('119:3040', '666:2965')
-        expect(search).to_have_value('Shoreline Notebook')
+        expect(search).to_have_value('Shoreline\u00a0Notebook')
         tap('666:2968', '101:2769')
         tap('101:2793', '115:422')
         tap('115:425', '101:2769')
@@ -133,9 +133,19 @@ def check(browser, url, width):
         expect(badges).to_have_count(24)
         summary = page.get_by_text('0 of 24 badges', exact=True)
         expect(summary).to_be_visible()
-        outlines = badges.evaluate_all("""tiles => tiles.map(tile =>
-            tile.querySelector('svg g path:last-child')?.getAttribute('d'))""")
-        assert None not in outlines and len(set(outlines)) == 24
+        art = badges.evaluate_all("""async tiles => Promise.all(tiles.map(async tile => {
+            const img = tile.querySelector('img');
+            if (!img) throw new Error("Missing badge photo");
+            // Expo defers offscreen photos on web. Request each one for this check.
+            img.loading = 'eager';
+            await Promise.race([
+                img.decode(),
+                new Promise((_, reject) => setTimeout(() => reject(Error(img.src)), 8000)),
+            ]);
+            return img.naturalWidth > 0 && img.src;
+        }))""")
+        assert all(art) and len(set(art)) == 24
+        assert sum('.png' in source for source in art) == 4
         tap('next-achievement', '670:4529')
         expect(page.get_by_text('First Step', exact=True)).to_be_visible()
         btn('Daily missions').click()

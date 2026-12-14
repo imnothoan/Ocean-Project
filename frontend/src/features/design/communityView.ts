@@ -28,8 +28,10 @@ export function initials(name: string) {
 }
 export function matchesQuery(query: string, ...fields: (string | null | undefined)[]) {
   const normalize = (text: string) =>
-    text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
-  return fields.some((field) => field != null && normalize(field).includes(normalize(query.trim())));
+    text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd')
+      .replace(/[\u200B-\u200D\uFEFF]/gu, '').replace(/\s+/gu, ' ').trim().toLowerCase();
+  const term = normalize(query);
+  return fields.some((field) => field != null && normalize(field).includes(term));
 }
 export function postTags(item: CommunityItem) {
   return [...new Set(item.post.body.match(/#[\p{L}\p{M}\p{N}_]+/gu) || [])];

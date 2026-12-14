@@ -1,4 +1,7 @@
-import { memo, useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import {
+  createContext, memo, useCallback, useContext, useMemo, useRef, useState,
+  type ComponentRef, type ReactNode,
+} from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -19,9 +22,40 @@ import type { Comment, CommunityItem } from './data';
 import { discussionThreads } from './discussionChanges';
 import { result } from './workflow';
 
-type Mode =
+export type CommentMode =
   | { type: 'write'; browse?: boolean }
   | { type: 'reply' | 'options' | 'edit' | 'delete'; comment: Comment };
+
+type Selection = { id: string; mode: CommentMode };
+const OpenThread = createContext<((selection: Selection) => void) | null>(null);
+
+// The modal belongs to the screen, not an individual virtualized cell. A
+// recycled row or a keyboard resize must not tear down the native text input.
+// Children keep their identity when this host opens or closes the sheet.
+export function CommentHost({ children }: { children: ReactNode }) {
+  const { items } = useCommunity();
+  const [selection, open] = useState<Selection | null>(null);
+  const item = selection && items.find((row) => row.post.id === selection.id);
+  return (
+    <OpenThread.Provider value={open}>
+      {children}
+      {item && selection && (
+        <CommentThread
+          key={selection.id}
+          item={item}
+          initial={selection.mode}
+          close={() => open(null)}
+        />
+      )}
+    </OpenThread.Provider>
+  );
+}
+
+export function useOpenThread() {
+  const open = useContext(OpenThread);
+  if (!open) throw new Error('A post needs a comment host.');
+  return open;
+}
 
 function useCommentName(item: CommunityItem) {
   const { profiles, controller: c, profile } = useCommunity();
@@ -41,7 +75,7 @@ const Messages = memo(function Messages({
   preview = false,
 }: {
   item: CommunityItem;
-  choose: (mode: Mode) => void;
+  choose: (mode: CommentMode) => void;
   dismiss?: (after?: () => void) => void;
   preview?: boolean;
 }) {
@@ -283,18 +317,18 @@ function Composer({
   );
 }
 
-export function CommentThread({
+function CommentThread({
   item,
   close,
   initial,
 }: {
   item: CommunityItem;
   close: () => void;
-  initial?: Mode;
+  initial?: CommentMode;
 }) {
   const { controller: c } = useCommunity();
   const { applyDiscussion } = useLiveData();
-  const [mode, setMode] = useState<Mode>(initial || { type: 'write' });
+  const [mode, setMode] = useState<CommentMode>(initial || { type: 'write' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const draft = useRef('');
@@ -307,7 +341,7 @@ export function CommentThread({
     '/api/community/' + (item.publisher ? 'notes' : 'posts') + '/' + item.post.id + '/comments';
   const count = trCount(item.comments.length, '{count} comment', '{count} comments');
   const actions = mode.type === 'options' || mode.type === 'delete';
-  const choose = useCallback((next: Mode) => {
+  const choose = useCallback((next: CommentMode) => {
     if (busy.current) return;
     setError('');
     if (next.type === 'edit') editing.current = next.comment.body;
@@ -482,7 +516,7 @@ export function InlineComments({
   open,
 }: {
   item: CommunityItem;
-  open: (mode: Mode) => void;
+  open: (mode: CommentMode) => void;
 }) {
   return (
     <View style={{ gap: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line }}>

@@ -167,7 +167,12 @@ if [[ -n "${QA_EMAIL:-}" && -n "${QA_PASSWORD:-}" ]]; then
     status=1
   fi
   if cold_profile_flow member -e QA_EMAIL="$QA_EMAIL" -e QA_PASSWORD="$QA_PASSWORD"; then
-    native_flow community-keyboard --test-output-dir "$artifacts" "$repo/tests/ios/community-keyboard.yaml" || status=1
+    # Match the first actual post on the phone, not another recycled/offscreen row.
+    if discussion_id=$(python3 "$repo/tests/ios/backend/discussion.py"); then
+      native_flow community-keyboard -e QA_DISCUSSION_POST="$discussion_id" --test-output-dir "$artifacts" "$repo/tests/ios/community-keyboard.yaml" || status=1
+    else
+      status=1
+    fi
     native_flow chat --test-output-dir "$artifacts" "$repo/tests/ios/event-chat.yaml" || status=1
     native_flow impact --test-output-dir "$artifacts" "$repo/tests/ios/impact.yaml" || status=1
     native_flow areas --test-output-dir "$artifacts" "$repo/tests/ios/areas.yaml" || status=1

@@ -136,6 +136,7 @@ export function SearchRow({
           <TextInput
             ref={input}
             autoFocus={autoFocus}
+            autoCorrect={communityQuery ? false : undefined}
             onEndEditing={onFinish}
             testID={id}
             accessibilityLabel={label}
