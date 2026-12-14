@@ -283,7 +283,12 @@ export function ReportDetailsStep() {
           <Text style={s.detailLabel}>{tr("WHAT DID YOU OBSERVE?")}</Text>
 
           {editing && (
-            <Pressable onPress={done}>
+            <Pressable
+              testID="report-finish-notes"
+              accessibilityLabel={tr("Done editing observation")}
+              accessibilityRole="button"
+              onPress={done}
+            >
               <Text style={s.link}>{tr("Done")}</Text>
             </Pressable>
           )}
@@ -380,7 +385,11 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
           "230:1285",
         ],
         ["Severity", v.severity && tr(v.severity), "230:1261"],
-        ["Location", v.reportLocationName?.trim() || v.reportLocation, locationStep],
+        [
+          "Location",
+          v.reportLocationName?.trim() || v.reportLocation,
+          locationStep,
+        ],
         ["Observation", v.observation, "230:1333"],
         ["Estimated amount", v.reportAmount, "230:1333"],
         [
@@ -496,9 +505,13 @@ export function ReportReviewStep({ animal = false }: { animal?: boolean }) {
               onPress={() => c.go(frame!)}
               style={[s.line, !animal && s.pollutionLine]}
             >
-              <Text style={[s.rowLabel, !animal && s.pollutionLabel]}>{tr(label)}</Text>
+              <Text style={[s.rowLabel, !animal && s.pollutionLabel]}>
+                {tr(label)}
+              </Text>
 
-              <Text style={[s.rowValue, !animal && s.pollutionValue]}>{value || tr("Add details")}</Text>
+              <Text style={[s.rowValue, !animal && s.pollutionValue]}>
+                {value || tr("Add details")}
+              </Text>
               <Image
                 source={require("../../../assets/figma/mobile/23a5d.svg")}
                 style={s.chevron}
