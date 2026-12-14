@@ -4,8 +4,8 @@ import { memberActivity } from './activity';
 import { colors } from '../../theme/tokens';
 import { tr, uiLocale } from '../../i18n/messages';
 import { memo } from 'react';
-import Svg, { Circle, G, Path } from 'react-native-svg';
-import { badgeArt } from './badgeArt';
+import { Image } from 'expo-image';
+import { badgeImages } from './badgeImages';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { badges, badgeProgress, type Badge } from './badges';
 import { FlowSection, useLiveData } from './live';
@@ -17,19 +17,13 @@ const palette = {
 } as const;
 
 export const BadgeMedal = memo(function BadgeMedal({ badge }: { badge: Badge }) {
-  const [base, surf, highlight, ink] = palette[badge.category];
-  const [wash, outline] = badgeArt[badge.art];
   return (
-    <Svg width="100%" height="100%" viewBox="0 0 100 100" accessible={false}>
-      <Circle cx={50} cy={50} r={48} fill={base} />
-      <Path d="M8 72 Q20 64 34 71 T60 71 T86 71 L92 72 A47.41 47.41 0 0 1 8 72Z" fill={surf} />
-      <Circle cx={50} cy={50} r={48} stroke={ink} strokeWidth={1.8} fill="none" />
-      <Circle cx={50} cy={50} r={43} stroke="white" strokeWidth={2} fill="none" />
-      <G transform="translate(18 15) scale(0.25)">
-        <Path d={wash} fill={highlight} />
-        <Path d={outline} fill={ink} />
-      </G>
-    </Svg>
+    <Image
+      source={badgeImages[badge.art]}
+      contentFit="contain"
+      accessible={false}
+      style={{ width: '100%', height: '100%' }}
+    />
   );
 });
 
