@@ -35,12 +35,17 @@ describe('storage', () => {
     expect(res.status).toBe(415);
   });
 
-  it('keeps private files behind signed links for their owner only', async () => {
+  it('requires a signed avatar link and denies unrelated members', async () => {
     const path = `${ids.demo}/avatar`;
     await upload(demo, 'profile-photos', path, 'image/png', '&upsert=true').expect(201);
     await upload(demo, 'profile-photos', path, 'image/png', '&upsert=true').expect(201);
     await request(app).get(`/files/profile-photos/${path}`).expect(403);
-    const other = await request(app).post('/api/storage/profile-photos/sign').set(linh).send({ path, expiresIn: 60 });
+    // The event suite can approve seeded users as teammates. An unrelated
+    // account keeps this privacy check independent of test execution order.
+    const signup = await request(app).post('/api/auth/signup')
+      .send({ email: `avatar-${Date.now()}@example.invalid`, password: 'test-avatar-1' }).expect(201);
+    const other = await request(app).post('/api/storage/profile-photos/sign')
+      .set('Authorization', 'Bearer ' + signup.body.session.access_token).send({ path, expiresIn: 60 });
     expect(other.status).toBe(400);
     const own = await request(app).post('/api/storage/profile-photos/sign').set(demo).send({ path, expiresIn: 60 });
     await request(app).get(own.body.signedUrl).expect(200);

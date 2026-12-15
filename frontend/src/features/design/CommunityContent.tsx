@@ -14,7 +14,7 @@ import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
 import { Avatar, k, Mark, Primary, postUrl as url } from './CommunityKit';
 import { ComposeRow, FeedControls } from './FeedControls';
-import { useCallback, useContext, type ReactElement } from 'react';
+import { useCallback, useContext, useMemo, type ReactElement } from 'react';
 import type { CommunityItem } from './data';
 import { TabScrolls } from './TabScrolls';
 import { useTabLayout } from './OceanTabBar';
@@ -129,14 +129,16 @@ export function CommunityFeed() {
   const { controller: c, items, followed, members, loading, error } = useCommunity();
   const { loading: fetching } = useLiveData();
   const following = c.values.feedFilter === 'following';
-  const joined = new Set(members.filter((m) => m.user_id === c.user?.id).map((m) => m.group_id));
-  const posts = following
-    ? items.filter(
-        ({ post, publisher }) =>
-          joined.has(publisher?.id || post.group_id || '') ||
-          (post.author_id && followed.includes(post.author_id)),
-      )
-    : items;
+  const posts = useMemo(() => {
+    if (!following) return items;
+    const joined = new Set(members.filter((m) => m.user_id === c.user?.id).map((m) => m.group_id));
+    const people = new Set(followed);
+    return items.filter(
+      ({ post, publisher }) =>
+        joined.has(publisher?.id || post.group_id || '') ||
+        (post.author_id && people.has(post.author_id)),
+    );
+  }, [following, items, members, c.user?.id, followed]);
   function empty() {
     if (fetching)
       return (

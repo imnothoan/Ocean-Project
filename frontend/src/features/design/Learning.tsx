@@ -162,28 +162,30 @@ export function learning(c: Controller, data: ProjectData) {
       }, true),
     );
   }
-  if (!['666:3592', '263:2756', '670:4529'].includes(id)) return;
-  const activity = memberActivity(data, user?.id);
-  const verified = data.reports.filter((r) => r.owner_id === user?.id && r.status === 'resolved');
-  const completed = data.checkins.length;
-  const streak = dayStreak(activity);
-  const metrics = data.badgeMetrics ?? {};
-  const known = !user || data.badgeMetrics !== null;
-  const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
   if (id === '666:3592') {
+    // Streaks only count positive awards. Avoid joining and sorting the full
+    // transaction history on every profile render.
+    const streak = dayStreak((data.earnings ?? []).map(row => ({ points: row.xp, date: row.earned_at })));
+    const sightings = data.reports.filter(r =>
+      r.owner_id === user?.id && r.status === 'resolved' && r.category === 'animal'
+    ).length;
+    const completed = data.checkins.length;
+    const metrics = data.badgeMetrics ?? {};
+    const known = !user || data.badgeMetrics !== null;
+    const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
     for (const n of ['666:3907', '666:3969'])
       b.labels[n] = trCount(streak, '{count} day', '{count} days');
     for (const n of ['666:3909', '666:3971', '666:3930', '666:3992']) b.labels[n] = String(completed);
     for (const n of ['666:3918', '666:3980']) b.labels[n] = '—';
     for (const n of ['666:3924', '666:3986'])
-      b.labels[n] = String(verified.filter((r) => r.category === 'animal').length);
+      b.labels[n] = String(sightings);
     for (const n of ['666:3925', '666:3987']) b.labels[n] = tr('Wildlife reports');
     Object.assign(b.labels, {
       '721:345': known ? tr('{earned} earned', { earned }) : '…',
       '721:357': data.points >= 300 ? tr('Ready to redeem') : tr('Class reward · 300 points'),
       '721:315': tr('Wildlife reports'),
       '721:316': tr('{length} verified sightings', {
-        length: verified.filter((r) => r.category === 'animal').length,
+        length: sightings,
       }),
       '721:339': tr('{completed} event check-ins', { completed }),
     });

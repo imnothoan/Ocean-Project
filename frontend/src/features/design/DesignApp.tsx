@@ -470,15 +470,18 @@ function Navigation() {
       hidden: new Set(),
     },
   };
-  community(c, data.profile, showPublishedPost);
-  reports(c, data.reports);
-  events(c, data.events, data.registrations, data.checkins, data.recaps);
-  donations(c, data.profile.display_name);
+  // Draft edits re-render Navigation on each keystroke. Only bind handlers for
+  // the visible flow, especially those that inspect photos or scan history.
+  if (scope === 'community') community(c, data.profile, showPublishedPost);
+  if (scope === 'reportForm' || scope === 'reports' || scope === 'inbox') reports(c, data.reports);
+  if (scope === 'events' || scope === 'organizer' || scope === 'createEvent')
+    events(c, data.events, data.registrations, data.checkins, data.recaps);
+  if (scope === 'pledges') donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth);
-  volunteer(c, data);
-  learning(c, data);
-  impactBindings(c, data);
-  account(c, data, () => setAuth(true));
+  if (scope === 'volunteer') volunteer(c, data);
+  if (scope === 'guides' || scope === 'profile') learning(c, data);
+  if (scope === 'impact' || scope === 'admin') impactBindings(c, data);
+  if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true));
   if (!restored && (auth || (introIndex < 0 && id !== '403:2759')))
     return (
       <View style={styles.center}>

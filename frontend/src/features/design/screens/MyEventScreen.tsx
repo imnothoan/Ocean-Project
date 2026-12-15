@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { tr, uiLocale } from '../../../i18n/messages';
-import { api } from '../../../lib/api';
 import type { OceanEvent } from '../../../lib/services';
 import { Frame } from '../components';
 import { EventCover } from '../EventCover';
 import { FlowSection, useLiveData } from '../live';
-import { result } from '../workflow';
 
 const badges: Record<string, { label: string; bg: string; color: string }> = {
   approved: { label: 'Registered', bg: '#9ad9c5', color: '#1d6b57' },
@@ -15,29 +13,6 @@ const badges: Record<string, { label: string; bg: string; color: string }> = {
   rejected: { label: 'Rejected', bg: '#f5cbc8', color: '#a8321a' },
   ended: { label: 'Ended', bg: '#ff8a6b', color: '#fff' },
 };
-
-// Tick counts of each private packing checklist, used for the progress bar.
-function useChecklistTicks(ids: string[], user?: string) {
-  const [ticks, setTicks] = useState<Record<string, number>>({});
-  const key = ids.join(',');
-  useEffect(() => {
-    if (!user || !key) return;
-    let live = true;
-    Promise.all(
-      key.split(',').map(async (id) => {
-        try {
-          return [id, (result(await api.get<string[]>(`/api/events/${id}/packing`)) ?? []).length] as const;
-        } catch {
-          return [id, 0] as const;
-        }
-      }),
-    ).then((rows) => live && setTicks(Object.fromEntries(rows)));
-    return () => {
-      live = false;
-    };
-  }, [key, user]);
-  return ticks;
-}
 
 const when = (event: OceanEvent) =>
   new Date(event.event_date).toLocaleDateString(uiLocale(), { weekday: 'short', month: 'short', day: 'numeric' }) +
@@ -48,10 +23,12 @@ const when = (event: OceanEvent) =>
 // Figma 258:906 · My Event
 export function MyEventScreen() {
   const { c, data, loading } = useLiveData();
-  const mine = data.registrations.filter((r) => r.owner_id === c.user?.id);
+  const mine = useMemo(() => new Map(
+    data.registrations.filter(row => row.owner_id === c.user?.id).map(row => [row.event_id, row]),
+  ), [data.registrations, c.user?.id]);
   const now = Date.now();
   const registered = data.events.flatMap((event) => {
-    const reg = mine.find((r) => r.event_id === event.id);
+    const reg = mine.get(event.id);
     return reg ? [{ event, status: reg.status }] : [];
   });
   const isPast = (e: OceanEvent) => !!e.ended_at || Date.parse(e.event_date) < now;
@@ -62,12 +39,12 @@ export function MyEventScreen() {
   const explore = useMemo(
     () =>
       data.events
-        .filter((e) => !isPast(e) && !mine.some((r) => r.event_id === e.id) && e.owner_id !== c.user?.id)
+        .filter((e) => !isPast(e) && !mine.has(e.id) && e.owner_id !== c.user?.id)
         .sort((a, b) => Date.parse(a.event_date) - Date.parse(b.event_date)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.events, data.registrations, c.user?.id],
+    [data.events, mine, c.user?.id],
   );
-  const ticks = useChecklistTicks(next.map((r) => r.event.id), c.user?.id);
+  const ticks = data.packingCounts;
   // Prototype flow: a registered event opens its checklist; other events open their details.
   const open = (event: OceanEvent, to = '258:735') => {
     c.setValue('eventId', event.id);

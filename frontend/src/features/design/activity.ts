@@ -38,6 +38,8 @@ export type Activity = {
 };
 export function memberActivity(data: ProjectData, userId?: string): Activity[] {
   if (!userId) return [];
+  const reports = new Map(data.reports.map(r => [r.id, r.title]));
+  const events = new Map(data.events.map(e => [e.id, e.title]));
   return [
     ...(data.earnings ?? []).map((entry): Activity => {
       const base = { date: entry.earned_at, points: entry.xp };
@@ -46,13 +48,13 @@ export function memberActivity(data: ProjectData, userId?: string): Activity[] {
           return {
             ...base,
             kind: 'Verified reports',
-            title: data.reports.find((r) => r.id === entry.source)?.title || tr('Verified report'),
+            title: reports.get(entry.source) || tr('Verified report'),
           };
         case 'checkin':
           return {
             ...base,
             kind: 'Event check-ins',
-            title: data.events.find((e) => e.id === entry.source)?.title || tr('Event check-in'),
+            title: events.get(entry.source) || tr('Event check-in'),
           };
         case 'support':
           return { ...base, kind: 'Community support', title: tr('Support 3 community posts') };

@@ -92,7 +92,12 @@ describe('events', () => {
     await request(app).put(`/api/events/${eventId}/packing/Gloves`).set(member).expect(204);
     expect((await request(app).get(`/api/events/${eventId}/packing`).set(member)).body).toEqual(['Gloves']);
     expect((await request(app).get(`/api/events/${eventId}/packing`).set(organizer)).body).toEqual([]);
+    const counts = '/api/events/packing-counts';
+    await request(app).get(counts).expect(401);
+    expect((await request(app).get(counts).set(member).expect(200)).body[eventId]).toBe(1);
+    expect((await request(app).get(counts).set(organizer).expect(200)).body[eventId]).toBeUndefined();
     await request(app).delete(`/api/events/${eventId}/packing/Gloves`).set(member).expect(204);
+    expect((await request(app).get(counts).set(member).expect(200)).body[eventId]).toBeUndefined();
     await request(app).post(`/api/events/${eventId}/recaps`).set(member).send({ body: 'Not the organizer' }).expect(403);
     await request(app).post(`/api/events/${eventId}/recaps`).set(organizer).send({ body: 'Great day', total_kg: 12 }).expect(201);
     const recaps = await request(app).get(`/api/events/${eventId}/recaps`);

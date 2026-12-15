@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { updateEvent, type OceanEvent } from '../../../lib/services';
@@ -25,7 +26,14 @@ export function EventHomeCtvScreen() {
   const now = Date.now();
   const status = v.organizerStatus || '';
   const group = data.profile.display_name;
-  const approved = (id: string) => data.registrations.filter((r) => r.event_id === id && r.status === 'approved').length;
+  const approved = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of data.registrations) {
+      if (row.status === 'approved') counts.set(row.event_id, (counts.get(row.event_id) ?? 0) + 1);
+    }
+    return (id: string) => counts.get(id) ?? 0;
+  }, [data.registrations]);
+  const recappedEvents = useMemo(() => new Set(data.recaps.map(row => row.event_id)), [data.recaps]);
   const active = organizerFilterKeys.some((k) => !!v[k]);
   const list = organizerEvents(
     data.events.filter((e) => e.owner_id === c.user?.id),
@@ -74,10 +82,10 @@ export function EventHomeCtvScreen() {
         const finish = new Date(start.getTime() + (e.duration_minutes || DEFAULT_MINUTES) * 60000);
         const time = (d: Date) =>
           d.toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false });
-        const joined = data.registrations.filter((r) => r.event_id === e.id && r.status === 'approved').length;
+        const joined = approved(e.id);
         const ratio = e.capacity > 0 ? Math.min(1, joined / e.capacity) : 0;
         const done = p === 'ended';
-        const recapped = data.recaps.some((r) => r.event_id === e.id);
+        const recapped = recappedEvents.has(e.id);
         const confirming = v.endConfirm === e.id;
         return (
           <View key={e.id} style={s.card}>

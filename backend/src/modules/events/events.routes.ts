@@ -324,6 +324,13 @@ eventRoutes.get('/:id/team', requireUser, async (req, res) => {
   res.json(rows);
 });
 
+eventRoutes.get('/packing-counts', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, db =>
+    db.query('select event_id, count(*)::int as packed from public.event_packing_items where owner_id = auth.uid() group by event_id'),
+  );
+  res.json(Object.fromEntries(rows.map(row => [row.event_id, row.packed])));
+});
+
 // Private packing checklist, one row per ticked item.
 eventRoutes.get('/:id/packing', requireUser, async (req, res) => {
   const { rows } = await forRequest(req, db =>

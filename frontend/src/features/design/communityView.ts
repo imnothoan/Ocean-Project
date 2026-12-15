@@ -27,6 +27,8 @@ export function initials(name: string) {
   ).toUpperCase();
 }
 export function matchesQuery(query: string, ...fields: (string | null | undefined)[]) {
+  // Empty searches are the common case on Map, Events and Community.
+  if (!query) return fields.some(field => field != null);
   const normalize = (text: string) =>
     text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd')
       .replace(/[\u200B-\u200D\uFEFF]/gu, '').replace(/\s+/gu, ' ').trim().toLowerCase();

@@ -10,7 +10,7 @@ begin
   insert into public.event_registrations(event_id,owner_id,participant_name,participant_email)
     values(activity,alice,'Test volunteer A','a@example.invalid'),(activity,bob,'Test volunteer B','b@example.invalid');
   perform set_config('request.jwt.claim.sub',organizer::text,true);
-  perform set_config('request.jwt.claims',json_build_object('sub',organizer,'role','authenticated')::text,true);
+  perform set_config('request.jwt.claims',json_build_object('sub',organizer,'role','authenticated','app_metadata',json_build_object('role','ctv'))::text,true);
   set local role authenticated;
   update public.event_registrations set status='approved' where event_id=activity and owner_id=alice;
   if not found then raise exception 'Approval missing'; end if;

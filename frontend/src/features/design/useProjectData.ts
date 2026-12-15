@@ -44,6 +44,7 @@ export type ProjectData = {
   campaigns: Campaign[];
   avatarUrl: string;
   participantCounts: Record<string, number>;
+  packingCounts: Record<string, number>;
   checkinCounts: Record<string, number>;
   supportedToday: number;
   points: number;
@@ -72,6 +73,7 @@ const empty: ProjectData = {
   campaigns: [],
   avatarUrl: '',
   participantCounts: {},
+  packingCounts: {},
   checkinCounts: {},
   supportedToday: 0,
   points: 0,
@@ -143,6 +145,7 @@ function projectReaders(session: Session | null, scope: Scope) {
           .catch(() => ({}))
       : {},
     metrics: () => loadImpactMetrics().then(result),
+    packingCounts: () => uid ? api.get<Record<string, number>>('/api/events/packing-counts').then(result) : {},
     registrations: () => uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
     pledges: () => uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
     applications: () => uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],

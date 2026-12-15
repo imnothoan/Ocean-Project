@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { SceneActive } from '../PhoneTabScenes';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
@@ -15,10 +16,17 @@ export function EventsHomeScreen() {
   const { c, data, loading } = useLiveData();
   const v = c.values;
   // Filters and category chips only narrow Discovery; the search box narrows both lists.
-  const events = upcomingEvents(data.events, v);
-  const searched = upcomingEvents(data.events, { eventSearch: v.eventSearch });
-  const featured = useFeatured(searched, data.participantCounts);
   const active = eventFilterKeys.some((k) => v[k] && v[k] !== 'All');
+  const focused = useContext(SceneActive);
+  const searched = useMemo(
+    () => upcomingEvents(data.events, { eventSearch: v.eventSearch }),
+    [data.events, v.eventSearch, focused],
+  );
+  const events = useMemo(
+    () => active ? upcomingEvents(data.events, v) : searched,
+    [active, data.events, searched, v],
+  );
+  const featured = useFeatured(searched, data.participantCounts);
   function link(label: string, onPress: () => void) {
     return (
       <Pressable accessibilityRole="button" onPress={onPress} style={s.linkButton}>
@@ -196,8 +204,9 @@ function FeaturedCarousel({
   const [page, setPage] = useState(0);
   const current = useRef(0);
   const count = events.length;
+  const focused = useContext(SceneActive);
   useEffect(() => {
-    if (!width || count < 2) return;
+    if (!focused || !width || count < 2) return;
     const timer = setInterval(() => {
       const next = (current.current + 1) % count;
       scroller.current?.scrollTo({ x: next * width, animated: next !== 0 || count < 3 });
@@ -205,7 +214,7 @@ function FeaturedCarousel({
       setPage(next);
     }, slideMs);
     return () => clearInterval(timer);
-  }, [width, count, page]);
+  }, [focused, width, count, page]);
   const settle = (x: number) => {
     const index = Math.max(0, Math.min(count - 1, Math.round(x / (width || 1))));
     current.current = index;

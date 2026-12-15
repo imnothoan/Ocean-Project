@@ -305,6 +305,19 @@ events.get(
     ),
   ),
 );
+// My Events only needs progress, not the names of every packed item.
+events.get(
+  '/events/packing-counts',
+  route(async (db, _req, uid) => {
+    const rows = await allPages<{ event_id: string }>((from, to) =>
+      db.from('event_packing_items').select('event_id').eq('owner_id', uid)
+        .order('event_id').order('item_name').range(from, to),
+    );
+    const counts: Record<string, number> = {};
+    for (const { event_id } of rows) counts[event_id] = (counts[event_id] ?? 0) + 1;
+    return counts;
+  }),
+);
 events.get(
   '/events/:id/packing',
   route(async (db, req, uid) =>

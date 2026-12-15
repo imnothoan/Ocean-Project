@@ -2,7 +2,8 @@ import { statusLabel } from '../ReportStatus';
 import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
 import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
-import { useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
+import { SceneActive } from '../PhoneTabScenes';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
@@ -26,16 +27,24 @@ export function Q20Screen() {
   const [layers, setLayers] = useState(false);
   const [cluster, setCluster] = useState<string[]>([]);
   const [focus, setFocus] = useState<CameraFocus>();
-  const results = visibleMapItems(data, v);
+  const focused = useContext(SceneActive);
+  const results = useMemo(
+    () => visibleMapItems(data, v),
+    [
+      data.events, data.observations, data.sharedPins, data.reports, focused,
+      v.mapOrigin, v.mapLayer, v.mapSearch, v.mapDays, v.mapRadius,
+      v.mapStatus, v.mapCategories, v.mapSeverity, v.mapSort,
+    ],
+  );
   const selected =
     results.find((r) => r.kind === v.mapKind && r.id === (r.kind === 'event' ? v.eventId : v.reportId)) ??
     results.find((r) => r.coordinate) ??
     results[0];
-  const pins = results.flatMap((r) =>
+  const pins = useMemo(() => results.flatMap((r) =>
     r.coordinate
       ? [{ id: r.id, title: r.title, coordinate: r.coordinate, ...mapPin(r) }]
       : [],
-  );
+  ), [results]);
   const unread = data.notifications.filter((n) => !n.read_at).length;
   function choose(row: MapItem) {
     c.setValue('mapKind', row.kind);

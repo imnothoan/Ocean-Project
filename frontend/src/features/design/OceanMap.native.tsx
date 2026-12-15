@@ -1,5 +1,5 @@
 import { tr } from '../../i18n/messages';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import { Image } from 'expo-image';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -27,14 +27,22 @@ export default function OceanMap({
     longitudeDelta: 0.11,
   });
   const [span, setSpan] = useState(region.current.longitudeDelta);
-  const groups =
-    onCluster || density
+  const clustered = !!onCluster || density;
+  const groups = useMemo(
+    () => clustered
       ? clusterPlaces(places, span)
-      : places.map((p) => ({ key: p.id, members: [p], coordinate: p.coordinate }));
-  const maxWeight = Math.max(1, ...groups.map((g) => g.members.reduce((n, p) => n + (p.weight ?? 1), 0)));
+      : places.map((p) => ({ key: p.id, members: [p], coordinate: p.coordinate })),
+    [clustered, places, span],
+  );
+  const maxWeight = density
+    ? Math.max(1, ...groups.map((g) => g.members.reduce((n, p) => n + (p.weight ?? 1), 0)))
+    : 1;
   const latest = useRef(places);
   latest.current = places;
-  const signature = places.map((p) => p.coordinate.latitude + ',' + p.coordinate.longitude).join('|');
+  const signature = useMemo(
+    () => places.map((p) => p.coordinate.latitude + ',' + p.coordinate.longitude).join('|'),
+    [places],
+  );
   useEffect(() => {
     if (!ready) return;
     if (focus) {
