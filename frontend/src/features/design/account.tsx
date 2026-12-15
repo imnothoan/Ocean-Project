@@ -1,9 +1,9 @@
 import { tr } from '../../i18n/messages';
 import { api, auth } from '../../lib/api';
-import { fileBytes, pickPhoto, type Photo } from './media';
+import { uploadPhoto, pickPhoto, type Photo } from './media';
 import type { ProjectData } from './useProjectData';
 import { action, field, required, result, type Controller } from './workflow';
-import { storage } from '../../lib/storage';
+import { openPhoto, storage } from '../../lib/storage';
 
 export const guideNames: Record<string, string> = {
   '269:124': 'Plastic bottle',
@@ -68,8 +68,8 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       if (handle && !/^[a-z0-9_]{3,30}$/.test(handle))
         throw new Error('Tên người dùng cần 3–30 chữ thường, số hoặc dấu gạch dưới.');
       const photo: Photo | undefined = avatar && avatar !== 'remove' ? JSON.parse(avatar) : undefined;
-      const bytes = photo && (await fileBytes(photo.uri));
-      if (photo && (!bytes?.byteLength || bytes.byteLength > 10485760))
+      const bytes = photo && (await openPhoto(photo.uri));
+      if (photo && (!bytes?.size || bytes.size > 10485760))
         throw new Error('Chọn ảnh nhỏ hơn 10 MB.');
       const saved = await api.put('/api/profiles/me', {
         display_name,
@@ -85,11 +85,7 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
         const path = user.id + '/avatar';
         const change =
           photo && bytes
-            ? await bucket.upload(path, bytes, {
-                contentType: photo.mime,
-                upsert: true,
-                cacheControl: '0',
-              })
+            ? await uploadPhoto('profile-photos', path, photo, bytes)
             : await bucket.remove([path]);
         if (change.error) {
           c.refresh();

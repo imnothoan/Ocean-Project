@@ -1,23 +1,42 @@
 // Files kept by the Express API: from(bucket).upload / remove / list / createSignedUrl / getPublicUrl.
 import { api, apiUrl, auth, qs, request, type ApiError } from './api';
 
-type Body = ArrayBuffer | ArrayBufferView | Blob;
+import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 
-async function uploadBytes(bucket: string, path: string, bytes: Body, contentType: string, upsert: boolean) {
+export type UploadBody = ArrayBuffer | ArrayBufferView | Blob | File;
+
+// Keep local files on the native side instead of copying all image bytes
+// into the JS heap and back through React Native's fetch implementation.
+export async function openPhoto(uri: string) {
+  if (Platform.OS !== 'web') return new File(uri);
+  const response = await fetch(uri);
+  if (!response.ok) throw new Error('Không đọc được ảnh đã chọn.');
+  return response.blob();
+}
+
+async function send(url: string, bytes: UploadBody, headers: Record<string, string>) {
+  if ('upload' in bytes) {
+    const { status, body } = await bytes.upload(url, { headers, httpMethod: 'POST', sessionType: 'foreground' });
+    let json = null;
+    try { json = JSON.parse(body); } catch { /* E.g. a proxy rejecting a large file. */ }
+    return { status, json };
+  }
+  const response = await fetch(url, { method: 'POST', headers, body: bytes as BodyInit });
+  return { status: response.status, json: await response.json().catch(() => null) };
+}
+
+async function uploadBytes(bucket: string, path: string, bytes: UploadBody, contentType: string, upsert: boolean) {
   const { data } = await auth.getSession();
   try {
-    const response = await fetch(`${apiUrl}/api/storage/${bucket}/object${qs({ path, upsert: upsert || undefined })}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': contentType,
-        ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
-      },
-      body: bytes as BodyInit,
+    const url = `${apiUrl}/api/storage/${bucket}/object${qs({ path, upsert: upsert || undefined })}`;
+    const { status, json } = await send(url, bytes, {
+      'Content-Type': contentType,
+      ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
     });
-    const json = await response.json().catch(() => null);
-    if (!response.ok) {
+    if (status < 200 || status >= 300 || !json?.path) {
       const error = Object.assign(new Error(json?.error?.message ?? 'Upload failed'), {
-        status: response.status,
+        status,
         code: json?.error?.code,
       }) as ApiError;
       return { data: null, error };
@@ -30,7 +49,7 @@ async function uploadBytes(bucket: string, path: string, bytes: Body, contentTyp
 
 export function bucket(id: string) {
   return {
-    upload(path: string, bytes: Body, options: { contentType?: string; upsert?: boolean; cacheControl?: string } = {}) {
+    upload(path: string, bytes: UploadBody, options: { contentType?: string; upsert?: boolean; cacheControl?: string } = {}) {
       return uploadBytes(id, path, bytes, options.contentType ?? 'image/jpeg', Boolean(options.upsert));
     },
     remove(paths: string[]) {

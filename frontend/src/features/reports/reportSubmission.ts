@@ -1,3 +1,5 @@
+import { uploadBatch } from '../../lib/photoBatch';
+import type { UploadBody } from '../../lib/storage';
 import { buildEvidencePath, type ReportDraft, validateReportDraft } from './reportValidation';
 
 type User = { id: string };
@@ -11,7 +13,7 @@ type ReportRecord = {
   created_at: string;
 };
 
-export type EvidencePayload = { type: string; size: number; payload?: ArrayBuffer };
+export type EvidencePayload = { type: string; size: number; payload?: UploadBody };
 export type ReportSubmissionDeps = {
   getUser: () => Promise<{ user: User | null; error: Error | null }>;
   createReport: (report: ReportRecord) => Promise<{ data: ReportRecord | null; error: Error | null }>;
@@ -57,7 +59,7 @@ export async function submitReport(draft: ReportDraft, deps: ReportSubmissionDep
   const photos =
     draft.photos ?? (draft.photoUri ? [{ uri: draft.photoUri, mime: draft.photoMime }] : []);
   try {
-    for (const [index, photo] of photos.entries()) {
+    const evidence = await uploadBatch(photos, async (photo, index) => {
       const { blob, error: readError } = await deps.readEvidence(photo.uri, photo.mime);
       if (readError) throw readError;
       if (
@@ -75,20 +77,24 @@ export async function submitReport(draft: ReportDraft, deps: ReportSubmissionDep
       );
       const uploadError = await deps.uploadEvidence(uploadedPath, blob);
       if (uploadError) throw uploadError;
-      uploadedPaths.push(uploadedPath);
-      const evidenceError = await deps.saveEvidence({
+      uploadedPaths[index] = uploadedPath;
+      return {
         report_id: reportId,
         owner_id: user.id,
         storage_path: uploadedPath,
         content_type: blob.type,
         byte_size: blob.size,
-      });
+      };
+    });
+    // Persist metadata in capture order, regardless of which transfer finished first.
+    for (const record of evidence) {
+      const evidenceError = await deps.saveEvidence(record);
       if (evidenceError) throw evidenceError;
     }
     return { data: { ...report, evidencePaths: uploadedPaths }, error: null };
   } catch (error) {
     const cleanup = await Promise.allSettled([
-      ...uploadedPaths.map((path) => deps.removeEvidence(path)),
+      ...uploadedPaths.filter(Boolean).map((path) => deps.removeEvidence(path)),
       deps.deleteReport(reportId, user.id),
     ]);
     if (cleanup.some((operation) => operation.status === 'rejected')) {

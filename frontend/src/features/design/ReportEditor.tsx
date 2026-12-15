@@ -11,12 +11,12 @@ import {
 import { randomUUID } from "expo-crypto";
 import { tr, uiLocale } from "../../i18n/messages";
 import { api } from "../../lib/api";
-import { storage } from "../../lib/storage";
+import { openPhoto, storage } from "../../lib/storage";
 import { updateOwnReport, type OceanReport } from "../../lib/services";
 import { Frame } from "./components";
 import { FlowSection, SmallButton, styles, useLiveData } from "./live";
 import { ReportEvidence } from "./ReportEvidence";
-import { fileBytes, pickPhoto, type Photo } from "./media";
+import { pickPhoto, type Photo } from "./media";
 import { result } from "./workflow";
 
 const levels = ["Low", "Moderate", "High", "Critical"] as const;
@@ -34,8 +34,8 @@ async function saveUpdate(report: OceanReport, note: string, photo?: Photo) {
   const bucket = storage.from("report-evidence");
   let path: string | null = null;
   if (photo) {
-    const bytes = await fileBytes(photo.uri);
-    if (!bytes.byteLength || bytes.byteLength > 10485760)
+    const bytes = await openPhoto(photo.uri);
+    if (!bytes.size || bytes.size > 10485760)
       throw new Error("Chọn ảnh nhỏ hơn 10 MB.");
     path =
       report.owner_id +

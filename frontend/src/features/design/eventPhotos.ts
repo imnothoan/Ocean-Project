@@ -1,6 +1,4 @@
-import { randomUUID } from 'expo-crypto';
-import { fileBytes, type Photo } from './media';
-import { result } from './workflow';
+import { saveAlbum, type Photo } from './media';
 import { storage } from '../../lib/storage';
 
 export function eventPhotoUrl(path?: string | null) {
@@ -13,17 +11,7 @@ export async function withEventPhoto<T>(
   save: (path: string | null) => Promise<T>,
 ): Promise<T> {
   if (!photo) return save(null);
-  const bytes = await fileBytes(photo.uri);
-  if (!bytes.byteLength || bytes.byteLength > 10485760) throw new Error('Ảnh cần nhỏ hơn 10 MB.');
-  const path = user + '/' + randomUUID() + '.' + photo.mime.split('/')[1];
-  const bucket = storage.from('event-photos');
-  result(await bucket.upload(path, bytes, { contentType: photo.mime }));
-  try {
-    return await save(path);
-  } catch (err) {
-    result(await bucket.remove([path]));
-    throw err;
-  }
+  return withEventPhotos(user, [photo], ([path]) => save(path));
 }
 
 // Every photo of a recap, including recaps saved with a single photo_path.
@@ -38,19 +26,5 @@ export async function withEventPhotos<T>(
   photos: Photo[],
   save: (paths: string[]) => Promise<T>,
 ): Promise<T> {
-  const bucket = storage.from('event-photos');
-  const uploaded: string[] = [];
-  try {
-    for (const photo of photos) {
-      const bytes = await fileBytes(photo.uri);
-      if (!bytes.byteLength || bytes.byteLength > 10485760) throw new Error('Ảnh cần nhỏ hơn 10 MB.');
-      const path = user + '/' + randomUUID() + '.' + photo.mime.split('/')[1];
-      result(await bucket.upload(path, bytes, { contentType: photo.mime }));
-      uploaded.push(path);
-    }
-    return await save(uploaded);
-  } catch (err) {
-    if (uploaded.length) await bucket.remove(uploaded).catch(() => undefined);
-    throw err;
-  }
+  return saveAlbum('event-photos', user, photos, save);
 }

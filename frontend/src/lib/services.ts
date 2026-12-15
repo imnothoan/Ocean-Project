@@ -1,8 +1,6 @@
 // Data helpers shared by the screens. Every call goes to the Ocean Project Express API (../../backend).
-import { Platform } from 'react-native';
-import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
-import { storage } from './storage';
+import { openPhoto, storage } from './storage';
 import { api, auth } from './api';
 import { type ReportDraft } from '../features/reports/reportValidation';
 import { submitReport, type ReportSubmissionDeps } from '../features/reports/reportSubmission';
@@ -149,12 +147,9 @@ export async function submitReportWithEvidence(draft: ReportDraft) {
     createReport: async (record) => api.post('/api/reports', record),
     readEvidence: async (uri, mime) => {
       try {
-        const file = Platform.OS === 'web' ? null : new File(uri);
-        const response = file ? null : await fetch(uri);
-        if (response && !response.ok) throw new Error('Không đọc được ảnh.');
-        const bytes = file ? await file.arrayBuffer() : await response!.arrayBuffer();
-        const type = mime || file?.type || response?.headers.get('content-type') || 'image/jpeg';
-        return { blob: { payload: bytes, type, size: bytes.byteLength }, error: null };
+        const payload = await openPhoto(uri);
+        const type = mime || payload.type || 'image/jpeg';
+        return { blob: { payload, type, size: payload.size }, error: null };
       } catch (error) {
         return {
           blob: { type: '', size: 0 },
