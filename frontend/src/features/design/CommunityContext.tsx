@@ -2,6 +2,7 @@ import { tr } from '../../i18n/messages';
 import { shareLinkOptions, shareText } from './share';
 import { groupLink } from './postLinks';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
+import { scopeFor } from './projectReads';
 import { SceneActive } from './PhoneTabScenes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
@@ -21,19 +22,8 @@ type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
 const blank: Directory = { groups: [], members: [], followed: [], profiles: [] };
-export const communityFrames = new Set<string>([
-  '101:2769',
-  '105:2895',
-  '115:422',
-  '666:2965',
-  '115:2686',
-  '119:3037',
-  '666:3366',
-  '666:4125',
-  '666:3173',
-]);
 const directoryFrames = new Set([
-  ...communityFrames,
+  ...Object.entries(scopeFor).filter(([, scope]) => scope === 'community').map(([id]) => id),
   '682:5379', // The guides link to real cleanup and observation groups.
   '274:297',
 ]);

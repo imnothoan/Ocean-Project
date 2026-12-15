@@ -1,0 +1,53 @@
+import { expect, it } from 'vitest';
+import { focusKey, ProjectReads, scopeFor, type Scope } from '../src/features/design/projectReads';
+
+it('does not fetch community, XP and private history just to open Events or select a report type', () => {
+  const reads = new ProjectReads();
+  expect(reads.needed(scopeFor['258:426'], false)).toEqual(['notifications', 'events', 'participantCounts', 'campaigns']);
+  expect(reads.needed(scopeFor['230:1093'], false)).toEqual(['notifications']);
+  expect(reads.needed(scopeFor['666:3592'], false)).not.toContain('items');
+  expect(reads.needed(scopeFor['101:2769'], false)).not.toContain('reports');
+});
+
+it('reuses successful reads briefly without confusing upcoming events with history', () => {
+  const reads = new ProjectReads();
+  function enter(scope: Scope) {
+    const keys = reads.needed(scope, false, 1000);
+    keys.forEach(key => reads.remember(key, scope, 1000));
+    return keys;
+  }
+  enter('map');
+  expect(enter('eventsHome')).toEqual(['participantCounts', 'campaigns']);
+  expect(enter('profile')).toContain('events');
+  expect(enter('map')).toEqual([]);
+  expect(enter('eventsHome')).toEqual([]);
+  expect(reads.needed('eventsHome', false, 14000)).toContain('events');
+  expect(new ProjectReads().needed('map', false, 1001)).toContain('reports');
+});
+
+it('rechecks approvals on focus and updates XP, failed resources and explicit refreshes', () => {
+  const reads = new ProjectReads();
+  const pending = reads.needed('events', false);
+  pending.filter(key => key !== 'profile').forEach(key => reads.remember(key, 'events'));
+  expect(reads.needed('events', false)).toEqual(['profile']);
+  expect(reads.needed('events', !!focusKey('258:735'))).toContain('registrations');
+  reads.remember('earnings', 'profile');
+  reads.invalidate('earnings');
+  expect(reads.needed('missions', false)).toContain('earnings');
+  reads.invalidate();
+  expect(reads.needed('events', false)).toEqual(pending);
+});
+
+it('shares pending requests between tabs but separates sessions, mutations and event scopes', async () => {
+  const reads = new ProjectReads();
+  let requests = 0;
+  const send = () => ++requests;
+  const first = reads.read('reports', 'map', send);
+  const second = reads.read('reports', 'profile', send);
+  reads.invalidate('reports');
+  const fresh = reads.read('reports', 'profile', send);
+  const other = new ProjectReads().read('reports', 'map', send);
+  expect(await Promise.all([first, second, fresh, other])).toEqual([1, 1, 2, 3]);
+  const next = await Promise.all([reads.read('events', 'map', send), reads.read('events', 'profile', send)]);
+  expect(next).toEqual([4, 5]);
+});

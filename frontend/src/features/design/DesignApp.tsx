@@ -29,16 +29,17 @@ import type { Session } from '../../lib/api';
 import { auth as accountAuth, qs } from '../../lib/api';
 import { AuthScreen } from '../auth/AuthScreen';
 import { frames } from './frames';
-import { BodyFontsReady, ReportFonts } from './DesignFonts';
+import { BodyFontsReady } from './DesignFonts';
 import { FinishOpening, openingFrames } from './OpeningLogo';
 import { Frame, Interaction } from './components';
 import { community } from './community';
-import { CommunityProvider, communityFrames } from './CommunityContext';
+import { CommunityProvider } from './CommunityContext';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { linkedGroup, linkedPost } from './postLinks';
-import { journeyFrames, useProjectData } from './useProjectData';
+import { useProjectData } from './useProjectData';
+import { focusKey, scopeFor } from './projectReads';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
 import { impactBindings } from './Impact';
@@ -117,7 +118,6 @@ const receipts = new Set([
 // Full-screen event tools: manage, group chat and participants keep their own pinned actions instead of the tab bar.
 const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347', '1356:310', '258:1226', '258:1279', '708:684', '700:264']);
 const intro: readonly FrameId[] = openingFrames;
-const interReports = new Set<FrameId>(["1253:343", "1253:427"]);
 const fonts = {
   AfacadFlux_400Regular,
   AfacadFlux_500Medium,
@@ -166,15 +166,10 @@ function Navigation() {
       : id === '119:3037' && values.groupId
         ? qs({ group: values.groupId })
         : '';
-  const scope = communityFrames.has(id)
-    ? 'community'
-    : journeyFrames.has(id) ? 'journey'
-    : intro.includes(id) || ['403:2759', '292:3681', '403:2866', '562:828', '403:3026', '311:1093'].includes(id)
-      ? 'map'
-      : 'all';
+  const scope = scopeFor[id];
   const {
     data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost,
-  } = useProjectData(session, restored, scope, feedQuery);
+  } = useProjectData(session, restored, scope, focusKey(id), feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
     if (!uid || !data.earnings) {
@@ -188,33 +183,6 @@ function Navigation() {
     lastLevel.current = { uid, number };
   }, [uid, data.earnings]);
   useEffect(() => {
-    if (
-      [
-        '666:3592',
-        '670:5000',
-        '240:442',
-        '670:5193',
-        '238:299',
-        '258:906',
-        '564:290',
-        '1356:347',
-        // Registration status can change on the organizer's device while this one is open.
-        '258:735',
-        '258:842',
-        '258:978',
-        '258:1078',
-        '258:1135',
-        '230:1379',
-        '292:4022',
-        '605:523',
-        '1358:343',
-        '1335:4216',
-        '230:2075',
-      ].includes(id)
-    )
-      refresh();
-  }, [id, refresh]);
-  useEffect(() => {
     let leftAt = 0;
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
@@ -222,11 +190,11 @@ function Navigation() {
         return;
       }
       // Returning from Photos or the system share dialog should not stall scrolling.
-      if (scope !== 'community' || !leftAt || Date.now() - leftAt > 30000) refresh();
+      if (leftAt && Date.now() - leftAt > 30000) refresh();
       leftAt = 0;
     });
     return () => sub.remove();
-  }, [refresh, scope]);
+  }, [refresh]);
   function setValue(key: string, value: string) {
     if (currentUser.current !== uid) return;
     drafts.current = { ...drafts.current, [key]: value };
@@ -542,9 +510,7 @@ function Navigation() {
     <Interaction.Provider value={c.binding}>
       <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportStatus, applyDiscussion }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile}>
-          <BodyFontsReady.Provider value={bodyFontsReady}>
-            {interReports.has(id) ? <ReportFonts>{child}</ReportFonts> : child}
-          </BodyFontsReady.Provider>
+          <BodyFontsReady.Provider value={bodyFontsReady}>{child}</BodyFontsReady.Provider>
         </CommunityProvider>
       </LiveData.Provider>
     </Interaction.Provider>

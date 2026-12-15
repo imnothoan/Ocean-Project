@@ -43,7 +43,7 @@ describe('phone language settings', () => {
 
   it('translates system notices and file headers while retaining the original record values', () => {
     setMessageLanguage('vi');
-    expect(notificationBody({ title: 'Report update', body: 'Status: reviewing' })).toBe('Trạng thái: đang duyệt');
+    expect(notificationBody({ title: 'Report update', body: 'Status: reviewing' })).toBe('Trạng thái: Đang xử lý');
     expect(notificationBody({ title: 'Report update', body: 'Rejected · Unclear photo' })).toBe('Đã từ chối · Ảnh không rõ');
     expect(reviewNote('Map')).toBe('Map');
     expect(notificationBody({ title: 'Report update', body: 'Rejected · Map $&' })).toBe('Đã từ chối · Map $&');

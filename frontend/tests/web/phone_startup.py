@@ -50,15 +50,16 @@ async def check(args):
             await page.get_by_test_id('auth-password').fill(os.environ['QA_PASSWORD'])
             await page.get_by_test_id('auth-submit').click()
             await expect(page.get_by_test_id('frame-1249:216')).to_be_visible(timeout=15000)
-            # Status tracking now uses the common body face. Only the editing forms need Inter.
+            # Tracking and editing both use the shared body face. Avoid extra font downloads.
             assert not any(name.startswith('Inter_') for name in requested)
             await page.goto(args.url+'/?frame=230-1379',wait_until='domcontentloaded')
             await page.get_by_text(title, exact=True).click()
             await page.get_by_role('button', name='Edit report', exact=True).click()
             await expect(page.get_by_test_id('1253:373')).to_have_value(title)
             await expect(page.get_by_test_id('frame-1253:343')).to_be_visible(timeout=15000)
-            await page.wait_for_function('["Inter_700Bold", "Inter_400Regular"].every(name => [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded"))')
-            assert {'Inter_400Regular','Inter_700Bold'}.issubset(requested), requested
+            await page.wait_for_function('["AfacadFlux_700Bold", "AfacadFlux_400Regular"].every(name => [...document.fonts].some(face => face.family.includes(name) && face.status === "loaded"))')
+            assert {'AfacadFlux_400Regular', 'AfacadFlux_700Bold'}.issubset(requested), requested
+            assert not any(name.startswith('Inter_') for name in requested), requested
             # Use the real saved refresh token. Expire only the locally cached expiry time.
             await page.evaluate('''key => {
               const session = JSON.parse(localStorage.getItem(key));
@@ -84,7 +85,7 @@ async def check(args):
             await expect(page.get_by_test_id('frame-666:4366')).to_be_visible(timeout=18000)
             await context.close()
         await browser.close()
-        print('The map opened with a failed typeface and during a held session refresh. The same launch then opened the requested member profile. Report text loaded its two Inter faces on demand.')
+        print('The map opened with a failed typeface and during a held session refresh. The same launch then opened the requested member profile. Report tracking and editing reused the startup fonts.')
 
 
 if __name__ == '__main__':

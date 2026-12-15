@@ -1,0 +1,136 @@
+import type { frames } from './frames';
+import type { ProjectData } from './useProjectData';
+
+type Frame = keyof typeof frames;
+export type Resource = Exclude<keyof ProjectData, 'hasCleanupReadings' | 'hasProfile'>;
+const attendance = ['events', 'registrations', 'checkins', 'recaps'] as const;
+const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
+
+// A new frame must explicitly choose what it reads. There is no "load everything" fallback.
+const resources = {
+  map: ['notifications', 'observations', 'sharedPins', 'events', 'reports'],
+  community: ['notifications', 'items', 'profile', 'avatarUrl'],
+  eventsHome: ['notifications', 'events', 'participantCounts', 'campaigns'],
+  calendar: ['events'],
+  events: [...attendance, 'profile', 'campaigns', 'notifications'],
+  organizer: [...attendance, 'profile', 'campaigns', 'notifications', 'checkinCounts'],
+  createEvent: ['campaigns', 'profile'],
+  reportForm: ['notifications'],
+  reports: ['reports', 'notifications'],
+  inbox: ['notifications', 'reports', 'applications'],
+  volunteer: ['notifications', 'applications', 'reports', 'profile'],
+  pledges: ['campaigns', 'pledges', 'profile', 'notifications'],
+  profile: [...activity, 'checkins', 'recaps', 'badgeMetrics', 'saved', 'profile', 'avatarUrl', 'notifications'],
+  editProfile: ['profile', 'avatarUrl'],
+  badges: ['badgeMetrics'],
+  ranking: ['profile', 'earnings'],
+  rewards: ['earnings', 'points', 'claims'],
+  history: activity,
+  missions: ['earnings', 'reports', 'supportedToday'],
+  guides: ['saved', 'learning', 'earnings'],
+  impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins'],
+  admin: ['profile', 'reports', 'events', 'metrics', 'recaps', 'applications', 'notifications'],
+} as const satisfies Record<string, readonly Resource[]>;
+export type Scope = keyof typeof resources;
+
+export const scopeFor = {
+  '101:2769': 'community', '105:2895': 'community', '115:422': 'community', '115:2686': 'community',
+  '119:3037': 'community', '666:2965': 'community', '666:3173': 'community', '666:3366': 'community',
+  '666:4125': 'community',
+  '666:3592': 'profile',
+  '666:4366': 'editProfile',
+  '218:2549': 'badges', '670:4529': 'badges',
+  '238:299': 'ranking',
+  '240:442': 'rewards', '670:4692': 'rewards', '670:5193': 'rewards',
+  '263:2756': 'history', '311:1412': 'history',
+  '670:5000': 'missions',
+  '244:550': 'guides', '263:2582': 'guides', '269:124': 'guides', '272:204': 'guides',
+  '274:297': 'guides', '682:5379': 'guides', '682:5569': 'guides', '682:5716': 'guides',
+  '258:426': 'eventsHome', '258:516': 'eventsHome',
+  '258:614': 'calendar',
+  '258:735': 'events', '258:792': 'events', '258:842': 'events', '258:906': 'events',
+  '258:1078': 'events', '258:1135': 'events', '258:1177': 'events', '258:1450': 'events',
+  '258:1500': 'events', '258:978': 'events', '1356:3049': 'events',
+  '258:1226': 'createEvent', '258:1279': 'createEvent', '700:264': 'createEvent', '708:684': 'createEvent',
+  '258:1389': 'organizer', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'organizer',
+  '1356:310': 'organizer', '1356:347': 'organizer',
+  '311:488': 'impact', '311:1159': 'impact', '311:1280': 'impact', '311:1506': 'impact',
+  '311:579': 'impact', '311:716': 'impact', '311:771': 'impact', '311:869': 'impact',
+  '311:942': 'impact',
+  '1581:1986': 'pledges', '1581:1920': 'pledges', '1581:1860': 'pledges', '1581:1764': 'pledges',
+  '1581:1711': 'pledges', '1581:1601': 'pledges', '1581:1655': 'pledges', '1581:1806': 'pledges',
+  '1581:1458': 'pledges', '1581:1359': 'pledges', '1581:1516': 'pledges',
+  '949:246': 'map', '949:253': 'map', '949:260': 'map', '949:267': 'map',
+  '949:276': 'map', '403:2759': 'map', '292:3681': 'map', '292:3312': 'map',
+  '292:3829': 'map', '403:2866': 'map', '562:828': 'map', '403:3026': 'map',
+  '311:1093': 'map',
+  '230:1093': 'reportForm', '230:1285': 'reportForm', '230:1261': 'reportForm', '230:1237': 'reportForm',
+  '230:1213': 'reportForm', '230:1333': 'reportForm', '230:1425': 'reportForm', '230:2029': 'reportForm',
+  '230:2098': 'reportForm', '230:2121': 'reportForm', '230:1356': 'reportForm',
+  '230:1402': 'reports', '1249:216': 'reports', '230:1379': 'reports', '1253:517': 'reports',
+  '1253:343': 'reports', '1253:427': 'reports', '292:4022': 'reports', '689:327': 'reports',
+  '689:426': 'reports', '692:816': 'reports',
+  '230:2052': 'inbox', '230:2075': 'inbox',
+  '1358:343': 'volunteer', '605:523': 'volunteer', '614:766': 'volunteer', '1335:4001': 'volunteer',
+  '1335:4104': 'volunteer', '1335:4347': 'volunteer', '1335:4216': 'volunteer', '1335:4425': 'volunteer',
+  '1335:4572': 'volunteer', '1335:4756': 'volunteer',
+  '292:4283': 'admin', '292:4198': 'admin', '692:477': 'admin', '722:6967': 'admin',
+} as const satisfies Record<Frame, Scope>;
+
+// Another member or organizer can update these records while a detail screen is open.
+const recheck = new Set<Frame>([
+  '258:906', '564:290', '1356:347', '258:735', '258:842', '258:978', '258:1078',
+  '258:1135', '230:1379', '292:4022', '605:523', '1358:343', '1335:4216', '230:2075',
+]);
+export function focusKey(id: Frame) {
+  return recheck.has(id) ? id : '';
+}
+export function upcomingOnly(scope: Scope) {
+  return scope === 'map' || scope === 'eventsHome';
+}
+
+// Only freshness metadata lives here. The data stays in the user's React snapshot.
+// A successful mutation, manual refresh or new session discards this entire window.
+export class ProjectReads {
+  private until = new Map<Resource, number>();
+  private upcoming = false;
+  private pending = new Map<Resource, { upcoming: boolean; promise: Promise<unknown> }>();
+
+  async read(key: Resource, scope: Scope, request: () => unknown) {
+    const upcoming = key === 'events' && upcomingOnly(scope);
+    const running = this.pending.get(key);
+    if (running && running.upcoming === upcoming) return running.promise;
+    const promise = Promise.resolve().then(request);
+    this.pending.set(key, { upcoming, promise });
+    try {
+      return await promise;
+    } finally {
+      if (this.pending.get(key)?.promise === promise) this.pending.delete(key);
+    }
+  }
+
+  needed(scope: Scope, revalidate: boolean, now = Date.now()): Resource[] {
+    return resources[scope].filter(key => {
+      if (key === 'events' && this.upcoming && !upcomingOnly(scope)) return true;
+      if (revalidate && key !== 'avatarUrl' && key !== 'campaigns' && key !== 'profile') return true;
+      return (this.until.get(key) ?? 0) <= now;
+    });
+  }
+
+  remember(key: Resource, scope: Scope, now = Date.now()) {
+    if (key === 'events') this.upcoming = upcomingOnly(scope);
+    const window = key === 'avatarUrl' ? 60000 : 12000;
+    this.until.set(key, now + window);
+  }
+
+  invalidate(...keys: Resource[]) {
+    if (!keys.length) {
+      this.until.clear();
+      this.pending.clear();
+    }
+    for (const key of keys) {
+      this.until.delete(key);
+      this.pending.delete(key);
+    }
+  }
+}

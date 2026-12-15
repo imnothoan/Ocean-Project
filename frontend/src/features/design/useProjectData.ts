@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, qs, type Session } from '../../lib/api';
 import {
   loadReports,
@@ -20,6 +20,7 @@ import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
 import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
 import { storage } from '../../lib/storage';
+import { ProjectReads, upcomingOnly, type Resource, type Scope } from './projectReads';
 
 export type Campaign = {
   id: string;
@@ -44,11 +45,11 @@ export type ProjectData = {
   avatarUrl: string;
   participantCounts: Record<string, number>;
   checkinCounts: Record<string, number>;
-  postCount: number;
   supportedToday: number;
   points: number;
   earnings: XpEntry[] | null;
   hasCleanupReadings: boolean;
+  hasProfile: boolean;
   saved: string[];
   items: CommunityItem[];
   profile: Profile;
@@ -72,11 +73,11 @@ const empty: ProjectData = {
   avatarUrl: '',
   participantCounts: {},
   checkinCounts: {},
-  postCount: 0,
   supportedToday: 0,
   points: 0,
   earnings: null,
   hasCleanupReadings: false,
+  hasProfile: false,
   saved: [],
   items: [],
   profile: emptyProfile,
@@ -93,21 +94,7 @@ const empty: ProjectData = {
   claims: [],
 };
 
-type Scope = 'map' | 'community' | 'journey' | 'all';
-
-// Profile, badges, leaderboard, rewards, history, missions and level progress.
-export const journeyFrames = new Set<string>([
-  '666:3592', '218:2549', '670:4529', '238:299',
-  '240:442', '263:2756', '670:5000', '670:5193',
-]);
-
-async function readProject(
-  session: Session | null,
-  scope: Scope,
-  onFeed: (items: CommunityItem[]) => void,
-) {
-  const full = scope === 'all';
-  const activity = full || scope === 'journey';
+function projectReaders(session: Session | null, scope: Scope) {
   const uid = session?.user.id;
   async function ownAvatar() {
     if (!uid) return '';
@@ -120,91 +107,60 @@ async function readProject(
   }
   const now = new Date().toISOString();
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
-  // The social tab can render with the directory, the feed and the member's own profile.
-  const common = { notifications: uid ? loadNotifications().then(result) : [] };
-  const member = scope === 'map' ? {} : {
-    profile: fetchProfile(session),
-    avatarUrl: ownAvatar(),
-  };
-  // Don't hold the first feed behind avatar storage (two round trips). Its
-  // early result is merged once so a late photo can't replace a new comment.
-  const stream = scope === 'community' || full ? {
-    items: full ? fetchFeed(session) : fetchFeed(session).then(onFeed),
-  } : {};
-  const map = scope === 'map' || full ? {
-    observations: api.get<CoastalObservation[]>('/api/map/observations').then(result),
-    sharedPins: api.get<SharedPin[]>('/api/map/pins').then(result),
-  } : {};
-  // Check-in history needs titles of past events too.
-  const history = scope === 'community' ? {} : {
-    events: api.get<OceanEvent[]>(`/api/events${activity ? '?scope=all' : ''}`).then(result),
-    reports: uid ? loadReports().then(result) : [],
-  };
-  const journey = activity ? {
-    badgeMetrics: uid
+  return {
+    notifications: () => uid ? loadNotifications().then(result) : [],
+    profile: () => fetchProfile(session),
+    avatarUrl: ownAvatar,
+    items: () => fetchFeed(session),
+    observations: () => api.get<CoastalObservation[]>('/api/map/observations').then(result),
+    sharedPins: () => api.get<SharedPin[]>('/api/map/pins').then(result),
+    events: () => api.get<OceanEvent[]>(`/api/events${upcomingOnly(scope) ? '' : '?scope=all'}`).then(result),
+    reports: () => uid ? loadReports().then(result) : [],
+    badgeMetrics: () => uid
       ? api.get<BadgeMetrics>(`/api/gamification/badges${qs({ zone: missionTimeZone })}`).then(result)
       : null,
-    supportedToday: uid
+    supportedToday: () => uid
       ? api.get<{ count: number }>(`/api/community/supported${qs({ since: today.toISOString() })}`)
           .then((r) => result(r)?.count ?? 0)
       : 0,
-    checkins: uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
-    earnings: uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
-    points: uid
+    checkins: () => uid ? api.get<Attendance[]>('/api/events/checkins').then(result) : [],
+    earnings: () => uid ? api.get<XpEntry[]>('/api/gamification/xp').then(result) : [],
+    points: () => uid
       ? api.get<{ points: number }>('/api/gamification/points').then((r) => result(r)?.points ?? 0)
       : 0,
-    saved: uid ? api.get<string[]>('/api/learning/saved').then(result) : [],
-    recaps: api.get<EventRecap[]>('/api/events/recaps').then(result),
-    claims: uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
-  } : {};
-  const other = full ? {
-    campaigns: api.get<Campaign[]>('/api/donations/campaigns').then(result),
-    postCount: uid
-      ? api.get<{ count: number }>('/api/community/posts/mine/count').then((r) => result(r)?.count ?? 0)
-      : 0,
+    saved: () => uid ? api.get<string[]>('/api/learning/saved').then(result) : [],
+    recaps: () => api.get<EventRecap[]>('/api/events/recaps').then(result),
+    claims: () => uid ? api.get<ProjectData['claims']>('/api/gamification/claims').then(result) : [],
+    campaigns: () => api.get<Campaign[]>('/api/donations/campaigns').then(result),
     // Ranking input only: stay quiet if the counts function has not been deployed yet.
-    participantCounts: api.get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
+    participantCounts: () => api.get<Array<{ event_id: string; participants: number }>>('/api/events/participant-counts')
       .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.participants])))
       .catch(() => ({})),
     // Organizer view only; quiet if the function has not been deployed yet.
-    checkinCounts: uid
+    checkinCounts: () => uid
       ? api.get<Array<{ event_id: string; checked_in: number }>>('/api/events/checkin-counts')
           .then((r) => Object.fromEntries((result(r) ?? []).map((row) => [row.event_id, row.checked_in])))
           .catch(() => ({}))
       : {},
-    metrics: loadImpactMetrics().then(result),
-    registrations: uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
-    pledges: uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
-    applications: uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
-    learning: uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],
-  } : {};
-  const entries = Object.entries({ ...common, ...member, ...stream, ...map, ...history, ...journey, ...other });
-  const results = await Promise.allSettled(entries.map(([, query]) => query));
-  const values: Partial<ProjectData> = {};
-  const errors: string[] = [];
-  results.forEach((response, i) => {
-    const key = entries[i][0] as keyof ProjectData;
-    if (response.status === 'fulfilled') {
-      if (key === 'items' && scope === 'community') return;
-      Object.assign(values, { [key]: response.value ?? empty[key] });
-    } else {
-      errors.push(response.reason?.message || 'Không thể tải dữ liệu.');
-    }
-  });
-  if (activity) values.hasCleanupReadings = !!(values.events && values.checkins && values.recaps);
-  return { values, error: errors[0] || '' };
+    metrics: () => loadImpactMetrics().then(result),
+    registrations: () => uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
+    pledges: () => uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
+    applications: () => uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
+    learning: () => uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],
+  } satisfies Record<Resource, () => unknown>;
 }
 
 export function useProjectData(
   session: Session | null,
   ready: boolean,
-  requested: Scope,
+  scope: Scope,
+  focus: string,
   feedQuery: string,
 ) {
   const uid = session?.user.id;
   const identity = uid ?? 'guest';
-  const loadedFullFor = useRef('');
-  const scope = requested !== 'journey' && loadedFullFor.current === identity ? 'all' : requested;
+  const role = session?.user.app_metadata?.role;
+  const recent = useMemo(() => new ProjectReads(), [uid, role]);
   const [snapshot, setSnapshot] = useState<{
     uid?: string;
     data: ProjectData;
@@ -218,9 +174,10 @@ export function useProjectData(
   const [loading, setLoading] = useState(true);
   const readVersion = useRef(0);
   const refresh = useCallback(() => {
+    recent.invalidate();
     readVersion.current++;
     setReload((r) => r + 1);
-  }, []);
+  }, [recent]);
   const showPublishedPost = useCallback((post: Post, author: Profile) => {
     if (!uid || post.author_id !== uid) return;
     setSnapshot(previous => {
@@ -230,8 +187,11 @@ export function useProjectData(
       const items = [item, ...previous.data.items.filter(other => other.post.id !== post.id)];
       return { ...previous, data: { ...previous.data, items } };
     });
-    refresh();
-  }, [uid, refresh]);
+    // The API already returned the post. Reconcile only its feed and refresh XP on next use.
+    recent.invalidate('items', 'earnings', 'badgeMetrics', 'points', 'supportedToday');
+    readVersion.current++;
+    setReload((r) => r + 1);
+  }, [uid, recent]);
   useEffect(() => {
     if (!ready || !uid) return;
     const midnight = Date.parse(missionDay(new Date()) + 'T00:00:00+07:00') + 86400000;
@@ -255,8 +215,8 @@ export function useProjectData(
     setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items && applies(previous.key.slice(uid.length))
       ? { ...previous, items: updatedFeed(previous.items, update) }
       : previous);
-    // Profile and daily missions already fetch server-calculated XP when opened.
-  }, [uid]);
+    recent.invalidate('earnings', 'badgeMetrics', 'points', 'supportedToday');
+  }, [uid, recent]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
@@ -275,53 +235,62 @@ export function useProjectData(
     reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
-    loadedFullFor.current = scope === 'all' ? identity : '';
-    setLoading(true);
-    // Entering Profile or Missions can request a refresh in this same effect pass.
-    // Let that invalidate this read before sending the entire batch to the phone API.
-    Promise.resolve()
-      .then(() => {
-        if (!current()) return;
-        return readProject(session, scope, (feed) => {
+    const keys = recent.needed(scope, !!focus);
+    const readers = projectReaders(session, scope);
+    if (keys.length) setLoading(true);
+    // A slow avatar requires two storage requests. Publish the feed and main
+    // screen independently so those requests don't block either interaction.
+    async function load() {
+      const values: Partial<ProjectData> = {};
+      const failed = new Set<Resource>();
+      let error = '';
+      async function readKey(key: Resource) {
+        try {
+          const value = await recent.read(key, scope, readers[key]);
           if (!current()) return;
-          const items = read.changes.reduce(updatedFeed, feed);
-          setSnapshot((old) => ({
-            uid,
-            data: { ...(old.uid === uid ? old.data : empty), items },
-            error: '',
-          }));
-        });
-      })
-      .then((response) => {
-        if (!response || !current()) return;
-        const { values, error } = response;
-        if (values.items) values.items = read.changes.reduce(updatedFeed, values.items);
-        setSnapshot((old) => {
-          const previous = old.uid === uid ? old.data : empty;
-          return {
-            uid,
-            data: { ...previous, ...values },
-            error,
-          };
-        });
-      })
-      .catch((e) => {
-        if (current())
-          setSnapshot((old) => ({
-            uid,
-            data: old.uid === uid ? old.data : empty,
-            error: e?.message || 'Không thể tải dữ liệu.',
-          }));
-      })
-      .finally(() => {
-        reading.current.delete(read);
-        if (current()) setLoading(false);
+          if (key === 'items' || key === 'avatarUrl') {
+            recent.remember(key, scope);
+            const field = key === 'items'
+              ? { items: read.changes.reduce(updatedFeed, value as CommunityItem[]) }
+              : { avatarUrl: value as string };
+            setSnapshot(old => ({
+              uid,
+              data: { ...(old.uid === uid ? old.data : empty), ...field },
+              error: old.uid === uid ? old.error : '',
+            }));
+          } else {
+            Object.assign(values, { [key]: value ?? empty[key] });
+          }
+        } catch (e) {
+          failed.add(key);
+          error ||= e instanceof Error ? e.message : 'Không thể tải dữ liệu.';
+        }
+      }
+      const avatar = keys.includes('avatarUrl') ? readKey('avatarUrl') : undefined;
+      await Promise.all(keys.filter(key => key !== 'avatarUrl').map(readKey));
+      if (!current()) return;
+      // Only mark a resource fresh when it's actually committed. A tab switch
+      // halfway through a batch must not leave empty values marked as loaded.
+      for (const key of Object.keys(values) as Resource[]) recent.remember(key, scope);
+      if (values.profile) values.hasProfile = true;
+      if (scope === 'profile' || scope === 'impact') {
+        values.hasCleanupReadings = !failed.has('events') && !failed.has('checkins') && !failed.has('recaps');
+      }
+      setSnapshot(old => {
+        if (old.uid === uid && !keys.length && !old.error) return old;
+        const previous = old.uid === uid ? old.data : empty;
+        return { uid, data: { ...previous, ...values }, error };
       });
+      setLoading(false);
+      await avatar;
+      if (current() && failed.has('avatarUrl')) setSnapshot(old => ({ ...old, error }));
+    }
+    void load().finally(() => reading.current.delete(read));
     return () => {
       active = false;
       reading.current.delete(read);
     };
-  }, [uid, reload, scope, ready]);
+  }, [uid, recent, reload, scope, focus, ready]);
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;

@@ -17,7 +17,7 @@ const fields = [
 
 // Figma 666:4366 · 11_UI_Edit_Profile
 export function Frame11UiEditProfileScreen() {
-  const { c } = useLiveData();
+  const { c, data } = useLiveData();
   const [confirming, setConfirming] = useState(false);
   const b = c.binding;
   const [focus, setFocus] = useState('');
@@ -86,6 +86,7 @@ export function Frame11UiEditProfileScreen() {
               <TextInput
                 testID={id}
                 accessibilityLabel={tr(label)}
+                editable={data.hasProfile}
                 value={field.value}
                 onChangeText={field.update}
                 placeholder={tr(label)}
@@ -106,6 +107,7 @@ export function Frame11UiEditProfileScreen() {
         <View style={s.actions}>
           <Pressable
             testID="666:4411"
+            disabled={!data.hasProfile}
             accessibilityRole="button"
             onPress={b.actions['666:4411']}
             style={({ pressed }) => [s.button, s.save, pressed && s.pressed]}
