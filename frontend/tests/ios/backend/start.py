@@ -47,11 +47,13 @@ else:
 
 address = 'phone-' + secrets.token_hex(8) + '@example.invalid'
 password = secrets.token_urlsafe(24)
-member = call('POST', '/api/auth/signup', body={'email': address, 'password': password})['session']['user']
-# The isolated reviewer is provisioned using the cluster created by this job.
-member_id = UUID(member['id'])
-subprocess.run(['psql', *connection, '-d', 'ocean_phone', '-v', 'ON_ERROR_STOP=1', '-c',
-                """UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'::jsonb """
-                f"WHERE id = '{member_id}'"], check=True)
-job_env(EXPO_PUBLIC_AUTH_SCOPE='ocean-api-session', EXPO_PUBLIC_API_URL=os.environ['EXPO_PUBLIC_API_URL'], QA_EMAIL=address, QA_PASSWORD=password)
+organizer = 'organizer-' + secrets.token_hex(8) + '@example.invalid'
+# Provision both roles only in the isolated cluster created by this job.
+for email, role in ((address, 'admin'), (organizer, 'ctv')):
+    member = call('POST', '/api/auth/signup', body={'email': email, 'password': password})['session']['user']
+    member_id = UUID(member['id'])
+    subprocess.run(['psql', *connection, '-d', 'ocean_phone', '-v', 'ON_ERROR_STOP=1', '-c',
+                    "UPDATE auth.users SET raw_app_meta_data = raw_app_meta_data || "
+                    f"jsonb_build_object('role', '{role}') WHERE id = '{member_id}'"], check=True)
+job_env(EXPO_PUBLIC_AUTH_SCOPE='ocean-api-session', EXPO_PUBLIC_API_URL=os.environ['EXPO_PUBLIC_API_URL'], QA_EMAIL=address, QA_ORGANIZER_EMAIL=organizer, QA_PASSWORD=password)
 print('The isolated phone API and PostgreSQL database are ready.')

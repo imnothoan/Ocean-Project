@@ -76,8 +76,13 @@ check('http://127.0.0.1:55321/auth/v1/health',gateway)
 # All credentials belong to this disposable cluster. Only the public key reaches Metro.
 testpass=secrets.token_urlsafe(22)
 address='ocean-'+secrets.token_hex(4)+'@example.invalid'
-user = Request('http://127.0.0.1:55324/admin/users',data=json.dumps({'email':address,'password':testpass,'email_confirm':True,'app_metadata':{'role':'admin'}}).encode(),headers={'Authorization':'Bearer '+service,'Content-Type':'application/json'})
-with urlopen(user) as r: assert r.status in (200,201)
+organizer='organizer-'+secrets.token_hex(8)+'@example.invalid'
+for email, role in ((address, 'admin'), (organizer, 'ctv')):
+    body = {'email': email, 'password': testpass, 'email_confirm': True, 'app_metadata': {'role': role}}
+    user = Request('http://127.0.0.1:55324/admin/users', data=json.dumps(body).encode(),
+                   headers={'Authorization': 'Bearer ' + service, 'Content-Type': 'application/json'})
+    with urlopen(user) as r:
+        assert r.status in (200, 201)
 # The app reaches these Supabase services through the same Express API as the laptop.
 api = run(['node', 'node_modules/tsx/dist/cli.mjs', 'src/server.ts'],
           {'OCEAN_BACKEND':'supabase', 'SUPABASE_URL':'http://127.0.0.1:55321',
@@ -85,5 +90,5 @@ api = run(['node', 'node_modules/tsx/dist/cli.mjs', 'src/server.ts'],
 check('http://127.0.0.1:4000/api/health',api)
 from api import job_env
 job_env(EXPO_PUBLIC_API_URL='http://127.0.0.1:4000', EXPO_PUBLIC_AUTH_SCOPE='phone-supabase-test',
-        QA_EMAIL=address, QA_PASSWORD=testpass)
+        QA_EMAIL=address, QA_ORGANIZER_EMAIL=organizer, QA_PASSWORD=testpass)
 print('Express is ready with isolated Supabase Auth, PostgreSQL, PostgREST and Storage.')

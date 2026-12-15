@@ -248,7 +248,8 @@ def verify(browser, url, capture, cleanup):
     for width in [320, 375, 414]:
         page.set_viewport_size({'width': width, 'height': 896 if width == 414 else 690})
         goto('258:426')
-        for route in ['258:614', '258:906', '564:290']:
+        expect(page.get_by_test_id('event-shortcut-564:290')).to_have_count(0)
+        for route in ['258:614', '258:906']:
             shortcut = page.get_by_test_id('event-shortcut-' + route)
             expect(shortcut).to_be_visible()
             box = shortcut.bounding_box()
@@ -375,7 +376,7 @@ def verify(browser, url, capture, cleanup):
     assert badge_responses and all(status == 200 for status in badge_responses), badge_responses
     ctx.close()
     print('Public profiles showed 14 posts across two pages, restored the earlier post on back, and hid XP after opt-out.')
-    print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, three event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
+    print('90 → 100 → 110 XP, ranking filters, opt-in/out, persistent reactions, member event routes and floating navigation plus measured cleanup charts at 320/375/414 pt passed.')
 
 
 if __name__ == '__main__':

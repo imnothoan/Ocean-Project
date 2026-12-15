@@ -5,7 +5,7 @@ from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
 
-from fixtures import call, signup
+from fixtures import call, signup, login
 from playwright.sync_api import expect, sync_playwright
 
 PHOTO = Path(__file__).resolve().parents[2] / 'assets/community/blue-whale.jpg'
@@ -17,8 +17,9 @@ def verify(browser, base, width, capture, safe_area=False):
     token = signup(credentials)['access_token']
     # The events page may fit on a tall phone with only the single calendar fixture.
     # Provide enough real rows in this disposable project to verify scrolling independently.
+    facilitator = login()['access_token']
     for index in range(3):
-        call('POST', '/api/events', token, {
+        call('POST', '/api/events', facilitator, {
             'title': f'Shoreline walk {width} · {index + 1}', 'location': 'Sơn Trà',
             'event_date': (datetime.now(timezone.utc) + timedelta(days=4 + index)).isoformat(),
             'capacity': 12, 'category': 'Cleanup', 'difficulty': 'Easy',
@@ -238,6 +239,8 @@ def verify(browser, base, width, capture, safe_area=False):
         expect(page.get_by_text('@' + handle, exact=True)).to_be_visible()
         for size in (320, 375, 414):
             page.set_viewport_size({'width': size, 'height': 896 if size == 414 else 690})
+            # Let React Native Web commit useWindowDimensions before checking overflow.
+            page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
             assert target('profile-card').evaluate('''card =>
                 [...card.querySelectorAll("div[dir],span[dir]")].every(el => {
                     const box = el.getBoundingClientRect();
