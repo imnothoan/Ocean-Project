@@ -67,7 +67,7 @@ def check(browser, url, width):
         expect(reader.get_by_text('Yesterday',exact=True)).to_be_visible()
         assert abs(before - recipient.bounding_box()['y']) < 2
         expect(recipient).to_be_in_viewport()
-        recipient.fill('bring gloves')
+        recipient.press_sequentially('bring gloves', delay=18)
         button(reader,'Conversation options').click()
         button(reader,'Participants').click()
         screen(reader,'258:978')
@@ -87,13 +87,22 @@ def check(browser, url, width):
         button(writer, 'Manage event').click()
         writer.get_by_test_id('258:1424').click()
         screen(writer,'258:1078')
+        # An acknowledged send must be visible before the next poll can finish.
+        pending = []
+        polling = '**' + path + '/messages?*'
+        reader.route(polling, lambda route: pending.append(route))
         button(reader,'Send').click()
         expect(recipient).to_have_value('')
+        expect(reader.get_by_text(draft, exact=True)).to_have_count(1)
+        for route in pending:
+            route.continue_()
+        reader.unroute(polling)
         expect(writer.get_by_text(draft,exact=True)).to_be_visible(timeout=14000)
         response = 'Meet at the east access path '+tag
         writer.get_by_label('Message',exact=True).fill(response)
         button(writer,'Send').click()
         expect(reader.get_by_text(response,exact=True)).to_be_visible(timeout=14000)
+        expect(reader.get_by_text(draft, exact=True)).to_have_count(1)
         button(reader,'Conversation options').click()
         button(reader,'Event details').click()
         screen(reader,'258:735')

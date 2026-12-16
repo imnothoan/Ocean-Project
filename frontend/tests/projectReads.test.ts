@@ -8,6 +8,7 @@ it('reuses an image requested at session start and drops any late download after
   reads.warm('avatarUrl', thumbnail);
   expect(await reads.read('avatarUrl', 'profile', thumbnail)).toBe('avatar1');
   expect(await reads.read('avatarUrl', 'community', thumbnail)).toBe('avatar1');
+  expect(await reads.read('avatarUrl', 'eventTeam', thumbnail, true)).toBe('avatar1');
   reads.remember('avatarUrl', 'profile');
   reads.invalidate('avatarUrl');
   const old = reads.read('avatarUrl', 'editProfile', thumbnail);
@@ -82,7 +83,7 @@ it('keeps event membership checks without opening unrelated campaign, recap or p
   const entry = (id: keyof typeof scopeFor) => reads.needed(scopeFor[id], !!focusKey(id));
   expect(entry('258:842')).toEqual(['events']);
   expect(entry('258:1078')).toEqual(['events', 'registrations']);
-  expect(entry('258:978')).toEqual(['events', 'checkins']);
+  expect(entry('258:978')).toEqual(['events', 'checkins', 'avatarUrl']);
   expect(entry('258:1177')).toEqual(['events', 'registrations', 'checkins']);
   expect(entry('1356:347')).toContain('registrations');
   expect(entry('564:441')).toContain('campaigns');

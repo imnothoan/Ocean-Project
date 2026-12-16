@@ -14,7 +14,7 @@ vi.mock('../src/lib/api',()=>({api:{},auth:{},request:vi.fn(),qs:()=>''}));
 vi.mock('../src/lib/storage',()=>({storage:{from:vi.fn()}}));
 function harness(id:string,values:Record<string,string>={}){
  let task:Promise<void>=Promise.resolve();
- const c:Controller={id,values,user:{id:'user',email:'test@example.invalid'} as Controller['user'],
+ const c:Controller={id,values,chatDrafts:new Map(),user:{id:'user',email:'test@example.invalid'} as Controller['user'],
    setValue:(k,v)=>{values[k]=v;},go:vi.fn(),back:vi.fn(),refresh:vi.fn(),
    run:fn=>{task=fn();},binding:{navigate:vi.fn(),labels:{},fields:{},actions:{},images:{},tint:{},replacements:{},hidden:new Set()}};
  return {c,click:(id:string)=>{c.binding.actions[id]();return task;}};

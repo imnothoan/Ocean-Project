@@ -29,7 +29,7 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
     setLoading(true);
     setError(false);
     async function read() {
-      const rows = result(await api.get<TeamMember[]>(`/api/events/${event.id}/team`)) ?? [];
+      const rows = result(await api.get<TeamMember[]>(`/api/events/${event.id}/team`, request.signal)) ?? [];
       if (!request.signal.aborted) setTeam(rows);
     }
     read()
@@ -47,11 +47,10 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
     matchesQuery(search, person.display_name, person.team_role),
   );
   function mention(name: string) {
-    const key = 'chat:' + event.id;
     const prefix = '@' + name + ' ';
-    const previous = c.values[key] ?? '';
+    const previous = c.chatDrafts.get(event.id) ?? '';
     if (!previous.includes(prefix) && (prefix + previous).length <= 2000)
-      c.setValue(key, prefix + previous);
+      c.chatDrafts.set(event.id, prefix + previous);
     c.go('258:1078');
   }
   return (

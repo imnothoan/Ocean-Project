@@ -72,8 +72,8 @@ export function bucket(id: string) {
 
 export const storage = { from: bucket };
 
-export async function readAvatar(id: string) {
-  const { data, error } = await api.get<{ uri: string }>('/api/profiles/' + encodeURIComponent(id) + '/avatar');
+export async function readAvatar(id: string, signal?: AbortSignal) {
+  const { data, error } = await api.get<{ uri: string }>('/api/profiles/' + encodeURIComponent(id) + '/avatar', signal);
   if (error) throw error;
   return data.uri;
 }

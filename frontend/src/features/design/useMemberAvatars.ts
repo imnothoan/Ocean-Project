@@ -1,43 +1,50 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
+import { imageQueue } from '../../lib/imageQueue';
 import { readAvatar } from '../../lib/storage';
 import { useLiveData } from './live';
 
-// Only the people in this roster/chat are requested. Keep previews in this
-// screen's memory and discard them when the viewer or permissions change.
+// The event roster, chat and report thumbnails share a small transfer limit.
+// Keep results only for this screen, viewer and event.
 export function useMemberAvatars(ids: string[]) {
   const { c, data } = useLiveData();
   const viewer = c.user?.id;
   const role = c.user?.app_metadata?.role;
-  const key = [...new Set(ids)].sort().join(',');
-  const cache = useMemo(() => new Map<string, Promise<string>>(), [viewer, role, c.values.eventId]);
-  const [state, setState] = useState<{ cache: typeof cache; urls: Record<string, string> }>();
+  const key = [...new Set(ids)].join(',');
+  const cache = useMemo(() => new Map<string, string>(), [viewer, role, c.values.eventId]);
+  const [revision, redraw] = useReducer(n => n + 1, 0);
   useEffect(() => {
-    if (!viewer || !key) return;
-    let live = true;
-    const wanted = key.split(',');
+    if (!viewer) return;
+    const wanted = new Set(key ? key.split(',') : []);
+    for (const id of cache.keys()) if (!wanted.has(id)) cache.delete(id);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let flush: ReturnType<typeof setTimeout> | undefined;
+    // Prioritize the first visible names. Coalesce a burst of photo arrivals
+    // without making the first visible photo wait for the slowest member.
+    for (const id of wanted) {
+      if (id === viewer || cache.has(id)) continue;
+      void imageQueue.run(signal, () => readAvatar(id, signal)).then(uri => {
+        if (signal.aborted || uri === undefined) return;
+        cache.set(id, uri);
+        if (uri && !flush) flush = setTimeout(() => {
+          flush = undefined;
+          redraw();
+        }, 20);
+      }).catch(() => { /* Retain initials and retry when the roster changes. */ });
+    }
+    return () => {
+      controller.abort();
+      if (flush) clearTimeout(flush);
+    };
+  }, [key, cache, viewer]);
+  return useMemo(() => {
     const urls: Record<string, string> = {};
-    let next = 0;
-    // Limit outstanding private reads and show each photo as soon as it
-    // arrives, even if another member's download is slow or inaccessible.
-    async function worker() {
-      while (live && next < wanted.length) {
-        const id = wanted[next++];
-        const pending = (id === viewer && data.avatarUrl)
-          ? Promise.resolve(data.avatarUrl)
-          : cache.get(id) ?? readAvatar(id);
-        cache.set(id, pending);
-        const uri = await pending.catch(() => {
-          cache.delete(id);
-          return '';
-        });
-        if (live && uri) {
-          urls[id] = uri;
-          setState({ cache, urls: { ...urls } });
-        }
+    if (viewer && key) {
+      for (const id of key.split(',')) {
+        const uri = id === viewer ? data.avatarUrl : cache.get(id);
+        if (uri) urls[id] = uri;
       }
     }
-    for (let i = 0; i < Math.min(3, wanted.length); i++) void worker();
-    return () => { live = false; };
-  }, [key, cache, viewer, data.avatarUrl]);
-  return state?.cache === cache && key ? state.urls : {};
+    return urls;
+  }, [key, cache, viewer, data.avatarUrl, revision]);
 }

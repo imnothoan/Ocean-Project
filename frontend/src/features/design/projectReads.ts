@@ -11,9 +11,9 @@ const eventResources = {
   events: ['events', 'registrations', 'checkins', 'recaps', 'profile', 'campaigns'],
   eventOnly: ['events'],
   eventMembers: ['events', 'registrations'],
-  eventTeam: ['events', 'checkins'],
+  eventTeam: ['events', 'checkins', 'avatarUrl'],
   eventCertificate: ['events', 'registrations', 'checkins'],
-  eventRecap: ['events', 'recaps', 'checkins'],
+  eventRecap: ['events', 'recaps', 'checkins', 'avatarUrl'],
   eventManage: ['events', 'registrations', 'recaps'],
   eventEdit: ['events', 'campaigns'],
   organizer: ['events', 'registrations', 'recaps', 'profile', 'notifications', 'checkinCounts'],
@@ -106,6 +106,10 @@ export function upcomingOnly(scope: Scope) {
   return scope === 'map' || scope === 'eventsHome';
 }
 
+function refreshOnFocus(key: Resource) {
+  return key !== 'avatarUrl' && key !== 'profile' && key !== 'campaigns' && key !== 'observations';
+}
+
 function lifetime(key: Resource) {
   if (key === 'avatarUrl' || key === 'observations') return 180_000;
   if (key === 'profile' || key === 'campaigns') return 60_000;
@@ -148,7 +152,7 @@ export class ProjectReads {
     const running = this.pending.get(key);
     if (running && running.upcoming === upcoming) return running.promise;
     const prepared = this.prepared.get(key);
-    if (!force && prepared && prepared.until > Date.now() && prepared.upcoming === upcoming)
+    if ((!force || !refreshOnFocus(key)) && prepared && prepared.until > Date.now() && prepared.upcoming === upcoming)
       return prepared.value;
     this.prepared.delete(key);
     const promise = Promise.resolve().then(request);
@@ -181,7 +185,7 @@ export class ProjectReads {
   needed(scope: Scope, revalidate: boolean, now = Date.now()): Resource[] {
     return resources[scope].filter(key => {
       if (key === 'events' && this.upcoming && !upcomingOnly(scope)) return true;
-      if (revalidate && key !== 'avatarUrl' && key !== 'campaigns' && key !== 'profile') return true;
+      if (revalidate && refreshOnFocus(key)) return true;
       return (this.until.get(key) ?? 0) <= now;
     });
   }

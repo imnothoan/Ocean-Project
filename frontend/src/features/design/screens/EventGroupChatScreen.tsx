@@ -37,32 +37,90 @@ function dayLabel(timestamp: string) {
   return date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+function Composer({ eventId, editing, submit, finish }: {
+  eventId: string;
+  editing: string | null;
+  submit: (text: string) => Promise<void>;
+  finish: () => void;
+}) {
+  const { c } = useLiveData();
+  const [draft, setDraft] = useState(() => c.chatDrafts.get(eventId) ?? '');
+  function update(value: string) {
+    if (value) c.chatDrafts.set(eventId, value);
+    else c.chatDrafts.delete(eventId);
+    setDraft(value);
+  }
+  const send = () => c.run(async () => {
+    if (!draft.trim()) return;
+    await submit(draft.trim());
+    // A slow response must not erase text typed after the send.
+    if (c.chatDrafts.get(eventId) === draft) update('');
+    finish();
+  }, true);
+  return (
+    <>
+      {!!editing && (
+        <View style={s.editing}>
+          <Text style={s.link}>{tr('Editing message')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('Cancel')}
+            onPress={() => {
+              update('');
+              finish();
+            }}
+          >
+            <Text style={s.link}>✕</Text>
+          </Pressable>
+        </View>
+      )}
+      <View style={s.composer}>
+        <TextInput
+          testID="event-chat-input"
+          accessibilityLabel={tr('Message')}
+          multiline
+          maxLength={2000}
+          placeholder={tr('Type a message…')}
+          placeholderTextColor="#526873"
+          value={draft}
+          onChangeText={update}
+          style={s.input}
+        />
+        <Pressable
+          testID="event-chat-send"
+          accessibilityLabel={tr('Send')}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !draft.trim() }}
+          disabled={!draft.trim()}
+          onPress={send}
+          style={s.iconButton}
+        >
+          <View style={[s.send, !draft.trim() && s.sendDisabled]}>
+            <Image source={sendIcon} style={s.sendArt} contentFit="contain" />
+          </View>
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
 function Conversation({ event }: { event: OceanEvent }) {
   const { c } = useLiveData();
-  const chat = useEventConversation(event.id);
-  const draftKey = 'chat:' + event.id;
-  const draft = c.values[draftKey] || '';
+  const chat = useEventConversation(event.id, c.user!.id);
   const [editing, setEditing] = useState<string | null>(null);
   const avatars = useMemberAvatars(chat.messages.filter(m => m.user_id !== c.user?.id).map(m => m.user_id));
-  const send = () =>
-    c.run(async () => {
-      if (!draft.trim()) return;
-      if (editing) {
-        chat.replace(result(await editEventMessage(event.id, editing, draft.trim()))!);
-        setEditing(null);
-      } else {
-        result(await sendEventMessage(event.id, draft.trim()));
-      }
-      c.setValue(draftKey, '');
-      chat.refresh();
-    }, true);
+  const submit = async (text: string) => {
+    if (editing) chat.accept(result(await editEventMessage(event.id, editing, text))!);
+    else chat.accept(result(await sendEventMessage(event.id, text))!);
+  };
   const options = (item: (typeof chat.messages)[number]) =>
     Alert.alert(tr('Message options'), undefined, [
       {
         text: tr('Edit'),
         onPress: () => {
+          if (editing === item.id) return;
+          c.chatDrafts.set(event.id, item.body);
           setEditing(item.id);
-          c.setValue(draftKey, item.body);
         },
       },
       {
@@ -70,10 +128,10 @@ function Conversation({ event }: { event: OceanEvent }) {
         style: 'destructive',
         onPress: () =>
           c.run(async () => {
-            chat.replace(result(await removeEventMessage(event.id, item.id))!);
+            chat.accept(result(await removeEventMessage(event.id, item.id))!);
             if (editing === item.id) {
               setEditing(null);
-              c.setValue(draftKey, '');
+              c.chatDrafts.delete(event.id);
             }
           }, true),
       },
@@ -167,47 +225,13 @@ function Conversation({ event }: { event: OceanEvent }) {
           <Text style={s.link}>{tr('Could not refresh the conversation. Retry')}</Text>
         </Pressable>
       )}
-      {!!editing && (
-        <View style={s.editing}>
-          <Text style={s.link}>{tr('Editing message')}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr('Cancel')}
-            onPress={() => {
-              setEditing(null);
-              c.setValue(draftKey, '');
-            }}
-          >
-            <Text style={s.link}>✕</Text>
-          </Pressable>
-        </View>
-      )}
-      <View style={s.composer}>
-        <TextInput
-          testID="event-chat-input"
-          accessibilityLabel={tr('Message')}
-          multiline
-          maxLength={2000}
-          placeholder={tr('Type a message…')}
-          placeholderTextColor="#526873"
-          value={draft}
-          onChangeText={(value) => c.setValue(draftKey, value)}
-          style={s.input}
-        />
-        <Pressable
-          testID="event-chat-send"
-          accessibilityLabel={tr('Send')}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !draft.trim() }}
-          disabled={!draft.trim()}
-          onPress={send}
-          style={s.iconButton}
-        >
-          <View style={[s.send, !draft.trim() && s.sendDisabled]}>
-            <Image source={sendIcon} style={s.sendArt} contentFit="contain" />
-          </View>
-        </Pressable>
-      </View>
+      <Composer
+        key={editing ?? 'compose'}
+        eventId={event.id}
+        editing={editing}
+        submit={submit}
+        finish={() => setEditing(null)}
+      />
     </>
   );
 }
