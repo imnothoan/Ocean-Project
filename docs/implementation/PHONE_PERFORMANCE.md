@@ -26,6 +26,26 @@ Với ảnh thử trên, một phản hồi ảnh đại diện cho điện tho�
 
 Đo riêng khi gõ 58 ký tự với CPU Chromium giới hạn ở mức chậm gấp bốn lần. Trung vị của ba lần đo từ sự kiện nhập đến callback khung hình tiếp theo giảm từ 58 xuống 7 ms trong nhóm có 46 tin nhắn. Khi soạn bài có bốn ảnh, thay đổi ở `6c1b770` giảm chỉ số này từ 32 xuống 8 ms. Chỉ số này không đo thời gian máy chủ lưu bài.
 
+## Chuyển tab và tải dữ liệu sau PR #4
+
+So với `cd05e4a`, bản `2c53755` dùng lại nội dung tab khi dữ liệu, tài khoản, ngôn ngữ và các giá trị nhập vẫn giữ nguyên. Bản đồ và Sự kiện vẫn kiểm tra lại thời gian khi đổi tab. Bản `338e615` nén phản hồi JSON lớn khi điện thoại hỗ trợ. Từ `66ff154`, Metro nạp trước 10 tệp màn hình cho logo và các tab chính. Các màn chi tiết có sẵn trong gói và được khởi tạo khi mở lần đầu.
+
+Đo bằng Chromium ở 414 × 896, CPU giới hạn chậm gấp 3, bật giảm chuyển động. Chạy xen kẽ hai bản với cùng tài khoản trên Supabase thử nghiệm. Mỗi số là trung vị của 8 lần quay lại tab, tính từ cú bấm đến khung hình đầu tiên có nội dung. Kết quả này chỉ dùng để so sánh hai bản trong cùng môi trường.
+
+| Tab đã mở | `cd05e4a` | `2c53755` |
+| --- | ---: | ---: |
+| Bản đồ | 32 ms | 27 ms |
+| Sự kiện | 41 ms | 41 ms |
+| Báo cáo | 29 ms | 25 ms |
+| Cộng đồng | 85 ms | 48 ms |
+| Hồ sơ | 110 ms | 36 ms |
+
+Ở 11 lượt đọc được đối chiếu với và không có gzip, phần thân phản hồi giảm từ 74.844 xuống 19.363 byte. Nội dung JSON sau giải nén giống nhau. Con số này phụ thuộc vào dữ liệu của tài khoản.
+
+Với ảnh gốc khoảng 5 MB, trên mạng thử có thêm độ trễ 55 ms ở phía điện thoại và 105–145 ms ở các dịch vụ, lần đăng nhập đầu vẫn có thể mất khoảng 2 giây để hiện ảnh. Khi máy chủ đã có ảnh thu nhỏ, trung vị ba lượt đăng nhập ở `66ff154` là 724 ms đến lúc giải mã ảnh xong. Khi quay lại Hồ sơ trong cùng phiên, trung vị là 112 ms. Nên đo riêng ba trường hợp này trên máy thật.
+
+Ở một phép đo riêng trên Chromium với CPU chậm gấp 2, trung vị 6 lượt mở mới từ `cd05e4a` đến `66ff154` giảm từ 646 xuống 591 ms để hiện Bản đồ. Khi bấm ngay sau khi vào Sự kiện, lần mở bộ lọc đầu tiên tăng từ 47 lên 69 ms. Cần kiểm tra lại thao tác đó trên điện thoại, nhất là khi danh sách sự kiện đang tải. Các số đo trình duyệt không bao gồm thời gian Expo Go tải gói ứng dụng qua QR.
+
 ## Kiểm tra lại khi sửa code
 
 Chỉ chạy các bài kiểm thử có ghi dữ liệu với API và Supabase thử nghiệm cô lập. Dùng cùng địa chỉ `EXPO_PUBLIC_API_URL` cho bản xuất web và các script trong `frontend/tests/web`.

@@ -79,16 +79,28 @@ def check_retry(browser, url):
         page.goto(url, wait_until="domcontentloaded")
         retry = page.get_by_role("button", name=re.compile("Test connection interrupted.*Retry"))
         expect(retry).to_be_visible(timeout=60000)
-        # The retry action stays available while the user continues browsing.
+        # The retry stays available when browsing filters within the failed map.
+        requests = []
+        page.on("request", lambda req: requests.append(req.url) if "/api/map/observations" in req.url else None)
+        page.get_by_role("button", name="Filter", exact=True).click()
+        expect(page.get_by_role("heading", name="Map filters")).to_be_visible()
+        page.get_by_role("button", name="Cancel", exact=True).click()
+        expect(retry).to_be_visible()
+        # Events has an independent data scope and should not retry the map.
         page.get_by_role('tab', name='Events', exact=True).click()
         page.get_by_test_id('258:484').click()
         expect(page.get_by_role('heading', name='Event filters')).to_be_visible()
         page.get_by_role('button', name='Cancel', exact=True).click()
+        assert not requests, "Opening filters or Events requested map data"
+        # On return, a failed read cannot be reused as a cache hit.
+        with page.expect_response(lambda r: "/api/map/observations" in r.url and r.status == 503):
+            page.get_by_role("tab", name="Map", exact=True).click()
         expect(retry).to_be_visible()
         page.unroute(pattern, unavailable)
         with page.expect_response(lambda r: "/api/map/observations" in r.url and r.ok):
             retry.click()
         expect(retry).to_have_count(0, timeout=20000)
+        assert len(requests) == 2, "Expected one map read on return and one manual retry"
     finally:
         page.close()
 
