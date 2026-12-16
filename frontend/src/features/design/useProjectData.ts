@@ -36,6 +36,7 @@ export type Campaign = {
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
 export type FeedStatus = 'loading' | 'error' | 'ready';
+export type SaveTraining = (lesson: number, answers?: number[]) => Promise<number>;
 export type ApplyReportUpdate = (
   report: Pick<OceanReport, 'id' | 'status'>,
   patch: Pick<OceanReport, 'status'> | Pick<OceanReport, 'title' | 'details' | 'location'>,
@@ -202,6 +203,29 @@ export function useProjectData(
     readVersion.current++;
     setReload((r) => r + 1);
   }, [recent]);
+  const saveTraining: SaveTraining = useCallback(async (lesson, answers) => {
+    const response = result(await api.post<{ result: number }>('/api/volunteers/training', { lesson, answers }));
+    const saved = response?.result;
+    if (saved == null || !Number.isInteger(saved) || saved < (answers ? 0 : lesson) || saved > (answers ? 10 : 3))
+      throw new Error('Could not save training progress.');
+    // The RPC returns the completed lesson count or this attempt's score.
+    // Publish it before the next tap and retain the best score, as Postgres does.
+    readVersion.current++;
+    recent.invalidate('applications');
+    recent.remember('applications', 'volunteerApplications');
+    setSnapshot(previous => {
+      if (previous.identity !== identity) return previous;
+      const applications = previous.data.applications.map(application => {
+        if (application.user_id !== uid || application.status !== 'approved') return application;
+        return answers
+          ? { ...application, quiz_score: Math.max(application.quiz_score ?? 0, saved) }
+          : { ...application, lessons: Math.max(application.lessons, saved) };
+      });
+      return { ...previous, data: { ...previous.data, applications } };
+    });
+    setReload(r => r + 1);
+    return saved;
+  }, [uid, identity, recent]);
   const applyProfile = useCallback((profile: Profile, avatarUrl?: string) => {
     // Acknowledged writes already carry the updated profile and new thumbnail.
     // An older request completing late must not put the old photo back.
@@ -282,7 +306,7 @@ export function useProjectData(
     const keys = recent.needed(scope, entering);
     const readers = projectReaders(session, scope);
     const auxiliary = (key: Resource) => key === 'avatarUrl' ||
-      (key === 'notifications' && scope !== 'inbox') ||
+      (key === 'notifications' && scope !== 'inbox' && scope !== 'volunteerNotices') ||
       (scope === 'profile' && (key === 'badgeMetrics' || key === 'saved'));
     const main = keys.filter(key => !auxiliary(key));
     // A cached screen stays interactive during a background revalidation.
@@ -374,5 +398,5 @@ export function useProjectData(
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile };
+  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile, saveTraining };
 }

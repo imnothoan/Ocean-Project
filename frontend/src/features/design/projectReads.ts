@@ -24,6 +24,18 @@ export function usesEventActions(scope: Scope) {
   return Object.hasOwn(eventResources, scope);
 }
 
+const volunteerResources = {
+  volunteerNotices: ['notifications', 'applications'],
+  volunteerForm: ['applications', 'reports', 'profile'],
+  volunteerReview: ['applications', 'reports'],
+  volunteerApplications: ['applications'],
+  volunteerJourney: ['applications', 'profile', 'checkins'],
+} as const;
+
+export function usesVolunteerActions(scope: Scope) {
+  return Object.hasOwn(volunteerResources, scope);
+}
+
 // A new frame must explicitly choose what it reads. There is no "load everything" fallback.
 const resources = {
   map: ['notifications', 'observations', 'sharedPins', 'events', 'reports'],
@@ -35,7 +47,7 @@ const resources = {
   reportForm: ['notifications'],
   reports: ['reports', 'notifications'],
   inbox: ['notifications', 'reports', 'applications'],
-  volunteer: ['notifications', 'applications', 'reports', 'profile'],
+  ...volunteerResources,
   pledges: ['campaigns', 'pledges', 'profile', 'notifications'],
   profile: ['profile', 'avatarUrl', 'earnings', 'points', 'events', 'reports', 'checkins', 'recaps', 'badgeMetrics', 'saved', 'notifications'],
   editProfile: ['profile', 'avatarUrl'],
@@ -88,16 +100,17 @@ export const scopeFor = {
   '1253:343': 'reports', '1253:427': 'reports', '292:4022': 'reports', '689:327': 'reports',
   '689:426': 'reports', '692:816': 'reports',
   '230:2052': 'inbox', '230:2075': 'inbox',
-  '1358:343': 'volunteer', '605:523': 'volunteer', '614:766': 'volunteer', '1335:4001': 'volunteer',
-  '1335:4104': 'volunteer', '1335:4347': 'volunteer', '1335:4216': 'volunteer', '1335:4425': 'volunteer',
-  '1335:4572': 'volunteer', '1335:4756': 'volunteer',
+  '1358:343': 'volunteerNotices', '605:523': 'volunteerApplications', '614:766': 'volunteerReview',
+  '1335:4001': 'volunteerReview', '1335:4104': 'volunteerApplications', '1335:4347': 'volunteerForm',
+  '1335:4216': 'volunteerJourney', '1335:4425': 'volunteerApplications',
+  '1335:4572': 'volunteerApplications', '1335:4756': 'volunteerApplications',
   '292:4283': 'admin', '292:4198': 'admin', '692:477': 'admin', '722:6967': 'admin',
 } as const satisfies Record<Frame, Scope>;
 
 // Another member or organizer can update these records while a detail screen is open.
 const recheck = new Set<Frame>([
   '258:906', '564:290', '1356:347', '258:735', '258:842', '258:978', '258:1078',
-  '258:1135', '230:1379', '292:4022', '605:523', '1358:343', '1335:4216', '230:2075',
+  '258:1135', '230:1379', '292:4022', '605:523', '1358:343', '1335:4104', '1335:4216', '230:2075',
 ]);
 export function focusKey(id: Frame) {
   return recheck.has(id) ? id : '';

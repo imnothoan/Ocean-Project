@@ -1,6 +1,6 @@
 import { states, statusLabel } from "./ReportStatus";
 import { tr } from "../../i18n/messages";
-import { useRef, useState, type ComponentRef } from "react";
+import { useMemo, useRef, useState, type ComponentRef } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { FlowSection, useLiveData } from "./live";
@@ -12,7 +12,11 @@ import { albumCard, storage } from "../../lib/storage";
 export function MapList() {
   const { c, data, loading } = useLiveData(),
     v = c.values;
-  const all = visibleMapItems(data, v);
+  const all = useMemo(() => visibleMapItems(data, v, 'list'), [
+    data.events, data.reports, data.observations, data.sharedPins,
+    v.mapOrigin, v.mapLayer, v.mapSearch, v.mapDays, v.mapRadius,
+    v.mapStatus, v.mapCategories, v.mapSeverity, v.mapSort,
+  ]);
   const rows = all.filter((r) => !v.listStatus || r.status === v.listStatus);
   function open(row: MapItem, directions = false) {
     c.setValue(row.kind === "event" ? "eventId" : "reportId", row.id);
@@ -159,7 +163,7 @@ export function MapList() {
                 >
                   {!!r.photo &&
                     (r.kind === "report" ? (
-                      <ReportEvidence path={r.photo} />
+                      <ReportEvidence path={r.photo} thumbnail />
                     ) : (
                       <Image
                         style={StyleSheet.absoluteFill}

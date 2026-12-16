@@ -188,6 +188,10 @@ export async function markNotificationRead(notificationId: string) {
   return api.post<OceanNotification>(`/api/notifications/${notificationId}/read`);
 }
 
+export function markAllNotificationsRead() {
+  return api.post<void>('/api/notifications/read-all');
+}
+
 export async function registerForEvent(
   eventId: string,
   participantName: string,

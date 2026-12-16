@@ -4,7 +4,7 @@ import { upcomingEvents } from '../src/features/design/eventFilters';
 import { clusterPlaces, neighborhoodRegion } from '../src/features/design/mapClusters';
 import { badges, badgeProgress } from '../src/features/design/badges';
 import { dayStreak, levelFor } from '../src/features/design/activity';
-import { mapItems } from '../src/features/design/mapResults';
+import { mapItems, visibleMapItems } from '../src/features/design/mapResults';
 import { reportCsv, reportHtml } from '../src/features/design/reportFileContent';
 import { recoveryProof } from '../src/features/auth/recovery';
 import type { OceanReport, OceanEvent } from '../src/lib/services';
@@ -70,6 +70,16 @@ describe('screen data', () => {
     expect(groups.days).toBe(29);
     expect(groups.selectedEvents.map((e) => e.id)).toEqual(['selected']);
     expect(groups.otherEvents.map((e) => e.id)).toEqual(['earlier']);
+  });
+  it('shows resolved reports in the list without putting closed reports back on the active map', () => {
+    const closed: OceanReport = {
+      id: 'closed', status: 'resolved', category: 'pollution', location: '16.055, 108.245',
+      title: 'Recovered waste', owner_id: 'u', created_at: '2026-10-01',
+    };
+    const data = { reports: [closed], events: [], sharedPins: [], observations: [] };
+    expect(visibleMapItems(data, {})).toHaveLength(0);
+    expect(visibleMapItems(data, {}, 'list')).toMatchObject([{ id: 'closed', status: 'resolved' }]);
+    expect(visibleMapItems(data, { mapStatus: 'submitted' }, 'list')).toHaveLength(0);
   });
   it('filters mapped reports by distance, severity and text without guessing named coordinates', () => {
     const report: OceanReport = {

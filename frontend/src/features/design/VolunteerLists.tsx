@@ -1,6 +1,5 @@
 import { tr, uiLocale } from '../../i18n/messages';
-import { notificationBody } from './notificationCopy';
-import { useState } from 'react';
+import { noticeDestination, noticeImportant, notificationBody } from './notificationCopy';
 import { Text, View } from 'react-native';
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from './live';
 import { markNotificationRead } from '../../lib/services';
@@ -79,108 +78,6 @@ export function ApplicantDetail() {
     </FlowSection>
   );
 }
-const questions = [
-  [
-    'Which report photo is most useful?',
-    'A blurred close-up',
-    'A clear photo with nearby landmarks',
-    'A picture of another beach',
-  ],
-  [
-    'How should you verify a report location?',
-    'Compare the coordinates and landmarks',
-    'Guess from the title',
-    'Ignore the coordinates',
-  ],
-  [
-    'What determines pollution severity?',
-    'Photo count',
-    'Time of day',
-    'Area affected and hazardous material',
-  ],
-  [
-    'What should an organizer check before a cleanup?',
-    'Shirt colors',
-    'Tides, weather and access',
-    'Number of likes',
-  ],
-  [
-    'How should a cleanup start?',
-    'Check in and brief participants',
-    'Disperse immediately',
-    'Skip the safety plan',
-  ],
-  [
-    'What belongs in an event recap?',
-    'Unverified claims',
-    'An estimate of signups only',
-    'Attendance, recovered waste and observations',
-  ],
-  [
-    'Who should handle an entangled animal?',
-    'A qualified rescue team',
-    'The first volunteer on site',
-    'Any bystander',
-  ],
-  [
-    'What if volunteers find unknown chemicals?',
-    'Move them by hand',
-    'Keep people away and alert the lead',
-    'Pour them into a bin',
-  ],
-  [
-    'When waves make an area unsafe, what should the group do?',
-    'Keep working quickly',
-    'Work alone',
-    'Stop and follow the safety plan',
-  ],
-  [
-    'Where should volunteers meet during an incident?',
-    'At random points',
-    'The designated assembly point',
-    'In the water',
-  ],
-];
-export function VolunteerQuiz() {
-  const { c } = useLiveData();
-  const [answers, setAnswers] = useState<number[]>([]);
-  if (c.values.showTrainingQuiz !== 'yes') return null;
-  const index = answers.length;
-  return (
-    <View style={{ gap: 10, paddingVertical: 12 }}>
-      <Text style={styles.heading}>{tr('Knowledge test')}</Text>
-      {index < questions.length ? (
-        <>
-          <Text style={styles.title}>
-            {index + 1}/10 · {tr(questions[index][0])}
-          </Text>
-          {questions[index].slice(1).map((label, i) => (
-            <SmallButton
-              key={label}
-              label={tr(label)}
-              onPress={() => setAnswers((a) => [...a, i + 1])}
-            />
-          ))}
-        </>
-      ) : (
-        <SmallButton
-          label={tr('Check answers')}
-          onPress={() =>
-            c.run(async () => {
-              const score = Number(
-                result(await api.post<{ result: number }>('/api/volunteers/training', { lesson: 3, answers }))?.result,
-              );
-              c.setValue('quizResult', score + '/10');
-              c.refresh('volunteer');
-              setAnswers([]);
-              c.setValue('showTrainingQuiz', '');
-            }, true)
-          }
-        />
-      )}
-    </View>
-  );
-}
 export function NoticeFeed() {
   const { c, data, loading } = useLiveData();
   const mine = data.applications.find((a) => a.user_id === c.user?.id);
@@ -192,7 +89,7 @@ export function NoticeFeed() {
     filter === 'Unread'
       ? !n.read_at
       : filter === 'Important'
-        ? !!n.report_id || n.title === 'Volunteer application'
+        ? noticeImportant(n)
         : true,
   );
   return (
@@ -223,15 +120,13 @@ export function NoticeFeed() {
           description={notificationBody(n) + ' · ' + new Date(n.created_at).toLocaleDateString(uiLocale())}
           onPress={() =>
             c.run(async () => {
-              if (!n.read_at) result(await markNotificationRead(n.id));
-              c.refresh('inbox');
-              if (n.title === 'Volunteer application') {
-                openApplication();
-                return;
+              if (!n.read_at) {
+                result(await markNotificationRead(n.id));
+                c.refresh('inbox');
               }
               c.setValue('notificationId', n.id);
               c.setValue('reportId', n.report_id || '');
-              c.go('230:2052');
+              c.go(noticeDestination(n, mine));
             }, true)
           }
         />

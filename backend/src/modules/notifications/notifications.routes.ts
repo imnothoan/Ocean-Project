@@ -8,10 +8,17 @@ notificationRoutes.get('/', requireUser, async (req, res) => {
   const { rows } = await forRequest(req, db =>
     db.query(
       `select id, user_id, title, body, report_id, read_at, created_at, kind, priority, pinned from public.notifications
-       order by created_at desc limit 50`,
+       where user_id = auth.uid() order by pinned desc, created_at desc, id limit 50`,
     ),
   );
   res.json(rows);
+});
+
+notificationRoutes.post('/read-all', requireUser, async (req, res) => {
+  await forRequest(req, db => db.query(
+    'update public.notifications set read_at = now() where user_id = auth.uid() and read_at is null',
+  ));
+  res.status(204).end();
 });
 
 notificationRoutes.post('/:id/read', requireUser, async (req, res) => {

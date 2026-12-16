@@ -3,13 +3,6 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Frame } from './components';
 import { FlowSection, useLiveData } from './live';
-import type { VolunteerApplication } from './volunteer';
-
-// Recruit notices in the inbox: requirements (Q-38) when there is no application
-// yet, otherwise this status screen (Q-40) whatever the application's status.
-export function applicationPage(mine?: VolunteerApplication) {
-  return !mine ? '1335:4001' : '1335:4104';
-}
 
 type StepState = 'done' | 'current' | 'waiting' | 'approved' | 'rejected';
 
@@ -61,6 +54,7 @@ export function ApplicationStatus() {
   const { c, data, loading } = useLiveData();
   const mine = data.applications.find((a) => a.user_id === c.user?.id);
   const approved = mine?.status === 'approved';
+  const awaiting = !mine && loading;
   const decided = !!mine && mine.status !== 'pending';
   const reviewed = mine?.reviewed_at ? when(mine.reviewed_at) : '';
 
@@ -86,7 +80,7 @@ export function ApplicationStatus() {
   const steps: { title: string; detail: string; state: StepState }[] = mine
     ? [
         { title: 'Application submitted', detail: when(mine.submitted_at), state: 'done' },
-        { title: 'Documents verified', detail: when(mine.submitted_at), state: 'done' },
+        { title: 'Eligibility checked', detail: when(mine.submitted_at), state: 'done' },
         {
           title: 'Under review',
           detail: decided ? reviewed : tr('Waiting for a reviewer'),
@@ -194,12 +188,14 @@ export function ApplicationStatus() {
 
         <Pressable
           accessibilityRole="button"
+          disabled={awaiting}
+          accessibilityState={{ disabled: awaiting }}
           style={({ pressed }) => [s.cta, pressed && s.pressed]}
           onPress={() =>
             approved ? c.go('1335:4216') : mine ? openInbox() : c.go('1335:4001')
           }
         >
-          <Text style={s.ctaText}>{tr(label)}</Text>
+          <Text style={s.ctaText}>{tr(awaiting ? 'Loading application…' : label)}</Text>
         </Pressable>
       </FlowSection>
     </Frame>

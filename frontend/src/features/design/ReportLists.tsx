@@ -1,7 +1,7 @@
 import { SearchHeader, SearchRow } from "./ScreenHeader";
 import { StatusBadge, states } from "./ReportStatus";
 import { tr, trCount, uiLocale } from "../../i18n/messages";
-import { noticeKind, notificationBody, reviewNote } from "./notificationCopy";
+import { noticeDestination, noticeImportant, noticeKind, notificationBody, reviewNote } from "./notificationCopy";
 import {
   Pressable,
   ScrollView,
@@ -12,10 +12,10 @@ import {
 } from "react-native";
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from "./live";
 import { ReportEvidence } from "./ReportEvidence";
-import { applicationPage } from "./ApplicationStatus";
 import { matchesQuery } from "./communityView";
 import { result } from "./workflow";
 import {
+  markAllNotificationsRead,
   markNotificationRead,
   type OceanNotification,
   type OceanReport,
@@ -438,15 +438,6 @@ export function ReportTimeline() {
   );
 }
 
-// Notification inbox (230:2075). Kind, priority and pin come from the API when it
-// sends them; otherwise they are derived from the existing notification rows.
-// A volunteer-application row stays important even with the DB default priority.
-function noticeImportant(n: OceanNotification) {
-  if (n.title === "Volunteer application") return true;
-  if (n.priority) return n.priority === "important";
-  return !!n.report_id;
-}
-
 function noticeIcon(n: OceanNotification) {
   switch (noticeKind(n)) {
     case "volunteer":
@@ -598,7 +589,7 @@ export function ReportInbox() {
   const { c, data, loading } = useLiveData();
   const filter = c.values.inboxFilter;
 
-  // Pinned notices first; the API order (newest first) is kept otherwise.
+  // The API puts pinned notices first, before applying the inbox limit.
   const rows = data.notifications
     .filter((n) =>
       filter === "Unread"
@@ -606,14 +597,15 @@ export function ReportInbox() {
         : filter === "Alerts"
           ? noticeImportant(n)
           : true,
-    )
-    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+    );
+  const reports = new Map(data.reports.map(report => [report.id, report]));
+  const own = data.applications.find(a => a.user_id === c.user?.id);
 
   return (
     <FlowSection top={128}>
       <View style={inbox.list}>
         {rows.map((n) => {
-          const report = data.reports.find((r) => r.id === n.report_id);
+          const report = n.report_id ? reports.get(n.report_id) : undefined;
           const path = report?.report_evidence?.[0]?.storage_path;
           const unread = !n.read_at;
           const pinned = !!n.pinned;
@@ -645,23 +637,13 @@ export function ReportInbox() {
               ]}
               onPress={() =>
                 c.run(async () => {
-                  if (!n.read_at) result(await markNotificationRead(n.id));
+                  if (!n.read_at) {
+                    result(await markNotificationRead(n.id));
+                    c.refresh('inbox');
+                  }
                   c.setValue("notificationId", n.id);
                   c.setValue("reportId", n.report_id || "");
-                  c.refresh('inbox');
-
-                  const own = data.applications.find(
-                    (a) => a.user_id === c.user?.id,
-                  );
-                  if (n.title === "Volunteer application") {
-                    c.go(own?.status === "approved" ? "1335:4216" : "1335:4104");
-                  } else if (
-                    noticeKind(n) === "volunteer" &&
-                    n.title === "You're eligible for the test!"
-                  ) {
-                    c.go("1335:4216");
-                  } else if (noticeKind(n) === "recruit") c.go(applicationPage(own));
-                  else c.go("230:2052");
+                  c.go(noticeDestination(n, own));
                 }, true)
               }
             >
@@ -773,11 +755,8 @@ export function InboxActions() {
         ]}
         onPress={() =>
           c.run(async () => {
-            try {
-              for (const n of unread) result(await markNotificationRead(n.id));
-            } finally {
-              c.refresh('inbox');
-            }
+            result(await markAllNotificationsRead());
+            c.refresh('inbox');
           }, true)
         }
       >

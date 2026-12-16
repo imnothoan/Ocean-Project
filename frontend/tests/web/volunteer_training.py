@@ -64,7 +64,16 @@ def check(browser, url, width):
         applicant.get_by_role('checkbox').click()
         button(applicant, 'Submit Application').click()
         screen(applicant, '1335:4104')
-        expect(button(applicant, 'View updates')).to_be_visible()
+        expect(button(applicant, 'Back to inbox')).to_be_visible()
+        expect(applicant.get_by_text('Your application is in progress', exact=True)).to_be_visible()
+        # A bookmarked lesson must not bypass the application review.
+        applicant.goto(url + '/?frame=1335-4425', wait_until='domcontentloaded')
+        screen(applicant, '1335:4425')
+        expect(button(applicant, 'View application')).to_be_visible()
+        expect(button(applicant, 'Continue Lesson')).to_have_count(0)
+        button(applicant, 'View application').click()
+        screen(applicant, '1335:4104')
+        expect(button(applicant, 'Back to inbox')).to_be_visible()
 
         enter(reviewer, os.environ['QA_EMAIL'], os.environ['QA_PASSWORD'])
         reviewer.get_by_test_id('737:908').last.click()
@@ -96,22 +105,35 @@ def check(browser, url, width):
         button(reviewer, 'Approve application').click()
         screen(reviewer, '605:523')
 
-        button(applicant, 'View updates').click()
-        screen(applicant, '1358:343')
-        button(applicant, re.compile('^Volunteer training')).click()
+        button(applicant, 'Back to inbox').click()
+        screen(applicant, '230:2075')
+        writes = []
+        applicant.on('request', lambda r: writes.append(urlsplit(r.url).path)
+                     if r.method == 'POST' and '/api/notifications' in r.url else None)
+        mark = button(applicant, 'Mark all as read')
+        expect(mark).to_be_enabled()
+        mark.click()
+        expect(mark).to_be_disabled(timeout=12000)
+        expect(applicant.get_by_text('Unread', exact=True)).to_have_count(1)
+        assert writes == ['/api/notifications/read-all'], writes
+        button(applicant, 'Important').click()
+        button(applicant, re.compile('^Volunteer application, Application approved')).click()
         screen(applicant, '1335:4216')
+        expect(button(applicant, 'Start quiz')).to_have_count(0)
         button(applicant, 'Continue training').click()
         for lesson in ['1335:4425', '1335:4572']:
             screen(applicant, lesson)
-            button(applicant, 'Continue lesson').click()
+            button(applicant, 'Continue Lesson').click()
         screen(applicant, '1335:4756')
         checklist = applicant.get_by_role('checkbox')
         expect(checklist).to_have_count(6)
         for item in checklist.all():
             item.click()
-        button(applicant, 'Complete training').click()
+        button(applicant, 'Complete Training').click()
         screen(applicant, '1335:4216')
         button(applicant, 'Start quiz').click()
+        expect(button(applicant, 'Next')).to_be_disabled()
+        expect(applicant.get_by_role('progressbar')).to_contain_text('0/10')
         for number, answer in enumerate([
             'A clear photo with nearby landmarks',
             'Compare the coordinates and landmarks',
@@ -126,11 +148,14 @@ def check(browser, url, width):
         ]):
             expect(applicant.get_by_text(f'Question {number + 1}/10', exact=True)).to_be_visible()
             applicant.get_by_role('radio', name=answer, exact=True).click()
+            expect(applicant.get_by_role('progressbar')).to_contain_text(f'{number + 1}/10')
             button(applicant, 'Submit' if number == 9 else 'Next').click()
         expect(applicant.get_by_text('10/10', exact=True)).to_be_visible()
         expect(applicant.get_by_text('Passed', exact=True)).to_be_visible()
         button(applicant, 'Back to journey').click()
         screen(applicant, '1335:4216')
+        applicant.goto(url + '/?frame=1335-4216', wait_until='domcontentloaded')
+        expect(applicant.get_by_text('Your score: 10/10', exact=True)).to_be_visible(timeout=12000)
         button(applicant, 'Explore events').click()
         screen(applicant, '258:426')
         print(

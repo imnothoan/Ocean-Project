@@ -85,4 +85,33 @@ describe('reports', () => {
     const observations = await request(app).get('/api/map/observations');
     expect(observations.body.length).toBe(13);
   });
+
+  it('keeps old pins visible and marks only the current member’s unread notices, including older pages', async () => {
+    const title = 'Inbox batch check';
+    await pool.query(
+      `insert into public.notifications (user_id, title, body, created_at, pinned, read_at)
+       select $1::uuid, $2, i::text, now() - i * interval '1 minute', i = 54,
+              case when i = 54 then '2025-01-01 00:00:00+00'::timestamptz end
+       from generate_series(1,54) i`, [ids.demo, title],
+    );
+    await pool.query('insert into public.notifications (user_id, title, body) values ($1, $2, $3)',
+      [ids.linh, title, 'other']);
+    try {
+      const page = await request(app).get('/api/notifications').set(demo).expect(200);
+      expect(page.body).toHaveLength(50);
+      expect(page.body[0]).toMatchObject({ pinned: true, body: '54' });
+      await request(app).post('/api/notifications/read-all').expect(401);
+      await request(app).post('/api/notifications/read-all').set(demo).expect(204);
+      const readTimes = async () => (await pool.query(
+        'select user_id, body, read_at from public.notifications where title = $1 order by id', [title],
+      )).rows;
+      const rows = await readTimes();
+      expect(rows.filter(row => !row.read_at)).toEqual([{ user_id: ids.linh, body: 'other', read_at: null }]);
+      expect(rows.find(row => row.body === '54').read_at.toISOString()).toBe('2025-01-01T00:00:00.000Z');
+      await request(app).post('/api/notifications/read-all').set(demo).expect(204);
+      expect(await readTimes()).toEqual(rows);
+    } finally {
+      await pool.query('delete from public.notifications where title = $1', [title]);
+    }
+  });
 });

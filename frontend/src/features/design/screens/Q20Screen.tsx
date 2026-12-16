@@ -15,6 +15,7 @@ import { parseReportCoordinates } from '../reportLocation';
 import { useLiveData } from '../live';
 import { ReportEvidence } from '../ReportEvidence';
 import { eventPhotoUrl } from '../eventPhotos';
+import { albumCard } from '../../../lib/storage';
 import type { CameraFocus } from '../mapViewTypes';
 
 const icons = {
@@ -134,10 +135,10 @@ export function Q20Screen() {
         {selected?.photo && (
           <View style={s.thumb}>
             {selected.kind === 'report' ? (
-              <ReportEvidence path={selected.photo} />
+              <ReportEvidence path={selected.photo} thumbnail />
             ) : (
               <Image
-                source={{ uri: eventPhotoUrl(selected.photo) }}
+                source={{ uri: albumCard(eventPhotoUrl(selected.photo)) }}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
               />

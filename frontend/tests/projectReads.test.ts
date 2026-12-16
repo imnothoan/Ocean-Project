@@ -1,6 +1,18 @@
 import { expect, it } from 'vitest';
 import { focusKey, ProjectReads, scopeFor, type Scope } from '../src/features/design/projectReads';
 
+it('loads only the application for lessons and rechecks approval on the journey and status screens', () => {
+  const reads = new ProjectReads();
+  for (const screen of ['1335:4425', '1335:4572', '1335:4756'] as const) {
+    expect(reads.needed(scopeFor[screen], false)).toEqual(['applications']);
+  }
+  reads.remember('applications', 'volunteerApplications');
+  expect(reads.needed(scopeFor['1335:4572'], false)).toEqual([]);
+  for (const screen of ['1335:4104', '1335:4216', '230:2075'] as const) {
+    expect(reads.needed(scopeFor[screen], !!focusKey(screen))).toContain('applications');
+  }
+});
+
 it('reuses an image requested at session start and drops any late download after an edit', async () => {
   const reads = new ProjectReads();
   let requests = 0;

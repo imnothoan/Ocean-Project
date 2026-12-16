@@ -135,9 +135,17 @@ reports.post(
 const notice = 'id,user_id,title,body,report_id,read_at,created_at,kind,priority,pinned';
 reports.get(
   '/notifications',
-  route(async (db) =>
-    value(await db.from('notifications').select(notice).order('created_at', { ascending: false }).limit(50)),
+  route(async (db, _req, uid) =>
+    value(await db.from('notifications').select(notice).eq('user_id', uid)
+      .order('pinned', { ascending: false }).order('created_at', { ascending: false }).order('id').limit(50)),
   ),
+);
+reports.post(
+  '/notifications/read-all',
+  route(async (db, _req, uid) => {
+    value(await db.from('notifications').update({ read_at: new Date().toISOString() })
+      .eq('user_id', uid).is('read_at', null));
+  }, 'member', 204),
 );
 reports.post(
   '/notifications/:id/read',

@@ -90,6 +90,7 @@ export function visibleMapItems(
     observations: CoastalObservation[];
   },
   filters: Values,
+  view: 'map' | 'list' = 'map',
 ) {
   return mapItems(
     data.reports,
@@ -98,6 +99,7 @@ export function visibleMapItems(
     Date.now(),
     data.sharedPins,
     data.observations,
+    view,
   );
 }
 export const sharedTitle = (r: SharedPin) =>
@@ -113,6 +115,7 @@ export function mapItems(
   now = Date.now(),
   published: SharedPin[] = [],
   observations: CoastalObservation[] = [],
+  view: 'map' | 'list' = 'map',
 ): MapItem[] {
   const here = parseReportCoordinates(v.mapOrigin || "");
   const categories = (v.mapCategories || "").split("|").filter(Boolean);
@@ -213,6 +216,7 @@ export function mapItems(
         (!v.mapStatus || row.status === v.mapStatus) &&
         (row.kind !== "report" ||
           !!v.mapStatus ||
+          (view === 'list' && row.status === 'resolved') ||
           row.status === "submitted" ||
           row.status === "reviewing") &&
         (!categories.length ||

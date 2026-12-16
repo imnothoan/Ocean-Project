@@ -208,7 +208,7 @@ export const volunteerLessons: LessonSection[][] = [
   ],
 ];
 
-// Knowledge test on Q-41 (1335:4216). Copied from VolunteerLists.tsx, where the array is not exported.
+// Knowledge test on Q-41 (1335:4216).
 // The order of questions and options must match the answer key in SQL private.advance_training:
 // array[2,1,3,2,1,3,1,2,3,2] (1-based option number per question). Change both together.
 export type QuizQuestion = { question: string; options: [string, string, string] };

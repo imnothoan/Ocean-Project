@@ -1,13 +1,11 @@
-import { tr, uiLocale } from '../../i18n/messages';
+import { tr } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Frame } from './components';
 import { FlowSection, useLiveData } from './live';
-import { api } from '../../lib/api';
-import { result } from './workflow';
-import { lessons } from './volunteer';
+import { lessons, safetyChecklist as checklist } from './volunteer';
 import {
   volunteerLessons,
   volunteerQuiz,
@@ -23,57 +21,6 @@ const descriptions = [
   'Learn how to prepare and support a beach cleanup from survey to results.',
   'Protect yourself and avoid causing extra harm to marine life.',
 ];
-const checklist = [
-  ['1335:5011', 'Suitable protective gloves'],
-  ['1335:5022', 'Shoes or sandals with good grip'],
-  ['1335:5029', 'Drinking water and personal items'],
-  ['1335:5037', 'Phone with enough battery'],
-  ['1335:5045', 'Know the first-aid spot and assembly point'],
-  ['1335:5054', 'Know whom to contact in an emergency'],
-];
-function Hero({
-  title,
-  body,
-  art,
-  progress,
-  eyebrow,
-}: {
-  title: string;
-  body: string;
-  art?: number;
-  progress?: number;
-  eyebrow?: string;
-}) {
-  return (
-    <View style={s.hero}>
-      <Image
-        source={require('../../../assets/figma/mobile/37b9e.svg')}
-        contentFit="fill"
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={s.heroRow}>
-        <View style={{ flex: 1, gap: 5 }}>
-          {eyebrow && <Text style={s.eyebrow}>{eyebrow}</Text>}
-          <Text style={s.heroTitle}>{title}</Text>
-          <Text style={s.heroBody}>{body}</Text>
-        </View>
-        {!!art && <Image source={art} contentFit="contain" style={s.art} />}
-      </View>
-      {progress != null && (
-        <View
-          accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: 3, now: progress }}
-          style={{ gap: 6 }}
-        >
-          <Text style={s.eyebrow}>{tr('{progress}/3 lessons completed', { progress })}</Text>
-          <View style={s.track}>
-            <View style={[s.fill, { width: ((progress / 3) * 100 + '%') as `${number}%` }]} />
-          </View>
-        </View>
-      )}
-    </View>
-  );
-}
 // ---------- Q-42 / Q-43 / Q-44 lesson screens ----------
 const asset = {
   heroBg: [
@@ -565,31 +512,35 @@ const abilities = [
 function JourneyOverview() {
   const { c, data } = useLiveData();
   const mine = data.applications.find((a) => a.user_id === c.user?.id);
-  const done = Math.max(0, Math.min(3, mine?.lessons || 0)),
-    passed = (mine?.quiz_score ?? 0) >= 8,
-    approved = mine?.status === 'approved',
-    trained = done === 3;
-  // The volunteer reads carry no event attendance, so the first event is never shown as done.
+  const approved = mine?.status === 'approved';
+  const done = approved ? Math.max(0, Math.min(3, mine.lessons || 0)) : 0;
+  const trained = done === 3;
+  const passed = trained && (mine?.quiz_score ?? 0) >= passMark;
+  const attended = passed && mine && data.checkins.some(
+    row => Date.parse(row.created_at) >= Date.parse(mine.reviewed_at ?? mine.submitted_at),
+  );
   const states: StepState[] = [
     trained ? 'done' : approved ? 'current' : 'locked',
     passed ? 'done' : approved && trained ? 'current' : 'locked',
-    passed ? 'current' : 'locked',
+    attended ? 'done' : passed ? 'current' : 'locked',
   ];
   const finished = states.filter((x) => x === 'done').length;
   const name = data.profile.display_name;
-  const tip = !approved
-    ? 'Training progress opens after your application is approved.'
-    : !trained
-      ? 'Complete three lessons and score at least 8/10 on the knowledge test.'
-      : passed
-        ? 'You passed the knowledge test. Explore events to put your training into practice.'
-        : 'Just one more quiz left to get ready for ocean protection activities!';
+  const tip = attended
+    ? 'You completed your first event as a volunteer.'
+    : !approved
+      ? 'Training progress opens after your application is approved.'
+      : !trained
+        ? 'Complete three lessons and score at least 8/10 on the knowledge test.'
+        : passed
+          ? 'You passed the knowledge test. Explore events to put your training into practice.'
+          : 'Just one more quiz left to get ready for ocean protection activities!';
   const steps = [
     {
       title: 'Complete training',
       body: tr('{done}/3 modules completed', { done }),
       icon: require('../../../assets/figma/mobile/q41-step-training.svg'),
-      onPress: () => c.go(lessons[Math.min(done, 2)]),
+      onPress: approved ? () => c.go(lessons[Math.min(done, 2)]) : undefined,
     },
     {
       title: 'Knowledge test',
@@ -603,12 +554,13 @@ function JourneyOverview() {
     },
     {
       title: 'First event',
-      body: tr('Join field activities with a Mentor'),
+      body: tr(attended ? 'Checked in' : 'Join field activities with a Mentor'),
+      onPress: passed ? () => c.go('258:426') : undefined,
       icon: require('../../../assets/figma/mobile/q41-step-event.svg'),
     },
   ];
   const label = !approved
-    ? 'View application'
+    ? (mine ? 'View application' : 'Check eligibility')
     : !trained
       ? 'Continue training'
       : passed
@@ -663,7 +615,7 @@ function JourneyOverview() {
           <Pressable
             key={step.title}
             accessibilityRole={step.onPress ? 'button' : undefined}
-            accessibilityState={{ disabled: state === 'locked' }}
+            accessibilityState={{ disabled: !step.onPress }}
             disabled={!step.onPress}
             onPress={step.onPress}
             style={({ pressed }) => [j.step, state === 'current' && j.stepCurrent, pressed && j.pressed]}
@@ -706,7 +658,7 @@ function JourneyOverview() {
       <Pressable
         accessibilityRole="button"
         style={({ pressed }) => [j.cta, pressed && j.pressed]}
-        onPress={!approved ? () => c.go('1335:4104') : c.binding.actions['1335:4326']}
+        onPress={!approved ? () => c.go(mine ? '1335:4104' : '1335:4001') : c.binding.actions['1335:4326']}
       >
         <Text style={j.ctaText}>{tr(label)}</Text>
       </Pressable>
@@ -719,12 +671,24 @@ function JourneyOverview() {
 const quizLetters = ['A', 'B', 'C'];
 const passMark = 8;
 function KnowledgeQuiz() {
-  const { c } = useLiveData();
+  const { c, saveTraining } = useLiveData();
   const [answers, setAnswers] = useState<number[]>([]);
   const [step, setStep] = useState(0);
   const [score, setScore] = useState<number | null>(null);
   const total = volunteerQuiz.length;
   const close = () => c.setValue('showTrainingQuiz', '');
+  const page = (content: ReactNode) => (
+    <Frame
+      toolbar={{ title: tr('Knowledge test'), back: close }}
+      id={c.id}
+      width={393}
+      height={852}
+      background="#fff"
+      scrollResetKey={score == null ? 'question-' + step : 'result'}
+    >
+      <FlowSection top={120}>{content}</FlowSection>
+    </Frame>
+  );
   const retry = () => {
     setAnswers([]);
     setStep(0);
@@ -749,7 +713,7 @@ function KnowledgeQuiz() {
 
   if (score != null) {
     const passed = score >= passMark;
-    return (
+    return page(
       <View style={{ gap: 20 }}>
         <View style={[l.card, { alignItems: 'center', gap: 12 }]}>
           <Image source={require('../../../assets/figma/mobile/q41-step-quiz.svg')} style={l.quizResultIcon} accessible={false} />
@@ -783,14 +747,9 @@ function KnowledgeQuiz() {
   const submit = () =>
     c.run(async () => {
       if (answers.length !== total || answers.some((a) => !a)) throw new Error('Trả lời đủ 10 câu.');
-      const grade = Number(
-        result(await api.post<{ result: number }>('/api/volunteers/training', { lesson: 3, answers }))?.result,
-      );
-      c.setValue('quizResult', grade + '/10');
-      c.refresh('volunteer');
-      setScore(grade);
+      setScore(await saveTraining(3, answers));
     }, true);
-  return (
+  return page(
     <View style={{ gap: 20 }}>
       <View style={l.quizHero}>
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" accessible={false}>
@@ -818,7 +777,7 @@ function KnowledgeQuiz() {
             <Text style={l.heroProgressText}>{`${answered}/${total}`}</Text>
           </View>
           <View style={l.heroTrack}>
-            <View style={[l.heroFill, { width: (((step + 1) / total) * 100 + '%') as `${number}%` }]} />
+            <View style={[l.heroFill, { width: ((answered / total) * 100 + '%') as `${number}%` }]} />
           </View>
         </View>
       </View>
@@ -862,153 +821,72 @@ function KnowledgeQuiz() {
 }
 
 export function VolunteerTraining() {
-  const { c, data, loading } = useLiveData(),
-    v = c.values;
-  const mine = data.applications.find((a) => a.user_id === c.user?.id);
-  const done = Math.max(0, Math.min(3, mine?.lessons || 0)),
-    approved = mine?.status === 'approved';
-  const status = c.id === '1335:4104',
-    overview = c.id === '1335:4216',
-    index = lessons.indexOf(c.id);
-  const name = status ? 'Application status' : overview ? 'Volunteer Journey' : headers[index];
-  const action = (label: string, onPress: () => void) => (
-    <Pressable accessibilityRole="button" style={s.button} onPress={onPress}>
-      <Text style={s.buttonText}>{tr(label)}</Text>
-    </Pressable>
-  );
-  const showQuiz = overview && approved && done === 3 && v.showTrainingQuiz === 'yes';
-  const back = showQuiz ? () => c.setValue('showTrainingQuiz', '') : c.back;
+  const { c, data, loading, saveTraining } = useLiveData();
+  const mine = data.applications.find(a => a.user_id === c.user?.id);
+  const done = mine?.lessons ?? 0;
+  const approved = mine?.status === 'approved';
+  const overview = c.id === '1335:4216';
+  const index = lessons.indexOf(c.id);
+  const name = overview ? 'Volunteer Journey' : headers[index];
+  const waiting = loading && (!mine || index > done);
+  const canStudy = approved && index <= done;
+  if (overview && approved && done === 3 && c.values.showTrainingQuiz === 'yes') {
+    return <KnowledgeQuiz />;
+  }
+
+  function continueLesson() {
+    c.run(async () => {
+      if (done === index) {
+        const checks = (c.values.safetyChecklist || '').split('|');
+        if (index === 2 && !checklist.every(([key]) => checks.includes(key)))
+          throw new Error('Xác nhận đủ 6 mục an toàn.');
+        await saveTraining(index + 1);
+      }
+      c.go(lessons[index + 1] ?? '1335:4216');
+    }, true);
+  }
   return (
-    <Frame toolbar={{ title: tr(name), back }} id={c.id} width={393} height={852} background="#fff">
+    <Frame toolbar={{ title: tr(name), back: c.back }} id={c.id} width={393} height={852} background="#fff">
       <FlowSection top={128}>
-        {status ? (
-          <>
-            <Hero
-              title={
-                mine
-                  ? tr('Application {status}', { status: mine.status })
-                  : loading
-                    ? tr('Loading application…')
-                    : tr('No application yet')
-              }
-              body={
-                mine?.status === 'pending'
-                  ? tr(
-                      'A reviewer will check your application. You can return here to follow the decision.',
-                    )
-                  : mine
-                    ? tr('Your application decision is available.')
-                    : tr('Check the requirements and apply to become a volunteer.')
-              }
-              art={require('../../../assets/figma/mobile/24c0d.svg')}
-            />
-            {mine && (
-              <View style={s.card}>
-                <Text style={s.heading}>{tr('Application progress')}</Text>
-                {[
-                  ['Application submitted', new Date(mine.submitted_at).toLocaleString(uiLocale())],
-                  ['Eligibility checked', 'Age and report requirements met'],
-                  [
-                    'Review',
-                    mine.reviewed_at
-                      ? new Date(mine.reviewed_at).toLocaleString(uiLocale())
-                      : 'Waiting for a reviewer',
-                  ],
-                  ['Decision', mine.status],
-                ].map(([a, b]) => (
-                  <View key={a} style={s.step}>
-                    <Text style={s.itemTitle}>{tr(a)}</Text>
-                    <Text style={s.body}>{tr(b)}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-            {action(approved ? 'Open training' : mine ? 'View updates' : 'Check eligibility', () =>
-              c.go(approved ? '1335:4216' : mine ? '1358:343' : '1335:4001'),
-            )}
-          </>
-        ) : showQuiz ? (
-          <KnowledgeQuiz />
+        {waiting ? (
+          <Text style={j.stepBody}>{tr('Loading application…')}</Text>
         ) : overview ? (
           <JourneyOverview />
+        ) : canStudy ? (
+          <LessonScreen
+            index={index}
+            done={done}
+            button={
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [l.cta, pressed && l.pressed]}
+                onPress={continueLesson}
+              >
+                <Text style={l.ctaText}>{tr(index === 2 ? 'Complete Training' : 'Continue Lesson')}</Text>
+              </Pressable>
+            }
+          />
         ) : (
-          index >= 0 && (
-            <LessonScreen
-              index={index}
-              done={done}
-              button={
-                <Pressable
-                  accessibilityRole="button"
-                  style={({ pressed }) => [l.cta, pressed && l.pressed]}
-                  onPress={
-                    // Saving needs an approved application and no skipped lesson
-                    // (private.advance_training); the binding action saves, checks the
-                    // safety checklist and opens the next frame. Otherwise only move on.
-                    approved && index <= done
-                      ? c.binding.actions[['1335:4525', '1335:4734', '1335:5058'][index]]
-                      : () =>
-                          c.run(async () => {
-                            const chosen = (v.safetyChecklist || '').split('|').filter(Boolean);
-                            if (index === 2 && chosen.length !== 6)
-                              throw new Error('Xác nhận đủ 6 mục an toàn.');
-                            c.go(lessons[index + 1] || '1335:4216');
-                          })
-                  }
-                >
-                  <Text style={l.ctaText}>{tr(index === 2 ? 'Complete Training' : 'Continue Lesson')}</Text>
-                </Pressable>
-              }
-            />
-          )
+          <>
+            <Text style={j.stepBody}>
+              {tr(approved ? 'Complete the previous lesson first.' : 'Training progress opens after your application is approved.')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              style={({ pressed }) => [l.cta, pressed && l.pressed]}
+              onPress={() => c.go(approved ? lessons[done] : mine ? '1335:4104' : '1335:4001')}
+            >
+              <Text style={l.ctaText}>
+                {tr(approved ? 'Continue previous lesson' : mine ? 'View application' : 'Check eligibility')}
+              </Text>
+            </Pressable>
+          </>
         )}
       </FlowSection>
     </Frame>
   );
 }
-const s = StyleSheet.create({
-  hero: {
-    minHeight: 155,
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#71cbd5',
-    padding: 18,
-    gap: 14,
-    justifyContent: 'center',
-  },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  art: { width: '28%', height: 86 },
-  eyebrow: { fontSize: 14, lineHeight: 18, fontFamily: 'AfacadFlux_600SemiBold', color: '#124852' },
-  heroTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 24, lineHeight: 28, color: '#123d4d' },
-  heroBody: { fontFamily: 'AfacadFlux_500Medium', fontSize: 16, lineHeight: 21, color: '#144653' },
-  track: { height: 7, borderRadius: 6, backgroundColor: '#e4f8fc', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#067f96' },
-  heading: { fontFamily: 'AfacadFlux_700Bold', fontSize: 21, color: '#253d46' },
-  card: {
-    padding: 15,
-    gap: 9,
-    borderRadius: 15,
-    borderColor: '#dbe4e7',
-    borderWidth: 1,
-    backgroundColor: '#fff',
-  },
-  step: { borderLeftWidth: 3, borderColor: '#79cfc2', paddingLeft: 12, gap: 2 },
-  itemTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 23, color: '#293e46' },
-  body: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 21, color: '#405963' },
-  line: { gap: 10, flexDirection: 'row', alignItems: 'center' },
-  dot: { height: 6, width: 6, borderRadius: 3, backgroundColor: '#138c9f' },
-  check: { fontSize: 23, color: '#117c91' },
-  button: {
-    minHeight: 47,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 13,
-    backgroundColor: '#087c91',
-    paddingHorizontal: 12,
-  },
-  buttonText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, color: '#fff' },
-});
 
-// Q-41 styles, kept apart from the shared `s` sheet used by the other branches.
 const j = StyleSheet.create({
   hero: {
     borderRadius: 24,

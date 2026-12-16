@@ -40,7 +40,7 @@ import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { linkedGroup, linkedPost } from './postLinks';
 import { useProjectData } from './useProjectData';
-import { focusKey, scopeFor, usesEventActions } from './projectReads';
+import { focusKey, scopeFor, usesEventActions, usesVolunteerActions } from './projectReads';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
 import { impactBindings } from './Impact';
@@ -174,7 +174,7 @@ function Navigation() {
         : '';
   const scope = scopeFor[id];
   const {
-    data, homeItems, error, refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile,
+    data, homeItems, error, refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile, saveTraining,
   } = useProjectData(session, restored, scope, focusKey(id), feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
@@ -239,6 +239,10 @@ function Navigation() {
       setAuth(false);
       pendingLink.current = false;
       pending.current = null;
+      return true;
+    }
+    if (id === '1335:4216' && drafts.current.showTrainingQuiz) {
+      setValue('showTrainingQuiz', '');
       return true;
     }
     if (id === '105:2895' && postTrail.current.length) {
@@ -337,6 +341,9 @@ function Navigation() {
     if (organizerScreens.has(to) && !isOrganizer(session?.user)) {
       setNotice("Chức năng này dành cho cộng tác viên.");
       return;
+    }
+    if (id === '1335:4216' && to !== id && drafts.current.showTrainingQuiz) {
+      setValue('showTrainingQuiz', '');
     }
     if (to === '682:5716') {
       setValue('quizOrigin', ['670:5000', '269:124', '670:5193'].includes(id) ? id : '263:2582');
@@ -489,7 +496,7 @@ function Navigation() {
     events(c, data.events, data.registrations, data.checkins, data.recaps);
   if (scope === 'pledges') donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth);
-  if (scope === 'volunteer') volunteer(c, data);
+  if (usesVolunteerActions(scope)) volunteer(c, data);
   if (scope === 'guides' || scope === 'profile') learning(c, data);
   if (scope === 'impact' || scope === 'admin') impactBindings(c, data);
   if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true), (profile, avatar) => {
@@ -525,7 +532,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportUpdate, applyDiscussion }}>
+      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportUpdate, applyDiscussion, saveTraining }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile} source={directory}>
           <BodyFontsReady.Provider value={bodyFontsReady}>{child}</BodyFontsReady.Provider>
         </CommunityProvider>

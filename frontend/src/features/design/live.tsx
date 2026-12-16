@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { Controller } from './workflow';
 import type { ApplyDiscussion } from './discussionChanges';
-import type { ApplyReportUpdate, FeedStatus, ProjectData } from './useProjectData';
+import type { ApplyReportUpdate, FeedStatus, ProjectData, SaveTraining } from './useProjectData';
 
 export const LiveData = createContext<{
   c: Controller;
@@ -12,6 +12,7 @@ export const LiveData = createContext<{
   feedStatus: FeedStatus;
   applyReportUpdate: ApplyReportUpdate;
   applyDiscussion: ApplyDiscussion;
+  saveTraining: SaveTraining;
 } | null>(null);
 export function useLiveData() {
   const state = useContext(LiveData);

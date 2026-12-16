@@ -20,6 +20,14 @@ export type VolunteerApplication = {
   quiz_score: number | null;
 };
 export const lessons = ['1335:4425', '1335:4572', '1335:4756'];
+export const safetyChecklist = [
+  ['1335:5011', 'Suitable protective gloves'],
+  ['1335:5022', 'Shoes or sandals with good grip'],
+  ['1335:5029', 'Drinking water and personal items'],
+  ['1335:5037', 'Phone with enough battery'],
+  ['1335:5045', 'Know the first-aid spot and assembly point'],
+  ['1335:5054', 'Know whom to contact in an emergency'],
+] as const;
 export function volunteer(c: Controller, data: ProjectData) {
   const { id, user, values: v, binding: b } = c;
   const mine = data.applications.find((a) => a.user_id === user?.id);
@@ -103,27 +111,15 @@ export function volunteer(c: Controller, data: ProjectData) {
       else c.setValue('showTrainingQuiz', 'yes');
     });
   }
-  const index = lessons.indexOf(id);
-  if (index >= 0) {
-    const checks = ['1335:5011', '1335:5022', '1335:5029', '1335:5037', '1335:5045', '1335:5054'];
+  if (id === lessons[2]) {
     const chosen = (v.safetyChecklist || '').split('|').filter(Boolean);
-    if (index === 2) {
-      for (const n of checks) {
-        action(c, [n], () =>
-          c.setValue(
-            'safetyChecklist',
-            (chosen.includes(n) ? chosen.filter((key) => key !== n) : [...chosen, n]).join('|'),
-          ),
-        );
-      }
+    for (const [key] of safetyChecklist) {
+      action(c, [key], () =>
+        c.setValue(
+          'safetyChecklist',
+          (chosen.includes(key) ? chosen.filter(item => item !== key) : [...chosen, key]).join('|'),
+        ),
+      );
     }
-    action(c, [['1335:4525', '1335:4734', '1335:5058'][index]], () =>
-      c.run(async () => {
-        if (index === 2 && chosen.length !== 6) throw new Error('Xác nhận đủ 6 mục an toàn.');
-        result(await api.post('/api/volunteers/training', { lesson: index + 1 }));
-        c.refresh('volunteer');
-        c.go(lessons[index + 1] || '1335:4216');
-      }, true),
-    );
   }
 }
