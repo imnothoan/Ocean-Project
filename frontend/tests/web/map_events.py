@@ -60,8 +60,12 @@ def check(browser, url, width):
     assert button('Cleaned up').get_attribute('aria-selected')!='true'
     button('Cancel').click()
     button('List view').click()
-    button('Nearest to me').click()
-    nearby=page.get_by_text(re.compile(r'km · published observation'))
+    # Sorting lives in a dropdown menu; each result card shows its distance and a RESEARCH badge.
+    button('Sort results').click()
+    page.get_by_role('menuitem',name='Nearest to you',exact=True).click()
+    expect(page.get_by_role('menu')).to_have_count(0)
+    expect(page.get_by_text('RESEARCH',exact=True)).to_have_count(13)
+    nearby=page.get_by_text(re.compile(r'km away$'))
     expect(nearby).to_have_count(13)
     distances=nearby.all_text_contents()
     values=[float(re.search(r'([\d.]+) km',s)[1]) for s in distances]
@@ -87,8 +91,15 @@ def check(browser, url, width):
     assert button('Moderate').get_attribute('aria-selected')!='true'
     button('Moderate').click()
     page.get_by_role('button',name=re.compile('^Apply')).click()
-    expect(button('Clear filters')).to_be_visible()
-    button('Clear filters').click()
+    expect(page.get_by_test_id('frame-258:516')).to_have_count(0)
+    # "Clear filters" only appears when no event matches, which depends on the live data.
+    if button('Clear filters').count():
+        button('Clear filters').click()
+    else:
+        page.get_by_test_id('258:484').click()
+        button('Reset').click()
+        page.get_by_role('button',name=re.compile('^Apply')).click()
+        expect(page.get_by_test_id('frame-258:516')).to_have_count(0)
     page.get_by_test_id('258:484').click()
     assert button('Moderate').get_attribute('aria-selected')!='true'
     button('Cancel').click()

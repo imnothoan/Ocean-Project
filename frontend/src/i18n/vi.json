@@ -2047,5 +2047,14 @@
   "Delete this event?": "Xóa sự kiện này?",
   "“{title}” and its registrations, check-ins, feedback and recap will be permanently deleted. This cannot be undone.": "“{title}” cùng các đăng ký, check-in, nhận xét và tổng kết của sự kiện sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
   "Missing information": "Thiếu thông tin",
-  "Complete the required fields.": "Vui lòng điền đủ các trường bắt buộc."
+  "Complete the required fields.": "Vui lòng điền đủ các trường bắt buộc.",
+  "Showing {count} locations": "Đang hiển thị {count} địa điểm",
+  "Showing {count} locations within {radius} km": "Đang hiển thị {count} địa điểm trong bán kính {radius} km",
+  "Nearest to you": "Gần bạn nhất",
+  "Sort results": "Sắp xếp kết quả",
+  "{distance} km away": "Cách {distance} km",
+  "Show all": "Hiện tất cả",
+  "Đà Nẵng coast": "Bờ biển Đà Nẵng",
+  "Đà Nẵng coast · approximate area": "Bờ biển Đà Nẵng · khu vực gần đúng",
+  "Plastic · sediment study": "Nhựa · nghiên cứu trầm tích"
 }
