@@ -1,6 +1,7 @@
 import express, { Router } from 'express';
 import { z } from 'zod';
-import { client, downloadPrivate, route, url, value } from './client.js';
+import { client, downloadPrivate, route, tokenOf, url, value } from './client.js';
+import { invalidateAvatar, ownAvatar } from './avatars.js';
 import { privateImage, privatePreview, isPublicAlbum, publicCard, forgetCard } from '../modules/storage/previews.js';
 import { HttpError } from '../middleware/errors.js';
 
@@ -10,8 +11,11 @@ const noStore: express.RequestHandler = (_req, res, next) => {
   next();
 };
 files.get('/api/profiles/:id/avatar', noStore, route(async (_db, req, uid) => {
-  const path = z.uuid().parse(req.params.id) + '/avatar';
-  return privatePreview(uid, 'avatar', path, etag => downloadPrivate(req, 'profile-photos', path, etag));
+  const owner = z.uuid().parse(req.params.id);
+  const token = tokenOf(req)!;
+  if (owner === uid) return ownAvatar(uid, token);
+  const path = owner + '/avatar';
+  return privatePreview(uid, 'avatar', path, etag => downloadPrivate(token, 'profile-photos', path, etag));
 }));
 const buckets = z.enum(['profile-photos', 'event-photos', 'community-photos', 'report-evidence']);
 const name = z
@@ -20,7 +24,7 @@ const name = z
   .refine((s) => s.split('/').every((part) => part && part !== '.' && part !== '..'));
 files.get('/api/storage/report-evidence/preview', noStore, route(async (_db, req, uid) => {
   const path = name.parse(req.query.path);
-  return privatePreview(uid, 'evidence', path, etag => downloadPrivate(req, 'report-evidence', path, etag));
+  return privatePreview(uid, 'evidence', path, etag => downloadPrivate(tokenOf(req)!, 'report-evidence', path, etag));
 }));
 files.post(
   '/api/storage/:bucket/object',
@@ -36,8 +40,10 @@ files.post(
           upsert: req.query.upsert === 'true',
         }),
       );
-      if (bucket === 'profile-photos' && path === uid + '/avatar')
+      if (bucket === 'profile-photos' && path === uid + '/avatar') {
+        await invalidateAvatar(uid);
         return { ...saved, avatarUri: await privateImage(req.body, 'avatar') };
+      }
       forgetCard(bucket, path);
       return saved;
     },
@@ -47,10 +53,11 @@ files.post(
 );
 files.delete(
   '/api/storage/:bucket/object',
-  route(async (db, req) => {
+  route(async (db, req, uid) => {
     const bucket = buckets.parse(req.params.bucket);
     const paths = z.array(name).min(1).max(100).parse(req.body.paths);
     const removed = value(await db.storage.from(bucket).remove(paths));
+    if (bucket === 'profile-photos' && paths.includes(uid + '/avatar')) await invalidateAvatar(uid);
     for (const path of paths) forgetCard(bucket, path);
     return removed;
   }),

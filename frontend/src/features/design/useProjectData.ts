@@ -190,12 +190,16 @@ export function useProjectData(
       recent.warm('earnings', readers.earnings);
       recent.warm('points', readers.points);
     }, 850);
-    // On the profile, wait for the member's own content before warming the
-    // feed. Switching from the map should not restart the full idle delay.
-    const feed = setTimeout(() => recent.warm('items', readers.items), scope === 'profile' ? 900 : 1500);
+    // Profile no longer downloads every event. Let its foreground reads
+    // start first, then prepare the two neighboring destinations in order.
+    const feed = setTimeout(() => recent.warm('items', readers.items), scope === 'profile' ? 280 : 1500);
+    const events = scope === 'profile' && uid ? setTimeout(() => {
+      recent.warm('events', projectReaders(session, 'eventsHome').events);
+    }, 520) : undefined;
     return () => {
       clearTimeout(xp);
       clearTimeout(feed);
+      clearTimeout(events);
     };
   }, [ready, uid, recent, scope]);
   const refresh = useCallback((change?: Change) => {

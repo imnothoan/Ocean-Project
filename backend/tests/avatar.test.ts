@@ -1,6 +1,62 @@
-import { expect, it } from 'vitest';
-import { publicCard, forgetCard, privateImage, privatePreview } from '../src/modules/storage/previews.js';
+import { expect, it, vi } from 'vitest';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { publicCard, forgetAvatar, forgetCard, privateImage, privatePreview } from '../src/modules/storage/previews.js';
+import { avatarCache } from '../src/modules/storage/avatarCache.js';
 import { png } from './helpers.js';
+
+it('revalidates a protected laptop thumbnail after restart and drops it on removal or replacement', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'avatar-test-'));
+  const secret = randomBytes(48).toString('hex');
+  const cache = avatarCache(dir, secret, 'project', 'me')!;
+  const read = (load: (etag?: string) => Promise<Response>) =>
+    privatePreview('me', 'avatar', 'me/avatar', load, cache);
+  try {
+    expect(avatarCache(dir, 'default', 'project', 'me')).toBeUndefined();
+    const first = await read(async () => new Response(new Uint8Array(png), { headers: { etag: '"one"' } }));
+    const [name] = await readdir(dir);
+    const contents = await readFile(join(dir, name));
+    expect(contents.includes(first.uri)).toBe(false);
+    expect(contents.includes('"one"')).toBe(false);
+    expect(await avatarCache(dir, secret, 'project', 'other')!.read()).toBeUndefined();
+    expect(await avatarCache(dir, secret, 'other-project', 'me')!.read()).toBeUndefined();
+    forgetAvatar('me');
+    const same = await read(async tag => {
+      expect(tag).toBe('"one"');
+      return new Response(null, { status: 304 });
+    });
+    expect(same).toEqual(first);
+    await read(async () => new Response(new Uint8Array(png), { headers: { etag: '"two"' } }));
+    expect((await cache.read())?.etag).toBe('"two"');
+    forgetAvatar('me');
+    expect(await read(async () => new Response(null, { status: 403 }))).toEqual({ uri: '' });
+    expect(await cache.read()).toBeUndefined();
+    await writeFile(join(dir, name), contents.subarray(0, contents.length - 1));
+    expect(await cache.read()).toBeUndefined();
+    await read(async tag => {
+      expect(tag).toBeUndefined();
+      return new Response(new Uint8Array(png), { headers: { etag: '"new"' } });
+    });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 86400001);
+    expect(await cache.read()).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+    forgetAvatar('me');
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+it('never persists teammates or evidence even when a laptop cache is provided', async () => {
+  const cache = { read: vi.fn(), write: vi.fn(), clear: vi.fn() };
+  const load = async () => new Response(new Uint8Array(png), { headers: { etag: '"private"' } });
+  await privatePreview('owner', 'evidence', 'owner/avatar', load, cache);
+  await privatePreview('owner', 'avatar', 'peer/avatar', load, cache);
+  expect(cache.read).not.toHaveBeenCalled();
+  expect(cache.write).not.toHaveBeenCalled();
+});
 
 it('always rechecks the private object before reusing a preview, including revoked access', async () => {
   const first = await privatePreview('viewer', 'avatar', 'owner', async (etag) => {

@@ -151,7 +151,7 @@ const changes = {
   pledge: ['pledges', 'campaigns', 'notifications', ...score],
 } as const satisfies Record<string, readonly Resource[]>;
 export type Change = keyof typeof changes;
-const warmKeys = ['profile', 'avatarUrl', 'earnings', 'points', 'items'] as const;
+const warmKeys = ['profile', 'avatarUrl', 'earnings', 'points', 'items', 'events'] as const;
 type WarmKey = typeof warmKeys[number];
 
 // Keep a small delivery buffer for requests that settle while their tab is
@@ -186,7 +186,7 @@ export class ProjectReads {
   // retried on actual entry, where the normal retry UI can be shown.
   warm(key: WarmKey, request: () => unknown) {
     if (this.until.has(key) || this.pending.has(key)) return;
-    void this.read(key, 'profile', request).catch(() => {});
+    void this.read(key, key === 'events' ? 'eventsHome' : 'profile', request).catch(() => {});
   }
 
   // A tab can paint prefetched content on its first frame. Only peek here:
@@ -198,6 +198,7 @@ export class ProjectReads {
       if (!keys.includes(key) || (entering && refreshOnFocus(key))) continue;
       const prepared = this.prepared.get(key);
       if (!prepared || prepared.until <= now || prepared.value == null) continue;
+      if (key === 'events' && prepared.upcoming !== upcomingOnly(scope)) continue;
       patch ??= {};
       Object.assign(patch, { [key]: prepared.value });
       if (key === 'profile') patch.hasProfile = true;

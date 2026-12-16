@@ -55,6 +55,16 @@ it('does not reuse a failed warm-up or stale approval when entering a review scr
   expect(await reads.read('registrations', 'myEvents', () => 'approved', true)).toBe('approved');
 });
 
+it('never uses a prefetched upcoming list as the full attendance history', async () => {
+  const reads = new ProjectReads();
+  reads.warm('events', () => ['next']);
+  await reads.read('events', 'eventsHome', () => ['unexpected']);
+  expect(reads.readyFor('eventsHome', false)).toEqual({ events: ['next'] });
+  expect(reads.readyFor('history', false)).toBeUndefined();
+  expect(await reads.read('events', 'history', () => ['past', 'next'])).toEqual(['past', 'next']);
+  expect(reads.readyFor('eventsHome', false)).toBeUndefined();
+});
+
 it('does not fetch community, XP and private history just to open Events or select a report type', () => {
   const reads = new ProjectReads();
   expect(reads.needed(scopeFor['258:426'], false)).toEqual(['notifications', 'events', 'participantCounts', 'campaigns']);

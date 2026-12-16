@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { HttpError } from '../../middleware/errors.js';
+import type { avatarCache, Preview } from './avatarCache.js';
 
 const limit = 10 * 1024 * 1024;
 const sizes = { avatar: 256, evidence: 360, card: 1080 };
@@ -35,33 +36,59 @@ export async function privateImage(input: Buffer, kind: PrivateKind) {
 
 // A cached private thumbnail never substitutes for an authenticated read.
 // An ETag is usable only after Storage has checked the same viewer and object.
-const previews = new Map<string, { etag: string; uri: string }>();
+const previews = new Map<string, Preview>();
+
+function remember(key: string, value: Preview) {
+  previews.delete(key);
+  if (previews.size >= 64) previews.delete(previews.keys().next().value!);
+  previews.set(key, value);
+}
 
 export async function privatePreview(
   viewer: string, kind: PrivateKind, path: string, load: (etag?: string) => Promise<Response>,
+  cache?: ReturnType<typeof avatarCache>,
 ) {
   const key = [viewer, kind, path].join('/');
-  const previous = previews.get(key);
+  const disk = kind === 'avatar' && path === viewer + '/avatar' ? cache : undefined;
+  const previous = previews.get(key) ?? await disk?.read();
   const response = await load(previous?.etag);
-  if (response.status === 304 && previous) return { uri: previous.uri };
+  if (response.status === 304 && previous) {
+    remember(key, previous);
+    return { uri: previous.uri };
+  }
   if (!response.ok) {
     previews.delete(key);
     await response.body?.cancel();
-    if ([400, 403, 404].includes(response.status)) return { uri: '' };
+    if ([400, 403, 404].includes(response.status)) {
+      if (previous) await disk?.clear();
+      return { uri: '' };
+    }
     throw new HttpError(response.status === 401 ? 401 : 502, 'Photo unavailable.',
       response.status === 401 ? 'session_expired' : 'photo_unavailable');
   }
   const etag = response.headers.get('etag');
   if (previous && previous.etag === etag) {
     await response.body?.cancel();
+    remember(key, previous);
     return { uri: previous.uri };
   }
   const uri = await privateImage(Buffer.from(await response.arrayBuffer()), kind);
   if (uri && etag) {
-    if (previews.size >= 64) previews.delete(previews.keys().next().value!);
-    previews.set(key, { etag, uri });
+    remember(key, { etag, uri });
+    await disk?.write({ etag, uri });
+  } else if (previous) {
+    previews.delete(key);
+    await disk?.clear();
   }
   return { uri };
+}
+
+export function forgetAvatar(uid: string) {
+  previews.delete([uid, 'avatar', uid, 'avatar'].join('/'));
+}
+
+export function hasAvatar(uid: string) {
+  return previews.has([uid, 'avatar', uid, 'avatar'].join('/'));
 }
 
 export function isPublicAlbum(bucket: string) {

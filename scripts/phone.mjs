@@ -99,6 +99,8 @@ async function start() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Check PORT in backend/.env.');
   const mode = env.OCEAN_BACKEND || 'supabase';
   if (!['supabase', 'postgres'].includes(mode)) throw new Error('OCEAN_BACKEND must be supabase or postgres.');
+  // Keep the laptop-only thumbnail cache out of the app bundle and Git.
+  if (mode === 'supabase') env.OCEAN_AVATAR_CACHE_DIR ??= path.join(backend, 'node_modules', '.cache', 'ocean-avatars');
   const origin = (env.SUPABASE_URL || 'https://eennwumflulpfhcfzupe.supabase.co').replace(/\/+$/, '');
   const db = mode === 'postgres' ? new URL(env.DATABASE_URL) : null;
   if (db && ['localhost', '127.0.0.1'].includes(db.hostname) && db.port === '5433' &&

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { authCall, tokenOf } from './client.js';
+import { prepareAvatar } from './avatars.js';
 import { HttpError } from '../middleware/errors.js';
 
 export const authRoutes = Router();
@@ -20,6 +21,10 @@ for (const [route, path] of [
     if (!session?.access_token)
       throw new HttpError(403, 'Check your email to confirm your account.', 'email_not_confirmed');
     res.status(route === 'signup' ? 201 : 200).json({ session });
+    // Start the old, potentially multi-MB photo in parallel with the phone
+    // opening the account. A failed photo must never delay sign-in.
+    if (route === 'login' && session.user?.id)
+      void prepareAvatar(session.user.id, session.access_token).catch(() => {});
   });
 }
 authRoutes.get('/me', async (req, res) =>
