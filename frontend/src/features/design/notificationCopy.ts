@@ -27,6 +27,15 @@ export function noticeKind(n: OceanNotification): NoticeKind {
   return n.report_id ? 'report' : 'system';
 }
 
+// Fixed English bodies stored in the DB. Only these are translated for display;
+// all logic keeps comparing against the original n.title / n.body.
+const fixedBodies = new Set<string>([
+  'Please review the latest safety guidelines',
+  'Join our journey to protect the ocean and make a difference.',
+  "Every small action counts. We're glad to have you",
+  'Your profile has been approved.',
+]);
+
 // Translate system decisions. A note written by a reviewer keeps its original wording.
 export function notificationBody({ title, body }: Pick<OceanNotification, 'title' | 'body'>) {
   if (title === 'Report update') {
@@ -39,5 +48,5 @@ export function notificationBody({ title, body }: Pick<OceanNotification, 'title
     const status = /^Application (pending|approved|rejected)$/.exec(body);
     if (status) return tr('Application {status}', { status: tr(status[1]) });
   }
-  return body;
+  return fixedBodies.has(body) ? tr(body) : body;
 }

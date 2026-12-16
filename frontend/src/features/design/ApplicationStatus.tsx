@@ -98,7 +98,10 @@ export function ApplicationStatus() {
       ]
     : [];
 
-  const label = approved ? 'Open training' : mine ? 'View updates' : 'Check eligibility';
+  const label = approved ? 'Open training' : mine ? 'Back to inbox' : 'Check eligibility';
+  // pushFrame() pops back to 230:2075 when it is already in the stack (e.g. the
+  // previous screen), so this never stacks a second inbox; otherwise it opens one.
+  const openInbox = () => c.go('230:2075');
 
   return (
     <Frame
@@ -184,7 +187,9 @@ export function ApplicationStatus() {
         <Pressable
           accessibilityRole="button"
           style={({ pressed }) => [s.cta, pressed && s.pressed]}
-          onPress={() => c.go(approved ? '1335:4216' : mine ? '1358:343' : '1335:4001')}
+          onPress={() =>
+            approved ? c.go('1335:4216') : mine ? openInbox() : c.go('1335:4001')
+          }
         >
           <Text style={s.ctaText}>{tr(label)}</Text>
         </Pressable>

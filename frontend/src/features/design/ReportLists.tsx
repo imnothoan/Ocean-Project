@@ -450,7 +450,8 @@ function noticeImportant(n: OceanNotification) {
 function noticeIcon(n: OceanNotification) {
   switch (noticeKind(n)) {
     case "volunteer":
-      return n.body === "Application approved"
+      return n.body === "Application approved" ||
+        n.title === "You're eligible for the test!"
         ? require("../../../assets/figma/mobile/notice-award.svg")
         : require("../../../assets/figma/mobile/notice-recruit.svg");
     case "recruit":
@@ -654,6 +655,11 @@ export function ReportInbox() {
                   );
                   if (n.title === "Volunteer application") {
                     c.go(own?.status === "approved" ? "1335:4216" : "1335:4104");
+                  } else if (
+                    noticeKind(n) === "volunteer" &&
+                    n.title === "You're eligible for the test!"
+                  ) {
+                    c.go("1335:4216");
                   } else if (noticeKind(n) === "recruit") c.go(applicationPage(own));
                   else c.go("230:2052");
                 }, true)
