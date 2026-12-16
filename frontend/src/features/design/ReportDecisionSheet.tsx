@@ -15,7 +15,7 @@ const reasonIcons = {
 };
 
 export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
-  const { c, data, loading, applyReportStatus } = useLiveData();
+  const { c, data, loading, applyReportUpdate } = useLiveData();
   const report = data.reports.find((row) => row.id === c.values.reportId);
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
@@ -49,7 +49,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
           if (stale) c.refresh('reports');
           return;
         }
-        applyReportStatus(report, next);
+        applyReportUpdate(report, { status: next });
         c.go("292:4022");
       } catch {
         setSaveError("Could not save the decision. Try again.");

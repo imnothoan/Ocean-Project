@@ -49,6 +49,10 @@ def check(browser, url, width):
             feed.evaluate('el => el.scrollBy(0, el.clientHeight * 0.65)')
             page.wait_for_timeout(150)
         expect(post.get_by_text('Read full post ›')).to_be_visible()
+        # An offscreen row in FlatList's pre-render window can be recycled
+        # between measurements. Bring the target into the visible range.
+        post.scroll_into_view_if_needed()
+        expect(post).to_be_in_viewport()
         # Read the text, view the photo, then react. A reordering must not hide the actions.
         card = post.locator('..')
         photo = card.get_by_test_id('post-album')

@@ -42,7 +42,7 @@ export default function ReportLocationMap({
     });
 
     const observer = new ResizeObserver(() => {
-      instance.invalidateSize();
+      if (map.current === instance) instance.invalidateSize();
     });
 
     observer.observe(container.current);
@@ -86,7 +86,9 @@ export default function ReportLocationMap({
         });
     });
 
-    map.current.setView(position, 15);
+    // Synchronizing the form is not a map gesture. A pending Leaflet zoom
+    // callback can otherwise run after a quick move to the next step.
+    map.current.setView(position, 15, { animate: false });
   }, [location, editable]);
 
   return <div ref={container} style={{ position: "absolute", inset: 0 }} />;

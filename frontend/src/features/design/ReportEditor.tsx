@@ -56,7 +56,7 @@ async function saveUpdate(report: OceanReport, note: string, photo?: Photo) {
 }
 
 function Draft({ report, update }: { report: OceanReport; update: boolean }) {
-  const { c } = useLiveData();
+  const { c, applyReportUpdate } = useLiveData();
   const [notes, setNotes] = useState(
     update ? "" : (report.details?.observation ?? report.title),
   );
@@ -136,13 +136,16 @@ function Draft({ report, update }: { report: OceanReport; update: boolean }) {
             });
           }
 
-          result(
+          const saved = result(
             await updateOwnReport(report.id, {
               title: report.category === "animal" ? report.title : clean,
               location: report.location,
               details,
             }),
           );
+          if (!saved) throw new Error("Chưa nhận được báo cáo đã lưu.");
+          const { title, location, details: savedDetails } = saved;
+          applyReportUpdate(report, { title, location, details: savedDetails });
         }
 
         if (photo) {
@@ -150,7 +153,7 @@ function Draft({ report, update }: { report: OceanReport; update: boolean }) {
         }
       }
 
-      c.refresh('reports');
+      if (!changed || photo) c.refresh('reports');
       c.go("1249:216");
     }, true);
   }

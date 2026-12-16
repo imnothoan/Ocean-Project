@@ -174,7 +174,7 @@ function Navigation() {
         : '';
   const scope = scopeFor[id];
   const {
-    data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost, applyProfile,
+    data, homeItems, error, refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile,
   } = useProjectData(session, restored, scope, focusKey(id), feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
@@ -525,7 +525,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportStatus, applyDiscussion }}>
+      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportUpdate, applyDiscussion }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile} source={directory}>
           <BodyFontsReady.Provider value={bodyFontsReady}>{child}</BodyFontsReady.Provider>
         </CommunityProvider>

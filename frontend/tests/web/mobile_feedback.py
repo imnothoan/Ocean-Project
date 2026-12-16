@@ -87,7 +87,11 @@ def verify(browser, url, capture, cleanup):
         podium = page.get_by_test_id('rank-podium')
         cards = podium.get_by_role('button')
         expect(cards).to_have_count(3)
-        boxes = [card.bounding_box() for card in cards.all()]
+        # Capture the three rectangles in the same rendered frame. Reading
+        # each separately could compare a 414pt card with a 320pt neighbour.
+        page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
+        boxes = cards.evaluate_all('nodes => nodes.map(node => node.getBoundingClientRect().toJSON())')
+        assert len(boxes) == 3
         assert all(box and box['width'] >= 44 and box['y'] >= 0 for box in boxes)
         assert boxes[0]['x'] + boxes[0]['width'] <= boxes[1]['x'] + 1
         assert boxes[1]['x'] + boxes[1]['width'] <= boxes[2]['x'] + 1

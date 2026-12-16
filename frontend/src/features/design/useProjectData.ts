@@ -36,7 +36,10 @@ export type Campaign = {
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
 export type FeedStatus = 'loading' | 'error' | 'ready';
-export type ApplyReportStatus = (report: Pick<OceanReport, 'id' | 'status'>, next: OceanReport['status']) => void;
+export type ApplyReportUpdate = (
+  report: Pick<OceanReport, 'id' | 'status'>,
+  patch: Pick<OceanReport, 'status'> | Pick<OceanReport, 'title' | 'details' | 'location'>,
+) => void;
 export type ProjectData = {
   sharedPins: SharedPin[];
   observations: CoastalObservation[];
@@ -255,12 +258,13 @@ export function useProjectData(
       : previous);
     recent.invalidate('earnings', 'badgeMetrics', 'points', 'supportedToday');
   }, [uid, identity, recent]);
-  const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
-    // The write has been acknowledged. Keep that decision visible while the queue reloads.
+  const applyReportUpdate: ApplyReportUpdate = useCallback((report, patch) => {
+    // A member can reopen the editor before the list read completes.
+    // Apply only the acknowledged fields and retain evidence and follow-ups.
     setSnapshot((old) => {
       if (old.identity !== identity) return old;
       const reports = old.data.reports.map((row) =>
-        row.id === report.id && row.status === report.status ? { ...row, status: next } : row,
+        row.id === report.id && row.status === report.status ? { ...row, ...patch } : row,
       );
       return { ...old, data: { ...old.data, reports } };
     });
@@ -370,5 +374,5 @@ export function useProjectData(
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost, applyProfile };
+  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile };
 }
