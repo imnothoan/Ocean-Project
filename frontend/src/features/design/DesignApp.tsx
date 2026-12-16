@@ -507,7 +507,7 @@ function Navigation() {
   additionalBindings(c, data, setAuth);
   if (usesVolunteerActions(scope)) volunteer(c, data);
   if (scope === 'guides' || scope === 'profile') learning(c, data);
-  if (scope === 'impact' || scope === 'admin') impactBindings(c, data);
+  if (scope === 'impact' || scope === 'admin' || scope === 'adminMenu') impactBindings(c, data);
   if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true), (profile, avatar) => {
     directory.clear();
     applyProfile(profile, avatar);

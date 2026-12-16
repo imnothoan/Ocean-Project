@@ -6,13 +6,14 @@ import { Image } from 'expo-image';
 import { Pressable, Text } from 'react-native';
 import type { MapViewProps } from './mapViewTypes';
 
-export default function OceanMap({ places, onSelect, focus, interactiveControls = true }: MapViewProps) {
+export default function OceanMap({ places, onSelect, focus, interactiveControls = true, bounds }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const latest = useRef({ places, onSelect });
   latest.current = { places, onSelect };
   const signature = places
     .map((p) => [p.id, p.title, p.coordinate.latitude, p.coordinate.longitude].join('|'))
     .join(';');
+  const area = bounds ? bounds.flat().join(',') : '';
   const [failed, setFailed] = useState(false),
     [attempt, retry] = useState(0);
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
     });
     if (focus) map.setView([focus.point.latitude, focus.point.longitude], 15);
     else if (markers.length) map.fitBounds(L.latLngBounds(markers), { padding: [24, 24], maxZoom: 15 });
+    else if (bounds) map.fitBounds(L.latLngBounds(bounds), { padding: [12, 12] });
     else map.setView([16.06, 108.24], 12);
     let loaded = false,
       active = true;
@@ -67,7 +69,7 @@ export default function OceanMap({ places, onSelect, focus, interactiveControls 
       observer.disconnect();
       map.remove();
     };
-  }, [signature, attempt, focus, interactiveControls]);
+  }, [signature, attempt, focus, interactiveControls, area]);
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#e6f6f7', overflow: 'hidden' }}>
       <div

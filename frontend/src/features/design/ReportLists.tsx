@@ -457,7 +457,7 @@ function noticeIcon(n: OceanNotification) {
   }
 }
 
-function noticeTime(iso: string) {
+export function noticeTime(iso: string) {
   const created = new Date(iso);
   const minutes = Math.floor((Date.now() - created.getTime()) / 60000);
   if (minutes < 1) return tr("Just now");

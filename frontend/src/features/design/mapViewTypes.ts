@@ -17,4 +17,6 @@ export type MapViewProps = {
   onCluster?: (ids: string[]) => void;
   density?: boolean;
   interactiveControls?: boolean;
+  /** Optional area, [[south, west], [north, east]], to show when there are no places to fit. */
+  bounds?: [[number, number], [number, number]];
 };

@@ -15,12 +15,19 @@ export default function OceanMap({
   onCluster,
   density = false,
   interactiveControls = true,
+  bounds,
 }: MapViewProps) {
   const ref = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
   const homeCamera = useContext(HomeMapCamera);
   const restoredCamera = useRef(homeCamera?.current);
-  const region = useRef(restoredCamera.current?.region ?? {
+  const area = bounds && {
+    latitude: (bounds[0][0] + bounds[1][0]) / 2,
+    longitude: (bounds[0][1] + bounds[1][1]) / 2,
+    latitudeDelta: Math.abs(bounds[1][0] - bounds[0][0]) * 1.1,
+    longitudeDelta: Math.abs(bounds[1][1] - bounds[0][1]) * 1.1,
+  };
+  const region = useRef(restoredCamera.current?.region ?? area ?? {
     latitude: 16.06,
     longitude: 108.24,
     latitudeDelta: 0.13,

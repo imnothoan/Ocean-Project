@@ -80,17 +80,21 @@ def check(browser, url, width):
         screen(reviewer, '722:6967')
         for opening, dest, back in [
             ('727:416', '692:477', '737:1129'),
-            ('727:420', '292:4198', '292:4202'),
             ('727:425', '292:4283', '292:4287'),
         ]:
             reviewer.get_by_test_id(opening).last.click()
             screen(reviewer, dest)
-            if dest == '292:4198':
+            if dest == '692:477':
+                # Q-36's Waste Processed card (737:970) opens Analytics & Reports.
+                reviewer.get_by_test_id('737:970').last.click()
+                screen(reviewer, '292:4198')
                 button(reviewer, 'All time').click()
                 button(reviewer, 'Last year').click()
                 expect(reviewer.get_by_text('No weights recorded for this selection.')).to_be_visible()
                 button(reviewer, 'All locations').click()
                 button(reviewer, 'Close').click()
+                reviewer.get_by_test_id('292:4202').last.click()
+                screen(reviewer, '692:477')
             reviewer.get_by_test_id(back).last.click()
         button(reviewer, 'Application history').click()
         screen(reviewer, '605:523')
