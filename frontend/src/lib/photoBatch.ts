@@ -22,9 +22,11 @@ export async function uploadBatch<T, R>(photos: readonly T[], upload: (photo: T,
 
 export type Photo = { uri: string; mime: string; width?: number; height?: number };
 
-export function jpegBounds(photo: Photo, avatar: boolean) {
-  // Leave transparency, animated formats and already-small photos untouched.
+export function photoBounds(photo: Photo, avatar: boolean) {
+  // A large PNG avatar can be reduced without flattening its transparency.
+  // Preserve original PNG albums and WebP files, which may be animated.
+  if (photo.mime !== 'image/jpeg' && !(avatar && photo.mime === 'image/png')) return;
   const side = avatar ? 512 : 1920;
-  if (photo.mime !== 'image/jpeg' || Math.max(photo.width ?? 0, photo.height ?? 0) <= side) return;
+  if (Math.max(photo.width ?? 0, photo.height ?? 0) <= side) return;
   return { maxWidth: side, maxHeight: side };
 }

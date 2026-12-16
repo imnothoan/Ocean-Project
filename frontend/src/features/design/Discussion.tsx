@@ -10,7 +10,7 @@ import { result } from './workflow';
 import type { CommunityItem, Post } from './data';
 import { postTitle, postBody, reasons } from './communityView';
 import { communityPhoto } from './communityPhotos';
-import { Album, Avatar, k, Mark, Option, postUrl, Primary } from './CommunityKit';
+import { Album, Avatar, k, Mark, Option, postPreview, postUrl, Primary } from './CommunityKit';
 import { InlineComments, useOpenThread, type CommentMode } from './CommentThread';
 import { SharePostSheet } from './SharePostSheet';
 import { citedPost, withCitation } from './postLinks';
@@ -249,7 +249,7 @@ function OriginalLink({ id, source }: { id: string; source: string }) {
       {photo || path ? (
         <Image
           accessible={false}
-          source={photo || { uri: postUrl(path!) }}
+          source={photo || { uri: postPreview(path!) }}
           contentFit="cover"
           style={{ width: 58, height: 58, borderRadius: 10 }}
         />

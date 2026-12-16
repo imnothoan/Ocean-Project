@@ -1,22 +1,27 @@
 import express, { Router } from 'express';
 import { z } from 'zod';
-import { client, downloadAvatar, route, url, value } from './client.js';
-import { avatarPreview, privateAvatar } from '../modules/storage/avatar.js';
+import { client, downloadPrivate, route, url, value } from './client.js';
+import { privateImage, privatePreview, isPublicAlbum, publicCard, forgetCard } from '../modules/storage/previews.js';
 import { HttpError } from '../middleware/errors.js';
 
 export const files = Router();
-files.get('/api/profiles/:id/avatar', (_req, res, next) => {
+const noStore: express.RequestHandler = (_req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
   next();
-}, route(async (_db, req, uid) => {
-  const owner = z.uuid().parse(req.params.id);
-  return privateAvatar(uid, owner, etag => downloadAvatar(req, owner, etag));
+};
+files.get('/api/profiles/:id/avatar', noStore, route(async (_db, req, uid) => {
+  const path = z.uuid().parse(req.params.id) + '/avatar';
+  return privatePreview(uid, 'avatar', path, etag => downloadPrivate(req, 'profile-photos', path, etag));
 }));
 const buckets = z.enum(['profile-photos', 'event-photos', 'community-photos', 'report-evidence']);
 const name = z
   .string()
   .min(1)
   .refine((s) => s.split('/').every((part) => part && part !== '.' && part !== '..'));
+files.get('/api/storage/report-evidence/preview', noStore, route(async (_db, req, uid) => {
+  const path = name.parse(req.query.path);
+  return privatePreview(uid, 'evidence', path, etag => downloadPrivate(req, 'report-evidence', path, etag));
+}));
 files.post(
   '/api/storage/:bucket/object',
   express.raw({ type: () => true, limit: '10mb' }),
@@ -24,14 +29,16 @@ files.post(
     async (db, req, uid) => {
       const bucket = buckets.parse(req.params.bucket);
       if (!Buffer.isBuffer(req.body)) throw new HttpError(400, 'Choose an image to upload.');
+      const path = name.parse(req.query.path);
       const saved = value(
-        await db.storage.from(bucket).upload(name.parse(req.query.path), req.body, {
+        await db.storage.from(bucket).upload(path, req.body, {
           contentType: req.get('Content-Type')?.split(';')[0],
           upsert: req.query.upsert === 'true',
         }),
       );
-      if (bucket === 'profile-photos' && req.query.path === uid + '/avatar')
-        return { ...saved, avatarUri: await avatarPreview(req.body) };
+      if (bucket === 'profile-photos' && path === uid + '/avatar')
+        return { ...saved, avatarUri: await privateImage(req.body, 'avatar') };
+      forgetCard(bucket, path);
       return saved;
     },
     'member',
@@ -40,13 +47,13 @@ files.post(
 );
 files.delete(
   '/api/storage/:bucket/object',
-  route(async (db, req) =>
-    value(
-      await db.storage
-        .from(buckets.parse(req.params.bucket))
-        .remove(z.array(name).min(1).max(100).parse(req.body.paths)),
-    ),
-  ),
+  route(async (db, req) => {
+    const bucket = buckets.parse(req.params.bucket);
+    const paths = z.array(name).min(1).max(100).parse(req.body.paths);
+    const removed = value(await db.storage.from(bucket).remove(paths));
+    for (const path of paths) forgetCard(bucket, path);
+    return removed;
+  }),
 );
 files.get(
   '/api/storage/:bucket/list',
@@ -88,7 +95,17 @@ files.get('/files/signed/:bucket/*name', async (req, res) => {
 files.get('/files/:bucket/*name', async (req, res) => {
   const bucket = z.enum(['community-photos', 'profile-photos', 'event-photos']).parse(req.params.bucket);
   const path = name.parse([req.params.name].flat().join('/'));
-  await serveFile(client().storage.from(bucket).getPublicUrl(path).data.publicUrl, res, false);
+  const target = client().storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  if (req.query.size === 'card' && isPublicAlbum(bucket)) {
+    const card = await publicCard(bucket, path, async () => {
+      const image = await fetch(target, { signal: AbortSignal.timeout(20000) });
+      if (!image.ok) throw new HttpError(image.status, 'Photo unavailable.');
+      return Buffer.from(await image.arrayBuffer());
+    });
+    res.set('Cache-Control', 'public, max-age=300').type(card.type).send(card.bytes);
+    return;
+  }
+  await serveFile(target, res, false);
 });
 async function serveFile(target: string, res: express.Response, signed: boolean) {
   const image = await fetch(target, { signal: AbortSignal.timeout(20000) });

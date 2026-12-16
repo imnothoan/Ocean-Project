@@ -6,7 +6,7 @@ import { FlowSection, ListRow, SmallButton, styles, useLiveData } from "./live";
 import { periodLabel, visibleMapItems, type MapItem } from "./mapResults";
 import { ReportEvidence } from "./ReportEvidence";
 import { currentMapLocation } from "./FilterPanels";
-import { storage } from "../../lib/storage";
+import { albumCard, storage } from "../../lib/storage";
 
 export function MapList() {
   const { c, data, loading } = useLiveData(),
@@ -96,8 +96,7 @@ export function MapList() {
                 <Image
                   style={{ flex: 1 }}
                   source={{
-                    uri: storage.from("event-photos").getPublicUrl(r.photo).data
-                      .publicUrl,
+                    uri: albumCard(storage.from("event-photos").getPublicUrl(r.photo).data.publicUrl),
                   }}
                   contentFit="cover"
                 />

@@ -23,6 +23,7 @@ async function readPage(
           cursor_id: cursor?.id,
           limit: pageSize,
         })}`,
+        signal,
       ),
     ) ?? []
   );
@@ -54,7 +55,7 @@ export function useEventConversation(eventId: string) {
       const unknown = [...new Set(rows.map((row) => row.user_id))].filter((id) => !names.has(id));
       if (unknown.length) {
         const profiles = result(
-          await api.get<{ id: string; display_name: string }[]>(`/api/profiles${qs({ ids: unknown })}`),
+          await api.get<{ id: string; display_name: string }[]>(`/api/profiles${qs({ ids: unknown })}`, signal),
         );
         for (const id of unknown) names.set(id, '');
         for (const profile of profiles ?? []) names.set(profile.id, profile.display_name);

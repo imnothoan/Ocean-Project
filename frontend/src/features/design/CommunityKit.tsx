@@ -7,7 +7,7 @@ import { colors } from '../../theme/tokens';
 import { tr } from '../../i18n/messages';
 import { useLiveData } from './live';
 import { initials } from './communityView';
-import { storage } from '../../lib/storage';
+import { albumCard, storage } from '../../lib/storage';
 
 const paths = {
   reply: 'M4 4v5a6 6 0 0 0 6 6h10m-5-5 5 5-5 5',
@@ -174,6 +174,9 @@ export function Option({
 export function postUrl(path: string) {
   return storage.from('community-photos').getPublicUrl(path).data.publicUrl;
 }
+export function postPreview(path: string) {
+  return albumCard(postUrl(path));
+}
 type AlbumSource = string | number;
 function Photo({ uri, full = false }: { uri: AlbumSource; full?: boolean }) {
   const [error, setError] = useState(false);
@@ -187,7 +190,7 @@ function Photo({ uri, full = false }: { uri: AlbumSource; full?: boolean }) {
     </Pressable>
   ) : (
     <Image
-      source={typeof uri === 'string' ? { uri } : uri}
+      source={typeof uri === 'string' ? { uri: full ? uri : albumCard(uri) } : uri}
       contentFit={full ? 'contain' : 'cover'}
       accessibilityLabel={tr('Post photo')}
       style={StyleSheet.absoluteFill}

@@ -77,3 +77,18 @@ export async function readAvatar(id: string) {
   if (error) throw error;
   return data.uri;
 }
+
+// A local picker URI and a full-screen viewer must always keep the original.
+export function albumCard(uri: string) {
+  return uri.startsWith(apiUrl + '/files/community-photos/') || uri.startsWith(apiUrl + '/files/event-photos/')
+    ? uri + '?size=card'
+    : uri;
+}
+
+export async function evidencePreview(path: string, signal: AbortSignal) {
+  const { data, error } = await api.get<{ uri: string }>(
+    '/api/storage/report-evidence/preview' + qs({ path }), signal,
+  );
+  if (error) throw error;
+  return data.uri;
+}

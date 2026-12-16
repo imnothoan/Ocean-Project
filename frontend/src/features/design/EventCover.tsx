@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { tr } from '../../i18n/messages';
 import { eventPhotoUrl } from './eventPhotos';
+import { albumCard } from '../../lib/storage';
 
 const coastline = require('../../../assets/figma/mobile/7e54a.jpg');
 
 export function EventCover({ path, style }: { path?: string | null; style: StyleProp<ViewStyle> }) {
-  const uri = eventPhotoUrl(path);
+  const uri = albumCard(eventPhotoUrl(path));
   const [failedUri, setFailedUri] = useState('');
   const hasPhoto = !!uri && uri !== failedUri;
   return (

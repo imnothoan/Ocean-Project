@@ -1,12 +1,23 @@
 import express, { Router } from 'express';
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import { forRequest } from '../../db/request.js';
 import { requireUser } from '../../middleware/auth.js';
 import { HttpError } from '../../middleware/errors.js';
 import * as storage from './storage.service.js';
-import { avatarPreview } from './avatar.js';
+import { cardImage, isPublicAlbum, privateImage } from './previews.js';
 
 /** /api/storage/:bucket/... — upload, delete, list and sign files. */
 export const storageRoutes = Router({ mergeParams: true });
+
+storageRoutes.get('/report-evidence/preview', requireUser, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const path = storage.checkName(z.string().min(1).parse(req.query.path));
+  const allowed = await forRequest(req, db =>
+    db.query("select 1 from storage.objects where bucket_id = 'report-evidence' and name = $1", [path]));
+  const bytes = allowed.rowCount ? await readFile(storage.filePath('report-evidence', path)) : null;
+  res.json({ uri: bytes ? await privateImage(bytes, 'evidence') : '' });
+});
 
 // The app sends the raw image bytes with their Content-Type, like Supabase Storage.
 storageRoutes.post(
@@ -19,7 +30,7 @@ storageRoutes.post(
     const contentType = (req.headers['content-type'] ?? '').split(';')[0].trim();
     const saved = await storage.upload(req.user!, String(req.params.bucket), path, req.body, contentType, upsert === 'true');
     const avatarUri = req.params.bucket === 'profile-photos' && path === req.user!.id + '/avatar'
-      ? await avatarPreview(req.body)
+      ? await privateImage(req.body, 'avatar')
       : undefined;
     res.status(201).json({ ...saved, avatarUri });
   },
@@ -52,6 +63,13 @@ fileRoutes.get('/:bucket/*name', async (req, res) => {
     throw new HttpError(403, 'This file needs a valid link', 'forbidden');
   }
   res.setHeader('Cache-Control', bucket.public ? 'public, max-age=300' : 'private, max-age=60');
+  if (bucket.public && req.query.size === 'card' && isPublicAlbum(bucketId)) {
+    const bytes = await readFile(storage.filePath(bucketId, name)).catch(() => null);
+    if (!bytes) throw new HttpError(404, 'File not found.');
+    const card = await cardImage(bytes);
+    res.type(card.type).send(card.bytes);
+    return;
+  }
   res.sendFile(storage.filePath(bucketId, name), { dotfiles: 'allow' }, error => {
     if (error && !res.headersSent) res.status(404).json({ error: { message: 'File not found' } });
   });

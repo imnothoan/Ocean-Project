@@ -26,8 +26,11 @@ export function tokenOf(req: Request) {
 }
 // Same private object route as storage.download(), retaining the ETag
 // and conditional response so large photos needn't cross the WAN again.
-export function downloadAvatar(req: Request, owner: string, etag?: string) {
-  return fetch(url + '/storage/v1/object/profile-photos/' + encodeURIComponent(owner) + '/avatar', {
+export function downloadPrivate(
+  req: Request, bucket: 'profile-photos' | 'report-evidence', path: string, etag?: string,
+) {
+  const object = path.split('/').map(encodeURIComponent).join('/');
+  return fetch(url + '/storage/v1/object/' + bucket + '/' + object, {
     headers: {
       apikey: key,
       Authorization: 'Bearer ' + tokenOf(req),

@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { jpegBounds, uploadBatch } from '../src/lib/photoBatch';
+import { photoBounds, uploadBatch } from '../src/lib/photoBatch';
 
 describe('phone photos', () => {
-  it('bounds large JPEGs on either axis but preserves small or transparent images', () => {
+  it('bounds shared JPEGs and static avatars without converting PNG albums or WebP', () => {
     const portrait = { uri: 'photo.jpg', mime: 'image/jpeg', width: 1500, height: 3000 };
-    expect(jpegBounds(portrait, false)).toEqual({ maxWidth: 1920, maxHeight: 1920 });
-    expect(jpegBounds({ ...portrait, height: 300 }, true)).toEqual({ maxWidth: 512, maxHeight: 512 });
-    expect(jpegBounds({ ...portrait, height: 300 }, false)).toBeUndefined();
-    expect(jpegBounds({ ...portrait, mime: 'image/png' }, true)).toBeUndefined();
+    expect(photoBounds(portrait, false)).toEqual({ maxWidth: 1920, maxHeight: 1920 });
+    expect(photoBounds({ ...portrait, height: 300 }, true)).toEqual({ maxWidth: 512, maxHeight: 512 });
+    expect(photoBounds({ ...portrait, height: 300 }, false)).toBeUndefined();
+    expect(photoBounds({ ...portrait, mime: 'image/png' }, true)).toEqual({ maxWidth: 512, maxHeight: 512 });
+    expect(photoBounds({ ...portrait, mime: 'image/png' }, false)).toBeUndefined();
+    expect(photoBounds({ ...portrait, mime: 'image/webp' }, true)).toBeUndefined();
   });
 
   it('overlaps at most two transfers and returns the original order', async () => {

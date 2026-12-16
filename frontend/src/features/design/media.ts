@@ -4,7 +4,7 @@ import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { api } from '../../lib/api';
 import { openPhoto, storage } from '../../lib/storage';
-import { jpegBounds, uploadBatch, type Photo } from '../../lib/photoBatch';
+import { photoBounds, uploadBatch, type Photo } from '../../lib/photoBatch';
 import type { Post } from './data';
 
 export type { Photo };
@@ -42,14 +42,15 @@ export async function pickPhotos(camera: boolean, limit: number, total = limit):
 // Only shared photos and avatars pass through this step. Report evidence
 // goes directly from the picker to storage, without an extra encode.
 async function downsample(photo: Photo, avatar: boolean) {
-  const bounds = jpegBounds(photo, avatar);
+  const bounds = photoBounds(photo, avatar);
   if (!bounds || Platform.OS === 'web') return;
   const { ImageManipulator, SaveFormat } = await import('expo-image-manipulator');
   const context = ImageManipulator.manipulate(photo.uri, bounds);
   try {
     const image = await context.renderAsync();
     try {
-      const output = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.84 });
+      const format = photo.mime === 'image/png' ? SaveFormat.PNG : SaveFormat.JPEG;
+      const output = await image.saveAsync({ format, compress: 0.84 });
       if (output.uri !== photo.uri) return new File(output.uri);
     } finally {
       image.release();

@@ -12,7 +12,7 @@ import { publicBadges } from './badges';
 import { useLiveData } from './live';
 import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
-import { Avatar, k, Mark, Primary, postUrl as url } from './CommunityKit';
+import { Avatar, k, Mark, Primary, postPreview as url } from './CommunityKit';
 import { ComposeRow, FeedControls } from './FeedControls';
 import { useCallback, useContext, useMemo, type ReactElement } from 'react';
 import type { CommunityItem } from './data';

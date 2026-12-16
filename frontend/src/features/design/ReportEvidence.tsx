@@ -2,29 +2,30 @@ import { tr } from '../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { Image } from 'expo-image';
-import { storage } from '../../lib/storage';
+import { evidencePreview, storage } from '../../lib/storage';
+import { imageQueue } from '../../lib/imageQueue';
 
-export function ReportEvidence({ path }: { path: string }) {
+export function ReportEvidence({ path, thumbnail = false }: { path: string; thumbnail?: boolean }) {
   const [attempt, setAttempt] = useState(0);
-  const [image, setImage] = useState<{ path: string; url?: string; failed?: boolean }>();
+  const key = (thumbnail ? 'tile/' : 'full/') + path + '/' + attempt;
+  const [image, setImage] = useState<{ key: string; url?: string }>();
   useEffect(() => {
-    let active = true;
-    setImage({ path });
-    storage
-      .from('report-evidence')
-      .createSignedUrl(path, 600)
-      .then(({ data, error }) => {
-        if (active) setImage({ path, url: data?.signedUrl, failed: Boolean(error) });
-      })
-      .catch(() => {
-        if (active) setImage({ path, failed: true });
-      });
-    return () => {
-      active = false;
-    };
-  }, [path, attempt]);
-  if (image?.path !== path || (!image.url && !image.failed)) return <ActivityIndicator />;
-  if (image.failed)
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function read() {
+      if (thumbnail) return imageQueue.run(signal, () => evidencePreview(path, signal));
+      const { data } = await storage.from('report-evidence').createSignedUrl(path, 600);
+      return data?.signedUrl;
+    }
+    void read().then(url => {
+      if (!signal.aborted) setImage({ key, url });
+    }).catch(() => {
+      if (!signal.aborted) setImage({ key });
+    });
+    return () => controller.abort();
+  }, [path, thumbnail, key]);
+  if (image?.key !== key) return <ActivityIndicator />;
+  if (!image.url)
     return (
       <Pressable accessibilityRole="button" onPress={() => setAttempt((v) => v + 1)}>
         <Text>{tr('Retry photo')}</Text>
@@ -37,7 +38,7 @@ export function ReportEvidence({ path }: { path: string }) {
       contentFit="cover"
       cachePolicy="memory"
       style={StyleSheet.absoluteFill}
-      onError={() => setImage({ path, failed: true })}
+      onError={() => setImage(current => current?.key === key ? { key } : current)}
     />
   );
 }

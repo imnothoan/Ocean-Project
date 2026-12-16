@@ -57,7 +57,11 @@ def check(browser, url, width):
         before = recipient.bounding_box()['y']
         timeline = reader.get_by_test_id('event-chat-timeline')
         timeline.evaluate('el => el.scrollTop = el.scrollHeight')
-        button(reader,'Earlier messages').click()
+        # Wait for the new batch before scrolling the inverted, virtualized list.
+        with reader.expect_response(lambda res: '/messages?direction=earlier' in res.url) as earlier:
+            button(reader,'Earlier messages').click()
+        assert earlier.value.ok and any(row['body'] == messages[0] for row in earlier.value.json())
+        expect(button(reader, 'Earlier messages')).to_have_count(0)
         timeline.evaluate('el => el.scrollTop = el.scrollHeight')
         expect(reader.get_by_text('Earlier shore access briefing',exact=True)).to_be_visible()
         expect(reader.get_by_text('Yesterday',exact=True)).to_be_visible()

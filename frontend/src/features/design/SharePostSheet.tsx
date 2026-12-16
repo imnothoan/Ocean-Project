@@ -19,7 +19,7 @@ import { colors } from '../../theme/tokens';
 import { useCommunity } from './CommunityContext';
 import { communityPhoto } from './communityPhotos';
 import { postBody, postTitle } from './communityView';
-import { k, Mark, postUrl, Primary, type SymbolName } from './CommunityKit';
+import { k, Mark, postPreview, Primary, type SymbolName } from './CommunityKit';
 import { useLiveData } from './live';
 import { useMyGroups } from './PostDestination';
 import { SlidingSheet } from './SlidingSheet';
@@ -91,7 +91,7 @@ export function SharePostSheet({ item, close }: { item: CommunityItem; close: ()
   const lock = useRef(false);
   const thumbnail =
     communityPhoto(article?.image_key)?.source ??
-    (post.photo_paths?.[0] ? { uri: postUrl(post.photo_paths[0]) } : undefined);
+    (post.photo_paths?.[0] ? { uri: postPreview(post.photo_paths[0]) } : undefined);
   const name = item.publisher?.name || item.profile?.display_name;
   const text = postBody(item);
   const expo = Constants.executionEnvironment === 'storeClient';

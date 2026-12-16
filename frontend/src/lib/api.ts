@@ -139,11 +139,13 @@ async function send<T>(
   path: string,
   body: unknown,
   token: string | null,
+  signal?: AbortSignal,
 ): Promise<ApiResult<T>> {
   try {
     const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
     const response = await fetch(`${apiUrl}${path}`, {
       method,
+      signal,
       headers: {
         Accept: 'application/json',
         ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
@@ -175,17 +177,18 @@ async function send<T>(
 }
 
 /** Call the API as the signed-in member (or as a guest). Retries once after refreshing an expired token. */
-export async function request<T>(method: string, path: string, body?: unknown): Promise<ApiResult<T>> {
+export async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<ApiResult<T>> {
   await load();
   if (refreshing) await refreshing;
-  const first = await send<T>(method, path, body, current?.access_token ?? null);
-  if (first.error?.code !== 'session_expired' || !current) return first;
+  const session = current;
+  const first = await send<T>(method, path, body, session?.access_token ?? null, signal);
+  if (first.error?.code !== 'session_expired' || !session || signal?.aborted || current?.user.id !== session.user.id) return first;
   const renewed = await refreshSession();
-  return renewed ? send<T>(method, path, body, renewed.access_token) : first;
+  return renewed?.user.id === session.user.id ? send<T>(method, path, body, renewed.access_token, signal) : first;
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>('GET', path),
+  get: <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body ?? {}),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body ?? {}),

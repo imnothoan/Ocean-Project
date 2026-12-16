@@ -191,7 +191,7 @@ export function ReportHistory({
           >
             <View style={s.historyImage}>
               {path ? (
-                <ReportEvidence path={path} />
+                <ReportEvidence path={path} thumbnail />
               ) : (
                 <Text style={s.historyMeta}>{tr("No photo evidence")}</Text>
               )}
@@ -313,7 +313,7 @@ export function ReportTimeline() {
       >
         {!!path && (
           <View style={s.trackerPhoto}>
-            <ReportEvidence path={path} />
+            <ReportEvidence path={path} thumbnail />
           </View>
         )}
 
@@ -581,7 +581,7 @@ export function ReportInbox() {
           >
             <View style={[s.historyImage, { width: 72, height: 72 }]}>
               {path ? (
-                <ReportEvidence path={path} />
+                <ReportEvidence path={path} thumbnail />
               ) : (
                 <Image
                   accessible={false}
