@@ -1,4 +1,4 @@
-import { tr } from '../../i18n/messages';
+import { tr, trCount } from '../../i18n/messages';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FlowSection, useLiveData } from './live';
@@ -29,8 +29,13 @@ export function VolunteerRequirements() {
     (row) => row.owner_id === c.user?.id && row.status === 'resolved',
   ).length;
   const eligible = verified >= 3;
+  const remaining = Math.max(0, 3 - verified);
   const pending = !!c.user && loading && !mine && !eligible;
-  const action = mine ? 'View application' : eligible ? 'Apply to volunteer' : 'View my reports';
+  const action = mine
+    ? tr('View application')
+    : eligible
+      ? tr('Apply to volunteer')
+      : trCount(remaining, '{count} more report to unlock', '{count} more reports to unlock');
   return (
     <FlowSection top={120} padding={17}>
       <View style={s.hero}>
@@ -84,7 +89,7 @@ export function VolunteerRequirements() {
                 ? tr('CHECKING')
                 : eligible
                   ? tr('READY')
-                  : tr('IN PROGRESS')}
+                  : trCount(remaining, '{count} STEP LEFT', '{count} STEPS LEFT')}
           </Text>
         </View>
         <View style={s.row}>
@@ -122,12 +127,16 @@ export function VolunteerRequirements() {
             <Text style={s.title}>
               {pending
                 ? tr('Checking verified reports…')
-                : tr('Verified reports: {value} of 3', { value: Math.min(3, verified) })}
+                : tr('Valid reports: {value} of 3', { value: Math.min(3, verified) })}
             </Text>
             <Text style={s.body}>
               {eligible
                 ? tr('Report requirement met.')
-                : tr('Your resolved reports count towards eligibility.')}
+                : trCount(
+                    remaining,
+                    'Send {count} more report that gets verified',
+                    'Send {count} more reports that get verified',
+                  )}
             </Text>
             {!pending && (
               <View style={s.track}>
@@ -154,7 +163,7 @@ export function VolunteerRequirements() {
         }
         style={s.cta}
       >
-        <Text style={s.buttonText}>{pending ? tr('Checking requirements…') : tr(action)}</Text>
+        <Text style={s.buttonText}>{pending ? tr('Checking requirements…') : action}</Text>
       </Pressable>
     </FlowSection>
   );
@@ -171,9 +180,9 @@ const s = StyleSheet.create({
     paddingVertical: 6,
     backgroundColor: '#e4f6f6',
   },
-  ribbonLabel: { flexShrink: 1, fontFamily: 'AfacadFlux_400Regular', fontSize: 15, color: '#264650' },
+  ribbonLabel: { flexShrink: 1, fontFamily: 'AfacadFlux_400Regular', fontSize: 13, color: '#264650' },
   heroTitle: { fontFamily: 'AfacadFlux_700Bold', fontSize: 24, lineHeight: 27, color: '#083d4a' },
-  heroBody: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 20, color: '#123e48' },
+  heroBody: { fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19, color: '#123e48' },
   benefits: { marginTop: -54, paddingTop: 68, paddingBottom: 22, paddingHorizontal: 24, gap: 14 },
   requirements: {
     marginHorizontal: 4,
@@ -186,11 +195,11 @@ const s = StyleSheet.create({
     borderRadius: 16,
     boxShadow: '0 3px 4px #00000014',
   },
-  heading: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 20, lineHeight: 25 },
-  title: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 17, lineHeight: 22 },
-  body: { color: '#59656e', fontFamily: 'AfacadFlux_400Regular', fontSize: 15, lineHeight: 19 },
+  heading: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 17, lineHeight: 22 },
+  title: { color: '#393e43', fontFamily: 'AfacadFlux_700Bold', fontSize: 15, lineHeight: 19 },
+  body: { color: '#59656e', fontFamily: 'AfacadFlux_400Regular', fontSize: 13, lineHeight: 17 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  index: { color: '#07879b', fontFamily: 'AfacadFlux_700Bold', fontSize: 17, minWidth: 21 },
+  index: { color: '#07879b', fontFamily: 'AfacadFlux_700Bold', fontSize: 15, minWidth: 21 },
   benefitIcon: { width: 46, height: 44 },
   statusIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#fff1c9' },
   copy: { flex: 1, minWidth: 0, gap: 2 },
@@ -209,7 +218,7 @@ const s = StyleSheet.create({
     backgroundColor: '#fdefc0',
     color: '#87500c',
     fontFamily: 'AfacadFlux_700Bold',
-    fontSize: 13,
+    fontSize: 12,
   },
   track: { height: 5, marginTop: 6 },
   cta: {
@@ -221,5 +230,5 @@ const s = StyleSheet.create({
     padding: 12,
     borderRadius: 24,
   },
-  buttonText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 20, color: '#093944', textAlign: 'center' },
+  buttonText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 17, color: '#093944', textAlign: 'center' },
 });

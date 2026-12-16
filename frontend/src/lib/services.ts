@@ -67,6 +67,10 @@ export type OceanNotification = {
   read_at: string | null;
   created_at: string;
   user_id: string;
+  // Optional until the notifications table gains these columns; the inbox derives them otherwise.
+  kind?: 'report' | 'volunteer' | 'recruit' | 'thanks' | 'guideline' | 'system';
+  priority?: 'normal' | 'important';
+  pinned?: boolean;
 };
 
 export type CommunityPost = {

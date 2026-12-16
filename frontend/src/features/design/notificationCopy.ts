@@ -17,6 +17,16 @@ export function reviewNote(note: string) {
   return systemNotes.has(note) ? tr(note) : note;
 }
 
+export type NoticeKind = NonNullable<OceanNotification['kind']>;
+
+// The volunteer trigger inserts without kind/priority, so its rows get the DB
+// defaults ('report', 'normal'); the title keeps them volunteer.
+export function noticeKind(n: OceanNotification): NoticeKind {
+  if (n.title === 'Volunteer application') return 'volunteer';
+  if (n.kind) return n.kind;
+  return n.report_id ? 'report' : 'system';
+}
+
 // Translate system decisions. A note written by a reviewer keeps its original wording.
 export function notificationBody({ title, body }: Pick<OceanNotification, 'title' | 'body'>) {
   if (title === 'Report update') {

@@ -1,7 +1,7 @@
 import { SearchHeader, SearchRow } from "./ScreenHeader";
 import { StatusBadge, states } from "./ReportStatus";
-import { tr, uiLocale } from "../../i18n/messages";
-import { notificationBody, reviewNote } from "./notificationCopy";
+import { tr, trCount, uiLocale } from "../../i18n/messages";
+import { noticeKind, notificationBody, reviewNote } from "./notificationCopy";
 import {
   Pressable,
   ScrollView,
@@ -12,10 +12,16 @@ import {
 } from "react-native";
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from "./live";
 import { ReportEvidence } from "./ReportEvidence";
+import { applicationPage } from "./ApplicationStatus";
 import { matchesQuery } from "./communityView";
 import { result } from "./workflow";
-import { markNotificationRead, type OceanReport } from "../../lib/services";
+import {
+  markNotificationRead,
+  type OceanNotification,
+  type OceanReport,
+} from "../../lib/services";
 import { Image } from "expo-image";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 const filters = [
   ["All", "253:465", "All"],
@@ -432,47 +438,98 @@ export function ReportTimeline() {
   );
 }
 
+// Notification inbox (230:2075). Kind, priority and pin come from the API when it
+// sends them; otherwise they are derived from the existing notification rows.
+// A volunteer-application row stays important even with the DB default priority.
+function noticeImportant(n: OceanNotification) {
+  if (n.title === "Volunteer application") return true;
+  if (n.priority) return n.priority === "important";
+  return !!n.report_id;
+}
+
+function noticeIcon(n: OceanNotification) {
+  switch (noticeKind(n)) {
+    case "volunteer":
+      return n.body === "Application approved"
+        ? require("../../../assets/figma/mobile/notice-award.svg")
+        : require("../../../assets/figma/mobile/notice-recruit.svg");
+    case "recruit":
+      return require("../../../assets/figma/mobile/notice-recruit.svg");
+    case "thanks":
+      return require("../../../assets/figma/mobile/notice-heart.svg");
+    case "guideline":
+    case "system":
+      return require("../../../assets/figma/mobile/notice-guideline.svg");
+    default:
+      return null;
+  }
+}
+
+function noticeTime(iso: string) {
+  const created = new Date(iso);
+  const minutes = Math.floor((Date.now() - created.getTime()) / 60000);
+  if (minutes < 1) return tr("Just now");
+  if (minutes < 60) return trCount(minutes, "{count} min ago", "{count} mins ago");
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return trCount(hours, "{count} hour ago", "{count} hours ago");
+  const days = Math.floor(hours / 24);
+  if (days === 1) return tr("Yesterday");
+  if (days < 7) return trCount(days, "{count} day ago", "{count} days ago");
+  return created.toLocaleDateString(uiLocale());
+}
+
+// The stored filter value stays "Alerts" (route 255:968 in reports.ts); Figma labels it "Important".
+const inboxOptions = [
+  ["255:964", "All", "All"],
+  ["255:966", "Unread", "Unread"],
+  ["255:968", "Alerts", "Important"],
+] as const;
+
 export function InboxFilters() {
   const { c } = useLiveData();
   const filter = c.values.inboxFilter || "All";
 
-  const options = [
-    ["255:964", "All"],
-    ["255:966", "Unread"],
-    ["255:968", "Alerts"],
-  ] as const;
-
   return (
     <SearchHeader>
-      <Text style={s.historyHeading}>{tr("Stay up to date")}</Text>
-      <Text style={s.historySubtitle}>
-        {tr("Your reports and nearby environmental alerts.")}
-      </Text>
-
-      <View style={{ flexDirection: "row", gap: 8, marginTop: 5 }}>
-        {options.map(([id, label]) => (
-          <Pressable
-            key={id}
-            testID={id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: filter === label }}
-            onPress={() => c.setValue("inboxFilter", label)}
-            style={[
-              s.filter,
-              s.historyFilter,
-              { flex: 1, alignItems: "center" },
-              filter === label && s.historySelected,
-            ]}
-          >
-            <Text
-              style={[s.label, s.historyFilterText, filter === label && s.on]}
+      <View style={inbox.filters}>
+        {inboxOptions.map(([id, value, label]) => {
+          const chosen = filter === value;
+          return (
+            <Pressable
+              key={id}
+              testID={id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: chosen }}
+              hitSlop={{ top: 4, bottom: 4 }}
+              onPress={() => c.setValue("inboxFilter", value)}
+              style={({ pressed }) => [
+                inbox.chip,
+                chosen && inbox.chipOn,
+                pressed && inbox.pressed,
+              ]}
             >
-              {tr(label)}
-            </Text>
-          </Pressable>
-        ))}
+              <Text style={[inbox.chipText, chosen && inbox.chipTextOn]}>
+                {tr(label)}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </SearchHeader>
+  );
+}
+
+function NoticeHighlight() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <LinearGradient id="notice-highlight" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0.24" stopColor="#FFFFFF" />
+          <Stop offset="0.86" stopColor="#EFFFFB" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" rx={18} fill="url(#notice-highlight)" />
+    </Svg>
   );
 }
 
@@ -540,82 +597,149 @@ export function ReportInbox() {
   const { c, data, loading } = useLiveData();
   const filter = c.values.inboxFilter;
 
-  const rows = data.notifications.filter((n) =>
-    filter === "Unread"
-      ? !n.read_at
-      : filter === "Alerts"
-        ? !!n.report_id
-        : true,
-  );
+  // Pinned notices first; the API order (newest first) is kept otherwise.
+  const rows = data.notifications
+    .filter((n) =>
+      filter === "Unread"
+        ? !n.read_at
+        : filter === "Alerts"
+          ? noticeImportant(n)
+          : true,
+    )
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
 
   return (
-    <FlowSection top={120}>
-      {rows.map((n) => {
-        const report = data.reports.find((r) => r.id === n.report_id);
-        const path = report?.report_evidence?.[0]?.storage_path;
+    <FlowSection top={128}>
+      <View style={inbox.list}>
+        {rows.map((n) => {
+          const report = data.reports.find((r) => r.id === n.report_id);
+          const path = report?.report_evidence?.[0]?.storage_path;
+          const unread = !n.read_at;
+          const pinned = !!n.pinned;
+          const important = noticeImportant(n);
+          const highlight = pinned || unread;
+          const icon = noticeIcon(n);
+          const body = notificationBody(n);
+          const time = noticeTime(n.created_at);
+          const state = unread ? tr("Unread") : tr("Read");
+          const badge = pinned ? "PINNED" : important ? "IMPORTANT" : null;
 
-        return (
-          <Pressable
-            key={n.id}
-            accessibilityRole="button"
-            style={[
-              s.historyCard,
-              { minHeight: 98 },
-              !n.read_at && { backgroundColor: "#EAF8FB" },
-            ]}
-            onPress={() =>
-              c.run(async () => {
-                if (!n.read_at) result(await markNotificationRead(n.id));
-                c.setValue("notificationId", n.id);
-                c.setValue("reportId", n.report_id || "");
-                c.refresh('inbox');
+          return (
+            <Pressable
+              key={n.id}
+              accessibilityRole="button"
+              accessibilityLabel={[
+                tr(n.title),
+                body,
+                badge && tr(badge),
+                time,
+                state,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              style={({ pressed }) => [
+                inbox.card,
+                highlight && inbox.cardHighlight,
+                pressed && inbox.pressed,
+              ]}
+              onPress={() =>
+                c.run(async () => {
+                  if (!n.read_at) result(await markNotificationRead(n.id));
+                  c.setValue("notificationId", n.id);
+                  c.setValue("reportId", n.report_id || "");
+                  c.refresh('inbox');
 
-                if (n.title === "Volunteer application") {
                   const own = data.applications.find(
                     (a) => a.user_id === c.user?.id,
                   );
-                  c.go(own?.status === "approved" ? "1335:4216" : "1335:4104");
-                } else c.go("230:2052");
-              }, true)
-            }
-          >
-            <View style={[s.historyImage, { width: 72, height: 72 }]}>
-              {path ? (
-                <ReportEvidence path={path} thumbnail />
-              ) : (
-                <Image
-                  accessible={false}
-                  source={
-                    n.report_id
-                      ? require("../../../assets/figma/mobile/93212.svg")
-                      : require("../../../assets/figma/mobile/e7bb5.svg")
-                  }
-                  style={{ width: 30, height: 30 }}
-                  contentFit="contain"
-                />
-              )}
-            </View>
+                  if (n.title === "Volunteer application") {
+                    c.go(own?.status === "approved" ? "1335:4216" : "1335:4104");
+                  } else if (noticeKind(n) === "recruit") c.go(applicationPage(own));
+                  else c.go("230:2052");
+                }, true)
+              }
+            >
+              {highlight && <NoticeHighlight />}
 
-            <View style={s.historyInfo}>
-              <Text style={s.historyTitle}>{tr(n.title)}</Text>
-              <Text style={s.historyMeta}>{notificationBody(n)}</Text>
-              <Text style={s.historyMeta}>
-                {new Date(n.created_at).toLocaleDateString(uiLocale())}
-                {!n.read_at && ` · ${tr("Unread")}`}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      })}
+              <View style={inbox.icon}>
+                {path ? (
+                  <ReportEvidence path={path} thumbnail />
+                ) : icon ? (
+                  <Image
+                    accessible={false}
+                    source={icon}
+                    style={inbox.iconImage}
+                    contentFit="contain"
+                  />
+                ) : (
+                  <Image
+                    accessible={false}
+                    source={require("../../../assets/figma/mobile/93212.svg")}
+                    style={{ width: 26, height: 26 }}
+                    contentFit="contain"
+                  />
+                )}
+              </View>
+
+              <View style={inbox.info}>
+                <Text style={inbox.title} numberOfLines={2}>
+                  {tr(n.title)}
+                </Text>
+                <Text
+                  style={[inbox.body, pinned && inbox.bodyPinned]}
+                  numberOfLines={2}
+                >
+                  {body}
+                </Text>
+                <View style={inbox.meta}>
+                  {badge && (
+                    <View
+                      style={[
+                        inbox.badge,
+                        pinned ? inbox.badgePinned : inbox.badgeImportant,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          inbox.badgeText,
+                          pinned
+                            ? inbox.badgeTextPinned
+                            : inbox.badgeTextImportant,
+                        ]}
+                      >
+                        {tr(badge)}
+                      </Text>
+                    </View>
+                  )}
+                  <Text style={[inbox.metaText, unread && inbox.timeUnread]}>
+                    {time}
+                  </Text>
+                  <View style={[inbox.dot, unread && inbox.dotUnread]} />
+                  <Text style={[inbox.metaText, unread && inbox.stateUnread]}>
+                    {state}
+                  </Text>
+                </View>
+              </View>
+
+              <Image
+                accessible={false}
+                source={require("../../../assets/figma/mobile/notice-chevron.svg")}
+                style={inbox.chevron}
+                contentFit="contain"
+              />
+            </Pressable>
+          );
+        })}
+      </View>
 
       {!rows.length && (
-        <View style={{ alignItems: "center", paddingVertical: 35, gap: 12 }}>
+        <View style={inbox.empty}>
           <Image
             accessible={false}
             source={require("../../../assets/figma/mobile/e7bb5.svg")}
             style={{ width: 60, height: 60 }}
           />
-          <Text style={s.historyMeta}>
+          <Text style={inbox.emptyText}>
             {loading
               ? tr("Loading notifications…")
               : tr("No notifications in this view.")}
@@ -631,11 +755,16 @@ export function InboxActions() {
   const unread = data.notifications.filter((n) => !n.read_at);
 
   return (
-    <View style={{ paddingHorizontal: 20 }}>
+    <View style={inbox.actions}>
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: !unread.length }}
         disabled={!unread.length}
-        style={[s.historyButton, !unread.length && { opacity: 0.5 }]}
+        style={({ pressed }) => [
+          inbox.markAll,
+          !unread.length && { opacity: 0.5 },
+          pressed && inbox.pressed,
+        ]}
         onPress={() =>
           c.run(async () => {
             try {
@@ -646,7 +775,7 @@ export function InboxActions() {
           }, true)
         }
       >
-        <Text style={s.historyButtonText}>{tr("Mark all as read")}</Text>
+        <Text style={inbox.markAllText}>{tr("Mark all as read")}</Text>
       </Pressable>
     </View>
   );
@@ -954,5 +1083,141 @@ const s = StyleSheet.create({
   trackerButtonText: {
     ...styles.title,
     color: "#FFFFFF",
+  },
+});
+
+// Notification inbox (Q - 45) only. Kept apart from the shared report styles above.
+const inbox = StyleSheet.create({
+  filters: { flexDirection: "row", gap: 10 },
+  chip: {
+    minHeight: 40,
+    minWidth: 60,
+    paddingHorizontal: 18,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "rgba(115,120,125,0.3)",
+    backgroundColor: "#FFFFFF",
+  },
+  chipOn: {
+    borderWidth: 0.5,
+    borderColor: "#0186A8",
+    backgroundColor: "rgba(67,196,214,0.7)",
+  },
+  chipText: {
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#2B2B2B",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  chipTextOn: { color: "#FFFFFF", fontFamily: "AfacadFlux_700Bold" },
+  pressed: { opacity: 0.75 },
+  list: { gap: 16 },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    minHeight: 120,
+    paddingVertical: 18,
+    paddingLeft: 18,
+    paddingRight: 16,
+    borderRadius: 18,
+    borderWidth: 0.5,
+    borderColor: "rgba(8,7,7,0.2)",
+    backgroundColor: "#FFFFFF",
+    shadowColor: "#0C4A6E",
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  cardHighlight: { borderWidth: 1, borderColor: "#92DDE4" },
+  icon: {
+    width: 50,
+    height: 50,
+    alignSelf: "flex-start",
+    borderRadius: 12,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#EAF8FB",
+  },
+  iconImage: { width: 50, height: 50 },
+  info: { flex: 1, minWidth: 0, gap: 6 },
+  title: {
+    fontSize: 17,
+    lineHeight: 22,
+    color: "#0C4A6E",
+    fontFamily: "AfacadFlux_700Bold",
+  },
+  body: {
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#60585F",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  bodyPinned: { color: "#0370A4" },
+  meta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 8,
+    rowGap: 6,
+    marginTop: 4,
+  },
+  badge: {
+    minHeight: 22,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    justifyContent: "center",
+  },
+  badgePinned: { backgroundColor: "#BAE6FD" },
+  badgeImportant: { backgroundColor: "#FFF5F5" },
+  badgeText: {
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.3,
+    fontFamily: "AfacadFlux_700Bold",
+  },
+  badgeTextPinned: { color: "#0C4A6E" },
+  badgeTextImportant: { color: "#C53030" },
+  metaText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#A0AEC0",
+    fontFamily: "AfacadFlux_700Bold",
+  },
+  timeUnread: { color: "#0284C7" },
+  stateUnread: { color: "#35ABC9" },
+  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: "#A0AEC0" },
+  dotUnread: { backgroundColor: "#0284C7" },
+  chevron: {
+    width: 10.54,
+    height: 6.25,
+    transform: [{ rotate: "-90deg" }],
+  },
+  empty: { alignItems: "center", paddingVertical: 35, gap: 12 },
+  emptyText: {
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#3F596B",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  actions: { paddingHorizontal: 20, paddingTop: 8 },
+  markAll: {
+    minHeight: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#92DDE4",
+    backgroundColor: "#F2FBFD",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  markAllText: {
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#0370A4",
+    fontFamily: "AfacadFlux_700Bold",
   },
 });
