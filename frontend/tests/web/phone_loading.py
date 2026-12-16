@@ -71,6 +71,8 @@ def check(browser, url, api):
         target('frame-' + ('101:2769' if tab == 'Community' else '666:3592')).wait_for()
     expect(avatar).to_be_visible()
     assert paths.count('/api/profiles/' + owner + '/avatar') == 1, paths
+    assert paths.count('/api/events/my-impact') == 1, paths
+    assert not set(paths).intersection(('/api/events/recaps', '/api/events/checkins', '/api/learning/saved')), paths
     assert not any('/profile-photos/' in path for path in paths)
     page.goto(url + '/?frame=230-1379', wait_until='domcontentloaded')
     photo = target('frame-230:1379').locator('img[src^="data:image/webp"]')

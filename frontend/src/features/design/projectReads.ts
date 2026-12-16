@@ -2,7 +2,7 @@ import type { frames } from './frames';
 import type { ProjectData } from './useProjectData';
 
 type Frame = keyof typeof frames;
-export type Resource = Exclude<keyof ProjectData, 'hasCleanupReadings' | 'hasProfile' | 'hasPoints'>;
+export type Resource = Exclude<keyof ProjectData, 'hasProfile' | 'hasPoints'>;
 const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
 
 // Keep the common event actions but only load what each screen displays.
@@ -49,7 +49,7 @@ const resources = {
   inbox: ['notifications', 'reports', 'applications'],
   ...volunteerResources,
   pledges: ['campaigns', 'pledges', 'profile', 'notifications'],
-  profile: ['profile', 'avatarUrl', 'earnings', 'points', 'events', 'reports', 'checkins', 'recaps', 'badgeMetrics', 'saved', 'notifications'],
+  profile: ['profile', 'avatarUrl', 'earnings', 'points', 'myImpact', 'badgeMetrics', 'notifications'],
   editProfile: ['profile', 'avatarUrl'],
   badges: ['badgeMetrics'],
   ranking: ['profile', 'earnings'],
@@ -133,14 +133,14 @@ function lifetime(key: Resource) {
 // including the counters shown on other tabs, but retain unrelated photos
 // and lists. Manual retry and a long background stay still reset everything.
 const score = ['earnings', 'points', 'badgeMetrics'] as const;
-const attendance = ['checkins', 'checkinCounts', 'notifications', ...score] as const;
+const attendance = ['checkins', 'checkinCounts', 'myImpact', 'notifications', ...score] as const;
 const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics'] as const;
 const changes = {
   reports: ['reports', 'sharedPins', 'notifications', 'metrics', ...score],
   event: ['events', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
   roster,
   attendance,
-  recap: ['events', 'recaps', 'metrics', 'notifications', ...score],
+  recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', ...score],
   inbox: ['notifications'],
   volunteer: ['applications', 'notifications', ...score],
   community: ['items', 'notifications', 'supportedToday', ...score],
@@ -151,6 +151,8 @@ const changes = {
   pledge: ['pledges', 'campaigns', 'notifications', ...score],
 } as const satisfies Record<string, readonly Resource[]>;
 export type Change = keyof typeof changes;
+const warmKeys = ['profile', 'avatarUrl', 'earnings', 'points', 'items'] as const;
+type WarmKey = typeof warmKeys[number];
 
 // Keep a small delivery buffer for requests that settle while their tab is
 // off screen. Once published, the only copy is in this session's snapshot.
@@ -182,9 +184,26 @@ export class ProjectReads {
 
   // Warm the next tab without rendering hidden screens. A failure here is
   // retried on actual entry, where the normal retry UI can be shown.
-  warm(key: 'avatarUrl' | 'profile' | 'earnings' | 'points' | 'items', request: () => unknown) {
+  warm(key: WarmKey, request: () => unknown) {
     if (this.until.has(key) || this.pending.has(key)) return;
     void this.read(key, 'profile', request).catch(() => {});
+  }
+
+  // A tab can paint prefetched content on its first frame. Only peek here:
+  // a concurrent render may be abandoned before the effect calls remember().
+  readyFor(scope: Scope, entering: boolean, now = Date.now()) {
+    const keys: readonly Resource[] = resources[scope];
+    let patch: Partial<ProjectData> | undefined;
+    for (const key of warmKeys) {
+      if (!keys.includes(key) || (entering && refreshOnFocus(key))) continue;
+      const prepared = this.prepared.get(key);
+      if (!prepared || prepared.until <= now || prepared.value == null) continue;
+      patch ??= {};
+      Object.assign(patch, { [key]: prepared.value });
+      if (key === 'profile') patch.hasProfile = true;
+      if (key === 'points') patch.hasPoints = true;
+    }
+    return patch;
   }
 
   hasValue(key: Resource) {

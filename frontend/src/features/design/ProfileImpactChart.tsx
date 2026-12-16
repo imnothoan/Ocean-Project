@@ -16,7 +16,7 @@ export function ProfileImpactChart({
   const year = new Date().getUTCFullYear();
   const weight = series === 'weight';
   const unit = weight ? 'kg' : 'XP';
-  const ready = !c.user || (weight ? data.hasCleanupReadings : data.earnings !== null);
+  const ready = !c.user || (weight ? data.myImpact !== null : data.earnings !== null);
   const bins = monthlyTotals(
     weight
       ? readings.map((r) => ({ day: r.metric_date, amount: Number(r.total_kg) }))

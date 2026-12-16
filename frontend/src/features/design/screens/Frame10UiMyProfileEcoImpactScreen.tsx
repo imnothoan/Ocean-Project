@@ -6,7 +6,7 @@ import { BrandHeader } from '../ScreenHeader';
 import { tr, trCount } from '../../../i18n/messages';
 import { LanguageSettings } from '../LanguageSettings';
 import { ProfileImpactChart } from '../ProfileImpactChart';
-import { regionalWeighIns, weightText } from '../impactMeasurements';
+import { weightText } from '../impactMeasurements';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FlowSection, useLiveData } from '../live';
@@ -18,13 +18,9 @@ export function Frame10UiMyProfileEcoImpactScreen() {
   const { labels, actions } = c.binding;
   const { width, fontScale } = useWindowDimensions();
   const stack = width / fontScale < 390;
-  const attended = new Set(data.checkins.map((row) => row.event_id));
-  const weighed = regionalWeighIns(
-    data.recaps,
-    data.events.filter((event) => attended.has(event.id)),
-  );
+  const weighed = data.myImpact?.readings ?? [];
   const teamWeight =
-    c.user && !data.hasCleanupReadings
+    c.user && !data.myImpact
       ? loading
         ? '…'
         : '—'
@@ -49,7 +45,9 @@ export function Frame10UiMyProfileEcoImpactScreen() {
       id: '721:360',
       title: 'Browse guides',
       subtitle: c.user
-        ? trCount(data.saved.length, '{count} saved guide', '{count} saved guides')
+        ? data.badgeMetrics?.saved == null
+          ? '…'
+          : trCount(data.badgeMetrics.saved, '{count} saved guide', '{count} saved guides')
         : 'Waste, wildlife and green living',
       open: () => {
         c.setValue('knowledgeView', '');

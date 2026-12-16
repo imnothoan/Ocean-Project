@@ -30,6 +30,22 @@ it('reuses an image requested at session start and drops any late download after
   expect(await new ProjectReads().read('avatarUrl', 'profile', thumbnail)).toBe('avatar4');
 });
 
+it('shows a prepared profile on the first frame without consuming or sharing it across sessions', async () => {
+  const reads = new ProjectReads();
+  await reads.read('avatarUrl', 'profile', () => 'my-photo');
+  await reads.read('points', 'profile', () => 0);
+  await reads.read('items', 'community', () => []);
+  expect(reads.readyFor('profile', false)).toEqual({ avatarUrl: 'my-photo', points: 0, hasPoints: true });
+  expect(reads.readyFor('community', false)).toEqual({ avatarUrl: 'my-photo', items: [] });
+  expect(reads.readyFor('profile', true)).toEqual({ avatarUrl: 'my-photo' });
+  expect(reads.readyFor('map', false)).toBeUndefined();
+  expect(reads.readyFor('profile', false, Date.now() + 181000)).toBeUndefined();
+  expect(new ProjectReads().readyFor('profile', false)).toBeUndefined();
+  reads.remember('points', 'profile');
+  reads.invalidate('avatarUrl');
+  expect(reads.readyFor('profile', false)).toBeUndefined();
+});
+
 it('does not reuse a failed warm-up or stale approval when entering a review screen', async () => {
   const reads = new ProjectReads();
   reads.warm('profile', () => Promise.reject(new Error('offline')));
@@ -56,7 +72,8 @@ it('reuses successful reads briefly without confusing upcoming events with histo
   }
   enter('map');
   expect(enter('eventsHome')).toEqual(['participantCounts', 'campaigns']);
-  expect(enter('profile')).toContain('events');
+  expect(enter('profile')).toContain('myImpact');
+  expect(enter('history')).toContain('events');
   expect(enter('map')).toEqual([]);
   expect(enter('eventsHome')).toEqual([]);
   expect(reads.needed('eventsHome', false, 14000)).toContain('events');
@@ -82,8 +99,10 @@ it('keeps unrelated data and photos on a write while refreshing counters on othe
   expect(enter('community')).toEqual([]);
   expect(enter('profile')).toEqual(['earnings', 'points', 'badgeMetrics']);
   reads.afterWrite('attendance');
-  expect(enter('eventCertificate')).toEqual(['registrations', 'checkins']);
-  expect(enter('profile')).toEqual(['earnings', 'points', 'badgeMetrics', 'notifications']);
+  expect(enter('eventCertificate')).toEqual(['events', 'registrations', 'checkins']);
+  expect(enter('profile')).toEqual(['earnings', 'points', 'myImpact', 'badgeMetrics', 'notifications']);
+  reads.afterWrite('recap');
+  expect(enter('profile')).toContain('myImpact');
   reads.afterWrite('inbox');
   expect(enter('community')).toEqual(['notifications']);
   reads.invalidate();

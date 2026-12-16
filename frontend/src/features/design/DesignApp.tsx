@@ -175,7 +175,7 @@ function Navigation() {
   const scope = scopeFor[id];
   const {
     data, homeItems, error, refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile, saveTraining,
-  } = useProjectData(session, restored, scope, focusKey(id), feedQuery);
+  } = useProjectData(session, restored && !link && !auth, scope, focusKey(id), feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
     if (!uid || !data.earnings) {

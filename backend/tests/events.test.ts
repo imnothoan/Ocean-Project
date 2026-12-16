@@ -103,4 +103,26 @@ describe('events', () => {
     const recaps = await request(app).get(`/api/events/${eventId}/recaps`);
     expect(recaps.body[0].total_kg).toBe(12);
   });
+
+  it('returns only personal check-ins and the latest measured team weight, including zero', async () => {
+    const path = '/api/events/my-impact';
+    await request(app).get(path).expect(401);
+    const impact = async (headers: Record<string, string>) =>
+      (await request(app).get(path).set(headers).expect(200)).body;
+    const before = await impact(member);
+    expect(before.count).toBe((await request(app).get('/api/events/checkins').set(member)).body.length);
+    // A future check-in counts, but its weights are not eligible yet.
+    const outsiderBefore = await impact(outsider);
+    const yesterday = new Date(Date.now() - 86400000).toISOString();
+    await pool.query('update public.events set event_date=$1 where id=$2', [yesterday, eventId]);
+    const measured = await impact(member);
+    expect(measured.readings).toHaveLength(before.readings.length + 1);
+    expect(measured.readings).toContainEqual({ metric_date: yesterday.slice(0, 10), total_kg: 12 });
+    for (const recap of [{ body: 'Corrected weighing', total_kg: 0 }, { body: 'Final notes' }])
+      await request(app).post(`/api/events/${eventId}/recaps`).set(organizer).send(recap).expect(201);
+    const corrected = await impact(member);
+    expect(corrected.readings).toHaveLength(measured.readings.length);
+    expect(corrected.readings).toContainEqual({ metric_date: yesterday.slice(0, 10), total_kg: 0 });
+    expect(await impact(outsider)).toEqual(outsiderBefore);
+  });
 });

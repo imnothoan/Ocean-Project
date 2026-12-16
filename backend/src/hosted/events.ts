@@ -141,6 +141,37 @@ events.get(
     ),
   ),
 );
+// The profile needs attendance and weigh-ins, not bodies, photos or every
+// other event. Use the viewer's check-ins as the root so RLS still applies.
+events.get(
+  '/events/my-impact',
+  route(async (db, _, uid) => {
+    type Visit = {
+      events: {
+        owner_id: string;
+        event_date: string;
+        event_recaps: { author_id: string; total_kg: number | null }[];
+      } | null;
+    };
+    const visits = await allPages<Visit>((a, b) =>
+      db.from('event_checkins')
+        .select('events(owner_id,event_date,event_recaps(author_id,total_kg))')
+        .eq('user_id', uid)
+        .order('id')
+        .order('created_at', { referencedTable: 'events.event_recaps', ascending: false })
+        .order('id', { referencedTable: 'events.event_recaps', ascending: false })
+        .range(a, b)
+        .overrideTypes<Visit[], { merge: false }>(),
+    );
+    const now = Date.now();
+    const readings = visits.flatMap(({ events: event }) => {
+      if (!event || Date.parse(event.event_date) > now) return [];
+      const latest = event.event_recaps.find(row => row.author_id === event.owner_id && row.total_kg != null);
+      return latest ? [{ metric_date: event.event_date.slice(0, 10), total_kg: Number(latest.total_kg) }] : [];
+    });
+    return { count: visits.length, readings };
+  }),
+);
 events.post(
   '/events/:id/checkin',
   route(async (db, req) =>

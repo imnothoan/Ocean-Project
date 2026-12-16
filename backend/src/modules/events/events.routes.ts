@@ -153,6 +153,22 @@ eventRoutes.get('/checkins', requireUser, async (req, res) => {
   res.json(rows);
 });
 
+eventRoutes.get('/my-impact', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, db => db.query(`
+    select (e.event_date at time zone 'UTC')::date::text as metric_date, latest.total_kg::float8 as total_kg
+    from public.event_checkins c
+    left join public.events e on e.id = c.event_id and e.event_date <= now()
+    left join lateral (
+      select total_kg from public.event_recaps
+      where event_id = e.id and author_id = e.owner_id and total_kg is not null
+      order by created_at desc, id desc limit 1
+    ) latest on true
+    where c.user_id = auth.uid()
+    order by c.id
+  `));
+  res.json({ count: rows.length, readings: rows.filter(row => row.total_kg != null) });
+});
+
 eventRoutes.post('/:id/checkin', requireUser, async (req, res) => {
   const { code } = z.object({ code: z.string().trim().min(1).max(40) }).parse(req.body);
   const rows = await forRequest(req, db => rpc(db, 'check_in_to_event', { target: req.params.id, supplied_code: code }));

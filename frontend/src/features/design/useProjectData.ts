@@ -53,7 +53,7 @@ export type ProjectData = {
   supportedToday: number;
   points: number;
   earnings: XpEntry[] | null;
-  hasCleanupReadings: boolean;
+  myImpact: { count: number; readings: Pick<ImpactMetric, 'metric_date' | 'total_kg'>[] } | null;
   hasProfile: boolean;
   hasPoints: boolean;
   saved: string[];
@@ -83,7 +83,7 @@ const empty: ProjectData = {
   supportedToday: 0,
   points: 0,
   earnings: null,
-  hasCleanupReadings: false,
+  myImpact: null,
   hasProfile: false,
   hasPoints: false,
   saved: [],
@@ -115,6 +115,7 @@ function projectReaders(session: Session | null, scope: Scope) {
     sharedPins: () => api.get<SharedPin[]>('/api/map/pins').then(result),
     events: () => api.get<OceanEvent[]>(`/api/events${upcomingOnly(scope) ? '' : '?scope=all'}`).then(result),
     reports: () => uid ? loadReports().then(result) : [],
+    myImpact: () => uid ? api.get<NonNullable<ProjectData['myImpact']>>('/api/events/my-impact').then(result) : null,
     badgeMetrics: () => uid
       ? api.get<BadgeMetrics>(`/api/gamification/badges${qs({ zone: missionTimeZone })}`).then(result)
       : null,
@@ -307,16 +308,16 @@ export function useProjectData(
     const readers = projectReaders(session, scope);
     const auxiliary = (key: Resource) => key === 'avatarUrl' ||
       (key === 'notifications' && scope !== 'inbox' && scope !== 'volunteerNotices') ||
-      (scope === 'profile' && (key === 'badgeMetrics' || key === 'saved'));
+      (scope === 'profile' && key === 'badgeMetrics');
     const main = keys.filter(key => !auxiliary(key));
+    const warmed = recent.readyFor(scope, entering);
     // A cached screen stays interactive during a background revalidation.
     // Approval, check-in and review screens still wait for authoritative status.
-    setLoading(main.some(key => !!focus || !recent.hasValue(key)));
+    setLoading(main.some(key => warmed?.[key] === undefined && (!!focus || !recent.hasValue(key))));
     let flush: ReturnType<typeof setTimeout> | undefined;
     async function load() {
       let values: Partial<ProjectData> = {};
       let error = '';
-      const failed = new Set<Resource>();
       // Publish independently useful data together once per short burst. Keep
       // related status/capacity and impact records together for consistency.
       function publish(done: boolean) {
@@ -331,11 +332,8 @@ export function useProjectData(
         if (patch.profile) patch.hasProfile = true;
         if (patch.points !== undefined) patch.hasPoints = true;
         if (patch.items) patch.items = read.changes.reduce(updatedFeed, patch.items);
-        if (done && (scope === 'profile' || scope === 'impact'))
-          patch.hasCleanupReadings = !failed.has('events') && !failed.has('checkins') && !failed.has('recaps');
         setSnapshot(old => {
-          if (old.identity === identity && !fields.length && old.error === error &&
-              (patch.hasCleanupReadings === undefined || patch.hasCleanupReadings === old.data.hasCleanupReadings)) return old;
+          if (old.identity === identity && !fields.length && old.error === error) return old;
           const previous = old.identity === identity ? old.data : empty;
           return { identity, data: { ...previous, ...patch }, error };
         });
@@ -351,7 +349,6 @@ export function useProjectData(
           Object.assign(early ? values : together, { [key]: value ?? empty[key] });
           if (early && !flush) flush = setTimeout(() => publish(false), 20);
         } catch (e) {
-          failed.add(key);
           error ||= e instanceof Error ? e.message : 'Không thể tải dữ liệu.';
         }
       }
@@ -394,7 +391,9 @@ export function useProjectData(
     };
   }, [feedKey, feedQuery, reload, ready, session]);
   const own = snapshot.identity === identity;
-  const base = own ? snapshot.data : empty;
+  const previous = own ? snapshot.data : empty;
+  const warmed = ready && recent.readyFor(scope, !!focus);
+  const base = warmed ? { ...previous, ...warmed } : previous;
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';

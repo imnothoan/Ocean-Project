@@ -166,11 +166,10 @@ export function learning(c: Controller, data: ProjectData) {
     // Streaks only count positive awards. Avoid joining and sorting the full
     // transaction history on every profile render.
     const streak = dayStreak((data.earnings ?? []).map(row => ({ points: row.xp, date: row.earned_at })));
-    const sightings = data.reports.filter(r =>
-      r.owner_id === user?.id && r.status === 'resolved' && r.category === 'animal'
-    ).length;
-    const completed = data.checkins.length;
     const metrics = data.badgeMetrics ?? {};
+    // The badge query already counts this member's resolved animal reports.
+    const sightings = user ? metrics.wildlife ?? '…' : 0;
+    const completed = user ? data.myImpact?.count ?? '…' : 0;
     const known = !user || data.badgeMetrics !== null;
     const earned = badges.filter((badge) => badgeProgress(badge, metrics) === badge.target).length;
     for (const n of ['666:3907', '666:3969'])
