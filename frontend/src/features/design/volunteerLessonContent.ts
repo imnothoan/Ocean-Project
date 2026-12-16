@@ -207,3 +207,50 @@ export const volunteerLessons: LessonSection[][] = [
     },
   ],
 ];
+
+// Knowledge test on Q-41 (1335:4216). Copied from VolunteerLists.tsx, where the array is not exported.
+// The order of questions and options must match the answer key in SQL private.advance_training:
+// array[2,1,3,2,1,3,1,2,3,2] (1-based option number per question). Change both together.
+export type QuizQuestion = { question: string; options: [string, string, string] };
+export const volunteerQuiz: QuizQuestion[] = [
+  {
+    question: 'Which report photo is most useful?',
+    options: ['A blurred close-up', 'A clear photo with nearby landmarks', 'A picture of another beach'],
+  },
+  {
+    question: 'How should you verify a report location?',
+    options: ['Compare the coordinates and landmarks', 'Guess from the title', 'Ignore the coordinates'],
+  },
+  {
+    question: 'What determines pollution severity?',
+    options: ['Photo count', 'Time of day', 'Area affected and hazardous material'],
+  },
+  {
+    question: 'What should an organizer check before a cleanup?',
+    options: ['Shirt colors', 'Tides, weather and access', 'Number of likes'],
+  },
+  {
+    question: 'How should a cleanup start?',
+    options: ['Check in and brief participants', 'Disperse immediately', 'Skip the safety plan'],
+  },
+  {
+    question: 'What belongs in an event recap?',
+    options: ['Unverified claims', 'An estimate of signups only', 'Attendance, recovered waste and observations'],
+  },
+  {
+    question: 'Who should handle an entangled animal?',
+    options: ['A qualified rescue team', 'The first volunteer on site', 'Any bystander'],
+  },
+  {
+    question: 'What if volunteers find unknown chemicals?',
+    options: ['Move them by hand', 'Keep people away and alert the lead', 'Pour them into a bin'],
+  },
+  {
+    question: 'When waves make an area unsafe, what should the group do?',
+    options: ['Keep working quickly', 'Work alone', 'Stop and follow the safety plan'],
+  },
+  {
+    question: 'Where should volunteers meet during an incident?',
+    options: ['At random points', 'The designated assembly point', 'In the water'],
+  },
+];

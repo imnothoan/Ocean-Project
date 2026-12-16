@@ -5,10 +5,10 @@ import { Frame } from './components';
 import { FlowSection, useLiveData } from './live';
 import type { VolunteerApplication } from './volunteer';
 
-// Same destinations as NoticeFeed's openApplication(): requirements when there is
-// no application yet, training once approved, otherwise this status screen.
+// Recruit notices in the inbox: requirements (Q-38) when there is no application
+// yet, otherwise this status screen (Q-40) whatever the application's status.
 export function applicationPage(mine?: VolunteerApplication) {
-  return !mine ? '1335:4001' : mine.status === 'approved' ? '1335:4216' : '1335:4104';
+  return !mine ? '1335:4001' : '1335:4104';
 }
 
 type StepState = 'done' | 'current' | 'waiting' | 'approved' | 'rejected';
@@ -79,7 +79,9 @@ export function ApplicationStatus() {
       ? tr(
           "We've received your information and are reviewing it. We'll keep you updated every step of the way.",
         )
-      : tr('Your application decision is available.');
+      : approved
+        ? tr('Congratulations! You are now a volunteer. Start your training to get ready.')
+        : tr('Your application decision is available.');
 
   const steps: { title: string; detail: string; state: StepState }[] = mine
     ? [
@@ -98,7 +100,13 @@ export function ApplicationStatus() {
       ]
     : [];
 
-  const label = approved ? 'Open training' : mine ? 'Back to inbox' : 'Check eligibility';
+  const label = approved
+    ? (mine.lessons || 0) > 0
+      ? 'Continue training'
+      : 'Start training'
+    : mine
+      ? 'Back to inbox'
+      : 'Check eligibility';
   // pushFrame() pops back to 230:2075 when it is already in the stack (e.g. the
   // previous screen), so this never stacks a second inbox; otherwise it opens one.
   const openInbox = () => c.go('230:2075');

@@ -112,7 +112,7 @@ def check(browser, url, width):
         button(applicant, 'Complete training').click()
         screen(applicant, '1335:4216')
         button(applicant, 'Start quiz').click()
-        for answer in [
+        for number, answer in enumerate([
             'A clear photo with nearby landmarks',
             'Compare the coordinates and landmarks',
             'Area affected and hazardous material',
@@ -123,10 +123,14 @@ def check(browser, url, width):
             'Keep people away and alert the lead',
             'Stop and follow the safety plan',
             'The designated assembly point',
-        ]:
-            button(applicant, answer).click()
-        button(applicant, 'Check answers').click()
+        ]):
+            expect(applicant.get_by_text(f'Question {number + 1}/10', exact=True)).to_be_visible()
+            applicant.get_by_role('radio', name=answer, exact=True).click()
+            button(applicant, 'Submit' if number == 9 else 'Next').click()
         expect(applicant.get_by_text('10/10', exact=True)).to_be_visible()
+        expect(applicant.get_by_text('Passed', exact=True)).to_be_visible()
+        button(applicant, 'Back to journey').click()
+        screen(applicant, '1335:4216')
         button(applicant, 'Explore events').click()
         screen(applicant, '258:426')
         print(

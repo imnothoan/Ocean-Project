@@ -2076,6 +2076,8 @@
   "Send {count} more reports that get verified": "Gửi thêm {count} báo cáo được xác minh",
   "Your application is in progress": "Đơn của bạn đang được xử lý",
   "Your application is approved": "Đơn của bạn đã được duyệt",
+  "Congratulations! You are now a volunteer. Start your training to get ready.": "Chúc mừng! Bạn đã trở thành tình nguyện viên. Hãy bắt đầu khóa đào tạo để sẵn sàng.",
+  "Start training": "Bắt đầu học",
   "Your application was not approved": "Đơn của bạn chưa được duyệt",
   "We've received your information and are reviewing it. We'll keep you updated every step of the way.": "Chúng tôi đã nhận thông tin và đang xem xét. Bạn sẽ được cập nhật ở từng bước.",
   "Documents verified": "Đã xác minh hồ sơ",
@@ -2149,5 +2151,15 @@
   "Tap each item once you are ready.": "Chạm vào từng mục khi bạn đã sẵn sàng.",
   "Complete Training": "Hoàn thành đào tạo",
   "Continue Lesson": "Tiếp tục bài học",
-  "Continue previous lesson": "Tiếp tục bài trước"
+  "Continue previous lesson": "Tiếp tục bài trước",
+  "Question {n}/10": "Câu {n}/10",
+  "Answered": "Đã trả lời",
+  "Choose one answer": "Chọn một đáp án",
+  "Previous": "Câu trước",
+  "Passed": "Đạt",
+  "Not passed yet": "Chưa đạt",
+  "Great job! You are ready to join your first event.": "Làm tốt lắm! Bạn đã sẵn sàng tham gia sự kiện đầu tiên.",
+  "Review the three lessons and try the test again.": "Xem lại ba bài học rồi làm lại bài kiểm tra.",
+  "Minimum score: 8/10": "Điểm tối thiểu: 8/10",
+  "Back to journey": "Quay lại hành trình"
 }

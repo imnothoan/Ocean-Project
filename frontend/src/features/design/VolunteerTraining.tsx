@@ -5,9 +5,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Frame } from './components';
 import { FlowSection, useLiveData } from './live';
-import { VolunteerQuiz } from './VolunteerLists';
+import { api } from '../../lib/api';
+import { result } from './workflow';
 import { lessons } from './volunteer';
-import { volunteerLessons, type LessonBlock, type LessonSection } from './volunteerLessonContent';
+import {
+  volunteerLessons,
+  volunteerQuiz,
+  type LessonBlock,
+  type LessonSection,
+} from './volunteerLessonContent';
 
 // Q-42 / Q-43 / Q-44 hero titles and the header titles of the same frames.
 const titles = ['Verify Report', 'Create Event', 'Safety & Rescue'];
@@ -592,6 +598,8 @@ function JourneyOverview() {
           ? tr('10-question quiz (Min. score 8/10)')
           : tr('Your score: {score}/10', { score: mine.quiz_score }),
       icon: require('../../../assets/figma/mobile/q41-step-quiz.svg'),
+      // Opens the knowledge test once the three lessons are done and the test is not passed yet.
+      onPress: approved && trained && !passed ? () => c.setValue('showTrainingQuiz', 'yes') : undefined,
     },
     {
       title: 'First event',
@@ -706,6 +714,153 @@ function JourneyOverview() {
   );
 }
 
+// Knowledge test inside Q-41 (no Figma frame): one question per page, then the score.
+// Grading and saving stay on the server (POST /api/volunteers/training, lesson 3 with answers).
+const quizLetters = ['A', 'B', 'C'];
+const passMark = 8;
+function KnowledgeQuiz() {
+  const { c } = useLiveData();
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState<number | null>(null);
+  const total = volunteerQuiz.length;
+  const close = () => c.setValue('showTrainingQuiz', '');
+  const retry = () => {
+    setAnswers([]);
+    setStep(0);
+    setScore(null);
+  };
+  const cta = (label: string, onPress: () => void, disabled = false) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [l.cta, disabled && l.ctaDisabled, pressed && l.pressed]}
+    >
+      <Text style={l.ctaText}>{tr(label)}</Text>
+    </Pressable>
+  );
+  const link = (label: string, onPress: () => void) => (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [l.quizLink, pressed && l.pressed]}>
+      <Text style={l.quizLinkText}>{tr(label)}</Text>
+    </Pressable>
+  );
+
+  if (score != null) {
+    const passed = score >= passMark;
+    return (
+      <View style={{ gap: 20 }}>
+        <View style={[l.card, { alignItems: 'center', gap: 12 }]}>
+          <Image source={require('../../../assets/figma/mobile/q41-step-quiz.svg')} style={l.quizResultIcon} accessible={false} />
+          <View style={[l.quizRing, { borderColor: passed ? '#43c4d6' : '#f2c3ad' }]}>
+            <Text style={l.quizScore}>{`${score}/${total}`}</Text>
+          </View>
+          <View style={[l.toneChip, { backgroundColor: passed ? '#ecfdf5' : '#fff3d6' }]}>
+            <Text style={[l.toneChipText, { color: passed ? '#178b72' : '#d97957' }]}>
+              {tr(passed ? 'Passed' : 'Not passed yet')}
+            </Text>
+          </View>
+          <Text style={[l.sectionTitle, { textAlign: 'center' }]}>
+            {tr(
+              passed
+                ? 'Great job! You are ready to join your first event.'
+                : 'Review the three lessons and try the test again.',
+            )}
+          </Text>
+          <Text style={l.subText}>{tr('Minimum score: 8/10')}</Text>
+        </View>
+        {passed ? cta('Back to journey', close) : cta('Retry', retry)}
+        {!passed && link('Back to journey', close)}
+      </View>
+    );
+  }
+
+  const question = volunteerQuiz[step],
+    chosen = answers[step],
+    last = step === total - 1,
+    answered = answers.filter(Boolean).length;
+  const submit = () =>
+    c.run(async () => {
+      if (answers.length !== total || answers.some((a) => !a)) throw new Error('Trả lời đủ 10 câu.');
+      const grade = Number(
+        result(await api.post<{ result: number }>('/api/volunteers/training', { lesson: 3, answers }))?.result,
+      );
+      c.setValue('quizResult', grade + '/10');
+      c.refresh('volunteer');
+      setScore(grade);
+    }, true);
+  return (
+    <View style={{ gap: 20 }}>
+      <View style={l.quizHero}>
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" accessible={false}>
+          <Defs>
+            <LinearGradient id="quizHero" x1="0%" y1="100%" x2="100%" y2="0%">
+              <Stop offset="0.17" stopColor="#84d1dd" />
+              <Stop offset="0.78" stopColor="#40c1d4" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#quizHero)" />
+        </Svg>
+        <Image source={asset.bubble} style={[l.bubble, { right: 28, top: 22 }]} accessible={false} />
+        <Image source={asset.bubble} style={[l.bubble, { right: 60, top: 58, opacity: 0.7 }]} accessible={false} />
+        <View style={l.lessonChip}>
+          <Text style={l.lessonChipText}>{tr('Knowledge test')}</Text>
+        </View>
+        <Text style={l.heroTitle}>{tr('Question {n}/10', { n: step + 1 })}</Text>
+        <View
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: total, now: answered }}
+          style={{ marginTop: 14, gap: 8 }}
+        >
+          <View style={l.heroProgressRow}>
+            <Text style={l.heroProgressText}>{tr('Answered')}</Text>
+            <Text style={l.heroProgressText}>{`${answered}/${total}`}</Text>
+          </View>
+          <View style={l.heroTrack}>
+            <View style={[l.heroFill, { width: (((step + 1) / total) * 100 + '%') as `${number}%` }]} />
+          </View>
+        </View>
+      </View>
+
+      <View style={l.card}>
+        <Text style={l.subText}>{tr('Choose one answer')}</Text>
+        <Text style={l.sectionTitle}>{tr(question.question)}</Text>
+        <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
+          {question.options.map((option, i) => {
+            const on = chosen === i + 1;
+            return (
+              <Pressable
+                key={option}
+                accessibilityRole="radio"
+                accessibilityLabel={tr(option)}
+                accessibilityState={{ checked: on }}
+                aria-checked={on}
+                onPress={() =>
+                  setAnswers((a) => {
+                    const next = [...a];
+                    next[step] = i + 1;
+                    return next;
+                  })
+                }
+                style={({ pressed }) => [l.quizOption, on && l.quizOptionOn, pressed && l.pressed]}
+              >
+                <View style={[l.quizLetter, on && l.quizLetterOn]}>
+                  <Text style={[l.quizLetterText, on && { color: '#fff' }]}>{quizLetters[i]}</Text>
+                </View>
+                <Text style={[l.checkLabel, on && { color: '#065b71' }]}>{tr(option)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {cta(last ? 'Submit' : 'Next', last ? submit : () => setStep(step + 1), !chosen)}
+      {step > 0 && link('Previous', () => setStep(step - 1))}
+    </View>
+  );
+}
+
 export function VolunteerTraining() {
   const { c, data, loading } = useLiveData(),
     v = c.values;
@@ -773,7 +928,7 @@ export function VolunteerTraining() {
             )}
           </>
         ) : showQuiz ? (
-          <VolunteerQuiz />
+          <KnowledgeQuiz />
         ) : overview ? (
           <JourneyOverview />
         ) : (
@@ -1207,5 +1362,54 @@ const l = StyleSheet.create({
     backgroundColor: '#43c4d6',
   },
   ctaText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 17, lineHeight: 22, color: '#fff' },
+  // Knowledge test (no Figma frame), built from the lesson tokens above.
+  quizHero: {
+    minHeight: 150,
+    paddingHorizontal: 21,
+    paddingTop: 21,
+    paddingBottom: 20,
+    borderRadius: 24,
+    overflow: 'hidden',
+    backgroundColor: '#40c1d4',
+  },
+  quizOption: {
+    minHeight: 57,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#edf2f7',
+    backgroundColor: '#f8fafc',
+  },
+  quizOptionOn: { borderWidth: 1.5, borderColor: '#43c4d6', backgroundColor: '#e4f8fb' },
+  quizLetter: {
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#cbd5e0',
+    backgroundColor: '#fff',
+  },
+  quizLetterOn: { borderColor: '#43c4d6', backgroundColor: '#43c4d6' },
+  quizLetterText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 13, lineHeight: 18, color: '#4a5568' },
+  ctaDisabled: { opacity: 0.45 },
+  quizLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: -8 },
+  quizLinkText: { fontFamily: 'AfacadFlux_700Bold', fontSize: 15, lineHeight: 20, color: '#35abb9' },
+  quizResultIcon: { width: 39, height: 39 },
+  quizRing: {
+    width: 116,
+    height: 116,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 58,
+    borderWidth: 8,
+    backgroundColor: '#fff',
+  },
+  quizScore: { fontFamily: 'AfacadFlux_700Bold', fontSize: 28, lineHeight: 34, color: '#065b71' },
   pressed: { opacity: 0.85 },
 });
