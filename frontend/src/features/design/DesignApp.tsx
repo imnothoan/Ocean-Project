@@ -135,7 +135,7 @@ function sheetBase(id: FrameId): FrameId | undefined {
 }
 
 function Navigation() {
-  useAppLanguage();
+  const language = useAppLanguage();
   const [bodyFontsReady] = useFonts(fonts);
   const scrolls = useRef<TabScrollRefs>({});
   const reducedMotion = useReducedMotion();
@@ -178,6 +178,14 @@ function Navigation() {
   const {
     data, homeItems, error, refresh, loading, feedStatus, applyReportUpdate, applyDiscussion, showPublishedPost, applyProfile, saveTraining,
   } = useProjectData(session, restored && !link && !auth, scope, focusKey(id), feedQuery);
+  // Each keyed root already owns its screen ID. The other inputs to its
+  // controller, bindings and providers can stay identical across a tab switch.
+  // Detail stacks and sheets always get fresh navigation closures.
+  const tabRevision = useMemo(() => ({}), [
+    session, language, bodyFontsReady, busy, values, chatDrafts, postDraft, directory, imageQueue,
+    data, homeItems, loading, feedStatus, refresh, applyReportUpdate, applyDiscussion,
+    showPublishedPost, applyProfile, saveTraining,
+  ]);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
     if (!uid || !data.earnings) {
@@ -613,6 +621,7 @@ function Navigation() {
         <PhoneTabScenes
           key={(uid ?? "guest") + ":" + (session?.user.app_metadata?.role ?? "")}
           tab={isTab ? id : undefined}
+          revision={isTab && !base && stack.length === 1 ? tabRevision : undefined}
           content={withData(screen)}
           detailInset={showTabs && id !== "564:290" && !badgeDock(id) ? clearance : 0}
           profileInHistory={stack.includes("666:4125")}

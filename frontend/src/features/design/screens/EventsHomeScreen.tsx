@@ -3,7 +3,7 @@ import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { SceneActive } from '../PhoneTabScenes';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
@@ -13,7 +13,8 @@ import { useLiveData } from '../live';
 import type { OceanEvent } from '../../../lib/services';
 
 export function EventsHomeScreen() {
-  const { c, data, loading } = useLiveData();
+  const live = useLiveData();
+  const { c, data } = live;
   const v = c.values;
   // Filters and category chips only narrow Discovery; the search box narrows both lists.
   const active = eventFilterKeys.some((k) => v[k] && v[k] !== 'All');
@@ -26,6 +27,19 @@ export function EventsHomeScreen() {
     () => active ? upcomingEvents(data.events, v) : searched,
     [active, data.events, searched, v],
   );
+  return <EventsContent live={live} active={active} events={events} searched={searched} />;
+}
+
+// Recheck dates on focus, but keep the existing list and image views if
+// neither the data nor the order of upcoming events changed.
+function sameEvents(a: OceanEvent[], b: OceanEvent[]) {
+  return a === b || (a.length === b.length && a.every((event, index) => event === b[index]));
+}
+
+const EventsContent = memo(function EventsContent({ live: { c, data, loading }, active, events, searched }: {
+  live: ReturnType<typeof useLiveData>; active: boolean; events: OceanEvent[]; searched: OceanEvent[];
+}) {
+  const v = c.values;
   const featured = useFeatured(searched, data.participantCounts);
   const locale = uiLocale();
   const dates = useMemo(() => ({
@@ -185,7 +199,8 @@ export function EventsHomeScreen() {
       )}
     </PhoneTabPage>
   );
-}
+}, (a, b) => a.live === b.live && a.active === b.active &&
+  sameEvents(a.searched, b.searched) && sameEvents(a.events, b.events));
 const slideMs = 3000;
 
 // Most approved participants first; events with equal (or no) counts are ordered randomly once per mount.

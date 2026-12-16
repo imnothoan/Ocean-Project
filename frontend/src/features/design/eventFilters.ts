@@ -44,14 +44,15 @@ export function upcomingEvents(events: OceanEvent[], filters: Values, now = new 
       (date.getMonth() !== now.getMonth() || date.getFullYear() !== now.getFullYear())
     )
       return [];
-    const point = eventCoordinates(event);
+    const point = origin && (filters.eventRadius || filters.eventSort === 'distance')
+      ? eventCoordinates(event) : undefined;
     const distance = origin && point ? distanceKm(origin, point) : undefined;
     if (filters.eventRadius && (distance == null || distance > Number(filters.eventRadius))) return [];
-    return [{ event, distance }];
+    return [{ event, distance, time: date.getTime() }];
   });
   return rows
     .sort((a, b) => {
-      const dateOrder = Date.parse(a.event.event_date) - Date.parse(b.event.event_date);
+      const dateOrder = a.time - b.time;
       if (filters.eventSort !== 'distance') return dateOrder;
       return (a.distance ?? Infinity) - (b.distance ?? Infinity) || dateOrder;
     })

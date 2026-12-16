@@ -128,7 +128,7 @@ def check(browser, url, width):
         screen('1358:343')
         btn(re.compile(r'^Become a volunteer')).click()
         screen('1335:4001')
-        expect(btn('View my reports')).to_be_visible()
+        expect(btn('3 more reports to unlock')).to_be_enabled()
         tap('1335:4003', '1358:343')
         tap('1358:345', '666:3592')
         expect(page.get_by_test_id('profile-level')).to_contain_text('0 / 100 XP this level')

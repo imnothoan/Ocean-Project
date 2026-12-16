@@ -7,9 +7,10 @@ import { useReducedMotion } from './useReducedMotion';
 export const SceneActive = createContext(true);
 
 // Hidden routes retain their own providers, map camera and scroll position.
+// A memoized root still receives SceneActive changes, including focus effects.
 const TabContent = memo(
-  ({ content }: { active: boolean; content: ReactNode }) => <>{content}</>,
-  (_previous, next) => !next.active,
+  ({ content }: { active: boolean; content: ReactNode; revision?: object }) => <>{content}</>,
+  (previous, next) => !next.active || (!!next.revision && previous.revision === next.revision),
 );
 
 const mapTab = '403:2759';
@@ -20,8 +21,9 @@ type Transition = NonNullable<ReturnType<typeof tabMotion>> & {
 };
 type History = { tab?: string; visited: string[]; page: number; transition?: Transition; laidOut?: boolean };
 
-export function PhoneTabScenes({ tab, content, detailInset, profileInHistory, profileVisible, memberId }: {
+export function PhoneTabScenes({ tab, revision, content, detailInset, profileInHistory, profileVisible, memberId }: {
   tab?: string;
+  revision?: object;
   content: ReactNode;
   detailInset: number;
   profileInHistory: boolean;
@@ -112,7 +114,7 @@ export function PhoneTabScenes({ tab, content, detailInset, profileInHistory, pr
               <Animated.View style={[styles.scene, { opacity: active && transition?.fade ? transition.fade : 1 }]}>
                 <HomeMapCamera.Provider value={key === mapTab ? mapCamera : null}>
                   <SceneActive.Provider value={active}>
-                    <TabContent active={active} content={content} />
+                    <TabContent active={active} content={content} revision={revision} />
                   </SceneActive.Provider>
                 </HomeMapCamera.Provider>
               </Animated.View>

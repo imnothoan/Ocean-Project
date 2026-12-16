@@ -161,7 +161,10 @@ def verify(browser, url, capture):
     button(thread, 'Edit comment').click()
     target('comment-input').fill('At the pier at six')
     target('comment-submit').click()
-    expect(thread).to_contain_text('At the pier at six')
+    # The text area already contains the new text while the PATCH is in flight.
+    # Wait for the saved row and the editor's return to write mode before Reply.
+    expect(editor).to_have_value('')
+    expect(thread.get_by_text('At the pier at six', exact=True)).to_be_visible()
     button(thread, 'Reply').last.click()
     target('comment-input').fill('I will bring gloves')
     target('comment-submit').click()

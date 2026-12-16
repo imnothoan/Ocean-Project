@@ -179,7 +179,8 @@ def run(apk, directory):
                 time.sleep(1)
             find('Search map', tap=True)
             find('Search locations or activities', tap=True)
-            adb('shell', 'input', 'text', 'My%sKhe')
+            # Beach names also match live events. Only research pins have a source.
+            adb('shell', 'input', 'text', 'sediment%sstudy')
             adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
             find('frame-403:2866')
             find('View details', tap=True, reveal=True)

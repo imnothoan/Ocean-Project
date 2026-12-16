@@ -4,7 +4,7 @@ import { groupLink } from './postLinks';
 import { usePublicMemberActivity } from './usePublicMemberActivity';
 import { scopeFor } from './projectReads';
 import { SceneActive } from './PhoneTabScenes';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { Interaction } from './components';
 import { result, type Controller } from './workflow';
@@ -84,12 +84,6 @@ export function CommunityProvider({
   // Search also checks for people who just joined. Keep existing results
   // available while this runs, and never repeat the read for each keystroke.
   const searching = active && controller.id === '666:2965';
-  const userId = controller.user?.id;
-  const memberActivity = usePublicMemberActivity(
-    controller.values.publicUserId,
-    userId,
-    focused && controller.id === '666:4125',
-  );
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;
@@ -97,10 +91,10 @@ export function CommunityProvider({
     loading: boolean;
     error: string;
   }>(() => ({ source, directory: source.peek() ?? blank, loading: !source.peek(), error: '' }));
-  const retry = () => {
+  const retry = useCallback(() => {
     source.clear();
     setVersion((value) => value + 1);
-  };
+  }, [source]);
   useEffect(() => {
     if (!active) return;
     let current = true;
@@ -136,7 +130,27 @@ export function CommunityProvider({
     };
   }, [active, searching, source, version]);
 
-  const directory = state.source === source ? state.directory : blank;
+  return (
+    <CommunityBindings
+      controller={controller} items={items} profile={profile}
+      directory={state.source === source ? state.directory : blank}
+      loading={state.loading} error={state.error} retry={retry}
+      memberVisible={focused && controller.id === '666:4125'}
+    >
+      {children}
+    </CommunityBindings>
+  );
+}
+
+// Focus starts and stops reads above. Keep both context values stable when
+// the directory is still current, so every feed row needn't render again.
+const CommunityBindings = memo(function CommunityBindings({
+  controller, items, profile, directory, loading, error, retry, memberVisible, children,
+}: Props & Pick<Social, 'loading' | 'error' | 'retry'> & {
+  directory: Directory; memberVisible: boolean; children: ReactNode;
+}) {
+  const userId = controller.user?.id;
+  const memberActivity = usePublicMemberActivity(controller.values.publicUserId, userId, memberVisible);
   const follow = (id: string) =>
     controller.run(async () => {
       if (!id || id === userId) throw new Error('Select another community member.');
@@ -186,8 +200,8 @@ export function CommunityProvider({
         profile,
         ...directory,
         memberActivity,
-        loading: state.loading,
-        error: state.error,
+        loading,
+        error,
         retry,
         follow,
         join,
@@ -198,7 +212,7 @@ export function CommunityProvider({
       <Interaction.Provider value={{ ...bindings, labels, actions }}>{children}</Interaction.Provider>
     </Context.Provider>
   );
-}
+});
 
 export function useCommunity() {
   const context = useContext(Context);

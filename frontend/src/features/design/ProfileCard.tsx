@@ -2,7 +2,7 @@ import { LevelSurface } from './CitizenKit';
 import { k, Mark } from './CommunityKit';
 import { useLeaderboard } from './useLeaderboard';
 import { colors } from '../../theme/tokens';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { tr, uiLocale } from '../../i18n/messages';
@@ -31,15 +31,9 @@ export function ProfileExport() {
   );
 }
 
-// High Fidelity 2.0 · 7850:843
+// Only a changed ranking needs to redraw the card on return to this tab.
 export function ProfileCard() {
-  const { c, data } = useLiveData();
-  const { labels, actions } = c.binding;
-  const member = useMemberLevel();
-  const { width, fontScale } = useWindowDimensions();
-  const stack = width / fontScale < 300;
-  const narrow = width < 360;
-  const ranked = !!data.profile.public_ranking;
+  const ranked = !!useLiveData().data.profile.public_ranking;
   const { own, current } = useLeaderboard('all', ranked);
   const rank = !ranked
     ? tr('Private')
@@ -48,6 +42,17 @@ export function ProfileCard() {
       : current
         ? '—'
         : '…';
+  return <ProfileContent rank={rank} />;
+}
+
+// High Fidelity 2.0 · 7850:843
+const ProfileContent = memo(function ProfileContent({ rank }: { rank: string }) {
+  const { c, data } = useLiveData();
+  const { labels, actions } = c.binding;
+  const member = useMemberLevel();
+  const { width, fontScale } = useWindowDimensions();
+  const stack = width / fontScale < 300;
+  const narrow = width < 360;
   const [failedAvatar, setFailedAvatar] = useState('');
   const edit = actions['666:3963'];
   const name = labels['666:3898'];
@@ -163,7 +168,7 @@ export function ProfileCard() {
       </LevelSurface>
     </View>
   );
-}
+});
 const s = StyleSheet.create({
   icon: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
   outline: { backgroundColor: 'white', borderWidth: 1, borderColor: '#BDD0DA' },

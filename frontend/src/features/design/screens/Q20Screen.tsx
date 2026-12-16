@@ -2,7 +2,7 @@ import { statusLabel } from '../ReportStatus';
 import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
 import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
-import { useContext, useMemo, useState } from 'react';
+import { memo, useContext, useMemo, useState } from 'react';
 import { SceneActive } from '../PhoneTabScenes';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -23,11 +23,9 @@ const icons = {
   legend: require('../../../../assets/figma/mobile/cdd96.svg'),
 };
 export function Q20Screen() {
-  const { c, data, loading } = useLiveData();
+  const live = useLiveData();
+  const { c, data } = live;
   const v = c.values;
-  const [layers, setLayers] = useState(false);
-  const [cluster, setCluster] = useState<string[]>([]);
-  const [focus, setFocus] = useState<CameraFocus>();
   const focused = useContext(SceneActive);
   const results = useMemo(
     () => visibleMapItems(data, v),
@@ -37,6 +35,18 @@ export function Q20Screen() {
       v.mapStatus, v.mapCategories, v.mapSeverity, v.mapSort,
     ],
   );
+  return <MapContent live={live} results={results} />;
+}
+
+// With the same data and filters, time can only remove or reorder results.
+// Avoid replacing native map annotations on every focus change.
+const MapContent = memo(function MapContent({ live: { c, data, loading }, results }: {
+  live: ReturnType<typeof useLiveData>; results: MapItem[];
+}) {
+  const v = c.values;
+  const [layers, setLayers] = useState(false);
+  const [cluster, setCluster] = useState<string[]>([]);
+  const [focus, setFocus] = useState<CameraFocus>();
   const selected =
     results.find((r) => r.kind === v.mapKind && r.id === (r.kind === 'event' ? v.eventId : v.reportId)) ??
     results.find((r) => r.coordinate) ??
@@ -245,7 +255,8 @@ export function Q20Screen() {
       )}
     </PhoneTabPage>
   );
-}
+}, (a, b) => a.live === b.live && a.results.length === b.results.length &&
+  a.results.every((item, i) => item.id === b.results[i].id && item.kind === b.results[i].kind));
 const s = StyleSheet.create({
   circle: {
     width: 42,

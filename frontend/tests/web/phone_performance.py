@@ -98,16 +98,23 @@ def check(browser, url, api):
     uploads = [t for path, t in requests if path == '/api/storage/community-photos/object']
     end = next(t for path, t in finished if path == '/api/community/posts')
     assert len(uploads) == len(post['photo_paths']) == 4
-    assert len(requests) <= 10, requests
+    publish_requests = len(requests)
+    assert publish_requests <= 10, requests
     for original, path in zip(images, post['photo_paths']):
         response = page.request.get(api + '/files/community-photos/' + path)
         assert response.ok and response.body() == original.read_bytes()
+    # Reusing a tab must keep the latest acknowledged post, including after
+    # the other root has consumed a different set of resources.
+    page.get_by_role('tab', name='Profile', exact=True).click()
+    expect(target('profile-name')).to_have_text('Phone performance check')
+    page.get_by_role('tab', name='Community', exact=True).click()
+    expect(target('open-post-' + post['id'])).to_contain_text(body)
     target('101:2793').last.click()
     for field in ('115:451', '115:486', '115:494'):
         expect(target(field)).to_have_value('')
     expect(target('115:502')).to_be_disabled()
     assert not errors, errors
-    print(f'{reads} tab requests, {len(requests)} publish requests, first upload to post saved '
+    print(f'{reads} tab requests, {publish_requests} publish requests, first upload to post saved '
           f'{round(1000 * (end - uploads[0]))} ms. All four photos verified in order.')
     context.close()
 
