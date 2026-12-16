@@ -51,7 +51,7 @@ export function ApplicantDetail() {
       result(
         await api.patch(`/api/volunteers/applications/${a!.user_id}`, { status }),
       );
-      c.refresh();
+      c.refresh('volunteer');
       c.go('605:523');
     }, true);
   }
@@ -171,7 +171,7 @@ export function VolunteerQuiz() {
                 result(await api.post<{ result: number }>('/api/volunteers/training', { lesson: 3, answers }))?.result,
               );
               c.setValue('quizResult', score + '/10');
-              c.refresh();
+              c.refresh('volunteer');
               setAnswers([]);
               c.setValue('showTrainingQuiz', '');
             }, true)
@@ -224,7 +224,7 @@ export function NoticeFeed() {
           onPress={() =>
             c.run(async () => {
               if (!n.read_at) result(await markNotificationRead(n.id));
-              c.refresh();
+              c.refresh('inbox');
               if (n.title === 'Volunteer application') {
                 openApplication();
                 return;

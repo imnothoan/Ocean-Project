@@ -125,7 +125,7 @@ export function Q31Screen() {
                   onValueChange={(visible) =>
                     c.run(async () => {
                       result(await api.post(`/api/reports/${report.id}/map-pin`, { visible }));
-                      c.refresh();
+                      c.refresh('reports');
                     }, true)
                   }
                 />

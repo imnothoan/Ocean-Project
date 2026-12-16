@@ -46,7 +46,7 @@ export function ReportDecisionSheet({ reject = false }: { reject?: boolean }) {
           setSaveError(
             stale ? error.message : "Could not save the decision. Try again.",
           );
-          if (stale) c.refresh();
+          if (stale) c.refresh('reports');
           return;
         }
         applyReportStatus(report, next);

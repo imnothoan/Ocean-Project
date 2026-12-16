@@ -119,7 +119,7 @@ export function ProfileCard() {
               [
                 '759:523',
                 'Eco points',
-                member.ready ? data.points.toLocaleString(uiLocale()) : '…',
+                member.ready && (!c.user || data.hasPoints) ? data.points.toLocaleString(uiLocale()) : '…',
                 '263:2756',
               ],
               ['759:548', 'Streak', member.ready ? labels['666:3969'] : '…', '670:5000'],

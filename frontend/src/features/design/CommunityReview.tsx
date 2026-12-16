@@ -71,7 +71,7 @@ export function CommunityReview() {
       setFlags((rows) => rows?.filter((row) => (remove ? row.post_id !== f.post_id : row.id !== f.id)));
       ask(null);
       refresh();
-      c.refresh();
+      c.refresh('community');
     } catch {
       fail('Could not save. Please try again.');
     } finally {

@@ -43,7 +43,7 @@ export function EventManageScreen() {
       await withEventPhoto(c.user!.id, photo, async (path) => {
         result(await updateEvent(event.id, { cover_path: path }));
       });
-      c.refresh();
+      c.refresh('event');
     }, true);
   }
   return (

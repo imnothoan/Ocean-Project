@@ -77,7 +77,7 @@ export function volunteer(c: Controller, data: ProjectData) {
         );
         for (const key of Object.keys(v).filter((key) => key.startsWith('application:')))
           c.setValue(key, '');
-        c.refresh();
+        c.refresh('volunteer');
         c.go('1335:4104');
       }, true),
     );
@@ -121,7 +121,7 @@ export function volunteer(c: Controller, data: ProjectData) {
       c.run(async () => {
         if (index === 2 && chosen.length !== 6) throw new Error('Xác nhận đủ 6 mục an toàn.');
         result(await api.post('/api/volunteers/training', { lesson: index + 1 }));
-        c.refresh();
+        c.refresh('volunteer');
         c.go(lessons[index + 1] || '1335:4216');
       }, true),
     );

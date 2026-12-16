@@ -71,6 +71,26 @@ export function fields(body: Record<string, unknown> | undefined, names: string)
   );
 }
 type Action = (db: Client, req: Request, uid: string) => Promise<unknown>;
+
+// A single tab can open several member routes together. Some Supabase
+// projects validate each token over the network. Only share that *in-flight*
+// check for the exact same token. Never cache an authorization decision.
+const checking = new Map<string, Promise<string>>();
+async function subject(db: Client, token: string) {
+  const pending = checking.get(token);
+  if (pending) return pending;
+  const check = db.auth.getClaims(token).then(({ data, error }) => {
+    if (error || !data?.claims.sub) throw new HttpError(401, 'Sign in again.', 'session_expired');
+    return data.claims.sub;
+  });
+  checking.set(token, check);
+  try {
+    return await check;
+  } finally {
+    checking.delete(token);
+  }
+}
+
 // Authorization for each write is enforced again upstream under this same token.
 export function route(
   action: Action,
@@ -83,9 +103,7 @@ export function route(
     let uid = '';
     if (mode !== 'public' && (token || mode === 'member')) {
       if (!token) throw new HttpError(401, 'Sign in to continue.', 'not_signed_in');
-      const auth = await db.auth.getClaims(token);
-      if (auth.error || !auth.data?.claims.sub) throw new HttpError(401, 'Sign in again.', 'session_expired');
-      uid = auth.data.claims.sub;
+      uid = await subject(db, token);
     }
     const data = await action(db, req, uid);
     if (status === 204) res.status(204).end();

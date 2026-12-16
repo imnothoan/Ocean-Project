@@ -28,7 +28,7 @@ export function ApproveParticipantsScreen() {
   const moderate = (id: string, status: 'approved' | 'rejected') =>
     c.run(async () => {
       result(await moderateEventParticipant(id, status));
-      c.refresh();
+      c.refresh('roster');
     }, true);
   return (
     <Frame

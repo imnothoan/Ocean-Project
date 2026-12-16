@@ -128,7 +128,7 @@ export function donations(c: Controller, profileName = "") {
         c.setValue("savedPledge", JSON.stringify(pledge));
         c.setValue("pledgeId", pledge.id);
         c.setValue("lastPledge", fingerprint);
-        c.refresh();
+        c.refresh('pledge');
         c.go("1581:1764");
       }, true),
     );

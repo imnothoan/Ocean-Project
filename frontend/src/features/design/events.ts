@@ -140,7 +140,7 @@ export function events(
           if (request.error?.code === '23505') throw new Error('Email này đã đăng ký cho sự kiện.');
           result(request);
         }
-        c.refresh();
+        c.refresh('roster');
         c.go('258:906');
       }, true),
     );
@@ -204,7 +204,7 @@ export function events(
         if (!created) throw new Error('Chưa tạo được sự kiện.');
         for (const key of draftKeys) c.setValue(key, '');
         c.setValue('eventId', created.id);
-        c.refresh();
+        c.refresh('event');
         c.go('258:1389');
       }, true);
   }
@@ -231,7 +231,7 @@ export function events(
       c.run(async () => {
         result(await deleteEvent(eid()));
         c.setValue('eventId', '');
-        c.refresh();
+        c.refresh('event');
         c.go('564:290');
       }, true);
     action(c, ['258:1418'], () => {
@@ -287,7 +287,7 @@ export function events(
             capacity,
           }),
         );
-        c.refresh();
+        c.refresh('event');
         c.go('258:1389');
       }, true);
     action(c, ['564:454', '564:456'], () => {
@@ -322,7 +322,7 @@ export function events(
           String(attendance && typeof attendance === 'object' ? Object.values(attendance)[0] : attendance),
         );
         c.setValue('checkinCode', '');
-        c.refresh();
+        c.refresh('attendance');
         c.go('258:1177');
       }, true),
     );
@@ -404,7 +404,7 @@ export function events(
           ),
         );
         for (const f of ['body', 'kg', 'area', 'photos']) c.setValue(k + f, '');
-        c.refresh();
+        c.refresh('recap');
         c.go('1356:3049');
       }, true),
     );

@@ -52,7 +52,7 @@ export function EventHomeCtvScreen() {
       }
       result(await updateEvent(e.id, { ended_at: new Date().toISOString() }));
       c.setValue('endConfirm', '');
-      c.refresh();
+      c.refresh('event');
     }, true);
   return (
     <PhoneTabPage

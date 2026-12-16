@@ -232,7 +232,7 @@ function StoryDivider() {
 
 function PostStatus({ empty }: { empty: string }) {
   const { c, feedStatus } = useLiveData();
-  if (feedStatus === 'error') return <Button label={tr('Retry loading posts')} onPress={c.refresh} />;
+  if (feedStatus === 'error') return <Button label={tr('Retry loading posts')} onPress={() => c.refresh()} />;
   return (
     <Text accessibilityLiveRegion="polite" style={s.body}>
       {tr(feedStatus === 'loading' ? 'Loading…' : empty)}

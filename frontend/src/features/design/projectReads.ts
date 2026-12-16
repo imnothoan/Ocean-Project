@@ -2,7 +2,7 @@ import type { frames } from './frames';
 import type { ProjectData } from './useProjectData';
 
 type Frame = keyof typeof frames;
-export type Resource = Exclude<keyof ProjectData, 'hasCleanupReadings' | 'hasProfile'>;
+export type Resource = Exclude<keyof ProjectData, 'hasCleanupReadings' | 'hasProfile' | 'hasPoints'>;
 const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
 
 // Keep the common event actions but only load what each screen displays.
@@ -107,10 +107,33 @@ export function upcomingOnly(scope: Scope) {
 }
 
 function lifetime(key: Resource) {
-  if (key === 'avatarUrl') return 180_000;
+  if (key === 'avatarUrl' || key === 'observations') return 180_000;
   if (key === 'profile' || key === 'campaigns') return 60_000;
   return 12_000;
 }
+
+// The server is authoritative after a write. Expire the affected reads,
+// including the counters shown on other tabs, but retain unrelated photos
+// and lists. Manual retry and a long background stay still reset everything.
+const score = ['earnings', 'points', 'badgeMetrics'] as const;
+const attendance = ['checkins', 'checkinCounts', 'notifications', ...score] as const;
+const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics'] as const;
+const changes = {
+  reports: ['reports', 'sharedPins', 'notifications', 'metrics', ...score],
+  event: ['events', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
+  roster,
+  attendance,
+  recap: ['events', 'recaps', 'metrics', 'notifications', ...score],
+  inbox: ['notifications'],
+  volunteer: ['applications', 'notifications', ...score],
+  community: ['items', 'notifications', 'supportedToday', ...score],
+  ranking: ['profile', 'earnings'],
+  reward: ['claims', 'points', 'badgeMetrics'],
+  bookmark: ['saved', 'badgeMetrics'],
+  lesson: ['learning', ...score],
+  pledge: ['pledges', 'campaigns', 'notifications', ...score],
+} as const satisfies Record<string, readonly Resource[]>;
+export type Change = keyof typeof changes;
 
 // Keep a small delivery buffer for requests that settle while their tab is
 // off screen. Once published, the only copy is in this session's snapshot.
@@ -149,6 +172,10 @@ export class ProjectReads {
 
   hasValue(key: Resource) {
     return this.until.has(key);
+  }
+
+  afterWrite(change: Change) {
+    this.invalidate(...changes[change]);
   }
 
   needed(scope: Scope, revalidate: boolean, now = Date.now()): Resource[] {

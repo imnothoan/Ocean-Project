@@ -596,7 +596,7 @@ function Navigation() {
       )}
       <TabScrolls.Provider value={scrolls.current}>
         <PhoneTabScenes
-          key={uid ?? "guest"}
+          key={(uid ?? "guest") + ":" + (session?.user.app_metadata?.role ?? "")}
           tab={isTab ? id : undefined}
           content={withData(screen)}
           detailInset={showTabs && id !== "564:290" && !badgeDock(id) ? clearance : 0}

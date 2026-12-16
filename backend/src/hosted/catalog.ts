@@ -1,22 +1,26 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { allPages, fields, route, value } from './client.js';
+import { allPages, client, fields, route, value } from './client.js';
 
 export const catalog = Router();
-catalog.get(
-  '/map/observations',
-  route(
-    async (db) =>
-      allPages((a, b) =>
-        db
-          .from('coastal_observations')
-          .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url')
-          .order('id')
-          .range(a, b),
-      ),
-    'public',
-  ),
-);
+
+// Only the published research catalogue is common to all phones. Fetch
+// with the public key alone, never a member's session or live report pins.
+function research() {
+  const db = client();
+  return allPages((a, b) => db.from('coastal_observations')
+    .select('id,kind,title,subtitle,observed_period,latitude,longitude,citation,source_url')
+    .order('id').range(a, b));
+}
+let catalogue: { read: ReturnType<typeof research>; until: number } | undefined;
+export function publicObservations() {
+  if (catalogue && catalogue.until > Date.now()) return catalogue.read;
+  const read = research();
+  catalogue = { read, until: Date.now() + 180_000 };
+  void read.catch(() => { if (catalogue?.read === read) catalogue = undefined; });
+  return read;
+}
+catalog.get('/map/observations', route(publicObservations, 'public'));
 catalog.get(
   '/map/pins',
   route(

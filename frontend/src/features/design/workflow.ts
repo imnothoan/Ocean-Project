@@ -1,11 +1,12 @@
 import type { Session } from '../../lib/api';
+import type { Change } from './projectReads';
 import type { Binding, Field } from './components';
 
 export type Values = Record<string,string>;
 export type Controller = {
  id:string; user:Session['user'] | undefined; values:Values;
  setValue:(key:string,value:string)=>void; go:(id:string)=>void; back:()=>void;
- run:(operation:()=>Promise<void>,needsUser?:boolean)=>void; refresh:()=>void;
+ run:(operation:()=>Promise<void>,needsUser?:boolean)=>void; refresh:(change?:Change)=>void;
  binding:Required<Omit<Binding,'navigate'>> & Pick<Binding,'navigate'>;
 };
 export function field(c:Controller,node:string,key:string,placeholder:string,extra:Partial<Field>={}) {

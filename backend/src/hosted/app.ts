@@ -2,7 +2,7 @@ import { baseApp } from '../baseApp.js';
 import { notFound, errorHandler } from '../middleware/errors.js';
 import { client, url, value } from './client.js';
 import { authRoutes } from './auth.js';
-import { catalog } from './catalog.js';
+import { catalog, publicObservations } from './catalog.js';
 import { community } from './community.js';
 import { events } from './events.js';
 import { reports } from './reports.js';
@@ -14,6 +14,9 @@ export function createHostedApp() {
   app.get('/api/health', async (_req, res) => {
     value(await client().from('coastal_observations').select('id').limit(1));
     res.json({ service: 'bluecitizen-api', status: 'ok', database: 'up', provider: 'supabase', origin: url });
+    // npm run phone checks the connection before Metro shows its QR code.
+    // Prepare the map while the user opens Expo Go. A failed read retries on entry.
+    void publicObservations().catch(() => {});
   });
   app.use('/api/auth', authRoutes);
   app.use('/api', catalog, community, events, reports, species);

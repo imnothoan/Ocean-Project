@@ -568,7 +568,7 @@ export function ReportInbox() {
                 if (!n.read_at) result(await markNotificationRead(n.id));
                 c.setValue("notificationId", n.id);
                 c.setValue("reportId", n.report_id || "");
-                c.refresh();
+                c.refresh('inbox');
 
                 if (n.title === "Volunteer application") {
                   const own = data.applications.find(
@@ -641,7 +641,7 @@ export function InboxActions() {
             try {
               for (const n of unread) result(await markNotificationRead(n.id));
             } finally {
-              c.refresh();
+              c.refresh('inbox');
             }
           }, true)
         }

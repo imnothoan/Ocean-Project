@@ -146,7 +146,7 @@ export function learning(c: Controller, data: ProjectData) {
       c.run(async () => {
         if (saved) result(await api.delete(`/api/learning/saved/${encodeURIComponent(id)}`));
         else result(await api.put(`/api/learning/saved/${encodeURIComponent(id)}`));
-        c.refresh();
+        c.refresh('bookmark');
       }, true),
     );
   }
@@ -157,7 +157,7 @@ export function learning(c: Controller, data: ProjectData) {
     action(c, ['682:5622', '682:5623'], () =>
       c.run(async () => {
         result(await api.post('/api/learning/green-guide/complete'));
-        c.refresh();
+        c.refresh('lesson');
         c.go('682:5379');
       }, true),
     );

@@ -25,7 +25,7 @@ export function additionalBindings(c: Controller, data: Data, setAuth: (value: b
         if (v.quizAnswer !== 'recycling') throw new Error(tr('Try again'));
         result(await api.post('/api/learning/sorting-quiz', { answer: v.quizAnswer }));
         c.setValue('quizAnswer', '');
-        c.refresh();
+        c.refresh('lesson');
         c.go(v.quizOrigin || '263:2582');
         c.setValue('quizOrigin', '');
       }, true),
@@ -37,7 +37,7 @@ export function additionalBindings(c: Controller, data: Data, setAuth: (value: b
         const code = result(await api.post<{ code: string }>('/api/gamification/rewards/redeem'))?.code;
         if (!code) throw new Error(tr('Could not save. Please try again.'));
         c.setValue('rewardCode', code);
-        c.refresh();
+        c.refresh('reward');
       }, true),
     );
   if (id === '258:1500') {

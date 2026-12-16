@@ -112,7 +112,7 @@ export function Frame14UiLeaderboardScreen() {
           ...(data.profile.display_name ? {} : { display_name: display }),
         }),
       );
-      c.refresh();
+      c.refresh('ranking');
       retry();
     }, true);
   return (

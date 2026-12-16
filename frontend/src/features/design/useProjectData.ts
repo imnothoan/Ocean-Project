@@ -20,7 +20,7 @@ import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
 import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
 import { readAvatar } from '../../lib/storage';
-import { ProjectReads, upcomingOnly, type Resource, type Scope } from './projectReads';
+import { ProjectReads, upcomingOnly, type Change, type Resource, type Scope } from './projectReads';
 
 export type Campaign = {
   id: string;
@@ -51,6 +51,7 @@ export type ProjectData = {
   earnings: XpEntry[] | null;
   hasCleanupReadings: boolean;
   hasProfile: boolean;
+  hasPoints: boolean;
   saved: string[];
   items: CommunityItem[];
   profile: Profile;
@@ -80,6 +81,7 @@ const empty: ProjectData = {
   earnings: null,
   hasCleanupReadings: false,
   hasProfile: false,
+  hasPoints: false,
   saved: [],
   items: [],
   profile: emptyProfile,
@@ -152,21 +154,22 @@ export function useProjectData(
   feedQuery: string,
 ) {
   const uid = session?.user.id;
-  const identity = uid ?? 'guest';
   const role = session?.user.app_metadata?.role;
+  const identity = (uid ?? 'guest') + ':' + (role ?? '');
   const recent = useMemo(() => new ProjectReads(), [uid, role]);
   const [snapshot, setSnapshot] = useState<{
-    uid?: string;
+    identity?: string;
     data: ProjectData;
     error: string;
   }>({ data: empty, error: '' });
   // Keep the current home feed available on back from a group or post.
-  const reading = useRef(new Set<{ uid?: string; query?: string; changes: DiscussionUpdate[] }>());
+  const reading = useRef(new Set<{ identity: string; query?: string; changes: DiscussionUpdate[] }>());
   const feedKey = identity + feedQuery;
   const [focusedFeed, setFocusedFeed] = useState<{ key: string; items?: CommunityItem[]; error: string }>();
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const readVersion = useRef(0);
+  const previousFocus = useRef('');
   useEffect(() => {
     if (!ready || !uid) return;
     const readers = projectReaders(session, 'profile');
@@ -176,20 +179,23 @@ export function useProjectData(
   useEffect(() => {
     // Cancel speculative work as soon as the member opens a form, post or
     // conversation. In particular, a like/reply should not start an XP read.
-    if (!ready || !uid || (scope !== 'map' && scope !== 'eventsHome' && scope !== 'organizer')) return;
+    if (!ready || !['map', 'eventsHome', 'organizer', 'profile'].includes(scope)) return;
     const readers = projectReaders(session, scope);
-    const xp = setTimeout(() => {
+    const xp = !uid || scope === 'profile' ? undefined : setTimeout(() => {
       recent.warm('earnings', readers.earnings);
       recent.warm('points', readers.points);
     }, 850);
-    const feed = setTimeout(() => recent.warm('items', readers.items), 1600);
+    // On the profile, wait for the member's own content before warming the
+    // feed. Switching from the map should not restart the full idle delay.
+    const feed = setTimeout(() => recent.warm('items', readers.items), scope === 'profile' ? 900 : 1500);
     return () => {
       clearTimeout(xp);
       clearTimeout(feed);
     };
   }, [ready, uid, recent, scope]);
-  const refresh = useCallback(() => {
-    recent.invalidate();
+  const refresh = useCallback((change?: Change) => {
+    if (change) recent.afterWrite(change);
+    else recent.invalidate();
     readVersion.current++;
     setReload((r) => r + 1);
   }, [recent]);
@@ -203,17 +209,17 @@ export function useProjectData(
       recent.invalidate('avatarUrl');
       recent.remember('avatarUrl', 'profile');
     }
-    setSnapshot(old => old.uid !== uid ? old : {
+    setSnapshot(old => old.identity !== identity ? old : {
       ...old,
       error: '',
       data: { ...old.data, profile, hasProfile: true, avatarUrl: avatarUrl ?? old.data.avatarUrl },
     });
     setReload(r => r + 1);
-  }, [recent, uid]);
+  }, [recent, identity]);
   const showPublishedPost = useCallback((post: Post, author: Profile) => {
     if (!uid || post.author_id !== uid) return;
     setSnapshot(previous => {
-      if (previous.uid !== uid) return previous;
+      if (previous.identity !== identity) return previous;
       const existing = previous.data.items.find(item => item.post.id === post.id);
       const item = existing ?? { post, profile: author, likes: 0, liked: false, comments: [] };
       const items = [item, ...previous.data.items.filter(other => other.post.id !== post.id)];
@@ -223,7 +229,7 @@ export function useProjectData(
     recent.invalidate('items', 'earnings', 'badgeMetrics', 'points', 'supportedToday');
     readVersion.current++;
     setReload((r) => r + 1);
-  }, [uid, recent]);
+  }, [uid, identity, recent]);
   useEffect(() => {
     if (!ready || !uid) return;
     const midnight = Date.parse(missionDay(new Date()) + 'T00:00:00+07:00') + 86400000;
@@ -236,41 +242,44 @@ export function useProjectData(
     const applies = (query?: string) => !query || change.type !== 'repost' ||
       (!!change.item.post.group_id && query === qs({ group: change.item.post.group_id }));
     for (const read of reading.current) {
-      if (read.uid === uid && applies(read.query)) read.changes.push(update);
+      if (read.identity === identity && applies(read.query)) read.changes.push(update);
     }
     setSnapshot(previous => {
-      if (previous.uid !== uid) return previous;
+      if (previous.identity !== identity) return previous;
       const items = updatedFeed(previous.data.items, update);
       if (items === previous.data.items) return previous;
       return { ...previous, data: { ...previous.data, items } };
     });
-    setFocusedFeed(previous => previous?.key.startsWith(uid + '?') && previous.items && applies(previous.key.slice(uid.length))
+    setFocusedFeed(previous => previous?.key.startsWith(identity + '?') && previous.items && applies(previous.key.slice(identity.length))
       ? { ...previous, items: updatedFeed(previous.items, update) }
       : previous);
     recent.invalidate('earnings', 'badgeMetrics', 'points', 'supportedToday');
-  }, [uid, recent]);
+  }, [uid, identity, recent]);
   const applyReportStatus: ApplyReportStatus = useCallback((report, next) => {
     // The write has been acknowledged. Keep that decision visible while the queue reloads.
     setSnapshot((old) => {
-      if (old.uid !== uid) return old;
+      if (old.identity !== identity) return old;
       const reports = old.data.reports.map((row) =>
         row.id === report.id && row.status === report.status ? { ...row, status: next } : row,
       );
       return { ...old, data: { ...old.data, reports } };
     });
-    refresh();
-  }, [uid, refresh]);
+    refresh('reports');
+  }, [identity, refresh]);
   useEffect(() => {
     if (!ready) return;
     let active = true;
-    const read = { uid, changes: [] as DiscussionUpdate[] };
+    const read = { identity, changes: [] as DiscussionUpdate[] };
     reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
-    const keys = recent.needed(scope, !!focus);
+    const entering = !!focus && previousFocus.current !== focus;
+    previousFocus.current = focus;
+    const keys = recent.needed(scope, entering);
     const readers = projectReaders(session, scope);
     const auxiliary = (key: Resource) => key === 'avatarUrl' ||
-      (key === 'notifications' && scope !== 'inbox');
+      (key === 'notifications' && scope !== 'inbox') ||
+      (scope === 'profile' && (key === 'badgeMetrics' || key === 'saved'));
     const main = keys.filter(key => !auxiliary(key));
     // A cached screen stays interactive during a background revalidation.
     // Approval, check-in and review screens still wait for authoritative status.
@@ -292,23 +301,24 @@ export function useProjectData(
         if (!done && !fields.length) return;
         for (const key of fields) recent.remember(key, scope);
         if (patch.profile) patch.hasProfile = true;
+        if (patch.points !== undefined) patch.hasPoints = true;
         if (patch.items) patch.items = read.changes.reduce(updatedFeed, patch.items);
         if (done && (scope === 'profile' || scope === 'impact'))
           patch.hasCleanupReadings = !failed.has('events') && !failed.has('checkins') && !failed.has('recaps');
         setSnapshot(old => {
-          if (old.uid === uid && !fields.length && old.error === error &&
+          if (old.identity === identity && !fields.length && old.error === error &&
               (patch.hasCleanupReadings === undefined || patch.hasCleanupReadings === old.data.hasCleanupReadings)) return old;
-          const previous = old.uid === uid ? old.data : empty;
-          return { uid, data: { ...previous, ...patch }, error };
+          const previous = old.identity === identity ? old.data : empty;
+          return { identity, data: { ...previous, ...patch }, error };
         });
       }
       const together: Partial<ProjectData> = {};
       async function readKey(key: Resource) {
         try {
-          const value = await recent.read(key, scope, readers[key], !!focus);
+          const value = await recent.read(key, scope, readers[key], entering);
           if (!current()) return;
           const early = auxiliary(key) || key === 'items' || key === 'profile' ||
-            (scope === 'profile' && (key === 'earnings' || key === 'points' || key === 'badgeMetrics')) ||
+            (scope === 'profile' && (key === 'earnings' || key === 'points')) ||
             scope === 'map' || scope === 'eventsHome';
           Object.assign(early ? values : together, { [key]: value ?? empty[key] });
           if (early && !flush) flush = setTimeout(() => publish(false), 20);
@@ -317,8 +327,10 @@ export function useProjectData(
           error ||= e instanceof Error ? e.message : 'Không thể tải dữ liệu.';
         }
       }
+      // Enqueue content first on phones with a small connection pool.
+      const primary = Promise.all(main.map(readKey));
       const secondary = Promise.all(keys.filter(auxiliary).map(readKey));
-      await Promise.all(main.map(readKey));
+      await primary;
       if (!current()) return;
       Object.assign(values, together);
       publish(true);
@@ -332,11 +344,11 @@ export function useProjectData(
       if (flush) clearTimeout(flush);
       reading.current.delete(read);
     };
-  }, [uid, recent, reload, scope, focus, ready]);
+  }, [identity, recent, reload, scope, focus, ready]);
   useEffect(() => {
     if (!ready || !feedQuery) return;
     let active = true;
-    const read = { uid, query: feedQuery, changes: [] as DiscussionUpdate[] };
+    const read = { identity, query: feedQuery, changes: [] as DiscussionUpdate[] };
     reading.current.add(read);
     const version = readVersion.current;
     const current = () => active && readVersion.current === version;
@@ -353,7 +365,7 @@ export function useProjectData(
       reading.current.delete(read);
     };
   }, [feedKey, feedQuery, reload, ready, session]);
-  const own = snapshot.uid === uid;
+  const own = snapshot.identity === identity;
   const base = own ? snapshot.data : empty;
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;

@@ -126,7 +126,7 @@ export function reportDraft(c: Controller) {
         c.setValue('receiptLocation', saved.location);
         c.setValue('submittedReport', saved.id);
         c.setValue('reportId', saved.id);
-        c.refresh();
+        c.refresh('reports');
         c.go('230:1402');
       }, true),
     );

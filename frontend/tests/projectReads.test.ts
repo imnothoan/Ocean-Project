@@ -50,6 +50,33 @@ it('reuses successful reads briefly without confusing upcoming events with histo
   expect(new ProjectReads().needed('map', false, 1001)).toContain('reports');
 });
 
+it('keeps unrelated data and photos on a write while refreshing counters on other tabs', () => {
+  const reads = new ProjectReads();
+  function enter(scope: Scope) {
+    const keys = reads.needed(scope, false);
+    keys.forEach(key => reads.remember(key, scope));
+    return keys;
+  }
+  enter('profile');
+  enter('map');
+  enter('community');
+  enter('guides');
+  reads.afterWrite('bookmark');
+  expect(enter('guides')).toEqual(['saved']);
+  expect(enter('profile')).toEqual(['badgeMetrics']);
+  reads.afterWrite('reports');
+  expect(enter('map')).toEqual(['notifications', 'sharedPins', 'reports']);
+  expect(enter('community')).toEqual([]);
+  expect(enter('profile')).toEqual(['earnings', 'points', 'badgeMetrics']);
+  reads.afterWrite('attendance');
+  expect(enter('eventCertificate')).toEqual(['registrations', 'checkins']);
+  expect(enter('profile')).toEqual(['earnings', 'points', 'badgeMetrics', 'notifications']);
+  reads.afterWrite('inbox');
+  expect(enter('community')).toEqual(['notifications']);
+  reads.invalidate();
+  expect(enter('profile')).toContain('avatarUrl');
+});
+
 it('keeps event membership checks without opening unrelated campaign, recap or profile reads', () => {
   const reads = new ProjectReads();
   const entry = (id: keyof typeof scopeFor) => reads.needed(scopeFor[id], !!focusKey(id));

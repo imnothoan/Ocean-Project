@@ -117,7 +117,7 @@ function Draft({ report, update }: { report: OceanReport; update: boolean }) {
         // Stay on screen 19 after a successful upload.
         setNotes("");
         setPhoto(undefined);
-        c.refresh();
+        c.refresh('reports');
         return;
       } else {
         if (!editable)
@@ -150,7 +150,7 @@ function Draft({ report, update }: { report: OceanReport; update: boolean }) {
         }
       }
 
-      c.refresh();
+      c.refresh('reports');
       c.go("1249:216");
     }, true);
   }
