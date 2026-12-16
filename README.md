@@ -61,6 +61,8 @@ Laptop chạy Express và Expo. API đọc dữ liệu từ dự án Supabase `e
 
 Kết nối iPhone và laptop cùng Wi-Fi có internet, mở Expo Go SDK 58 rồi quét QR từ terminal. Dòng `API ready` cho biết API đã đọc được database. Dòng `iOS bundle ready` cho biết laptop đã chuẩn bị gói ứng dụng. Giữ terminal mở trong lúc trình bài.
 
+Sau khi cập nhật, tắt tiến trình cũ bằng Ctrl+C và chạy lại `npm run phone` để Express và Expo cùng dùng phiên bản mới. [Xem kết quả đo tốc độ và cách kiểm tra ảnh đại diện](docs/implementation/PHONE_PERFORMANCE.md).
+
 Nếu iPhone chưa tải được, bật quyền **Mạng cục bộ** của Expo Go. Trên mạng riêng của laptop, cho phép Node.js nhận kết nối ở cổng 8081 (Expo) và 4000 (API). Nếu QR mở được mà phần dữ liệu báo lỗi, trên Safari của iPhone mở `http://<IP Wi-Fi của laptop>:4000/api/health`. Trường `origin` hiển thị địa chỉ Supabase của lớp. Có thể đổi cổng API trong `backend/.env` và chạy lại lệnh trên.
 
 Khi logo BlueCitizen đang chạy, chạm **Mở bản đồ** để vào ngay. Nếu điện thoại bật **Giảm chuyển động**, ứng dụng bỏ qua hoạt ảnh mở đầu.
