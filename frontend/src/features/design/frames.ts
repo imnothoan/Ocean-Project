@@ -1,126 +1,253 @@
-// The IDs are the original High-Fidelity frame IDs.
-import { Frame01UiCommunityFeedScreen } from "./screens/Frame01UiCommunityFeedScreen";
-import { Frame02UiPostDetailsScreen } from "./screens/Frame02UiPostDetailsScreen";
-import { Frame03UiCreatePostScreen } from "./screens/Frame03UiCreatePostScreen";
-import { Frame05UiGroupsOrganizationsScreen } from "./screens/Frame05UiGroupsOrganizationsScreen";
-import { Frame06UiOrganizationDetailScreen } from "./screens/Frame06UiOrganizationDetailScreen";
-import { Frame04UiSearchResultsScreen } from "./screens/Frame04UiSearchResultsScreen";
-import { Frame09UiShareActivityScreen } from "./screens/Frame09UiShareActivityScreen";
-import { Frame07UiOrganizationMembersScreen } from "./screens/Frame07UiOrganizationMembersScreen";
-import { Frame08UiPublicProfileScreen } from "./screens/Frame08UiPublicProfileScreen";
-import { Frame12UiAchievementsBadgesScreen } from "./screens/Frame12UiAchievementsBadgesScreen";
-import { Frame14UiLeaderboardScreen } from "./screens/Frame14UiLeaderboardScreen";
-import { Frame16UiLevelsRewardsScreen } from "./screens/Frame16UiLevelsRewardsScreen";
-import { Frame15UiPointsHistoryScreen } from "./screens/Frame15UiPointsHistoryScreen";
-import { Frame11UiEditProfileScreen } from "./screens/Frame11UiEditProfileScreen";
-import { Frame10UiMyProfileEcoImpactScreen } from "./screens/Frame10UiMyProfileEcoImpactScreen";
-import { Frame13UiBadgeDetailsScreen } from "./screens/Frame13UiBadgeDetailsScreen";
-import { Frame17UiRedeemRewardScreen } from "./screens/Frame17UiRedeemRewardScreen";
-import { Frame18UiDailyMissionScreen } from "./screens/Frame18UiDailyMissionScreen";
-import { Frame19UiLevelUpScreen } from "./screens/Frame19UiLevelUpScreen";
-import { Frame20UiKnowledgeHubScreen } from "./screens/Frame20UiKnowledgeHubScreen";
-import { Frame21UiWasteSortingGuideScreen } from "./screens/Frame21UiWasteSortingGuideScreen";
-import { Frame22UiWasteItemDetailScreen } from "./screens/Frame22UiWasteItemDetailScreen";
-import { Frame23UiSpeciesLibraryScreen } from "./screens/Frame23UiSpeciesLibraryScreen";
-import { Frame24UiSpeciesDetailScreen } from "./screens/Frame24UiSpeciesDetailScreen";
-import { Frame25UiGreenLivingTipsScreen } from "./screens/Frame25UiGreenLivingTipsScreen";
-import { Frame26UiGuideDetailScreen } from "./screens/Frame26UiGuideDetailScreen";
-import { Frame27UiSortingQuizScreen } from "./screens/Frame27UiSortingQuizScreen";
-import { EventsSearchFilterScreen, OrganizerFilterScreen } from "./screens/EventsSearchFilterScreen";
-import { EventCalendarScreen } from "./screens/EventCalendarScreen";
-import { EventDetailScreen } from "./screens/EventDetailScreen";
-import { EventRegistrationScreen } from "./screens/EventRegistrationScreen";
-import { EventChecklistScreen } from "./screens/EventChecklistScreen";
-import { MyEventScreen } from "./screens/MyEventScreen";
-import { EventGroupChatScreen } from "./screens/EventGroupChatScreen";
-import { EventCheckInScreen } from "./screens/EventCheckInScreen";
-import { EventCheckInCompletedScreen } from "./screens/EventCheckInCompletedScreen";
-import { EventCertificateScreen } from "./screens/EventCertificateScreen";
-import { EventFeedbackScreen } from "./screens/EventFeedbackScreen";
-import { EventsHomeScreen } from "./screens/EventsHomeScreen";
-import { EventParticipantsScreen } from "./screens/EventParticipantsScreen";
-import { EventRecapScreen } from "./screens/EventRecapScreen";
-import { CreateEventStep1Screen } from "./screens/CreateEventStep1Screen";
-import { CreateEventStep2Screen } from "./screens/CreateEventStep2Screen";
-import { CreateEventStep4Screen } from "./screens/CreateEventStep4Screen";
-import { EventManageScreen } from "./screens/EventManageScreen";
-import { EventHomeCtvScreen } from "./screens/EventHomeCtvScreen";
-import { EditEventScreen } from "./screens/EditEventScreen";
-import { CreateEventStep3Screen } from "./screens/CreateEventStep3Screen";
-import { PostingEventRecapScreen } from "./screens/PostingEventRecapScreen";
-import { ApproveParticipantsScreen } from "./screens/ApproveParticipantsScreen";
-import { Frame2CommunityDashboardScreen } from "./screens/Frame2CommunityDashboardScreen";
-import { Frame8HeatmapDataOverviewScreen } from "./screens/Frame8HeatmapDataOverviewScreen";
-import { Frame9CampaignImpactStatsScreen } from "./screens/Frame9CampaignImpactStatsScreen";
-import { Frame10EcoImpactMetricsScreen } from "./screens/Frame10EcoImpactMetricsScreen";
-import { Frame11EcoHistoryLogScreen } from "./screens/Frame11EcoHistoryLogScreen";
-import { Frame12ExportShareScreen } from "./screens/Frame12ExportShareScreen";
-import { Frame3AreaRankingsScreen } from "./screens/Frame3AreaRankingsScreen";
-import { Frame4TimeTrendsAnalyticsScreen } from "./screens/Frame4TimeTrendsAnalyticsScreen";
-import { Frame5WasteCompositionScreen } from "./screens/Frame5WasteCompositionScreen";
-import { Frame6AreaComparisonScreen } from "./screens/Frame6AreaComparisonScreen";
-import { Frame7AreaDetailsMetricsScreen } from "./screens/Frame7AreaDetailsMetricsScreen";
-import { D8DonationCertificateScreen } from "./screens/D8DonationCertificateScreen";
-import { D7DonationHistoryScreen } from "./screens/D7DonationHistoryScreen";
-import { D6ImpactReportScreen } from "./screens/D6ImpactReportScreen";
-import { D4DonationSuccessScreen } from "./screens/D4DonationSuccessScreen";
-import { D3DonationConfirmationScreen } from "./screens/D3DonationConfirmationScreen";
-import { D1DonateScreen } from "./screens/D1DonateScreen";
-import { D2PaymentMethodScreen } from "./screens/D2PaymentMethodScreen";
-import { D5CampaignUpdatesScreen } from "./screens/D5CampaignUpdatesScreen";
-import { Frame2CampaignDetailScreen } from "./screens/Frame2CampaignDetailScreen";
-import { Frame1FundraisingCampaignsScreen } from "./screens/Frame1FundraisingCampaignsScreen";
-import { Frame3TopDonorsScreen } from "./screens/Frame3TopDonorsScreen";
-import { AnimatedLogo1Screen } from "./screens/AnimatedLogo1Screen";
-import { AnimatedLogo2Screen } from "./screens/AnimatedLogo2Screen";
-import { AnimatedLogo3Screen } from "./screens/AnimatedLogo3Screen";
-import { AnimatedLogo4Screen } from "./screens/AnimatedLogo4Screen";
-import { AnimatedLogo5Screen } from "./screens/AnimatedLogo5Screen";
-import { Frame5PollutionWasteTypeScreen } from "./screens/Frame5PollutionWasteTypeScreen";
-import { Frame4PollutionSeverityScreen } from "./screens/Frame4PollutionSeverityScreen";
-import { Frame3PollutionSelectLocationScreen } from "./screens/Frame3PollutionSelectLocationScreen";
-import { Frame2PollutionAddPhotoScreen } from "./screens/Frame2PollutionAddPhotoScreen";
-import { Frame6PollutionMoreDetailScreen } from "./screens/Frame6PollutionMoreDetailScreen";
-import { Frame8PollutionSubmittedScreen } from "./screens/Frame8PollutionSubmittedScreen";
-import { Frame7PollutionReviewScreen } from "./screens/Frame7PollutionReviewScreen";
-import { Frame16ReportStatusTrackerScreen } from "./screens/Frame16ReportStatusTrackerScreen";
-import { Frame11RareSpeciesTypeScreen } from "./screens/Frame11RareSpeciesTypeScreen";
-import { Frame13RareSpeciesReviewScreen } from "./screens/Frame13RareSpeciesReviewScreen";
-import { Frame12RareSpeciesLocationScreen } from "./screens/Frame12RareSpeciesLocationScreen";
-import { Frame10RareSpeciesPhotoScreen } from "./screens/Frame10RareSpeciesPhotoScreen";
-import { Frame15NotificationDetailScreen } from "./screens/Frame15NotificationDetailScreen";
-import { Frame14NotificationInboxScreen } from "./screens/Frame14NotificationInboxScreen";
-import { Frame9MyReportHistoryScreen } from "./screens/Frame9MyReportHistoryScreen";
-import { Frame1ReportTypeScreen } from "./screens/Frame1ReportTypeScreen";
-import { Frame20ReportResolvedImpactScreen } from "./screens/Frame20ReportResolvedImpactScreen";
-import { Frame17EditReportScreen } from "./screens/Frame17EditReportScreen";
-import { Frame19AddFollowUpEvidenceScreen } from "./screens/Frame19AddFollowUpEvidenceScreen";
-import { Q20Screen } from "./screens/Q20Screen";
-import { Q3Screen } from "./screens/Q3Screen";
-import { Q2Screen } from "./screens/Q2Screen";
-import { Q7Screen } from "./screens/Q7Screen";
-import { Q21Screen } from "./screens/Q21Screen";
-import { Q31Screen } from "./screens/Q31Screen";
-import { Q22Screen } from "./screens/Q22Screen";
-import { Q45Screen } from "./screens/Q45Screen";
-import { Q15Screen } from "./screens/Q15Screen";
-import { Q14Screen } from "./screens/Q14Screen";
-import { Q10Screen } from "./screens/Q10Screen";
-import { Q34Screen } from "./screens/Q34Screen";
-import { Q35Screen } from "./screens/Q35Screen";
-import { Q27Screen } from "./screens/Q27Screen";
-import { Q28Screen } from "./screens/Q28Screen";
-import { Q36Screen } from "./screens/Q36Screen";
-import { Q26Screen } from "./screens/Q26Screen";
-import { Q37Screen } from "./screens/Q37Screen";
-import { Q38Screen } from "./screens/Q38Screen";
-import { Q40Screen } from "./screens/Q40Screen";
-import { Q39Screen } from "./screens/Q39Screen";
-import { Q41Screen } from "./screens/Q41Screen";
-import { Q42Screen } from "./screens/Q42Screen";
-import { Q43Screen } from "./screens/Q43Screen";
-import { Q44Screen } from "./screens/Q44Screen";
+import { Frame01UiCommunityFeedScreen as Frame01UiCommunityFeedScreenView } from "./screens/Frame01UiCommunityFeedScreen";
+import { Frame10UiMyProfileEcoImpactScreen as Frame10UiMyProfileEcoImpactScreenView } from "./screens/Frame10UiMyProfileEcoImpactScreen";
+import { EventsHomeScreen as EventsHomeScreenView } from "./screens/EventsHomeScreen";
+import { AnimatedLogo1Screen as AnimatedLogo1ScreenView } from "./screens/AnimatedLogo1Screen";
+import { AnimatedLogo2Screen as AnimatedLogo2ScreenView } from "./screens/AnimatedLogo2Screen";
+import { AnimatedLogo3Screen as AnimatedLogo3ScreenView } from "./screens/AnimatedLogo3Screen";
+import { AnimatedLogo4Screen as AnimatedLogo4ScreenView } from "./screens/AnimatedLogo4Screen";
+import { AnimatedLogo5Screen as AnimatedLogo5ScreenView } from "./screens/AnimatedLogo5Screen";
+import { Frame1ReportTypeScreen as Frame1ReportTypeScreenView } from "./screens/Frame1ReportTypeScreen";
+import { Q20Screen as Q20ScreenView } from "./screens/Q20Screen";
 
+// Keep the opening and tab roots hot. Metro registers all detail modules in
+// the native bundle but initializes each only on first use. The factories
+// return the original, stable component (no async boundary or extra view).
+const Frame01UiCommunityFeedScreen = () => Frame01UiCommunityFeedScreenView;
+const Frame02UiPostDetailsScreen = () =>
+  (require("./screens/Frame02UiPostDetailsScreen") as typeof import("./screens/Frame02UiPostDetailsScreen")).Frame02UiPostDetailsScreen;
+const Frame03UiCreatePostScreen = () =>
+  (require("./screens/Frame03UiCreatePostScreen") as typeof import("./screens/Frame03UiCreatePostScreen")).Frame03UiCreatePostScreen;
+const Frame05UiGroupsOrganizationsScreen = () =>
+  (require("./screens/Frame05UiGroupsOrganizationsScreen") as typeof import("./screens/Frame05UiGroupsOrganizationsScreen")).Frame05UiGroupsOrganizationsScreen;
+const Frame06UiOrganizationDetailScreen = () =>
+  (require("./screens/Frame06UiOrganizationDetailScreen") as typeof import("./screens/Frame06UiOrganizationDetailScreen")).Frame06UiOrganizationDetailScreen;
+const Frame04UiSearchResultsScreen = () =>
+  (require("./screens/Frame04UiSearchResultsScreen") as typeof import("./screens/Frame04UiSearchResultsScreen")).Frame04UiSearchResultsScreen;
+const Frame09UiShareActivityScreen = () =>
+  (require("./screens/Frame09UiShareActivityScreen") as typeof import("./screens/Frame09UiShareActivityScreen")).Frame09UiShareActivityScreen;
+const Frame07UiOrganizationMembersScreen = () =>
+  (require("./screens/Frame07UiOrganizationMembersScreen") as typeof import("./screens/Frame07UiOrganizationMembersScreen")).Frame07UiOrganizationMembersScreen;
+const Frame08UiPublicProfileScreen = () =>
+  (require("./screens/Frame08UiPublicProfileScreen") as typeof import("./screens/Frame08UiPublicProfileScreen")).Frame08UiPublicProfileScreen;
+const Frame12UiAchievementsBadgesScreen = () =>
+  (require("./screens/Frame12UiAchievementsBadgesScreen") as typeof import("./screens/Frame12UiAchievementsBadgesScreen")).Frame12UiAchievementsBadgesScreen;
+const Frame14UiLeaderboardScreen = () =>
+  (require("./screens/Frame14UiLeaderboardScreen") as typeof import("./screens/Frame14UiLeaderboardScreen")).Frame14UiLeaderboardScreen;
+const Frame16UiLevelsRewardsScreen = () =>
+  (require("./screens/Frame16UiLevelsRewardsScreen") as typeof import("./screens/Frame16UiLevelsRewardsScreen")).Frame16UiLevelsRewardsScreen;
+const Frame15UiPointsHistoryScreen = () =>
+  (require("./screens/Frame15UiPointsHistoryScreen") as typeof import("./screens/Frame15UiPointsHistoryScreen")).Frame15UiPointsHistoryScreen;
+const Frame11UiEditProfileScreen = () =>
+  (require("./screens/Frame11UiEditProfileScreen") as typeof import("./screens/Frame11UiEditProfileScreen")).Frame11UiEditProfileScreen;
+const Frame10UiMyProfileEcoImpactScreen = () => Frame10UiMyProfileEcoImpactScreenView;
+const Frame13UiBadgeDetailsScreen = () =>
+  (require("./screens/Frame13UiBadgeDetailsScreen") as typeof import("./screens/Frame13UiBadgeDetailsScreen")).Frame13UiBadgeDetailsScreen;
+const Frame17UiRedeemRewardScreen = () =>
+  (require("./screens/Frame17UiRedeemRewardScreen") as typeof import("./screens/Frame17UiRedeemRewardScreen")).Frame17UiRedeemRewardScreen;
+const Frame18UiDailyMissionScreen = () =>
+  (require("./screens/Frame18UiDailyMissionScreen") as typeof import("./screens/Frame18UiDailyMissionScreen")).Frame18UiDailyMissionScreen;
+const Frame19UiLevelUpScreen = () =>
+  (require("./screens/Frame19UiLevelUpScreen") as typeof import("./screens/Frame19UiLevelUpScreen")).Frame19UiLevelUpScreen;
+const Frame20UiKnowledgeHubScreen = () =>
+  (require("./screens/Frame20UiKnowledgeHubScreen") as typeof import("./screens/Frame20UiKnowledgeHubScreen")).Frame20UiKnowledgeHubScreen;
+const Frame21UiWasteSortingGuideScreen = () =>
+  (require("./screens/Frame21UiWasteSortingGuideScreen") as typeof import("./screens/Frame21UiWasteSortingGuideScreen")).Frame21UiWasteSortingGuideScreen;
+const Frame22UiWasteItemDetailScreen = () =>
+  (require("./screens/Frame22UiWasteItemDetailScreen") as typeof import("./screens/Frame22UiWasteItemDetailScreen")).Frame22UiWasteItemDetailScreen;
+const Frame23UiSpeciesLibraryScreen = () =>
+  (require("./screens/Frame23UiSpeciesLibraryScreen") as typeof import("./screens/Frame23UiSpeciesLibraryScreen")).Frame23UiSpeciesLibraryScreen;
+const Frame24UiSpeciesDetailScreen = () =>
+  (require("./screens/Frame24UiSpeciesDetailScreen") as typeof import("./screens/Frame24UiSpeciesDetailScreen")).Frame24UiSpeciesDetailScreen;
+const Frame25UiGreenLivingTipsScreen = () =>
+  (require("./screens/Frame25UiGreenLivingTipsScreen") as typeof import("./screens/Frame25UiGreenLivingTipsScreen")).Frame25UiGreenLivingTipsScreen;
+const Frame26UiGuideDetailScreen = () =>
+  (require("./screens/Frame26UiGuideDetailScreen") as typeof import("./screens/Frame26UiGuideDetailScreen")).Frame26UiGuideDetailScreen;
+const Frame27UiSortingQuizScreen = () =>
+  (require("./screens/Frame27UiSortingQuizScreen") as typeof import("./screens/Frame27UiSortingQuizScreen")).Frame27UiSortingQuizScreen;
+const EventsSearchFilterScreen = () =>
+  (require("./screens/EventsSearchFilterScreen") as typeof import("./screens/EventsSearchFilterScreen")).EventsSearchFilterScreen;
+const OrganizerFilterScreen = () =>
+  (require("./screens/EventsSearchFilterScreen") as typeof import("./screens/EventsSearchFilterScreen")).OrganizerFilterScreen;
+const EventCalendarScreen = () =>
+  (require("./screens/EventCalendarScreen") as typeof import("./screens/EventCalendarScreen")).EventCalendarScreen;
+const EventDetailScreen = () =>
+  (require("./screens/EventDetailScreen") as typeof import("./screens/EventDetailScreen")).EventDetailScreen;
+const EventRegistrationScreen = () =>
+  (require("./screens/EventRegistrationScreen") as typeof import("./screens/EventRegistrationScreen")).EventRegistrationScreen;
+const EventChecklistScreen = () =>
+  (require("./screens/EventChecklistScreen") as typeof import("./screens/EventChecklistScreen")).EventChecklistScreen;
+const MyEventScreen = () =>
+  (require("./screens/MyEventScreen") as typeof import("./screens/MyEventScreen")).MyEventScreen;
+const EventGroupChatScreen = () =>
+  (require("./screens/EventGroupChatScreen") as typeof import("./screens/EventGroupChatScreen")).EventGroupChatScreen;
+const EventCheckInScreen = () =>
+  (require("./screens/EventCheckInScreen") as typeof import("./screens/EventCheckInScreen")).EventCheckInScreen;
+const EventCheckInCompletedScreen = () =>
+  (require("./screens/EventCheckInCompletedScreen") as typeof import("./screens/EventCheckInCompletedScreen")).EventCheckInCompletedScreen;
+const EventCertificateScreen = () =>
+  (require("./screens/EventCertificateScreen") as typeof import("./screens/EventCertificateScreen")).EventCertificateScreen;
+const EventFeedbackScreen = () =>
+  (require("./screens/EventFeedbackScreen") as typeof import("./screens/EventFeedbackScreen")).EventFeedbackScreen;
+const EventsHomeScreen = () => EventsHomeScreenView;
+const EventParticipantsScreen = () =>
+  (require("./screens/EventParticipantsScreen") as typeof import("./screens/EventParticipantsScreen")).EventParticipantsScreen;
+const EventRecapScreen = () =>
+  (require("./screens/EventRecapScreen") as typeof import("./screens/EventRecapScreen")).EventRecapScreen;
+const CreateEventStep1Screen = () =>
+  (require("./screens/CreateEventStep1Screen") as typeof import("./screens/CreateEventStep1Screen")).CreateEventStep1Screen;
+const CreateEventStep2Screen = () =>
+  (require("./screens/CreateEventStep2Screen") as typeof import("./screens/CreateEventStep2Screen")).CreateEventStep2Screen;
+const CreateEventStep4Screen = () =>
+  (require("./screens/CreateEventStep4Screen") as typeof import("./screens/CreateEventStep4Screen")).CreateEventStep4Screen;
+const EventManageScreen = () =>
+  (require("./screens/EventManageScreen") as typeof import("./screens/EventManageScreen")).EventManageScreen;
+const EventHomeCtvScreen = () =>
+  (require("./screens/EventHomeCtvScreen") as typeof import("./screens/EventHomeCtvScreen")).EventHomeCtvScreen;
+const EditEventScreen = () =>
+  (require("./screens/EditEventScreen") as typeof import("./screens/EditEventScreen")).EditEventScreen;
+const CreateEventStep3Screen = () =>
+  (require("./screens/CreateEventStep3Screen") as typeof import("./screens/CreateEventStep3Screen")).CreateEventStep3Screen;
+const PostingEventRecapScreen = () =>
+  (require("./screens/PostingEventRecapScreen") as typeof import("./screens/PostingEventRecapScreen")).PostingEventRecapScreen;
+const ApproveParticipantsScreen = () =>
+  (require("./screens/ApproveParticipantsScreen") as typeof import("./screens/ApproveParticipantsScreen")).ApproveParticipantsScreen;
+const Frame2CommunityDashboardScreen = () =>
+  (require("./screens/Frame2CommunityDashboardScreen") as typeof import("./screens/Frame2CommunityDashboardScreen")).Frame2CommunityDashboardScreen;
+const Frame8HeatmapDataOverviewScreen = () =>
+  (require("./screens/Frame8HeatmapDataOverviewScreen") as typeof import("./screens/Frame8HeatmapDataOverviewScreen")).Frame8HeatmapDataOverviewScreen;
+const Frame9CampaignImpactStatsScreen = () =>
+  (require("./screens/Frame9CampaignImpactStatsScreen") as typeof import("./screens/Frame9CampaignImpactStatsScreen")).Frame9CampaignImpactStatsScreen;
+const Frame10EcoImpactMetricsScreen = () =>
+  (require("./screens/Frame10EcoImpactMetricsScreen") as typeof import("./screens/Frame10EcoImpactMetricsScreen")).Frame10EcoImpactMetricsScreen;
+const Frame11EcoHistoryLogScreen = () =>
+  (require("./screens/Frame11EcoHistoryLogScreen") as typeof import("./screens/Frame11EcoHistoryLogScreen")).Frame11EcoHistoryLogScreen;
+const Frame12ExportShareScreen = () =>
+  (require("./screens/Frame12ExportShareScreen") as typeof import("./screens/Frame12ExportShareScreen")).Frame12ExportShareScreen;
+const Frame3AreaRankingsScreen = () =>
+  (require("./screens/Frame3AreaRankingsScreen") as typeof import("./screens/Frame3AreaRankingsScreen")).Frame3AreaRankingsScreen;
+const Frame4TimeTrendsAnalyticsScreen = () =>
+  (require("./screens/Frame4TimeTrendsAnalyticsScreen") as typeof import("./screens/Frame4TimeTrendsAnalyticsScreen")).Frame4TimeTrendsAnalyticsScreen;
+const Frame5WasteCompositionScreen = () =>
+  (require("./screens/Frame5WasteCompositionScreen") as typeof import("./screens/Frame5WasteCompositionScreen")).Frame5WasteCompositionScreen;
+const Frame6AreaComparisonScreen = () =>
+  (require("./screens/Frame6AreaComparisonScreen") as typeof import("./screens/Frame6AreaComparisonScreen")).Frame6AreaComparisonScreen;
+const Frame7AreaDetailsMetricsScreen = () =>
+  (require("./screens/Frame7AreaDetailsMetricsScreen") as typeof import("./screens/Frame7AreaDetailsMetricsScreen")).Frame7AreaDetailsMetricsScreen;
+const D8DonationCertificateScreen = () =>
+  (require("./screens/D8DonationCertificateScreen") as typeof import("./screens/D8DonationCertificateScreen")).D8DonationCertificateScreen;
+const D7DonationHistoryScreen = () =>
+  (require("./screens/D7DonationHistoryScreen") as typeof import("./screens/D7DonationHistoryScreen")).D7DonationHistoryScreen;
+const D6ImpactReportScreen = () =>
+  (require("./screens/D6ImpactReportScreen") as typeof import("./screens/D6ImpactReportScreen")).D6ImpactReportScreen;
+const D4DonationSuccessScreen = () =>
+  (require("./screens/D4DonationSuccessScreen") as typeof import("./screens/D4DonationSuccessScreen")).D4DonationSuccessScreen;
+const D3DonationConfirmationScreen = () =>
+  (require("./screens/D3DonationConfirmationScreen") as typeof import("./screens/D3DonationConfirmationScreen")).D3DonationConfirmationScreen;
+const D1DonateScreen = () =>
+  (require("./screens/D1DonateScreen") as typeof import("./screens/D1DonateScreen")).D1DonateScreen;
+const D2PaymentMethodScreen = () =>
+  (require("./screens/D2PaymentMethodScreen") as typeof import("./screens/D2PaymentMethodScreen")).D2PaymentMethodScreen;
+const D5CampaignUpdatesScreen = () =>
+  (require("./screens/D5CampaignUpdatesScreen") as typeof import("./screens/D5CampaignUpdatesScreen")).D5CampaignUpdatesScreen;
+const Frame2CampaignDetailScreen = () =>
+  (require("./screens/Frame2CampaignDetailScreen") as typeof import("./screens/Frame2CampaignDetailScreen")).Frame2CampaignDetailScreen;
+const Frame1FundraisingCampaignsScreen = () =>
+  (require("./screens/Frame1FundraisingCampaignsScreen") as typeof import("./screens/Frame1FundraisingCampaignsScreen")).Frame1FundraisingCampaignsScreen;
+const Frame3TopDonorsScreen = () =>
+  (require("./screens/Frame3TopDonorsScreen") as typeof import("./screens/Frame3TopDonorsScreen")).Frame3TopDonorsScreen;
+const AnimatedLogo1Screen = () => AnimatedLogo1ScreenView;
+const AnimatedLogo2Screen = () => AnimatedLogo2ScreenView;
+const AnimatedLogo3Screen = () => AnimatedLogo3ScreenView;
+const AnimatedLogo4Screen = () => AnimatedLogo4ScreenView;
+const AnimatedLogo5Screen = () => AnimatedLogo5ScreenView;
+const Frame5PollutionWasteTypeScreen = () =>
+  (require("./screens/Frame5PollutionWasteTypeScreen") as typeof import("./screens/Frame5PollutionWasteTypeScreen")).Frame5PollutionWasteTypeScreen;
+const Frame4PollutionSeverityScreen = () =>
+  (require("./screens/Frame4PollutionSeverityScreen") as typeof import("./screens/Frame4PollutionSeverityScreen")).Frame4PollutionSeverityScreen;
+const Frame3PollutionSelectLocationScreen = () =>
+  (require("./screens/Frame3PollutionSelectLocationScreen") as typeof import("./screens/Frame3PollutionSelectLocationScreen")).Frame3PollutionSelectLocationScreen;
+const Frame2PollutionAddPhotoScreen = () =>
+  (require("./screens/Frame2PollutionAddPhotoScreen") as typeof import("./screens/Frame2PollutionAddPhotoScreen")).Frame2PollutionAddPhotoScreen;
+const Frame6PollutionMoreDetailScreen = () =>
+  (require("./screens/Frame6PollutionMoreDetailScreen") as typeof import("./screens/Frame6PollutionMoreDetailScreen")).Frame6PollutionMoreDetailScreen;
+const Frame8PollutionSubmittedScreen = () =>
+  (require("./screens/Frame8PollutionSubmittedScreen") as typeof import("./screens/Frame8PollutionSubmittedScreen")).Frame8PollutionSubmittedScreen;
+const Frame7PollutionReviewScreen = () =>
+  (require("./screens/Frame7PollutionReviewScreen") as typeof import("./screens/Frame7PollutionReviewScreen")).Frame7PollutionReviewScreen;
+const Frame16ReportStatusTrackerScreen = () =>
+  (require("./screens/Frame16ReportStatusTrackerScreen") as typeof import("./screens/Frame16ReportStatusTrackerScreen")).Frame16ReportStatusTrackerScreen;
+const Frame11RareSpeciesTypeScreen = () =>
+  (require("./screens/Frame11RareSpeciesTypeScreen") as typeof import("./screens/Frame11RareSpeciesTypeScreen")).Frame11RareSpeciesTypeScreen;
+const Frame13RareSpeciesReviewScreen = () =>
+  (require("./screens/Frame13RareSpeciesReviewScreen") as typeof import("./screens/Frame13RareSpeciesReviewScreen")).Frame13RareSpeciesReviewScreen;
+const Frame12RareSpeciesLocationScreen = () =>
+  (require("./screens/Frame12RareSpeciesLocationScreen") as typeof import("./screens/Frame12RareSpeciesLocationScreen")).Frame12RareSpeciesLocationScreen;
+const Frame10RareSpeciesPhotoScreen = () =>
+  (require("./screens/Frame10RareSpeciesPhotoScreen") as typeof import("./screens/Frame10RareSpeciesPhotoScreen")).Frame10RareSpeciesPhotoScreen;
+const Frame15NotificationDetailScreen = () =>
+  (require("./screens/Frame15NotificationDetailScreen") as typeof import("./screens/Frame15NotificationDetailScreen")).Frame15NotificationDetailScreen;
+const Frame14NotificationInboxScreen = () =>
+  (require("./screens/Frame14NotificationInboxScreen") as typeof import("./screens/Frame14NotificationInboxScreen")).Frame14NotificationInboxScreen;
+const Frame9MyReportHistoryScreen = () =>
+  (require("./screens/Frame9MyReportHistoryScreen") as typeof import("./screens/Frame9MyReportHistoryScreen")).Frame9MyReportHistoryScreen;
+const Frame1ReportTypeScreen = () => Frame1ReportTypeScreenView;
+const Frame20ReportResolvedImpactScreen = () =>
+  (require("./screens/Frame20ReportResolvedImpactScreen") as typeof import("./screens/Frame20ReportResolvedImpactScreen")).Frame20ReportResolvedImpactScreen;
+const Frame17EditReportScreen = () =>
+  (require("./screens/Frame17EditReportScreen") as typeof import("./screens/Frame17EditReportScreen")).Frame17EditReportScreen;
+const Frame19AddFollowUpEvidenceScreen = () =>
+  (require("./screens/Frame19AddFollowUpEvidenceScreen") as typeof import("./screens/Frame19AddFollowUpEvidenceScreen")).Frame19AddFollowUpEvidenceScreen;
+const Q20Screen = () => Q20ScreenView;
+const Q3Screen = () =>
+  (require("./screens/Q3Screen") as typeof import("./screens/Q3Screen")).Q3Screen;
+const Q2Screen = () =>
+  (require("./screens/Q2Screen") as typeof import("./screens/Q2Screen")).Q2Screen;
+const Q7Screen = () =>
+  (require("./screens/Q7Screen") as typeof import("./screens/Q7Screen")).Q7Screen;
+const Q21Screen = () =>
+  (require("./screens/Q21Screen") as typeof import("./screens/Q21Screen")).Q21Screen;
+const Q31Screen = () =>
+  (require("./screens/Q31Screen") as typeof import("./screens/Q31Screen")).Q31Screen;
+const Q22Screen = () =>
+  (require("./screens/Q22Screen") as typeof import("./screens/Q22Screen")).Q22Screen;
+const Q45Screen = () =>
+  (require("./screens/Q45Screen") as typeof import("./screens/Q45Screen")).Q45Screen;
+const Q15Screen = () =>
+  (require("./screens/Q15Screen") as typeof import("./screens/Q15Screen")).Q15Screen;
+const Q14Screen = () =>
+  (require("./screens/Q14Screen") as typeof import("./screens/Q14Screen")).Q14Screen;
+const Q10Screen = () =>
+  (require("./screens/Q10Screen") as typeof import("./screens/Q10Screen")).Q10Screen;
+const Q34Screen = () =>
+  (require("./screens/Q34Screen") as typeof import("./screens/Q34Screen")).Q34Screen;
+const Q35Screen = () =>
+  (require("./screens/Q35Screen") as typeof import("./screens/Q35Screen")).Q35Screen;
+const Q27Screen = () =>
+  (require("./screens/Q27Screen") as typeof import("./screens/Q27Screen")).Q27Screen;
+const Q28Screen = () =>
+  (require("./screens/Q28Screen") as typeof import("./screens/Q28Screen")).Q28Screen;
+const Q36Screen = () =>
+  (require("./screens/Q36Screen") as typeof import("./screens/Q36Screen")).Q36Screen;
+const Q26Screen = () =>
+  (require("./screens/Q26Screen") as typeof import("./screens/Q26Screen")).Q26Screen;
+const Q37Screen = () =>
+  (require("./screens/Q37Screen") as typeof import("./screens/Q37Screen")).Q37Screen;
+const Q38Screen = () =>
+  (require("./screens/Q38Screen") as typeof import("./screens/Q38Screen")).Q38Screen;
+const Q40Screen = () =>
+  (require("./screens/Q40Screen") as typeof import("./screens/Q40Screen")).Q40Screen;
+const Q39Screen = () =>
+  (require("./screens/Q39Screen") as typeof import("./screens/Q39Screen")).Q39Screen;
+const Q41Screen = () =>
+  (require("./screens/Q41Screen") as typeof import("./screens/Q41Screen")).Q41Screen;
+const Q42Screen = () =>
+  (require("./screens/Q42Screen") as typeof import("./screens/Q42Screen")).Q42Screen;
+const Q43Screen = () =>
+  (require("./screens/Q43Screen") as typeof import("./screens/Q43Screen")).Q43Screen;
+const Q44Screen = () =>
+  (require("./screens/Q44Screen") as typeof import("./screens/Q44Screen")).Q44Screen;
+
+// The IDs are the original High-Fidelity frame IDs.
 export const frames = {
   "101:2769": Frame01UiCommunityFeedScreen,
   "105:2895": Frame02UiPostDetailsScreen,

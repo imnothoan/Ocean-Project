@@ -133,7 +133,9 @@ def check(browser, url, width):
         screen(applicant, '1335:4216')
         button(applicant, 'Start quiz').click()
         expect(button(applicant, 'Next')).to_be_disabled()
-        expect(applicant.get_by_role('progressbar')).to_contain_text('0/10')
+        # A background data refresh can also have a progressbar outside the quiz.
+        progress = applicant.get_by_test_id('frame-1335:4216').get_by_role('progressbar')
+        expect(progress).to_contain_text('0/10')
         for number, answer in enumerate([
             'A clear photo with nearby landmarks',
             'Compare the coordinates and landmarks',
@@ -148,7 +150,7 @@ def check(browser, url, width):
         ]):
             expect(applicant.get_by_text(f'Question {number + 1}/10', exact=True)).to_be_visible()
             applicant.get_by_role('radio', name=answer, exact=True).click()
-            expect(applicant.get_by_role('progressbar')).to_contain_text(f'{number + 1}/10')
+            expect(progress).to_contain_text(f'{number + 1}/10')
             button(applicant, 'Submit' if number == 9 else 'Next').click()
         expect(applicant.get_by_text('10/10', exact=True)).to_be_visible()
         expect(applicant.get_by_text('Passed', exact=True)).to_be_visible()

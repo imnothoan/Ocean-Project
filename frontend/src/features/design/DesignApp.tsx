@@ -49,7 +49,6 @@ import { volunteer, lessons } from './volunteer';
 import { additionalBindings } from './interactions';
 import { FlowSection, SmallButton, LiveData } from './live';
 import { account } from './account';
-import { EventCalendarScreen } from './screens/EventCalendarScreen';
 
 type FrameId = keyof typeof frames;
 function isFrame(id: string): id is FrameId {
@@ -144,7 +143,7 @@ function Navigation() {
   const route = stack[stack.length - 1];
   const base = sheetBase(route);
   const id = base ?? route;
-  const Overlay = base ? frames[route] : null;
+  const Overlay = base ? frames[route]() : null;
   const insets = useSafeAreaInsets();
   const [session, setSession] = useState<Session | null>(null);
   const [restored, setRestored] = useState(false);
@@ -536,7 +535,7 @@ function Navigation() {
         />
       </View>
     );
-  const Screen = frames[id];
+  const Screen = frames[id]();
   const campaignMissing =
     ["1581:1458", "1581:1601", "1581:1655", "1581:1711"].includes(id) &&
     !data.campaigns.some((row) => row.id === values.campaignId);
@@ -570,7 +569,7 @@ function Navigation() {
       </FlowSection>
     </Frame>
   ) : id === "258:614" ? (
-    <EventCalendarScreen
+    <Screen
       events={data.events}
       onSelectEvent={(eventId) => {
         setValue("eventId", eventId);
