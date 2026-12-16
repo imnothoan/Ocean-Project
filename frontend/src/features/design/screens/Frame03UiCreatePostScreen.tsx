@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
 import { colors } from '../../../theme/tokens';
@@ -10,17 +10,80 @@ import { FlowSection } from '../live';
 import { useCommunity } from '../CommunityContext';
 import { Album, Avatar, k, Mark, Primary } from '../CommunityKit';
 import type { Photo } from '../media';
+import type { Controller } from '../workflow';
+
+function ready(body: string) {
+  return body.trim().length >= 3 && body.length <= 2000;
+}
+
+// The live character count belongs to the editor. The album, destination,
+// navigation and submit button only need to know if the draft is valid.
+function PostBody({ draft, setValid }: {
+  draft: Controller['postDraft'];
+  setValid: (value: boolean) => void;
+}) {
+  const editor = useRef<ComponentRef<typeof TextInput>>(null);
+  const [body, setBody] = useState(() => draft.get('body') ?? '');
+  const [writing, setWriting] = useState(false);
+  function update(text: string) {
+    draft.set('body', text);
+    setBody(text);
+    if (ready(body) !== ready(text)) setValid(ready(text));
+  }
+  return (
+    <>
+      {body.length > 2000 && (
+        <Text style={k.error}>{tr('Shorten the post to 2,000 characters.')}</Text>
+      )}
+      <View style={k.line}>
+        <TextInput
+          ref={editor}
+          testID="115:451"
+          accessibilityLabel={tr('What would you like to share?')}
+          placeholder={tr('What would you like to share?')}
+          placeholderTextColor={colors.ink}
+          multiline
+          maxLength={2000}
+          value={body}
+          onChangeText={update}
+          onFocus={() => setWriting(true)}
+          onBlur={() => setWriting(false)}
+          style={[
+            k.text,
+            { minHeight: 90, textAlignVertical: 'top', paddingVertical: 10, fontSize: 18 },
+          ]}
+        />
+        {writing && (
+          <View style={[k.row, { justifyContent: 'space-between' }]}>
+            <Text style={k.meta}>{body.length} / 2000</Text>
+            <Pressable
+              testID="post-finish-writing"
+              accessibilityRole="button"
+              accessibilityLabel={tr('Finish writing')}
+              style={k.action}
+              onPress={() => {
+                editor.current?.blur();
+                Keyboard.dismiss();
+              }}
+            >
+              <Text style={k.link}>{tr('Done')}</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    </>
+  );
+}
 
 // High Fidelity 2.0 · 7841:299, 7841:344
 export function Frame03UiCreatePostScreen() {
   const { controller: c, loading } = useCommunity();
   const groups = useMyGroups();
   const [choosing, setChoosing] = useState(false);
-  const { fields, actions, labels } = c.binding;
-  const draft = fields['115:451'];
-  const editor = useRef<ComponentRef<typeof TextInput>>(null);
-  const [writing, setWriting] = useState(false);
-  const photos: Photo[] = JSON.parse(c.values.postPhotos || '[]');
+  const { actions, labels } = c.binding;
+  const [valid, setValid] = useState(() => ready(c.postDraft.get('body') ?? ''));
+  const photos = useMemo<Photo[]>(() => JSON.parse(c.values.postPhotos || '[]'), [c.values.postPhotos]);
+  const count = tr('{length}/4 photos', { length: photos.length });
   const group = groups.find((g) => g.id === c.values.postGroup);
   const destination = c.values.postGroup
     ? group?.name || tr(loading ? 'Loading…' : 'Choose a group')
@@ -39,11 +102,7 @@ export function Frame03UiCreatePostScreen() {
             id="115:502"
             label={tr('Publish post')}
             press={actions['115:502']}
-            disabled={
-              draft.value.trim().length < 3 ||
-              draft.value.length > 2000 ||
-              !!(c.values.postGroup && !group)
-            }
+            disabled={!valid || !!(c.values.postGroup && !group)}
           />
         </View>
       }
@@ -81,49 +140,11 @@ export function Frame03UiCreatePostScreen() {
             onClose={() => setChoosing(false)}
           />
         )}
-        {draft.value.length > 2000 && (
-          <Text style={k.error}>{tr('Shorten the post to 2,000 characters.')}</Text>
-        )}
-        <View style={k.line}>
-          <TextInput
-            ref={editor}
-            testID="115:451"
-            accessibilityLabel={draft.placeholder}
-            placeholder={draft.placeholder}
-            placeholderTextColor={colors.ink}
-            multiline
-            maxLength={2000}
-            value={draft.value}
-            onChangeText={draft.update}
-            onFocus={() => setWriting(true)}
-            onBlur={() => setWriting(false)}
-            style={[
-              k.text,
-              { minHeight: 90, textAlignVertical: 'top', paddingVertical: 10, fontSize: 18 },
-            ]}
-          />
-          {writing && (
-            <View style={[k.row, { justifyContent: 'space-between' }]}>
-              <Text style={k.meta}>{draft.value.length} / 2000</Text>
-              <Pressable
-                testID="post-finish-writing"
-                accessibilityRole="button"
-                accessibilityLabel={tr('Finish writing')}
-                style={k.action}
-                onPress={() => {
-                  editor.current?.blur();
-                  Keyboard.dismiss();
-                }}
-              >
-                <Text style={k.link}>{tr('Done')}</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
+        <PostBody draft={c.postDraft} setValid={setValid} />
         {!!photos.length && (
           <View style={[k.row, { justifyContent: 'space-between' }]}>
             <Text style={v.sub}>{tr('Selected photos')}</Text>
-            <Text style={k.link}>{labels['115:455']}</Text>
+            <Text style={k.link}>{count}</Text>
           </View>
         )}
         <Album
@@ -152,26 +173,26 @@ export function Frame03UiCreatePostScreen() {
             </Pressable>
           ))}
           <Text style={[k.meta, { marginLeft: 'auto' }]}>
-            {photos.length > 1 ? tr('Swipe to view') : !photos.length ? labels['115:455'] : ''}
+            {photos.length > 1 ? tr('Swipe to view') : !photos.length ? count : ''}
           </Text>
         </View>
         <Text style={k.strong}>{tr('Post topic')}</Text>
         <PostTopics />
         {(
           [
-            ['115:486', 'Add location', 'pin'],
-            ['115:494', 'Mention a person or group', 'people'],
+            ['115:486', 'Add location', 'pin', 'location'],
+            ['115:494', 'Mention a person or group', 'people', 'mention'],
           ] as const
-        ).map(([id, label, icon]) => (
+        ).map(([id, label, icon, key]) => (
           <View key={id} style={[k.row, k.line]}>
             <Mark name={icon} />
             <TextInput
               testID={id}
-              accessibilityLabel={fields[id].placeholder}
+              accessibilityLabel={tr(key === 'location' ? 'Add location' : 'Mention your cleanup team')}
               placeholder={tr(label)}
               maxLength={150}
-              value={fields[id].value}
-              onChangeText={fields[id].update}
+              defaultValue={c.postDraft.get(key) ?? ''}
+              onChangeText={(text) => c.postDraft.set(key, text)}
               returnKeyType="done"
               placeholderTextColor={colors.ink}
               style={[k.text, k.grow, { minHeight: 52 }]}

@@ -78,12 +78,21 @@ def check(browser, url, api):
         target('115:460').click()
     picker.value.set_files(images)
     expect(target('post-album').last).to_contain_text('1 / 4')
+    # Editing text should preserve all four selections and use the latest
+    # local draft even when the global navigation state hasn't changed.
+    body += ' at low tide'
+    target('115:451').fill(body)
+    target('post-finish-writing').click()
+    target('115:486').fill('East beach')
+    target('115:494').fill('Cleanup team')
+    expect(target('post-album').last).to_contain_text('1 / 4')
     page.wait_for_timeout(400)
     requests.clear()
     finished.clear()
     target('115:502').click()
     expect(target('frame-101:2769')).to_be_visible()
     post = next(row['post'] for row in call('GET', '/api/community/feed', token) if row['post']['body'] == body)
+    assert post['location'] == 'East beach' and post['mention'] == 'Cleanup team'
     expect(target('open-post-' + post['id'])).to_contain_text(body)
     page.wait_for_timeout(1350)
     uploads = [t for path, t in requests if path == '/api/storage/community-photos/object']
@@ -93,6 +102,10 @@ def check(browser, url, api):
     for original, path in zip(images, post['photo_paths']):
         response = page.request.get(api + '/files/community-photos/' + path)
         assert response.ok and response.body() == original.read_bytes()
+    target('101:2793').last.click()
+    for field in ('115:451', '115:486', '115:494'):
+        expect(target(field)).to_have_value('')
+    expect(target('115:502')).to_be_disabled()
     assert not errors, errors
     print(f'{reads} tab requests, {len(requests)} publish requests, first upload to post saved '
           f'{round(1000 * (end - uploads[0]))} ms. All four photos verified in order.')

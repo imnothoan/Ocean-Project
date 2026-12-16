@@ -6,6 +6,7 @@ export type Values = Record<string,string>;
 export type Controller = {
  id:string; user:Session['user'] | undefined; values:Values;
  chatDrafts: Map<string, string>;
+ postDraft: Map<'body' | 'location' | 'mention', string>;
  setValue:(key:string,value:string)=>void; go:(id:string)=>void; back:()=>void;
  run:(operation:()=>Promise<void>,needsUser?:boolean)=>void; refresh:(change?:Change)=>void;
  binding:Required<Omit<Binding,'navigate'>> & Pick<Binding,'navigate'>;

@@ -165,6 +165,7 @@ function Navigation() {
   // Retain drafts through the team picker without re-rendering navigation
   // or every visible message for each key typed in the composer.
   const chatDrafts = useMemo(() => new Map<string, string>(), [uid, session?.user.app_metadata?.role]);
+  const postDraft = useMemo<Controller['postDraft']>(() => new Map(), [uid, session?.user.app_metadata?.role]);
   const feedQuery =
     id === '105:2895'
       ? qs({ post: values.postId })
@@ -462,6 +463,7 @@ function Navigation() {
     id,
     user: session?.user,
     chatDrafts,
+    postDraft,
     values,
     setValue,
     go,

@@ -21,27 +21,23 @@ export function community(
   const { id, values: v, binding: b } = c;
   const own = profile.display_name || tr(c.user ? 'Community member' : 'Guest');
   if (id === '115:422') {
-    const photos: Photo[] = JSON.parse(v.postPhotos || '[]');
     b.labels['115:447'] = own;
     b.labels['115:446'] = own[0];
-    b.labels['115:455'] = tr('{length}/4 photos', { length: photos.length });
-    field(c, '115:451', 'postBody', tr('What would you like to share?'), { multiline: true });
-    field(c, '115:486', 'postLocation', tr('Add a location'));
-    field(c, '115:494', 'mention', tr('Mention your cleanup team'));
     action(c, ['115:460', '115:461', '115:465'], () => addPostPhoto(c, false));
     action(c, ['115:466', '115:467', '115:471'], () => addPostPhoto(c, true));
     action(c, ['115:502', '115:505'], () =>
       c.run(async () => {
         const post = await publishPost(
           c.user!.id,
-          required(v.postBody, 'Nhập nội dung bài viết.'),
+          required(c.postDraft.get('body'), 'Nhập nội dung bài viết.'),
           v.topic || 'Beach cleanup',
-          v.postLocation || '',
-          v.mention || '',
-          photos,
+          c.postDraft.get('location') || '',
+          c.postDraft.get('mention') || '',
+          JSON.parse(v.postPhotos || '[]'),
           v.postGroup,
         );
-        for (const key of ['postBody', 'postPhotos', 'postLocation', 'mention', 'topic', 'postGroup'])
+        c.postDraft.clear();
+        for (const key of ['postPhotos', 'topic', 'postGroup'])
           c.setValue(key, '');
         c.setValue('feedFilter', 'all');
         c.setValue('publishedPostId', post.id);
