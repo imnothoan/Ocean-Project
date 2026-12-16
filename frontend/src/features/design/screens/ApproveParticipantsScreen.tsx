@@ -70,7 +70,7 @@ export function ApproveParticipantsScreen() {
               <View key={p.id} style={s.row}>
                 <View style={s.avatar}>
                   {avatars[p.owner_id] ? (
-                    <Image source={{ uri: avatars[p.owner_id] }} contentFit="cover" style={s.photo} />
+                    <Image cachePolicy="memory" source={{ uri: avatars[p.owner_id] }} contentFit="cover" style={s.photo} />
                   ) : (
                     <Text style={s.initial}>{initials(p.participant_name)}</Text>
                   )}

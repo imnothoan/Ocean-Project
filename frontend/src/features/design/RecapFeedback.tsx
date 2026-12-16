@@ -17,7 +17,7 @@ export function RecapFeedback({ notes }: { notes: FeedbackNote[] }) {
         <View key={n.user_id} style={s.card}>
           <View style={s.head}>
             {avatars[n.user_id] ? (
-              <Image accessible={false} source={{ uri: avatars[n.user_id] }} contentFit="cover" style={s.avatar} />
+              <Image accessible={false} cachePolicy="memory" source={{ uri: avatars[n.user_id] }} contentFit="cover" style={s.avatar} />
             ) : (
               <Avatar name={n.display_name} size={40} userId={n.user_id} />
             )}

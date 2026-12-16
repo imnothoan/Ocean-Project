@@ -1,10 +1,22 @@
 import { Router } from 'express';
+import { readFile } from 'node:fs/promises';
+import { filePath } from '../storage/storage.service.js';
+import { avatarPreview } from '../storage/avatar.js';
 import { z } from 'zod';
 import { forRequest, one } from '../../db/request.js';
 import { requireUser } from '../../middleware/auth.js';
 import { HttpError } from '../../middleware/errors.js';
 
 export const profileRoutes = Router();
+
+profileRoutes.get('/:id/avatar', requireUser, async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const name = z.uuid().parse(req.params.id) + '/avatar';
+  const allowed = await forRequest(req, db =>
+    db.query("select 1 from storage.objects where bucket_id = 'profile-photos' and name = $1", [name]));
+  const bytes = allowed.rowCount ? await readFile(filePath('profile-photos', name)) : null;
+  res.json({ uri: bytes ? await avatarPreview(bytes) : '' });
+});
 
 const uuidList = z
   .string()

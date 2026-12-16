@@ -1,6 +1,31 @@
 import { expect, it } from 'vitest';
 import { focusKey, ProjectReads, scopeFor, type Scope } from '../src/features/design/projectReads';
 
+it('reuses an image requested at session start and drops any late download after an edit', async () => {
+  const reads = new ProjectReads();
+  let requests = 0;
+  const thumbnail = () => 'avatar' + ++requests;
+  reads.warm('avatarUrl', thumbnail);
+  expect(await reads.read('avatarUrl', 'profile', thumbnail)).toBe('avatar1');
+  expect(await reads.read('avatarUrl', 'community', thumbnail)).toBe('avatar1');
+  reads.remember('avatarUrl', 'profile');
+  reads.invalidate('avatarUrl');
+  const old = reads.read('avatarUrl', 'editProfile', thumbnail);
+  reads.invalidate('avatarUrl');
+  await old;
+  expect(await reads.read('avatarUrl', 'profile', thumbnail)).toBe('avatar3');
+  expect(await new ProjectReads().read('avatarUrl', 'profile', thumbnail)).toBe('avatar4');
+});
+
+it('does not reuse a failed warm-up or stale approval when entering a review screen', async () => {
+  const reads = new ProjectReads();
+  reads.warm('profile', () => Promise.reject(new Error('offline')));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(await reads.read('profile', 'editProfile', () => 'online')).toBe('online');
+  await reads.read('registrations', 'events', () => 'pending');
+  expect(await reads.read('registrations', 'myEvents', () => 'approved', true)).toBe('approved');
+});
+
 it('does not fetch community, XP and private history just to open Events or select a report type', () => {
   const reads = new ProjectReads();
   expect(reads.needed(scopeFor['258:426'], false)).toEqual(['notifications', 'events', 'participantCounts', 'campaigns']);

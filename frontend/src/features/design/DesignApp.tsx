@@ -3,6 +3,7 @@ import { useAppLanguage } from "../../i18n/useLanguage";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -33,7 +34,7 @@ import { BodyFontsReady } from './DesignFonts';
 import { FinishOpening, openingFrames } from './OpeningLogo';
 import { Frame, Interaction } from './components';
 import { community } from './community';
-import { CommunityProvider } from './CommunityContext';
+import { CommunityProvider, DirectorySource } from './CommunityContext';
 import { reports } from './reports';
 import { events } from './events';
 import { donations, selectedPledge } from './donations';
@@ -160,6 +161,7 @@ function Navigation() {
   const postTrail = useRef<string[]>([]);
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
+  const directory = useMemo(() => new DirectorySource(), [uid, session?.user.app_metadata?.role]);
   const feedQuery =
     id === '105:2895'
       ? qs({ post: values.postId })
@@ -168,7 +170,7 @@ function Navigation() {
         : '';
   const scope = scopeFor[id];
   const {
-    data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost,
+    data, homeItems, error, refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost, applyProfile,
   } = useProjectData(session, restored, scope, focusKey(id), feedQuery);
   const lastLevel = useRef<{ uid: string; number: number } | null>(null);
   useEffect(() => {
@@ -190,11 +192,14 @@ function Navigation() {
         return;
       }
       // Returning from Photos or the system share dialog should not stall scrolling.
-      if (leftAt && Date.now() - leftAt > 30000) refresh();
+      if (leftAt && Date.now() - leftAt > 30000) {
+        directory.clear();
+        refresh();
+      }
       leftAt = 0;
     });
     return () => sub.remove();
-  }, [refresh]);
+  }, [refresh, directory]);
   function setValue(key: string, value: string) {
     if (currentUser.current !== uid) return;
     drafts.current = { ...drafts.current, [key]: value };
@@ -481,7 +486,10 @@ function Navigation() {
   if (scope === 'volunteer') volunteer(c, data);
   if (scope === 'guides' || scope === 'profile') learning(c, data);
   if (scope === 'impact' || scope === 'admin') impactBindings(c, data);
-  if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true));
+  if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true), (profile, avatar) => {
+    directory.clear();
+    applyProfile(profile, avatar);
+  });
   if (!restored && (auth || (introIndex < 0 && id !== '403:2759')))
     return (
       <View style={styles.center}>
@@ -512,7 +520,7 @@ function Navigation() {
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
       <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportStatus, applyDiscussion }}>
-        <CommunityProvider controller={c} items={data.items} profile={data.profile}>
+        <CommunityProvider controller={c} items={data.items} profile={data.profile} source={directory}>
           <BodyFontsReady.Provider value={bodyFontsReady}>{child}</BodyFontsReady.Provider>
         </CommunityProvider>
       </LiveData.Provider>

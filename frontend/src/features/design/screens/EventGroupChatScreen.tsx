@@ -43,7 +43,7 @@ function Conversation({ event }: { event: OceanEvent }) {
   const draftKey = 'chat:' + event.id;
   const draft = c.values[draftKey] || '';
   const [editing, setEditing] = useState<string | null>(null);
-  const avatars = useMemberAvatars(chat.messages.map((m) => m.user_id));
+  const avatars = useMemberAvatars(chat.messages.filter(m => m.user_id !== c.user?.id).map(m => m.user_id));
   const send = () =>
     c.run(async () => {
       if (!draft.trim()) return;
@@ -128,7 +128,7 @@ function Conversation({ event }: { event: OceanEvent }) {
                 {!mine && (
                   <View accessible={false} style={s.avatar}>
                     {avatars[item.user_id] ? (
-                      <Image source={{ uri: avatars[item.user_id] }} contentFit="cover" style={s.avatarPhoto} />
+                      <Image cachePolicy="memory" source={{ uri: avatars[item.user_id] }} contentFit="cover" style={s.avatarPhoto} />
                     ) : (
                       <Text style={s.initial}>{initials(author)}</Text>
                     )}

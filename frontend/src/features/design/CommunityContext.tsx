@@ -22,6 +22,36 @@ type Member = { group_id: string; user_id: string; joined_at: string };
 export type SharedProfile = Profile & { id: string };
 type Directory = { groups: Group[]; members: Member[]; followed: string[]; profiles: SharedProfile[] };
 const blank: Directory = { groups: [], members: [], followed: [], profiles: [] };
+
+// A tab and its pushed detail have separate providers. Share this response
+// only within the current sign-in, including an in-flight directory request.
+export class DirectorySource {
+  private snapshot?: { value: Directory; until: number };
+  private pending?: Promise<Directory>;
+
+  clear() {
+    this.snapshot = this.pending = undefined;
+  }
+
+  peek() {
+    return this.snapshot && this.snapshot.until > Date.now() ? this.snapshot.value : undefined;
+  }
+
+  read() {
+    if (this.pending) return this.pending;
+    const request = api.get<Directory>('/api/community/directory')
+      .then(response => {
+        const value = result(response) ?? blank;
+        if (this.pending === request) this.snapshot = { value, until: Date.now() + 20_000 };
+        return value;
+      })
+      .finally(() => {
+        if (this.pending === request) this.pending = undefined;
+      });
+    this.pending = request;
+    return request;
+  }
+}
 const directoryFrames = new Set([
   ...Object.entries(scopeFor).filter(([, scope]) => scope === 'community').map(([id]) => id),
   '682:5379', // The guides link to real cleanup and observation groups.
@@ -43,15 +73,16 @@ type Social = Props &
 const Context = createContext<Social | null>(null);
 
 export function CommunityProvider({
+  source,
   controller,
   items,
   profile,
   children,
-}: Props & { children: ReactNode }) {
+}: Props & { source: DirectorySource; children: ReactNode }) {
   const focused = useContext(SceneActive);
   const active = focused && directoryFrames.has(controller.id);
-  // Moving from a guide or group into People can reuse this provider. Read
-  // the directory again on entry, never in response to a search keystroke.
+  // Search also checks for people who just joined. Keep existing results
+  // available while this runs, and never repeat the read for each keystroke.
   const searching = active && controller.id === '666:2965';
   const userId = controller.user?.id;
   const memberActivity = usePublicMemberActivity(
@@ -62,26 +93,32 @@ export function CommunityProvider({
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
     directory: Directory;
-    owner?: string;
+    source?: DirectorySource;
     loading: boolean;
     error: string;
-  }>({ directory: blank, loading: true, error: '' });
-  const retry = () => setVersion((value) => value + 1);
+  }>(() => ({ source, directory: source.peek() ?? blank, loading: !source.peek(), error: '' }));
+  const retry = () => {
+    source.clear();
+    setVersion((value) => value + 1);
+  };
   useEffect(() => {
     if (!active) return;
     let current = true;
-    setState((previous) => ({
-      directory: previous.owner === userId ? previous.directory : blank,
-      owner: userId,
-      loading: true,
-      error: '',
-    }));
+    const cached = source.peek();
+    setState(previous => {
+      const directory = cached ?? (previous.source === source ? previous.directory : blank);
+      const loading = !cached;
+      return previous.source === source && previous.directory === directory && previous.loading === loading && !previous.error
+        ? previous
+        : { source, directory, loading, error: '' };
+    });
+    if (cached && !searching) return;
     async function load() {
-      const directory = result(await api.get<Directory>('/api/community/directory'));
+      const directory = await source.read();
       if (current)
         setState({
-          directory: directory ?? blank,
-          owner: userId,
+          directory,
+          source,
           loading: false,
           error: '',
         });
@@ -97,9 +134,9 @@ export function CommunityProvider({
     return () => {
       current = false;
     };
-  }, [active, searching, userId, version]);
+  }, [active, searching, source, version]);
 
-  const directory = state.owner === userId ? state.directory : blank;
+  const directory = state.source === source ? state.directory : blank;
   const follow = (id: string) =>
     controller.run(async () => {
       if (!id || id === userId) throw new Error('Select another community member.');

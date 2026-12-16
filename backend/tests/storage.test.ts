@@ -1,4 +1,5 @@
 import request from 'supertest';
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
@@ -61,6 +62,34 @@ describe('storage', () => {
     const mine = await request(app).delete('/api/storage/community-photos/object').set(demo).send({ paths: [path] });
     expect(mine.body).toEqual([{ name: path }]);
     await request(app).get(`/files/community-photos/${path}`).expect(404);
+  });
+
+  it('returns a private, small, immediately usable avatar without modifying the original', async () => {
+    const join = await request(app).post('/api/auth/signup').send({
+      email: `preview-${Date.now()}@example.invalid`, password: 'preview-test-1',
+    }).expect(201);
+    const { access_token, user } = join.body.session;
+    const auth = { Authorization: 'Bearer ' + access_token };
+    const endpoint = '/api/profiles/' + user.id + '/avatar';
+    const path = user.id + '/avatar';
+    await request(app).get(endpoint).expect(401);
+    await request(app).get(endpoint).set(auth).expect(200, { uri: '' });
+    const original = await sharp({ create: { width: 1440, height: 960, channels: 4, background: '#146583bf' } })
+      .png().toBuffer();
+    const saved = await request(app).post('/api/storage/profile-photos/object?path=' + path + '&upsert=true')
+      .set(auth).set('Content-Type', 'image/png').send(original).expect(201);
+    const read = await request(app).get(endpoint).set(auth).expect('Cache-Control', 'private, no-store').expect(200);
+    expect(read.body.uri).toBe(saved.body.avatarUri);
+    expect(read.body.uri).toMatch(/^data:image\/webp;base64,/);
+    const preview = Buffer.from(read.body.uri.split(',')[1], 'base64');
+    expect(await sharp(preview).metadata()).toMatchObject({ width: 256, height: 256, hasAlpha: true });
+    expect(preview.length).toBeLessThan(original.length);
+    await request(app).get(endpoint).set(linh).expect(200, { uri: '' });
+    const link = await request(app).post('/api/storage/profile-photos/sign').set(auth)
+      .send({ path, expiresIn: 60 }).expect(200);
+    expect((await request(app).get(link.body.signedUrl).expect(200)).body).toEqual(original);
+    await request(app).delete('/api/storage/profile-photos/object').set(auth).send({ paths: [path] }).expect(200);
+    await request(app).get(endpoint).set(auth).expect(200, { uri: '' });
   });
 
   it('rejects paths that try to leave the upload folder', async () => {

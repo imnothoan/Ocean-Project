@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireUser } from '../../middleware/auth.js';
 import { HttpError } from '../../middleware/errors.js';
 import * as storage from './storage.service.js';
+import { avatarPreview } from './avatar.js';
 
 /** /api/storage/:bucket/... — upload, delete, list and sign files. */
 export const storageRoutes = Router({ mergeParams: true });
@@ -17,7 +18,10 @@ storageRoutes.post(
     if (!Buffer.isBuffer(req.body)) throw new HttpError(400, 'Send the file bytes as the request body', 'empty_file');
     const contentType = (req.headers['content-type'] ?? '').split(';')[0].trim();
     const saved = await storage.upload(req.user!, String(req.params.bucket), path, req.body, contentType, upsert === 'true');
-    res.status(201).json(saved);
+    const avatarUri = req.params.bucket === 'profile-photos' && path === req.user!.id + '/avatar'
+      ? await avatarPreview(req.body)
+      : undefined;
+    res.status(201).json({ ...saved, avatarUri });
   },
 );
 

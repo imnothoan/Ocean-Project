@@ -19,7 +19,7 @@ import type { Pledge } from './donations';
 import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
 import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
-import { storage } from '../../lib/storage';
+import { readAvatar } from '../../lib/storage';
 import { ProjectReads, upcomingOnly, type Resource, type Scope } from './projectReads';
 
 export type Campaign = {
@@ -98,21 +98,12 @@ const empty: ProjectData = {
 
 function projectReaders(session: Session | null, scope: Scope) {
   const uid = session?.user.id;
-  async function ownAvatar() {
-    if (!uid) return '';
-    const bucket = storage.from('profile-photos');
-    const files = result(await bucket.list(uid, { search: 'avatar' }));
-    const file = files?.find((row) => row.name === 'avatar');
-    if (!file) return '';
-    const signed = result(await bucket.createSignedUrl(uid + '/avatar', 3600));
-    return signed!.signedUrl + '&v=' + encodeURIComponent(file.updated_at || file.id || '');
-  }
   const now = new Date().toISOString();
   const today = new Date(missionDay(new Date(now)) + 'T00:00:00+07:00');
   return {
     notifications: () => uid ? loadNotifications().then(result) : [],
     profile: () => fetchProfile(session),
-    avatarUrl: ownAvatar,
+    avatarUrl: () => uid ? readAvatar(uid) : '',
     items: () => fetchFeed(session),
     observations: () => api.get<CoastalObservation[]>('/api/map/observations').then(result),
     sharedPins: () => api.get<SharedPin[]>('/api/map/pins').then(result),
@@ -176,11 +167,41 @@ export function useProjectData(
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const readVersion = useRef(0);
+  useEffect(() => {
+    if (!ready || !uid) return;
+    const readers = projectReaders(session, 'profile');
+    recent.warm('avatarUrl', readers.avatarUrl);
+    recent.warm('profile', readers.profile);
+    // Leave the first screen's network requests ahead of nonessential work.
+    const xp = setTimeout(() => recent.warm('earnings', readers.earnings), 850);
+    const feed = setTimeout(() => recent.warm('items', readers.items), 1600);
+    return () => {
+      clearTimeout(xp);
+      clearTimeout(feed);
+    };
+  }, [ready, uid, recent]);
   const refresh = useCallback(() => {
     recent.invalidate();
     readVersion.current++;
     setReload((r) => r + 1);
   }, [recent]);
+  const applyProfile = useCallback((profile: Profile, avatarUrl?: string) => {
+    // Acknowledged writes already carry the updated profile and new thumbnail.
+    // An older request completing late must not put the old photo back.
+    readVersion.current++;
+    recent.invalidate('profile', 'items');
+    recent.remember('profile', 'profile');
+    if (avatarUrl !== undefined) {
+      recent.invalidate('avatarUrl');
+      recent.remember('avatarUrl', 'profile');
+    }
+    setSnapshot(old => old.uid !== uid ? old : {
+      ...old,
+      error: '',
+      data: { ...old.data, profile, hasProfile: true, avatarUrl: avatarUrl ?? old.data.avatarUrl },
+    });
+    setReload(r => r + 1);
+  }, [recent, uid]);
   const showPublishedPost = useCallback((post: Post, author: Profile) => {
     if (!uid || post.author_id !== uid) return;
     setSnapshot(previous => {
@@ -240,57 +261,67 @@ export function useProjectData(
     const current = () => active && readVersion.current === version;
     const keys = recent.needed(scope, !!focus);
     const readers = projectReaders(session, scope);
-    if (keys.length) setLoading(true);
-    // A slow avatar requires two storage requests. Publish the feed and main
-    // screen independently so those requests don't block either interaction.
+    const auxiliary = (key: Resource) => key === 'avatarUrl' ||
+      (key === 'notifications' && scope !== 'inbox' && scope !== 'myEvents');
+    const main = keys.filter(key => !auxiliary(key));
+    // A cached screen stays interactive during a background revalidation.
+    // Approval, check-in and review screens still wait for authoritative status.
+    setLoading(main.some(key => !!focus || !recent.hasValue(key)));
+    let flush: ReturnType<typeof setTimeout> | undefined;
     async function load() {
-      const values: Partial<ProjectData> = {};
-      const failed = new Set<Resource>();
+      let values: Partial<ProjectData> = {};
       let error = '';
+      const failed = new Set<Resource>();
+      // Publish independently useful data together once per short burst. Keep
+      // related status/capacity and impact records together for consistency.
+      function publish(done: boolean) {
+        if (flush) clearTimeout(flush);
+        flush = undefined;
+        if (!current()) return;
+        const patch = values;
+        values = {};
+        const fields = Object.keys(patch) as Resource[];
+        if (!done && !fields.length) return;
+        for (const key of fields) recent.remember(key, scope);
+        if (patch.profile) patch.hasProfile = true;
+        if (patch.items) patch.items = read.changes.reduce(updatedFeed, patch.items);
+        if (done && (scope === 'profile' || scope === 'impact'))
+          patch.hasCleanupReadings = !failed.has('events') && !failed.has('checkins') && !failed.has('recaps');
+        setSnapshot(old => {
+          if (old.uid === uid && !fields.length && old.error === error &&
+              (patch.hasCleanupReadings === undefined || patch.hasCleanupReadings === old.data.hasCleanupReadings)) return old;
+          const previous = old.uid === uid ? old.data : empty;
+          return { uid, data: { ...previous, ...patch }, error };
+        });
+      }
+      const together: Partial<ProjectData> = {};
       async function readKey(key: Resource) {
         try {
-          const value = await recent.read(key, scope, readers[key]);
+          const value = await recent.read(key, scope, readers[key], !!focus);
           if (!current()) return;
-          if (key === 'items' || key === 'avatarUrl') {
-            recent.remember(key, scope);
-            const field = key === 'items'
-              ? { items: read.changes.reduce(updatedFeed, value as CommunityItem[]) }
-              : { avatarUrl: value as string };
-            setSnapshot(old => ({
-              uid,
-              data: { ...(old.uid === uid ? old.data : empty), ...field },
-              error: old.uid === uid ? old.error : '',
-            }));
-          } else {
-            Object.assign(values, { [key]: value ?? empty[key] });
-          }
+          const early = auxiliary(key) || key === 'items' || key === 'profile' ||
+            (scope === 'profile' && (key === 'earnings' || key === 'points' || key === 'badgeMetrics')) ||
+            scope === 'map' || scope === 'eventsHome';
+          Object.assign(early ? values : together, { [key]: value ?? empty[key] });
+          if (early && !flush) flush = setTimeout(() => publish(false), 20);
         } catch (e) {
           failed.add(key);
           error ||= e instanceof Error ? e.message : 'Không thể tải dữ liệu.';
         }
       }
-      const avatar = keys.includes('avatarUrl') ? readKey('avatarUrl') : undefined;
-      await Promise.all(keys.filter(key => key !== 'avatarUrl').map(readKey));
+      const secondary = Promise.all(keys.filter(auxiliary).map(readKey));
+      await Promise.all(main.map(readKey));
       if (!current()) return;
-      // Only mark a resource fresh when it's actually committed. A tab switch
-      // halfway through a batch must not leave empty values marked as loaded.
-      for (const key of Object.keys(values) as Resource[]) recent.remember(key, scope);
-      if (values.profile) values.hasProfile = true;
-      if (scope === 'profile' || scope === 'impact') {
-        values.hasCleanupReadings = !failed.has('events') && !failed.has('checkins') && !failed.has('recaps');
-      }
-      setSnapshot(old => {
-        if (old.uid === uid && !keys.length && !old.error) return old;
-        const previous = old.uid === uid ? old.data : empty;
-        return { uid, data: { ...previous, ...values }, error };
-      });
+      Object.assign(values, together);
+      publish(true);
       setLoading(false);
-      await avatar;
-      if (current() && failed.has('avatarUrl')) setSnapshot(old => ({ ...old, error }));
+      await secondary;
+      if (current() && (Object.keys(values).length || error)) publish(true);
     }
     void load().finally(() => reading.current.delete(read));
     return () => {
       active = false;
+      if (flush) clearTimeout(flush);
       reading.current.delete(read);
     };
   }, [uid, recent, reload, scope, focus, ready]);
@@ -319,5 +350,5 @@ export function useProjectData(
   const selected = feedQuery && focusedFeed?.key === feedKey ? focusedFeed : undefined;
   const data = selected?.items ? { ...base, items: selected.items } : base;
   const feedStatus: FeedStatus = selected?.error ? 'error' : feedQuery && !selected ? 'loading' : 'ready';
-  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost };
+  return { data, homeItems: base.items, error: own ? snapshot.error : '', refresh, loading, feedStatus, applyReportStatus, applyDiscussion, showPublishedPost, applyProfile };
 }

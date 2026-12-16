@@ -24,6 +24,18 @@ if (!key.startsWith('sb_publishable_')) {
 export function tokenOf(req: Request) {
   return req.get('Authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
 }
+// Same private object route as storage.download(), retaining the ETag
+// and conditional response so large photos needn't cross the WAN again.
+export function downloadAvatar(req: Request, owner: string, etag?: string) {
+  return fetch(url + '/storage/v1/object/profile-photos/' + encodeURIComponent(owner) + '/avatar', {
+    headers: {
+      apikey: key,
+      Authorization: 'Bearer ' + tokenOf(req),
+      ...(etag && { 'If-None-Match': etag }),
+    },
+    signal: AbortSignal.timeout(20000),
+  });
+}
 export function client(token?: string) {
   return createClient(url, key, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },

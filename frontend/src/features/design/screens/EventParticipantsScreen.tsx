@@ -97,7 +97,7 @@ function TeamDirectory({ event }: { event: OceanEvent }) {
                 {avatars[person.member_id] ? (
                   <Image
                     accessible={false}
-                    source={{ uri: avatars[person.member_id] }}
+                    cachePolicy="memory" source={{ uri: avatars[person.member_id] }}
                     contentFit="cover"
                     style={s.photo}
                   />

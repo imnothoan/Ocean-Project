@@ -1,39 +1,43 @@
-import { useEffect, useState } from 'react';
-import { storage } from '../../lib/storage';
+import { useEffect, useMemo, useState } from 'react';
+import { readAvatar } from '../../lib/storage';
+import { useLiveData } from './live';
 
-const cache = new Map<string, { url: string; until: number }>();
-
-// Signed URLs of profile photos for event teammates. Members without a photo are left out.
+// Only the people in this roster/chat are requested. Keep previews in this
+// screen's memory and discard them when the viewer or permissions change.
 export function useMemberAvatars(ids: string[]) {
+  const { c, data } = useLiveData();
+  const viewer = c.user?.id;
+  const role = c.user?.app_metadata?.role;
   const key = [...new Set(ids)].sort().join(',');
-  const [urls, setUrls] = useState<Record<string, string>>({});
+  const cache = useMemo(() => new Map<string, Promise<string>>(), [viewer, role, c.values.eventId]);
+  const [state, setState] = useState<{ cache: typeof cache; urls: Record<string, string> }>();
   useEffect(() => {
+    if (!viewer || !key) return;
     let live = true;
-    const wanted = key ? key.split(',') : [];
-    const now = Date.now();
-    const known = (id: string) => {
-      const hit = cache.get(id);
-      return hit && hit.until > now ? hit : undefined;
-    };
-    const publish = () =>
-      live &&
-      setUrls(Object.fromEntries(wanted.flatMap((id) => (known(id)?.url ? [[id, known(id)!.url]] : []))));
-    publish();
-    const missing = wanted.filter((id) => !known(id));
-    if (!missing.length) return;
-    Promise.all(
-      missing.map(async (id) => {
-        try {
-          const { data } = await storage.from('profile-photos').createSignedUrl(id + '/avatar', 3600);
-          cache.set(id, { url: data?.signedUrl ?? '', until: now + (data?.signedUrl ? 3300_000 : 120_000) });
-        } catch {
-          cache.set(id, { url: '', until: now + 120_000 });
+    const wanted = key.split(',');
+    const urls: Record<string, string> = {};
+    let next = 0;
+    // Limit outstanding private reads and show each photo as soon as it
+    // arrives, even if another member's download is slow or inaccessible.
+    async function worker() {
+      while (live && next < wanted.length) {
+        const id = wanted[next++];
+        const pending = (id === viewer && data.avatarUrl)
+          ? Promise.resolve(data.avatarUrl)
+          : cache.get(id) ?? readAvatar(id);
+        cache.set(id, pending);
+        const uri = await pending.catch(() => {
+          cache.delete(id);
+          return '';
+        });
+        if (live && uri) {
+          urls[id] = uri;
+          setState({ cache, urls: { ...urls } });
         }
-      }),
-    ).then(publish);
-    return () => {
-      live = false;
-    };
-  }, [key]);
-  return urls;
+      }
+    }
+    for (let i = 0; i < Math.min(3, wanted.length); i++) void worker();
+    return () => { live = false; };
+  }, [key, cache, viewer, data.avatarUrl]);
+  return state?.cache === cache && key ? state.urls : {};
 }

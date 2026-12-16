@@ -2,7 +2,8 @@ import { tr } from '../../i18n/messages';
 import { api, auth } from '../../lib/api';
 import { uploadPhoto, pickPhoto, type Photo } from './media';
 import type { ProjectData } from './useProjectData';
-import { action, field, required, result, type Controller } from './workflow';
+import type { Profile } from './data';
+import { action, field, required, type Controller } from './workflow';
 import { openPhoto, storage } from '../../lib/storage';
 
 export const guideNames: Record<string, string> = {
@@ -11,7 +12,8 @@ export const guideNames: Record<string, string> = {
   '682:5569': '5 easy ways to cut single-use plastic',
 };
 
-export function account(c: Controller, data: ProjectData, signIn: () => void) {
+export function account(c: Controller, data: ProjectData, signIn: () => void,
+  applyProfile: (profile: Profile, avatarUrl?: string) => void) {
   const { id, values: v, binding: b, user } = c;
   const profile = data.profile;
   const name = profile.display_name || tr(user ? 'Community member' : 'Guest');
@@ -71,7 +73,7 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
       const bytes = photo && (await openPhoto(photo.uri));
       if (photo && (!bytes?.size || bytes.size > 10485760))
         throw new Error('Chọn ảnh nhỏ hơn 10 MB.');
-      const saved = await api.put('/api/profiles/me', {
+      const saved = await api.put<Profile>('/api/profiles/me', {
         display_name,
         handle: handle || null,
         bio,
@@ -79,7 +81,9 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
         interests: selected,
       });
       if (saved.error?.code === '23505') throw new Error('Tên người dùng này đã có người sử dụng.');
-      result(saved);
+      if (saved.error) throw saved.error;
+      const updated = saved.data;
+      let avatarUrl: string | undefined;
       if (avatar) {
         const bucket = storage.from('profile-photos');
         const path = user.id + '/avatar';
@@ -88,11 +92,12 @@ export function account(c: Controller, data: ProjectData, signIn: () => void) {
             ? await uploadPhoto('profile-photos', path, photo, bytes)
             : await bucket.remove([path]);
         if (change.error) {
-          c.refresh();
+          applyProfile(updated);
           throw new Error(tr('Your details were saved. The photo could not be updated. Try again.'));
         }
+        avatarUrl = photo && change.data && 'avatarUri' in change.data ? change.data.avatarUri : '';
       }
-      c.refresh();
+      applyProfile(updated, avatarUrl);
       c.go('666:3592');
     }, true),
   );

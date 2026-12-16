@@ -90,24 +90,49 @@ export function upcomingOnly(scope: Scope) {
   return scope === 'map' || scope === 'eventsHome';
 }
 
-// Only freshness metadata lives here. The data stays in the user's React snapshot.
-// A successful mutation, manual refresh or new session discards this entire window.
+function lifetime(key: Resource) {
+  if (key === 'avatarUrl') return 180_000;
+  if (key === 'profile' || key === 'campaigns') return 60_000;
+  return 12_000;
+}
+
+// Keep a small delivery buffer for requests that settle while their tab is
+// off screen. Once published, the only copy is in this session's snapshot.
 export class ProjectReads {
   private until = new Map<Resource, number>();
   private upcoming = false;
   private pending = new Map<Resource, { upcoming: boolean; promise: Promise<unknown> }>();
+  private prepared = new Map<Resource, { value: unknown; until: number; upcoming: boolean }>();
 
-  async read(key: Resource, scope: Scope, request: () => unknown) {
+  async read(key: Resource, scope: Scope, request: () => unknown, force = false) {
     const upcoming = key === 'events' && upcomingOnly(scope);
     const running = this.pending.get(key);
     if (running && running.upcoming === upcoming) return running.promise;
+    const prepared = this.prepared.get(key);
+    if (!force && prepared && prepared.until > Date.now() && prepared.upcoming === upcoming)
+      return prepared.value;
+    this.prepared.delete(key);
     const promise = Promise.resolve().then(request);
     this.pending.set(key, { upcoming, promise });
     try {
-      return await promise;
+      const value = await promise;
+      if (this.pending.get(key)?.promise === promise)
+        this.prepared.set(key, { upcoming, value, until: Date.now() + lifetime(key) });
+      return value;
     } finally {
       if (this.pending.get(key)?.promise === promise) this.pending.delete(key);
     }
+  }
+
+  // Warm the next tab without rendering hidden screens. A failure here is
+  // retried on actual entry, where the normal retry UI can be shown.
+  warm(key: 'avatarUrl' | 'profile' | 'earnings' | 'items', request: () => unknown) {
+    if (this.until.has(key) || this.pending.has(key)) return;
+    void this.read(key, 'profile', request).catch(() => {});
+  }
+
+  hasValue(key: Resource) {
+    return this.until.has(key);
   }
 
   needed(scope: Scope, revalidate: boolean, now = Date.now()): Resource[] {
@@ -120,18 +145,21 @@ export class ProjectReads {
 
   remember(key: Resource, scope: Scope, now = Date.now()) {
     if (key === 'events') this.upcoming = upcomingOnly(scope);
-    const window = key === 'avatarUrl' ? 60000 : 12000;
-    this.until.set(key, now + window);
+    const prepared = this.prepared.get(key);
+    this.until.set(key, Math.min(now + lifetime(key), prepared?.until ?? Infinity));
+    this.prepared.delete(key);
   }
 
   invalidate(...keys: Resource[]) {
     if (!keys.length) {
       this.until.clear();
       this.pending.clear();
+      this.prepared.clear();
     }
     for (const key of keys) {
       this.until.delete(key);
       this.pending.delete(key);
+      this.prepared.delete(key);
     }
   }
 }

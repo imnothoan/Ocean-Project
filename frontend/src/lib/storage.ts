@@ -41,7 +41,7 @@ async function uploadBytes(bucket: string, path: string, bytes: UploadBody, cont
       }) as ApiError;
       return { data: null, error };
     }
-    return { data: json as { path: string }, error: null };
+    return { data: json as { path: string; avatarUri?: string }, error: null };
   } catch (error) {
     return { data: null, error: Object.assign(new Error(`Không tải được ảnh lên (${apiUrl}).`), { cause: error }) as ApiError };
   }
@@ -71,3 +71,9 @@ export function bucket(id: string) {
 }
 
 export const storage = { from: bucket };
+
+export async function readAvatar(id: string) {
+  const { data, error } = await api.get<{ uri: string }>('/api/profiles/' + encodeURIComponent(id) + '/avatar');
+  if (error) throw error;
+  return data.uri;
+}

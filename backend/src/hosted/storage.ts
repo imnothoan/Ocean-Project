@@ -1,9 +1,17 @@
 import express, { Router } from 'express';
 import { z } from 'zod';
-import { client, route, url, value } from './client.js';
+import { client, downloadAvatar, route, url, value } from './client.js';
+import { avatarPreview, privateAvatar } from '../modules/storage/avatar.js';
 import { HttpError } from '../middleware/errors.js';
 
 export const files = Router();
+files.get('/api/profiles/:id/avatar', (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+}, route(async (_db, req, uid) => {
+  const owner = z.uuid().parse(req.params.id);
+  return privateAvatar(uid, owner, etag => downloadAvatar(req, owner, etag));
+}));
 const buckets = z.enum(['profile-photos', 'event-photos', 'community-photos', 'report-evidence']);
 const name = z
   .string()
@@ -13,15 +21,18 @@ files.post(
   '/api/storage/:bucket/object',
   express.raw({ type: () => true, limit: '10mb' }),
   route(
-    async (db, req) => {
+    async (db, req, uid) => {
       const bucket = buckets.parse(req.params.bucket);
       if (!Buffer.isBuffer(req.body)) throw new HttpError(400, 'Choose an image to upload.');
-      return value(
+      const saved = value(
         await db.storage.from(bucket).upload(name.parse(req.query.path), req.body, {
           contentType: req.get('Content-Type')?.split(';')[0],
           upsert: req.query.upsert === 'true',
         }),
       );
+      if (bucket === 'profile-photos' && req.query.path === uid + '/avatar')
+        return { ...saved, avatarUri: await avatarPreview(req.body) };
+      return saved;
     },
     'member',
     201,
