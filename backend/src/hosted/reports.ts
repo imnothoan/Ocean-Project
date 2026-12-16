@@ -132,7 +132,7 @@ reports.post(
     return { ok: true };
   }),
 );
-const notice = 'id,user_id,title,body,report_id,read_at,created_at';
+const notice = 'id,user_id,title,body,report_id,read_at,created_at,kind,priority,pinned';
 reports.get(
   '/notifications',
   route(async (db) =>
