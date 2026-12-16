@@ -6,13 +6,20 @@ appId: host.exp.Exponent
       id: "frame-403:2759"
     timeout: 40000
 - openLink: "exp://127.0.0.1:8081/--/frame/666-4366"
-- runFlow:
-    when:
-      visible:
-        id: "auth-to-signup"
+- retry:
+    maxRetries: 2
     commands:
-      - tapOn:
-          id: "auth-to-signup"
+      - runFlow:
+          when:
+            visible:
+              id: "auth-to-signup"
+          commands:
+            - tapOn:
+                id: "auth-to-signup"
+      - extendedWaitUntil:
+          visible:
+            id: "auth-name"
+          timeout: 5000
 - assertVisible: "Create an account"
 - takeScreenshot: signup-form
 - tapOn:

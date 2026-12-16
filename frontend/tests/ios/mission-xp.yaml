@@ -62,7 +62,13 @@ appId: host.exp.Exponent
       - tapOn: "Public display name"
       - inputText: "Coast observer"
       - hideKeyboard
-- tapOn: "Join public rankings"
+# Dismissing the iOS keyboard may already have activated this button.
+# Never tap the newly displayed opt-out action by position.
+- runFlow:
+    when:
+      visible: "Join public rankings"
+    commands:
+      - tapOn: "Join public rankings"
 - extendedWaitUntil:
     visible: "Rank .*100 XP"
     timeout: 30000

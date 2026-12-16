@@ -4,10 +4,18 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "Choose date of birth"
     timeout: 25000
-- tapOn: "Choose date of birth"
-- assertVisible: "Use date"
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Choose date of birth"
+      - extendedWaitUntil:
+          visible: "Use date"
+          timeout: 5000
 - takeScreenshot: volunteer-system-date
 - tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: "Use date"
+    timeout: 5000
 - tapOn: "Choose date of birth"
 - tapOn: "Use date"
 - scrollUntilVisible:

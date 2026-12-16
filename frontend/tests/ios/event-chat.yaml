@@ -14,8 +14,9 @@ appId: host.exp.Exponent
     timeout: 15000
 - tapOn: "View participants"
 - tapOn: "Open group chat"
+# VoiceOver can group the author, message and time into a single bubble.
 - extendedWaitUntil:
-    visible: "Tide markers are ready."
+    visible: ".*Tide markers are ready[.].*"
     timeout: 20000
 - tapOn: "Conversation options"
 - tapOn: "^Participants$"
@@ -39,6 +40,6 @@ appId: host.exp.Exponent
 - tapOn: "Conversation options"
 - tapOn: "Close"
 - extendedWaitUntil:
-    visible: "Tide markers are ready."
+    visible: ".*Tide markers are ready[.].*"
     timeout: 12000
 - takeScreenshot: flow-258-1078
