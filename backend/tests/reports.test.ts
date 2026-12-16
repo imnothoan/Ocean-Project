@@ -82,8 +82,12 @@ describe('reports', () => {
     expect(history.body.map((h: { status: string }) => h.status)).toEqual(['submitted', 'reviewing', 'resolved']);
     const pins = await request(app).get('/api/map/pins');
     expect(pins.status).toBe(200);
-    const observations = await request(app).get('/api/map/observations');
+    const observations = await request(app).get('/api/map/observations').set('Accept-Encoding', 'identity');
     expect(observations.body.length).toBe(13);
+    expect(observations.headers['content-encoding']).toBeUndefined();
+    const packed = await request(app).get('/api/map/observations').set('Accept-Encoding', 'gzip')
+      .expect('Content-Encoding', 'gzip').expect('Vary', /Accept-Encoding/);
+    expect(packed.body).toEqual(observations.body);
   });
 
   it('keeps old pins visible and marks only the current member’s unread notices, including older pages', async () => {
