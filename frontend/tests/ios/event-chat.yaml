@@ -4,7 +4,16 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "Coast survey practice"
     timeout: 30000
-- tapOn: "^Group chat$"
+- tapOn: "Coast survey practice"
+- extendedWaitUntil:
+    visible: "Save and return"
+    timeout: 15000
+- tapOn: "Save and return"
+- extendedWaitUntil:
+    visible: "View participants"
+    timeout: 15000
+- tapOn: "View participants"
+- tapOn: "Open group chat"
 - extendedWaitUntil:
     visible: "Tide markers are ready."
     timeout: 20000

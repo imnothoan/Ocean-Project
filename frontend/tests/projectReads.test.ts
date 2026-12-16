@@ -50,6 +50,18 @@ it('reuses successful reads briefly without confusing upcoming events with histo
   expect(new ProjectReads().needed('map', false, 1001)).toContain('reports');
 });
 
+it('keeps event membership checks without opening unrelated campaign, recap or profile reads', () => {
+  const reads = new ProjectReads();
+  const entry = (id: keyof typeof scopeFor) => reads.needed(scopeFor[id], !!focusKey(id));
+  expect(entry('258:842')).toEqual(['events']);
+  expect(entry('258:1078')).toEqual(['events', 'registrations']);
+  expect(entry('258:978')).toEqual(['events', 'checkins']);
+  expect(entry('258:1177')).toEqual(['events', 'registrations', 'checkins']);
+  expect(entry('1356:347')).toContain('registrations');
+  expect(entry('564:441')).toContain('campaigns');
+  expect(entry('564:290')).toContain('checkinCounts');
+});
+
 it('rechecks approvals on focus and updates XP, failed resources and explicit refreshes', () => {
   const reads = new ProjectReads();
   const pending = reads.needed('events', false);

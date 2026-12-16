@@ -40,7 +40,7 @@ import { events } from './events';
 import { donations, selectedPledge } from './donations';
 import { linkedGroup, linkedPost } from './postLinks';
 import { useProjectData } from './useProjectData';
-import { focusKey, scopeFor } from './projectReads';
+import { focusKey, scopeFor, usesEventActions } from './projectReads';
 import { levelFor, lifetimeXp } from './activity';
 import type { Controller, Values } from './workflow';
 import { impactBindings } from './Impact';
@@ -479,7 +479,7 @@ function Navigation() {
   // the visible flow, especially those that inspect photos or scan history.
   if (scope === 'community') community(c, data.profile, showPublishedPost);
   if (scope === 'reportForm' || scope === 'reports' || scope === 'inbox') reports(c, data.reports);
-  if (scope === 'events' || scope === 'organizer' || scope === 'createEvent')
+  if (usesEventActions(scope))
     events(c, data.events, data.registrations, data.checkins, data.recaps);
   if (scope === 'pledges') donations(c, data.profile.display_name);
   additionalBindings(c, data, setAuth);

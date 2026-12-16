@@ -3,8 +3,26 @@ import type { ProjectData } from './useProjectData';
 
 type Frame = keyof typeof frames;
 export type Resource = Exclude<keyof ProjectData, 'hasCleanupReadings' | 'hasProfile'>;
-const attendance = ['events', 'registrations', 'checkins', 'recaps'] as const;
 const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
+
+// Keep the common event actions but only load what each screen displays.
+// The team and chat endpoints perform their own authorization checks.
+const eventResources = {
+  events: ['events', 'registrations', 'checkins', 'recaps', 'profile', 'campaigns'],
+  eventOnly: ['events'],
+  eventMembers: ['events', 'registrations'],
+  eventTeam: ['events', 'checkins'],
+  eventCertificate: ['events', 'registrations', 'checkins'],
+  eventRecap: ['events', 'recaps', 'checkins'],
+  eventManage: ['events', 'registrations', 'recaps'],
+  eventEdit: ['events', 'campaigns'],
+  organizer: ['events', 'registrations', 'recaps', 'profile', 'notifications', 'checkinCounts'],
+  createEvent: ['campaigns'],
+} as const;
+
+export function usesEventActions(scope: Scope) {
+  return Object.hasOwn(eventResources, scope);
+}
 
 // A new frame must explicitly choose what it reads. There is no "load everything" fallback.
 const resources = {
@@ -12,16 +30,14 @@ const resources = {
   community: ['notifications', 'items', 'profile', 'avatarUrl'],
   eventsHome: ['notifications', 'events', 'participantCounts', 'campaigns'],
   calendar: ['events'],
-  myEvents: ['events', 'registrations', 'notifications', 'packingCounts'],
-  events: [...attendance, 'profile', 'campaigns', 'notifications'],
-  organizer: [...attendance, 'profile', 'campaigns', 'notifications', 'checkinCounts'],
-  createEvent: ['campaigns', 'profile'],
+  myEvents: ['events', 'registrations', 'packingCounts'],
+  ...eventResources,
   reportForm: ['notifications'],
   reports: ['reports', 'notifications'],
   inbox: ['notifications', 'reports', 'applications'],
   volunteer: ['notifications', 'applications', 'reports', 'profile'],
   pledges: ['campaigns', 'pledges', 'profile', 'notifications'],
-  profile: ['events', 'reports', 'earnings', 'points', 'checkins', 'recaps', 'badgeMetrics', 'saved', 'profile', 'avatarUrl', 'notifications'],
+  profile: ['profile', 'avatarUrl', 'earnings', 'points', 'events', 'reports', 'checkins', 'recaps', 'badgeMetrics', 'saved', 'notifications'],
   editProfile: ['profile', 'avatarUrl'],
   badges: ['badgeMetrics'],
   ranking: ['profile', 'earnings'],
@@ -49,12 +65,12 @@ export const scopeFor = {
   '274:297': 'guides', '682:5379': 'guides', '682:5569': 'guides', '682:5716': 'guides',
   '258:426': 'eventsHome', '258:516': 'eventsHome',
   '258:614': 'calendar',
-  '258:735': 'events', '258:792': 'events', '258:842': 'events', '258:906': 'myEvents',
-  '258:1078': 'events', '258:1135': 'events', '258:1177': 'events', '258:1450': 'events',
-  '258:1500': 'events', '258:978': 'events', '1356:3049': 'events',
+  '258:735': 'events', '258:792': 'eventMembers', '258:842': 'eventOnly', '258:906': 'myEvents',
+  '258:1078': 'eventMembers', '258:1135': 'eventOnly', '258:1177': 'eventCertificate', '258:1450': 'eventCertificate',
+  '258:1500': 'eventOnly', '258:978': 'eventTeam', '1356:3049': 'eventRecap',
   '258:1226': 'createEvent', '258:1279': 'createEvent', '700:264': 'createEvent', '708:684': 'createEvent',
-  '258:1389': 'organizer', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'organizer',
-  '1356:310': 'organizer', '1356:347': 'organizer',
+  '258:1389': 'eventManage', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'eventEdit',
+  '1356:310': 'eventOnly', '1356:347': 'eventMembers',
   '311:488': 'impact', '311:1159': 'impact', '311:1280': 'impact', '311:1506': 'impact',
   '311:579': 'impact', '311:716': 'impact', '311:771': 'impact', '311:869': 'impact',
   '311:942': 'impact',
@@ -126,7 +142,7 @@ export class ProjectReads {
 
   // Warm the next tab without rendering hidden screens. A failure here is
   // retried on actual entry, where the normal retry UI can be shown.
-  warm(key: 'avatarUrl' | 'profile' | 'earnings' | 'items', request: () => unknown) {
+  warm(key: 'avatarUrl' | 'profile' | 'earnings' | 'points' | 'items', request: () => unknown) {
     if (this.until.has(key) || this.pending.has(key)) return;
     void this.read(key, 'profile', request).catch(() => {});
   }

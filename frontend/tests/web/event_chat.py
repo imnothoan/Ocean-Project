@@ -1,20 +1,22 @@
 """Exercise a real team directory, conversation, and message history with two isolated accounts."""
 import argparse
+import os
 from datetime import datetime, timedelta, timezone
 import secrets
 from urllib.parse import urlsplit
-from fixtures import call, signup
+from fixtures import call, login as login_account, signup
 
 from playwright.sync_api import expect, sync_playwright
 
 
 def check(browser, url, width):
     tag = secrets.token_hex(4)
-    host_credentials = {'email':'host-' + tag + '@example.com','password':secrets.token_urlsafe(24)}
+    host_credentials = {'email': os.environ['QA_ORGANIZER_EMAIL'], 'password': os.environ['QA_PASSWORD']}
     member_credentials = {'email':'observer-' + tag + '@example.com','password':secrets.token_urlsafe(24)}
-    host = signup(host_credentials)
+    host = login_account(host_credentials['email'])
     member = signup(member_credentials)
     host_token, member_token = host['access_token'], member['access_token']
+    original = call('GET', '/api/profiles/me', host_token)['display_name']
     host_name, member_name = 'Nhóm bảo tồn biển miền Trung', 'Coastal observer'
     for account, name in [(host, host_name), (member, member_name)]:
         call('PUT', '/api/profiles/me', account['access_token'], {'display_name': name})
@@ -44,7 +46,10 @@ def check(browser, url, width):
         login(reader, '258:906', member_credentials)
         # Keep animation clocks running. Only the calendar date changes when testing the day separator.
         reader.evaluate("offset => { const NativeDate = Date; window.Date = class extends NativeDate { constructor(...args) { if (args.length) super(...args); else super(NativeDate.now() + offset); } }; }", 86400000)
-        reader.get_by_text(title,exact=True).locator('..').get_by_role('button',name='Group chat',exact=True).click()
+        reader.get_by_text(title, exact=True).first.click()
+        button(reader, 'Save and return').click()
+        button(reader, 'View participants').click()
+        button(reader, 'Open group chat').click()
         screen(reader,'258:1078')
         expect(reader.get_by_text('Latest safety briefing',exact=True)).to_be_in_viewport()
         recipient = reader.get_by_label('Message',exact=True)
@@ -71,8 +76,11 @@ def check(browser, url, width):
         screen(reader,'258:1078')
         draft = '@' + host_name + ' bring gloves'
         expect(recipient).to_have_value(draft)
-        login(writer,'564:290',host_credentials)
-        writer.get_by_text(title,exact=True).locator('..').get_by_role('button',name='Manage event').click()
+        login(writer, '258:1226', host_credentials)
+        writer.goto(url + '/?frame=258-426', wait_until='domcontentloaded')
+        writer.get_by_role('textbox', name='Search events', exact=True).fill(title)
+        writer.get_by_text(title, exact=True).last.click()
+        button(writer, 'Manage event').click()
         writer.get_by_test_id('258:1424').click()
         screen(writer,'258:1078')
         button(reader,'Send').click()
@@ -90,6 +98,7 @@ def check(browser, url, width):
     finally:
         reader.close()
         writer.close()
+        call('PUT', '/api/profiles/me', host_token, {'display_name': original})
 
 
 if __name__ == '__main__':

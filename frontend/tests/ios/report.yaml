@@ -5,22 +5,12 @@ appId: host.exp.Exponent
     id: "230:2160"
 - tapOn:
     id: "242:4625"
-# Photos can display the album in a separate system view whose tab title is
-# absent from XCTest. The fixture is the first image, below any privacy banner.
+# The iOS privacy notice is drawn outside the app accessibility tree. This
+# point is in the photo grid on iPhone 11 both with and without the notice.
 - waitForAnimationToEnd:
     timeout: 5000
-- runFlow:
-    when:
-      notVisible: ".*Private Access to Photos.*"
-    commands:
-      - tapOn:
-          point: "16%,25%"
-- runFlow:
-    when:
-      visible: ".*Private Access to Photos.*"
-    commands:
-      - tapOn:
-          point: "16%,44%"
+- tapOn:
+    point: "16%,43%"
 - tapOn:
     text: "Add"
     optional: true

@@ -4,31 +4,32 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: "Coast survey practice"
     timeout: 30000
-- tapOn: "^Checklist$"
+- tapOn: "Coast survey practice"
+- extendedWaitUntil:
+    visible: "Save and return"
+    timeout: 15000
 - tapOn:
     id: "checklist-item-0"
 - scrollUntilVisible:
     element: "1 of 5 items prepared"
     direction: DOWN
 - takeScreenshot: flow-258-842
-- scrollUntilVisible:
-    element:
-      id: "258:872"
-    direction: DOWN
-    centerElement: true
-- tapOn:
-    id: "258:872"
-- tapOn: "^Checklist$"
+- extendedWaitUntil:
+    visible: "Save and return"
+    timeout: 15000
+- tapOn: "Save and return"
+- tapOn: "Event checklist"
 - scrollUntilVisible:
     element: "1 of 5 items prepared"
     direction: DOWN
-- scrollUntilVisible:
-    element:
-      id: "258:872"
-    direction: DOWN
-    centerElement: true
-- tapOn:
-    id: "258:872"
+- extendedWaitUntil:
+    visible: "Save and return"
+    timeout: 15000
+- tapOn: "Save and return"
+- extendedWaitUntil:
+    visible: "View participants"
+    timeout: 15000
+- tapOn: "View participants"
 - tapOn: "^Check-in$"
 - tapOn:
     id: "258:1146"
@@ -42,12 +43,7 @@ appId: host.exp.Exponent
       id: "frame-258:1177"
     timeout: 30000
 - takeScreenshot: flow-258-1177
-- scrollUntilVisible:
-    element:
-      id: "258:1193"
-    direction: DOWN
-- tapOn:
-    id: "258:1193"
+- tapOn: "View certificate"
 - assertVisible:
     id: "frame-258:1450"
 - takeScreenshot: flow-258-1450

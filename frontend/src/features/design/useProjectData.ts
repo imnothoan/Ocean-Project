@@ -172,14 +172,22 @@ export function useProjectData(
     const readers = projectReaders(session, 'profile');
     recent.warm('avatarUrl', readers.avatarUrl);
     recent.warm('profile', readers.profile);
-    // Leave the first screen's network requests ahead of nonessential work.
-    const xp = setTimeout(() => recent.warm('earnings', readers.earnings), 850);
+  }, [ready, uid, recent]);
+  useEffect(() => {
+    // Cancel speculative work as soon as the member opens a form, post or
+    // conversation. In particular, a like/reply should not start an XP read.
+    if (!ready || !uid || (scope !== 'map' && scope !== 'eventsHome' && scope !== 'organizer')) return;
+    const readers = projectReaders(session, scope);
+    const xp = setTimeout(() => {
+      recent.warm('earnings', readers.earnings);
+      recent.warm('points', readers.points);
+    }, 850);
     const feed = setTimeout(() => recent.warm('items', readers.items), 1600);
     return () => {
       clearTimeout(xp);
       clearTimeout(feed);
     };
-  }, [ready, uid, recent]);
+  }, [ready, uid, recent, scope]);
   const refresh = useCallback(() => {
     recent.invalidate();
     readVersion.current++;
@@ -262,7 +270,7 @@ export function useProjectData(
     const keys = recent.needed(scope, !!focus);
     const readers = projectReaders(session, scope);
     const auxiliary = (key: Resource) => key === 'avatarUrl' ||
-      (key === 'notifications' && scope !== 'inbox' && scope !== 'myEvents');
+      (key === 'notifications' && scope !== 'inbox');
     const main = keys.filter(key => !auxiliary(key));
     // A cached screen stays interactive during a background revalidation.
     // Approval, check-in and review screens still wait for authoritative status.

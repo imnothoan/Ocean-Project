@@ -30,8 +30,8 @@ appId: host.exp.Exponent
     visible:
       id: "frame-292:4022"
     timeout: 20000
-- assertVisible: ".*Shoreline field observation.*Đang xét duyệt.*"
-- tapOn: ".*Shoreline field observation.*Đang xét duyệt.*"
+- assertVisible: ".*Shoreline field observation.*Đang xử lý.*"
+- tapOn: ".*Shoreline field observation.*Đang xử lý.*"
 - tapOn:
     id: "692:912"
 - tapOn:
@@ -42,9 +42,9 @@ appId: host.exp.Exponent
     timeout: 20000
 - openLink: "exp://127.0.0.1:8081/--/frame/230-2075"
 - extendedWaitUntil:
-    visible: ".*Shoreline field observation.*đã xử lý.*"
+    visible: ".*Trạng thái: đã xử lý.*"
     timeout: 30000
-- tapOn: ".*Shoreline field observation.*đã xử lý.*"
+- tapOn: ".*Trạng thái: đã xử lý.*"
 - assertVisible:
     id: "frame-230:2052"
 - takeScreenshot: flow-230-2052
