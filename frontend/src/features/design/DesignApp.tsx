@@ -57,6 +57,7 @@ function isFrame(id: string): id is FrameId {
 }
 import { PhoneTabScenes } from "./PhoneTabScenes";
 import { entryTab, pushFrame } from "./navigation";
+import { ImageQueue } from "../../lib/imageQueue";
 import { TabScrolls, type TabScrollRefs } from "./TabScrolls";
 import { useReducedMotion } from "./useReducedMotion";
 import { OceanTabBar, useTabLayout } from "./OceanTabBar";
@@ -162,6 +163,7 @@ function Navigation() {
   const currentUser = useRef<string | null>(null);
   const uid = session?.user.id ?? null;
   const directory = useMemo(() => new DirectorySource(), [uid, session?.user.app_metadata?.role]);
+  const imageQueue = useMemo(() => new ImageQueue(3), [uid, session?.user.app_metadata?.role]);
   // Retain drafts through the team picker without re-rendering navigation
   // or every visible message for each key typed in the composer.
   const chatDrafts = useMemo(() => new Map<string, string>(), [uid, session?.user.app_metadata?.role]);
@@ -532,7 +534,7 @@ function Navigation() {
     !data.campaigns.some((row) => row.id === values.campaignId);
   const withData = (child: ReactNode) => (
     <Interaction.Provider value={c.binding}>
-      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportUpdate, applyDiscussion, saveTraining }}>
+      <LiveData.Provider value={{ c, data, homeItems, loading, feedStatus, applyReportUpdate, applyDiscussion, saveTraining, imageQueue }}>
         <CommunityProvider controller={c} items={data.items} profile={data.profile} source={directory}>
           <BodyFontsReady.Provider value={bodyFontsReady}>{child}</BodyFontsReady.Provider>
         </CommunityProvider>

@@ -1,12 +1,28 @@
 appId: host.exp.Exponent
 ---
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- extendedWaitUntil:
+    visible: "Discover events"
+    timeout: 20000
+# A row just inside the screen can still be behind the floating + button.
+# Bring the whole campaign up into the scrollable area before tapping.
 - scrollUntilVisible:
     element: "Coastal cleanup pledge board"
     direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
 - tapOn: "Coastal cleanup pledge board"
+- extendedWaitUntil:
+    visible:
+      id: "frame-1581:1458"
+    timeout: 15000
 - assertVisible: "About this campaign"
 - takeScreenshot: flow-1581-1458
+- scrollUntilVisible:
+    element:
+      id: "1581:1459"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "1581:1459"
 - tapOn: "^\\$5$"

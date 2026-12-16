@@ -4,7 +4,7 @@ import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { SceneActive } from '../PhoneTabScenes';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PhoneTabPage } from '../components';
 import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
@@ -27,6 +27,11 @@ export function EventsHomeScreen() {
     [active, data.events, searched, v],
   );
   const featured = useFeatured(searched, data.participantCounts);
+  const locale = uiLocale();
+  const dates = useMemo(() => ({
+    date: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }),
+    time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+  }), [locale]);
   function link(label: string, onPress: () => void) {
     return (
       <Pressable accessibilityRole="button" onPress={onPress} style={s.linkButton}>
@@ -35,6 +40,7 @@ export function EventsHomeScreen() {
     );
   }
   function card(event: OceanEvent, isFeatured = false) {
+    const date = new Date(event.event_date);
     return (
       <Pressable
         key={event.id}
@@ -59,11 +65,7 @@ export function EventsHomeScreen() {
           {event.title}
         </Text>
         <Text style={s.detail}>
-          {new Date(event.event_date).toLocaleDateString(uiLocale(), { month: 'short', day: 'numeric' })} ·{' '}
-          {new Date(event.event_date).toLocaleTimeString(uiLocale(), {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {dates.date.format(date)} · {dates.time.format(date)}
         </Text>
         <Text numberOfLines={isFeatured ? undefined : 1} style={s.detail}>
           {event.location}
@@ -134,9 +136,18 @@ export function EventsHomeScreen() {
         })}
       </ScrollView>
       {events.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
-          {events.map((e) => card(e))}
-        </ScrollView>
+        <FlatList
+          horizontal
+          data={events}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => card(item)}
+          contentContainerStyle={s.strip}
+          showsHorizontalScrollIndicator={false}
+          initialNumToRender={3}
+          maxToRenderPerBatch={3}
+          windowSize={3}
+          getItemLayout={(_, index) => ({ length: cardWidth, offset: (cardWidth + gap) * index, index })}
+        />
       ) : (
         <View style={s.empty}>
           <Text style={s.name}>
@@ -246,11 +257,13 @@ function FeaturedCarousel({
     </View>
   );
 }
+const cardWidth = 168;
+const gap = 10;
 const s = StyleSheet.create({
-  strip: { flexDirection: 'row', gap: 10, paddingRight: 4 },
+  strip: { flexDirection: 'row', gap, paddingRight: 4 },
   nameFixed: { height: 42 },
   featuredCard: { width: '100%' },
-  discoverCard: { width: 168, height: 196 },
+  discoverCard: { width: cardWidth, minHeight: 196 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 8 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#c4d6dd' },
   dotOn: { backgroundColor: '#087f96' },

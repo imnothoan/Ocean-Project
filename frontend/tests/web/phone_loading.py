@@ -7,7 +7,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from fixtures import call, signup
+from fixtures import call, login, signup
 from playwright.sync_api import expect, sync_playwright
 
 PHOTO = (Path(__file__).resolve().parents[2] / 'assets/community/green-turtle.jpg').read_bytes()
@@ -86,10 +86,19 @@ def check(browser, url, api):
     assert link['signedUrl'].startswith('/files/')
     with urlopen(api + link['signedUrl'], timeout=20) as original:
         assert original.read() == PHOTO
+    reviewer = login()['access_token']
+    for before, after in [('submitted', 'reviewing'), ('reviewing', 'resolved')]:
+        call('POST', '/api/reports/' + report['id'] + '/review', reviewer,
+             {'expected_status': before, 'next_status': after})
+    paths.clear()
+    page.goto(url + '/?frame=230-2075', wait_until='domcontentloaded')
+    photos = target('frame-230:2075').locator('img[src^="data:image/webp"]')
+    expect(photos).to_have_count(2, timeout=12000)
+    assert paths.count('/api/storage/report-evidence/preview') == 1, paths
     assert not errors, errors
     context.close()
     print(f'Profile name and 256px avatar decoded in {elapsed} ms while badges and notifications were held. '
-          'One avatar read across both tabs. One report preview. Original verified byte for byte.')
+          'One avatar read across both tabs. Two notices shared one preview. Original verified byte for byte.')
 
 
 if __name__ == '__main__':

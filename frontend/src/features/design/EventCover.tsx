@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { tr } from '../../i18n/messages';
 import { eventPhotoUrl } from './eventPhotos';
@@ -11,6 +11,7 @@ export function EventCover({ path, style }: { path?: string | null; style: Style
   const uri = albumCard(eventPhotoUrl(path));
   const [failedUri, setFailedUri] = useState('');
   const hasPhoto = !!uri && uri !== failedUri;
+  const source = useMemo(() => hasPhoto ? { uri } : coastline, [hasPhoto, uri]);
   return (
     <View
       accessible
@@ -20,7 +21,8 @@ export function EventCover({ path, style }: { path?: string | null; style: Style
     >
       <Image
         accessible={false}
-        source={hasPhoto ? { uri } : coastline}
+        source={source}
+        cachePolicy="memory-disk"
         recyclingKey={hasPhoto ? uri : 'coastline'}
         contentFit="cover"
         onError={hasPhoto ? () => setFailedUri(uri) : undefined}

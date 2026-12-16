@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useReducer } from 'react';
-import { imageQueue } from '../../lib/imageQueue';
 import { readAvatar } from '../../lib/storage';
 import { useLiveData } from './live';
 
 // The event roster, chat and report thumbnails share a small transfer limit.
 // Keep results only for this screen, viewer and event.
 export function useMemberAvatars(ids: string[]) {
-  const { c, data } = useLiveData();
+  const { c, data, imageQueue } = useLiveData();
   const viewer = c.user?.id;
   const role = c.user?.app_metadata?.role;
   const key = [...new Set(ids)].join(',');
@@ -23,7 +22,7 @@ export function useMemberAvatars(ids: string[]) {
     // without making the first visible photo wait for the slowest member.
     for (const id of wanted) {
       if (id === viewer || cache.has(id)) continue;
-      void imageQueue.run(signal, () => readAvatar(id, signal)).then(uri => {
+      void imageQueue.thumbnail('avatar/' + id, signal, shared => readAvatar(id, shared)).then(uri => {
         if (signal.aborted || uri === undefined) return;
         cache.set(id, uri);
         if (uri && !flush) flush = setTimeout(() => {
@@ -36,7 +35,7 @@ export function useMemberAvatars(ids: string[]) {
       controller.abort();
       if (flush) clearTimeout(flush);
     };
-  }, [key, cache, viewer]);
+  }, [key, cache, viewer, imageQueue]);
   return useMemo(() => {
     const urls: Record<string, string> = {};
     if (viewer && key) {
