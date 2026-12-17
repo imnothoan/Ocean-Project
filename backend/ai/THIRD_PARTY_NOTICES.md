@@ -10,7 +10,7 @@
 ## ViHSD Dataset
 
 - Source: https://huggingface.co/datasets/visolex/vihsd
-- License: Pending verification.
+- Original dataset license: MIT (UIT-NLP).
 
 ## Ocean AI2
 
