@@ -2243,5 +2243,7 @@
   "{count} attachment": "{count} tệp đính kèm",
   "{count} attachments": "{count} tệp đính kèm",
   "No reports yet": "Chưa có báo cáo",
-  "No waste types recorded.": "Chưa ghi nhận loại rác."
+  "No waste types recorded.": "Chưa ghi nhận loại rác.",
+  "{value} km": "{value} km",
+  "Apply (Show {count} results)": "Áp dụng (Hiện {count} kết quả)"
 }

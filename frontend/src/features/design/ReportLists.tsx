@@ -60,9 +60,10 @@ const severityDot: Record<string, string> = {
 // Q - 10 only: "lat, lon" locations show as GPS, anything else as written.
 function modPlace(location?: string | null) {
   const text = (location || "").trim();
-  return /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(text)
-    ? "GPS: " + text.replace(/\s*,\s*/, ", ")
-    : text;
+  if (!/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(text)) return text;
+  // Display only: 4 decimals keeps "GPS: lat, lon" on one line.
+  const [lat, lon] = text.split(",").map((part) => Number(part).toFixed(4));
+  return "GPS: " + lat + ", " + lon;
 }
 
 function SearchIcon() {
@@ -71,7 +72,7 @@ function SearchIcon() {
       width={20}
       height={20}
       viewBox="0 0 24 24"
-      stroke="#234d62"
+      stroke="#6B8291"
       strokeLinecap="round"
       fill="none"
       strokeWidth={2}
@@ -82,20 +83,19 @@ function SearchIcon() {
   );
 }
 
-function EyeIcon() {
+function ChevronIcon() {
   return (
     <Svg
-      width={18}
-      height={18}
+      width={16}
+      height={16}
       viewBox="0 0 24 24"
-      stroke="#244c61"
+      stroke="#9AA9B2"
       strokeWidth={2}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-      <Circle cx={12} cy={12} r={3} />
+      <Path d="m9 6 6 6-6 6" />
     </Svg>
   );
 }
@@ -103,10 +103,10 @@ function EyeIcon() {
 function PhotoIcon() {
   return (
     <Svg
-      width={24}
-      height={24}
+      width={22}
+      height={22}
       viewBox="0 0 24 24"
-      stroke="#6b8794"
+      stroke="#9AA9B2"
       strokeWidth={1.8}
       fill="none"
       strokeLinecap="round"
@@ -137,7 +137,7 @@ function ModSearch({
         testID="292:4025"
         accessibilityLabel={label}
         placeholder={label}
-        placeholderTextColor="#666"
+        placeholderTextColor="#8A9BA6"
         value={value}
         onChangeText={change}
         onSubmitEditing={Keyboard.dismiss}
@@ -199,9 +199,6 @@ function ModThumb({ path }: { path?: string }) {
         failed && (
           <View style={mod.thumbEmpty}>
             <PhotoIcon />
-            <Text style={mod.thumbText} numberOfLines={2}>
-              {tr("No photo evidence")}
-            </Text>
           </View>
         )
       )}
@@ -237,7 +234,7 @@ export function ReportFilters({
             accessibilityRole="button"
             accessibilityState={{ selected: chosen }}
             onPress={() => c.setValue(selection, key)}
-            hitSlop={moderation ? { top: 8, bottom: 8 } : undefined}
+            hitSlop={moderation ? { top: 6, bottom: 6 } : undefined}
             style={
               moderation
                 ? [mod.chip, chosen && mod.chipOn]
@@ -253,7 +250,7 @@ export function ReportFilters({
               numberOfLines={moderation ? 1 : undefined}
               style={
                 moderation
-                  ? mod.chipText
+                  ? [mod.chipText, chosen && mod.chipTextOn]
                   : [s.label, s.historyFilterText, chosen && s.on]
               }
             >
@@ -265,33 +262,37 @@ export function ReportFilters({
     </View>
   );
 
+  const chips =
+    !moderation || compact ? (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        {options}
+      </ScrollView>
+    ) : (
+      options
+    );
+
+  if (moderation)
+    return (
+      <SearchHeader>
+        <View style={mod.header}>
+          <ModSearch
+            label={search}
+            value={c.values.modSearch || ""}
+            change={(text) => c.setValue("modSearch", text)}
+          />
+          {chips}
+        </View>
+      </SearchHeader>
+    );
+
   return (
     <SearchHeader>
-      {moderation ? (
-        <ModSearch
-          label={search}
-          value={c.values.modSearch || ""}
-          change={(text) => c.setValue("modSearch", text)}
-        />
-      ) : (
-        <>
-          <Text style={s.historyHeading}>
-            {tr("Your impact, in one place")}
-          </Text>
-          <Text style={s.historySubtitle}>
-            {tr("Follow your reports and community impact.")}
-          </Text>
-          <Text style={s.historyKicker}>{tr("FILTER BY STATUS")}</Text>
-        </>
-      )}
-
-      {!moderation || compact ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {options}
-        </ScrollView>
-      ) : (
-        options
-      )}
+      <Text style={s.historyHeading}>{tr("Your impact, in one place")}</Text>
+      <Text style={s.historySubtitle}>
+        {tr("Follow your reports and community impact.")}
+      </Text>
+      <Text style={s.historyKicker}>{tr("FILTER BY STATUS")}</Text>
+      {chips}
     </SearchHeader>
   );
 }
@@ -348,6 +349,8 @@ export function ReportHistory({
       <Pressable
         key={r.id}
         accessibilityRole="button"
+        accessibilityLabel={r.title}
+        accessibilityHint={tr("View details")}
         onPress={() => open(r)}
         style={({ pressed }) => [mod.card, pressed && mod.pressed]}
       >
@@ -390,15 +393,9 @@ export function ReportHistory({
           </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr("View details")}
-          hitSlop={6}
-          onPress={() => open(r)}
-          style={({ pressed }) => [mod.eye, pressed && mod.pressed]}
-        >
-          <EyeIcon />
-        </Pressable>
+        <View style={mod.chevron} accessible={false} pointerEvents="none">
+          <ChevronIcon />
+        </View>
       </Pressable>
     ) : (
       <Pressable
@@ -435,29 +432,35 @@ export function ReportHistory({
     );
   });
 
+  const empty = !rows.length && (
+    <Text style={[styles.body, moderation && mod.empty]}>
+      {loading
+        ? tr("Loading reports…")
+        : moderation &&
+            !v.modSearch &&
+            (!v.modSeverity || v.modSeverity === "All")
+          ? tr("No pending reports.")
+          : tr("No reports match this filter.")}
+    </Text>
+  );
+
+  if (moderation)
+    return (
+      <FlowSection top={120} padding={0}>
+        <View style={mod.body}>
+          <Text style={mod.count}>
+            {tr("{length} reports awaiting review", { length: rows.length })}
+          </Text>
+          {!!rows.length && <View style={mod.list}>{cards}</View>}
+          {empty}
+        </View>
+      </FlowSection>
+    );
+
   return (
     <FlowSection top={120}>
-      {moderation && (
-        <Text style={mod.count}>
-          {tr("{length} reports awaiting review", { length: rows.length })}
-        </Text>
-      )}
-
-      {moderation
-        ? !!rows.length && <View style={mod.list}>{cards}</View>
-        : cards}
-
-      {!rows.length && (
-        <Text style={[styles.body, moderation && mod.empty]}>
-          {loading
-            ? tr("Loading reports…")
-            : moderation &&
-                !v.modSearch &&
-                (!v.modSeverity || v.modSeverity === "All")
-              ? tr("No pending reports.")
-              : tr("No reports match this filter.")}
-        </Text>
-      )}
+      {cards}
+      {empty}
     </FlowSection>
   );
 }
@@ -1297,13 +1300,14 @@ const s = StyleSheet.create({
 
 // Report moderation (Q - 10) only. Kept apart from the shared report styles above.
 const mod = StyleSheet.create({
+  header: { marginHorizontal: -4, gap: 12 },
   search: {
-    minHeight: 44,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 22,
-    borderWidth: 0.5,
-    borderColor: "rgba(0,0,0,0.2)",
+    borderWidth: 1,
+    borderColor: "#DCE6EB",
     backgroundColor: "#fff",
     paddingLeft: 16,
   },
@@ -1311,99 +1315,91 @@ const mod = StyleSheet.create({
   searchInput: {
     flex: 1,
     minWidth: 0,
-    minHeight: 44,
-    paddingVertical: 8,
+    height: 42,
+    paddingVertical: 0,
     fontSize: 14,
-    color: "#132f3d",
+    color: "#12303F",
     fontFamily: "AfacadFlux_400Regular",
   },
   searchClear: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
     alignItems: "center",
     justifyContent: "center",
   },
-  searchClearText: { fontSize: 24, color: "#284c60" },
-  chips: { columnGap: 12, rowGap: 16 },
+  searchClearText: { fontSize: 22, color: "#6B8291" },
+  chips: { columnGap: 8, rowGap: 8 },
   chip: {
-    minHeight: 28,
-    paddingHorizontal: 12,
+    minHeight: 32,
+    paddingHorizontal: 14,
     justifyContent: "center",
-    borderRadius: 18,
-    borderWidth: 0.5,
-    borderColor: "rgba(0,0,0,0.2)",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#DCE6EB",
     backgroundColor: "#fff",
   },
-  chipOn: {
-    borderColor: "rgba(0,0,0,0.6)",
-    backgroundColor: "rgba(67,196,214,0.7)",
-  },
+  chipOn: { borderColor: "transparent", backgroundColor: "#006e84" },
   chipText: {
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 18,
-    color: "#2b2b2b",
+    color: "#3B5563",
     fontFamily: "AfacadFlux_400Regular",
   },
+  chipTextOn: { color: "#fff", fontFamily: "AfacadFlux_600SemiBold" },
+  body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   count: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: "#666",
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#6B8291",
     fontFamily: "AfacadFlux_400Regular",
-    marginBottom: 4,
+    marginBottom: 12,
   },
-  list: { gap: 20 },
+  list: { gap: 12 },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 14,
     padding: 16,
     borderRadius: 16,
-    borderWidth: 0.5,
-    borderColor: "rgba(0,0,0,0.2)",
-    backgroundColor: "#fff",
-  },
-  pressed: { opacity: 0.75 },
-  thumb: {
-    width: 96,
-    height: 96,
-    borderRadius: 8,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.6)",
+    borderColor: "#E3ECF1",
+    backgroundColor: "#fff",
+    shadowColor: "#12303F",
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  pressed: { backgroundColor: "#F5F9FB" },
+  thumb: {
+    width: 72,
+    height: 72,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E3ECF1",
     overflow: "hidden",
-    backgroundColor: "#EAF8FB",
+    backgroundColor: "#EEF6F9",
   },
-  thumbEmpty: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-    padding: 8,
-  },
-  thumbText: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: "#3f596b",
-    textAlign: "center",
-    fontFamily: "AfacadFlux_400Regular",
-  },
-  info: { flex: 1, minWidth: 0, gap: 4 },
+  thumbEmpty: { flex: 1, alignItems: "center", justifyContent: "center" },
+  info: { flex: 1, minWidth: 0 },
   title: {
     fontSize: 15,
-    lineHeight: 18,
-    color: "#0f172a",
-    fontFamily: "AfacadFlux_700Bold",
+    lineHeight: 21,
+    color: "#12303F",
+    fontFamily: "AfacadFlux_600SemiBold",
   },
   meta: {
+    marginTop: 6,
     fontSize: 13,
     lineHeight: 18,
-    color: "#2b2b2b",
+    color: "#6B8291",
     fontFamily: "AfacadFlux_400Regular",
   },
   tags: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
-    marginTop: 4,
+    marginTop: 10,
   },
   tag: {
     minHeight: 24,
@@ -1411,40 +1407,33 @@ const mod = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: 12,
-    borderWidth: 0.5,
-    borderColor: "rgba(0,0,0,0.6)",
+    borderWidth: 1,
+    borderColor: "#E3ECF1",
     backgroundColor: "#fff",
   },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   tagText: {
     fontSize: 12,
     lineHeight: 16,
-    color: "#000",
-    fontFamily: "AfacadFlux_400Regular",
+    color: "#3B5563",
+    fontFamily: "AfacadFlux_500Medium",
   },
   status: {
     minHeight: 24,
     maxWidth: "100%",
     justifyContent: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: 12,
   },
   statusText: {
     fontSize: 12,
     lineHeight: 16,
-    fontFamily: "AfacadFlux_600SemiBold",
+    fontFamily: "AfacadFlux_500Medium",
   },
-  eye: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#a5e0f2",
-  },
-  empty: { textAlign: "center", paddingVertical: 24 },
+  chevron: { alignSelf: "center" },
+  empty: { textAlign: "center", paddingVertical: 24, color: "#6B8291" },
 });
 
 // Notification inbox (Q - 45) only. Kept apart from the shared report styles above.
