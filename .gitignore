@@ -6,3 +6,7 @@ supabase/.temp/
 assets/figma/native-cache/
 frontend/assets/figma/native-cache/
 __pycache__/
+
+# Toxic AI model weights
+/backend/ai/models/toxic/*.onnx
+/backend/ai/models/toxic/*.onnx.data

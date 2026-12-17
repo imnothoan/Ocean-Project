@@ -13,14 +13,17 @@ import {
 } from 'react-native';
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { colors } from '../../theme/tokens';
-import { api } from '../../lib/api';
+import { api, type ApiError, type ApiResult } from '../../lib/api';
 import { useLiveData } from './live';
 import { useCommunity } from './CommunityContext';
 import { Avatar, k, Mark, Option, Primary } from './CommunityKit';
 import { SlidingSheet } from './SlidingSheet';
 import type { Comment, CommunityItem } from './data';
 import { discussionThreads } from './discussionChanges';
-import { result } from './workflow';
+function commentResult<T>(response: ApiResult<T>): T {
+  if (response.error) throw response.error;
+  return response.data;
+}
 
 export type CommentMode =
   | { type: 'write'; browse?: boolean }
@@ -360,10 +363,10 @@ function CommentThread({
     try {
       const body = text.trim();
       if (mode.type === 'delete') {
-        result(await api.delete(base + '/' + mode.comment.id));
+        commentResult(await api.delete(base + '/' + mode.comment.id));
         applyDiscussion(item.post.id, { type: 'delete', id: mode.comment.id });
       } else if (mode.type === 'edit') {
-        const row = result(
+        const row = commentResult(
           await api.patch<Pick<Comment, 'id' | 'body'>>(base + '/' + mode.comment.id, { body }),
         );
         applyDiscussion(item.post.id, {
@@ -372,7 +375,7 @@ function CommentThread({
           body: row?.body ?? body,
         });
       } else {
-        const comment = result(
+        const comment = commentResult(
           await api.post<Comment>(base, {
             body,
             parent_id: mode.type === 'reply' ? mode.comment.id : null,
@@ -383,8 +386,17 @@ function CommentThread({
       }
       setMode({ type: 'write' });
       return true;
-    } catch {
-      setError(tr('Could not save the comment. Please try again.'));
+    } catch (cause) {
+      const error = cause as ApiError;
+
+      if (error?.code === 'toxic_comment') {
+        setError(tr('Your comment may contain inappropriate language. Please edit it and try again.'));
+      } else if (error?.code === 'moderation_unavailable') {
+        setError(tr('Comment moderation is temporarily unavailable. Please try again.'));
+      } else {
+        setError(tr('Could not save the comment. Please try again.'));
+      }
+
       return false;
     } finally {
       busy.current = false;

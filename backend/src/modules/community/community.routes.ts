@@ -1,3 +1,4 @@
+import { moderateComment } from './toxic.service.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { forRequest, one } from '../../db/request.js';
@@ -140,6 +141,7 @@ communityRoutes.delete('/:kind/:id/like', requireUser, async (req, res) => {
 communityRoutes.post('/:kind/:id/comments', requireUser, async (req, res) => {
   const { comments } = kind(String(req.params.kind));
   const { body, parent_id } = reply.parse(req.body);
+  await moderateComment(body);
   const row = await forRequest(req, async (db) =>
     one(
       (
@@ -258,6 +260,7 @@ communityRoutes.delete('/posts/:id', requireUser, async (req, res) => {
 communityRoutes.patch('/:kind/:id/comments/:comment', requireUser, async (req, res) => {
   const { comments } = kind(String(req.params.kind));
   const { body } = noteText.parse(req.body);
+  await moderateComment(body);
   res.json(
     await forRequest(req, async (db) =>
       one(
