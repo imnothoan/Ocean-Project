@@ -20,3 +20,44 @@ def classify(image: bytes = Body(media_type="application/octet-stream")):
     except (UnidentifiedImageError, Image.DecompressionBombError,
             ValueError, OSError):
         raise HTTPException(400, "Invalid image")
+
+
+# AI2 - Toxic Comment Moderation
+from pydantic import BaseModel, Field
+import logging
+
+logger = logging.getLogger(__name__)
+
+try:
+    from toxic_predict import predict as predict_toxic
+except Exception:
+    logger.exception("AI2 model could not be loaded")
+    predict_toxic = None
+
+
+class ModerationRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/moderate")
+def moderate(request: ModerationRequest):
+    if predict_toxic is None:
+        raise HTTPException(503, "Toxic model unavailable")
+    try:
+        return predict_toxic(request.text)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
+
+@app.get("/health/toxic")
+def toxic_health():
+    if predict_toxic is None:
+        raise HTTPException(503, "Toxic model unavailable")
+    return {
+        "status": "ok",
+        "model": "PhoBERT",
+        "format": "fp32",
+    }

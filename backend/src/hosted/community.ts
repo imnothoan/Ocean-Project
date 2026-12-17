@@ -1,3 +1,4 @@
+import { moderateComment } from '../modules/community/toxic.service.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import {
@@ -246,17 +247,20 @@ for (const [kind, likes, replies] of [
   const commentRoute = '/community/' + kind + '/:id/comments/:comment';
   community.patch(
     commentRoute,
-    route(async (db, req) =>
-      value(
+    route(async (db, req) => {
+      const edit = noteText.parse(req.body);
+      await moderateComment(edit.body);
+
+      return value(
         await db
           .from(replies)
-          .update(noteText.parse(req.body))
+          .update(edit)
           .eq('post_id', req.params.id)
           .eq('id', req.params.comment)
           .select('id,body')
           .single(),
-      ),
-    ),
+      );
+    }),
   );
   community.delete(
     commentRoute,
@@ -299,14 +303,18 @@ for (const [kind, likes, replies] of [
   community.post(
     '/community/' + kind + '/:id/comments',
     route(
-      async (db, req) =>
-        value(
+      async (db, req) => {
+        const comment = reply.parse(req.body);
+        await moderateComment(comment.body);
+
+        return value(
           await db
             .from(replies)
-            .insert({ post_id: req.params.id, ...reply.parse(req.body) })
+            .insert({ post_id: req.params.id, ...comment })
             .select(comments)
             .single(),
-        ),
+        );
+      },
       'member',
       201,
     ),

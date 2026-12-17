@@ -145,5 +145,7 @@
   "Liên kết hoặc mã đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu một email mới.": "This link or code has expired or has already been used. Request another email.",
   "Nhập email của tài khoản để nhận liên kết đổi mật khẩu.": "Enter your account email to receive a password reset link.",
   "Yêu cầu email mới": "Request a new email",
-  "Tối đa 10 ảnh.": "You can attach up to ten photos."
+  "Tối đa 10 ảnh.": "You can attach up to ten photos.",
+  "Your comment may contain inappropriate language. Please edit it and try again.": "Your comment may contain inappropriate language. Please edit it and try again.",
+  "Comment moderation is temporarily unavailable. Please try again.": "Comment moderation is temporarily unavailable. Please try again."
 }

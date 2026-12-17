@@ -1,0 +1,27 @@
+{
+  "labels": [
+    "CLEAN",
+    "OFFENSIVE",
+    "HATE"
+  ],
+  "selected_model": "vinai/phobert-base-v2",
+  "selected_format": "fp32",
+  "model_file": "phobert.onnx",
+  "max_length": 128,
+  "normalization": "NFC and collapse whitespace",
+  "phobert_segmentation": "underthesea word_tokenize format=text",
+  "policy": {
+    "CLEAN": "allow",
+    "OFFENSIVE": "revise",
+    "HATE": "revise"
+  },
+  "dataset": "visolex/ViHSD",
+  "policy_version": 5,
+  "retry_required": true,
+  "account_penalty": false,
+  "messages": {
+    "CLEAN": "Có thể đăng bình luận.",
+    "OFFENSIVE": "Bình luận có thể chứa ngôn từ xúc phạm. Vui lòng chỉnh sửa và gửi kiểm duyệt lại.",
+    "HATE": "Bình luận có thể chứa nội dung thù ghét hoặc kỳ thị. Vui lòng chỉnh sửa và gửi kiểm duyệt lại."
+  }
+}
