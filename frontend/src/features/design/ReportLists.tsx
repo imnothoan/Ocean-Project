@@ -1,15 +1,19 @@
-import { SearchHeader, SearchRow } from "./ScreenHeader";
-import { StatusBadge, states } from "./ReportStatus";
+import { SearchHeader } from "./ScreenHeader";
+import { states } from "./ReportStatus";
 import { tr, trCount, uiLocale } from "../../i18n/messages";
 import { noticeDestination, noticeImportant, noticeKind, notificationBody, reviewNote } from "./notificationCopy";
 import {
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
+import { useEffect, useState } from "react";
+import { evidencePreview } from "../../lib/storage";
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from "./live";
 import { ReportEvidence } from "./ReportEvidence";
 import { matchesQuery } from "./communityView";
@@ -21,7 +25,14 @@ import {
   type OceanReport,
 } from "../../lib/services";
 import { Image } from "expo-image";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+} from "react-native-svg";
 
 const filters = [
   ["All", "253:465", "All"],
@@ -36,6 +47,167 @@ const severity = [
   ["Moderate", "292:4031", "Moderate"],
   ["Low", "filter-low", "Low"],
 ] as const;
+
+// Q - 10 only: severity dot colours reuse the Q36 legend tokens.
+const severityDot: Record<string, string> = {
+  Critical: "#A74A45",
+  High: "#A74A45",
+  Urgent: "#A74A45",
+  Moderate: "#FD7B59",
+  Low: "#FEC968",
+};
+
+// Q - 10 only: "lat, lon" locations show as GPS, anything else as written.
+function modPlace(location?: string | null) {
+  const text = (location || "").trim();
+  return /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(text)
+    ? "GPS: " + text.replace(/\s*,\s*/, ", ")
+    : text;
+}
+
+function SearchIcon() {
+  return (
+    <Svg
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      stroke="#234d62"
+      strokeLinecap="round"
+      fill="none"
+      strokeWidth={2}
+    >
+      <Circle cx={10.5} cy={10.5} r={7.25} />
+      <Path d="m16 16 5 5" />
+    </Svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <Svg
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      stroke="#244c61"
+      strokeWidth={2}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <Circle cx={12} cy={12} r={3} />
+    </Svg>
+  );
+}
+
+function PhotoIcon() {
+  return (
+    <Svg
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      stroke="#6b8794"
+      strokeWidth={1.8}
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <Rect x={3} y={4} width={18} height={16} rx={3} />
+      <Circle cx={9} cy={10} r={1.8} />
+      <Path d="m21 16-5-5-9 9" />
+    </Svg>
+  );
+}
+
+function ModSearch({
+  label,
+  value,
+  change,
+}: {
+  label: string;
+  value: string;
+  change: (text: string) => void;
+}) {
+  return (
+    <View style={mod.search}>
+      <View style={mod.searchIcon} pointerEvents="none">
+        <SearchIcon />
+      </View>
+      <TextInput
+        testID="292:4025"
+        accessibilityLabel={label}
+        placeholder={label}
+        placeholderTextColor="#666"
+        value={value}
+        onChangeText={change}
+        onSubmitEditing={Keyboard.dismiss}
+        returnKeyType="search"
+        style={mod.searchInput}
+      />
+      {!!value && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("Clear search")}
+          onPress={() => change("")}
+          style={mod.searchClear}
+        >
+          <Text style={mod.searchClearText}>×</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+// Q - 10 thumbnail: first evidence photo through the shared, slot-limited
+// image queue (same source as ReportEvidence), with a quiet placeholder on error.
+function ModThumb({ path }: { path?: string }) {
+  const { imageQueue } = useLiveData();
+  const [image, setImage] = useState<{ path: string; uri?: string }>();
+
+  useEffect(() => {
+    if (!path) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    imageQueue
+      .thumbnail("report/" + path, signal, (shared) =>
+        evidencePreview(path, shared),
+      )
+      .then((uri) => {
+        if (!signal.aborted) setImage({ path, uri: uri || undefined });
+      })
+      .catch(() => {
+        if (!signal.aborted) setImage({ path });
+      });
+    return () => controller.abort();
+  }, [path, imageQueue]);
+
+  const uri = image?.path === path ? image?.uri : undefined;
+  const failed = !path || (image?.path === path && !image.uri);
+
+  return (
+    <View style={mod.thumb}>
+      {uri ? (
+        <Image
+          accessibilityLabel={tr("Report evidence")}
+          source={{ uri }}
+          contentFit="cover"
+          cachePolicy="memory"
+          style={StyleSheet.absoluteFill}
+          onError={() => setImage({ path: path! })}
+        />
+      ) : (
+        failed && (
+          <View style={mod.thumbEmpty}>
+            <PhotoIcon />
+            <Text style={mod.thumbText} numberOfLines={2}>
+              {tr("No photo evidence")}
+            </Text>
+          </View>
+        )
+      )}
+    </View>
+  );
+}
 
 export function ReportFilters({
   moderation = false,
@@ -52,6 +224,7 @@ export function ReportFilters({
     <View
       style={[
         styles.actions,
+        moderation && mod.chips,
         (!moderation || compact) && { flexWrap: "nowrap" },
       ]}
     >
@@ -64,19 +237,25 @@ export function ReportFilters({
             accessibilityRole="button"
             accessibilityState={{ selected: chosen }}
             onPress={() => c.setValue(selection, key)}
-            style={[
-              s.filter,
-              chosen && s.selected,
-              !moderation && s.historyFilter,
-              !moderation && chosen && s.historySelected,
-            ]}
+            hitSlop={moderation ? { top: 8, bottom: 8 } : undefined}
+            style={
+              moderation
+                ? [mod.chip, chosen && mod.chipOn]
+                : [
+                    s.filter,
+                    chosen && s.selected,
+                    s.historyFilter,
+                    chosen && s.historySelected,
+                  ]
+            }
           >
             <Text
-              style={[
-                s.label,
-                !moderation && s.historyFilterText,
-                chosen && s.on,
-              ]}
+              numberOfLines={moderation ? 1 : undefined}
+              style={
+                moderation
+                  ? mod.chipText
+                  : [s.label, s.historyFilterText, chosen && s.on]
+              }
             >
               {tr(label)}
             </Text>
@@ -89,11 +268,9 @@ export function ReportFilters({
   return (
     <SearchHeader>
       {moderation ? (
-        <SearchRow
-          id="292:4025"
+        <ModSearch
           label={search}
-          placeholder={search}
-          value={c.values.modSearch}
+          value={c.values.modSearch || ""}
           change={(text) => c.setValue("modSearch", text)}
         />
       ) : (
@@ -156,75 +333,122 @@ export function ReportHistory({
     c.go(moderation ? "692:816" : "1249:216");
   };
 
+  const cards = rows.map((r) => {
+    const path = r.report_evidence?.[0]?.storage_path;
+    const status = states[r.status];
+    const description = [
+      r.location,
+      new Date(r.created_at).toLocaleDateString(uiLocale()),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const level = r.details?.severity;
+    return moderation ? (
+      <Pressable
+        key={r.id}
+        accessibilityRole="button"
+        onPress={() => open(r)}
+        style={({ pressed }) => [mod.card, pressed && mod.pressed]}
+      >
+        <ModThumb path={path} />
+
+        <View style={mod.info}>
+          <Text style={mod.title} numberOfLines={2}>
+            {r.title}
+          </Text>
+          <Text style={mod.meta} numberOfLines={2}>
+            {[modPlace(r.location), noticeTime(r.created_at)]
+              .filter(Boolean)
+              .join(" • ")}
+          </Text>
+          <View style={mod.tags}>
+            {!!level && (
+              <View style={mod.tag}>
+                <View
+                  style={[
+                    mod.dot,
+                    { backgroundColor: severityDot[level] ?? "#9AA9B2" },
+                  ]}
+                />
+                <Text style={mod.tagText} numberOfLines={1}>
+                  {tr(level)}
+                </Text>
+              </View>
+            )}
+            <View
+              testID={"report-status-" + r.status}
+              style={[mod.status, { backgroundColor: status.tint }]}
+            >
+              <Text
+                style={[mod.statusText, { color: status.ink }]}
+                numberOfLines={1}
+              >
+                {tr(status.label)}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr("View details")}
+          hitSlop={6}
+          onPress={() => open(r)}
+          style={({ pressed }) => [mod.eye, pressed && mod.pressed]}
+        >
+          <EyeIcon />
+        </Pressable>
+      </Pressable>
+    ) : (
+      <Pressable
+        key={r.id}
+        accessibilityRole="button"
+        onPress={() => open(r)}
+        style={s.historyCard}
+      >
+        <View style={s.historyImage}>
+          {path ? (
+            <ReportEvidence path={path} thumbnail />
+          ) : (
+            <Text style={s.historyMeta}>{tr("No photo evidence")}</Text>
+          )}
+        </View>
+
+        <View style={s.historyInfo}>
+          <Text style={s.historyTitle}>{r.title}</Text>
+          <Text style={s.historyMeta}>{description}</Text>
+
+          <View style={[s.historyBadge, { backgroundColor: status.tint }]}>
+            <Text style={[s.historyBadgeText, { color: status.ink }]}>
+              {tr(status.label)}
+            </Text>
+          </View>
+        </View>
+
+        <Image
+          accessible={false}
+          source={require("../../../assets/figma/mobile/23a5d.svg")}
+          style={{ width: 18, height: 18 }}
+        />
+      </Pressable>
+    );
+  });
+
   return (
     <FlowSection top={120}>
       {moderation && (
-        <Text style={styles.body}>
+        <Text style={mod.count}>
           {tr("{length} reports awaiting review", { length: rows.length })}
         </Text>
       )}
 
-      {rows.map((r) => {
-        const path = r.report_evidence?.[0]?.storage_path;
-        const status = states[r.status];
-        const description = [
-          r.location,
-          new Date(r.created_at).toLocaleDateString(uiLocale()),
-        ]
-          .filter(Boolean)
-          .join(" · ");
-
-        return moderation ? (
-          <ListRow
-            key={r.id}
-            title={r.title}
-            description={[
-              description,
-              r.details?.severity ? tr(r.details.severity) : "",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-            onPress={() => open(r)}
-          >
-            <StatusBadge status={r.status} />
-          </ListRow>
-        ) : (
-          <Pressable
-            key={r.id}
-            accessibilityRole="button"
-            onPress={() => open(r)}
-            style={s.historyCard}
-          >
-            <View style={s.historyImage}>
-              {path ? (
-                <ReportEvidence path={path} thumbnail />
-              ) : (
-                <Text style={s.historyMeta}>{tr("No photo evidence")}</Text>
-              )}
-            </View>
-
-            <View style={s.historyInfo}>
-              <Text style={s.historyTitle}>{r.title}</Text>
-              <Text style={s.historyMeta}>{description}</Text>
-
-              <View style={[s.historyBadge, { backgroundColor: status.tint }]}>
-                <Text style={[s.historyBadgeText, { color: status.ink }]}>
-                  {tr(status.label)}
-                </Text>
-              </View>
-            </View>
-
-            <Image
-              accessible={false}
-              source={require("../../../assets/figma/mobile/23a5d.svg")}
-              style={{ width: 18, height: 18 }}
-            />
-          </Pressable>
-        );
-      })}
+      {moderation
+        ? !!rows.length && <View style={mod.list}>{cards}</View>
+        : cards}
 
       {!rows.length && (
-        <Text style={styles.body}>
+        <Text style={[styles.body, moderation && mod.empty]}>
           {loading
             ? tr("Loading reports…")
             : moderation &&
@@ -1069,6 +1293,158 @@ const s = StyleSheet.create({
     ...styles.title,
     color: "#FFFFFF",
   },
+});
+
+// Report moderation (Q - 10) only. Kept apart from the shared report styles above.
+const mod = StyleSheet.create({
+  search: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 22,
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+    paddingLeft: 16,
+  },
+  searchIcon: { marginRight: 8 },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    paddingVertical: 8,
+    fontSize: 14,
+    color: "#132f3d",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  searchClear: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  searchClearText: { fontSize: 24, color: "#284c60" },
+  chips: { columnGap: 12, rowGap: 16 },
+  chip: {
+    minHeight: 28,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+    borderRadius: 18,
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+  },
+  chipOn: {
+    borderColor: "rgba(0,0,0,0.6)",
+    backgroundColor: "rgba(67,196,214,0.7)",
+  },
+  chipText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: "#2b2b2b",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  count: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#666",
+    fontFamily: "AfacadFlux_400Regular",
+    marginBottom: 4,
+  },
+  list: { gap: 20 },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.2)",
+    backgroundColor: "#fff",
+  },
+  pressed: { opacity: 0.75 },
+  thumb: {
+    width: 96,
+    height: 96,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.6)",
+    overflow: "hidden",
+    backgroundColor: "#EAF8FB",
+  },
+  thumbEmpty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    padding: 8,
+  },
+  thumbText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#3f596b",
+    textAlign: "center",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  info: { flex: 1, minWidth: 0, gap: 4 },
+  title: {
+    fontSize: 15,
+    lineHeight: 18,
+    color: "#0f172a",
+    fontFamily: "AfacadFlux_700Bold",
+  },
+  meta: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#2b2b2b",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 4,
+  },
+  tag: {
+    minHeight: 24,
+    maxWidth: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    borderWidth: 0.5,
+    borderColor: "rgba(0,0,0,0.6)",
+    backgroundColor: "#fff",
+  },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  tagText: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: "#000",
+    fontFamily: "AfacadFlux_400Regular",
+  },
+  status: {
+    minHeight: 24,
+    maxWidth: "100%",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    borderRadius: 12,
+  },
+  statusText: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: "AfacadFlux_600SemiBold",
+  },
+  eye: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#a5e0f2",
+  },
+  empty: { textAlign: "center", paddingVertical: 24 },
 });
 
 // Notification inbox (Q - 45) only. Kept apart from the shared report styles above.
