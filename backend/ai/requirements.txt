@@ -1,0 +1,8 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+numpy==2.5.5
+onnxruntime==1.32.0
+pillow==13.0.0
+pydantic==2.14.4
+transformers==5.27.1
+underthesea==9.5.0

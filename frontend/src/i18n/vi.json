@@ -2220,5 +2220,7 @@
   "Centrally-run cities": "Thành phố trực thuộc trung ương",
   "Provinces": "Tỉnh",
   "No matching place": "Không tìm thấy địa phương phù hợp",
-  "Choose city": "Chọn tỉnh/thành phố"
+  "Choose city": "Chọn tỉnh/thành phố",
+  "Your comment may contain inappropriate language. Please edit it and try again.": "Bình luận có thể chứa ngôn từ không phù hợp. Vui lòng chỉnh sửa và gửi lại.",
+  "Comment moderation is temporarily unavailable. Please try again.": "Hệ thống kiểm duyệt bình luận đang tạm thời gián đoạn. Vui lòng thử lại."
 }
