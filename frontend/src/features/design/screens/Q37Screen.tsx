@@ -12,13 +12,13 @@ const chevron = (
 
 // Figma 722:6967 · Q - 37
 // Changes from the frame: Overview drops "Analytics & Reports" (292:4198 stays
-// reachable from the Overview screen), and the System group's history row
-// moved into People, right under pending applications, so rows below it
-// shift up by one 70px row.
+// reachable from the Overview screen), and the System group's "Application
+// history" row is gone: the Approved/Rejected tabs on Q - 34 (605:523) replace it.
+// People keeps Applications, Volunteers and Users in its 218px card.
 export function Q37Screen() {
   return (
-    <Frame header={<ScreenHeader title="Admin dashboard" />} id="722:6967" width={393.0} height={871} background={"#ffffff"}>
-      <Surface node="722:7102" box={[0, 194, 393, 677]} fill={"#f2f4f5"} radius={16} />
+    <Frame header={<ScreenHeader title="Admin dashboard" />} id="722:6967" width={393.0} height={852} background={"#ffffff"}>
+      <Surface node="722:7102" box={[0, 194, 393, 658]} fill={"#f2f4f5"} radius={16} />
       <Surface node="722:7079" box={[0, 59, 393, 175]} fill={"#40c1d4"} shadow={[0,4,4,0,"rgba(0,0,0,0.25)"]} />
       <Copy node="722:7083" box={[118, 82, 213, 32]} text={""} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":24,"lineHeight":28.8,"color":"#ffffff","textAlign":"left"}} />
       <Copy node="722:7085" box={[118, 116, 179, 21]} text={""} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":16,"lineHeight":19.2,"color":"#ffffff","textAlign":"left"}} />
@@ -46,33 +46,28 @@ export function Q37Screen() {
       <Artwork node="737:875" box={[56, 445, 14, 18]} source={require('../../../../assets/figma/mobile/ac38f.svg')} />
       <Artwork node="727:437" box={[334, 437, 16, 16]} content={chevron} />
 
-      {/* People: pending applications, application history, volunteers, users */}
+      {/* People: pending applications, volunteers, users */}
       <Copy node="727:469" box={[23, 508, 51, 23]} text={"People"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":19,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:453" box={[23, 542, 351, 288]} fill={"#ffffff"} radius={16} />
+      <Surface node="727:453" box={[23, 542, 351, 218]} fill={"#ffffff"} radius={16} />
       <Copy node="727:456" box={[106, 570, 83, 23]} text={"Applications"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
       <Surface node="727:457" box={[41, 559, 44, 44]} fill={"#e3f6f9"} radius={8} />
       <Artwork node="737:881" box={[56, 572, 14, 18]} source={require('../../../../assets/figma/mobile/c8e03.svg')} />
       <Artwork node="727:458" box={[334, 573, 16, 16]} content={chevron} />
-      <Copy node="727:475" box={[106, 640, 140, 23]} text={"Application history"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:476" box={[41, 629, 44, 44]} fill={"#e8edf0"} radius={8} />
-      <Artwork node="737:887" box={[56, 642, 14, 18]} source={require('../../../../assets/figma/mobile/c8e03.svg')} />
-      <Artwork node="727:477" box={[334, 643, 16, 16]} content={chevron} />
-      <Copy node="727:460" box={[106, 710, 70, 23]} text={"Volunteers"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:461" box={[41, 699, 44, 44]} fill={"#e3f6f9"} radius={8} />
-      <Artwork node="737:883" box={[54, 714, 18, 14]} source={require('../../../../assets/figma/mobile/621a2.svg')} />
-      <Artwork node="727:462" box={[334, 713, 16, 16]} content={chevron} />
-      <Copy node="727:465" box={[106, 780, 36, 23]} text={"Users"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
-      <Surface node="727:466" box={[41, 769, 44, 44]} fill={"#e8edf0"} radius={8} />
-      <Artwork node="737:885" box={[54, 782, 18, 18]} source={require('../../../../assets/figma/mobile/f7f48.svg')} />
-      <Artwork node="727:467" box={[334, 783, 16, 16]} content={chevron} />
+      <Copy node="727:460" box={[106, 640, 70, 23]} text={"Volunteers"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
+      <Surface node="727:461" box={[41, 629, 44, 44]} fill={"#e3f6f9"} radius={8} />
+      <Artwork node="737:883" box={[54, 644, 18, 14]} source={require('../../../../assets/figma/mobile/621a2.svg')} />
+      <Artwork node="727:462" box={[334, 643, 16, 16]} content={chevron} />
+      <Copy node="727:465" box={[106, 710, 36, 23]} text={"Users"} typeStyle={{"fontFamily":"AfacadFlux_700Bold","fontSize":17,"lineHeight":22.8,"color":"#000000","textAlign":"left"}} />
+      <Surface node="727:466" box={[41, 699, 44, 44]} fill={"#e8edf0"} radius={8} />
+      <Artwork node="737:885" box={[54, 712, 18, 18]} source={require('../../../../assets/figma/mobile/f7f48.svg')} />
+      <Artwork node="727:467" box={[334, 713, 16, 16]} content={chevron} />
 
       <Link node="727:416" box={[40, 223, 305, 44]} to="692:477" label="Overview" />
       <Link node="727:425" box={[40, 293, 305, 44]} to="292:4283" label="Fund and transparency" />
       <Link node="727:434" box={[41, 431, 305, 44]} to="292:4022" label="Report moderation" />
       <Link node="727:455" box={[41, 559, 305, 44]} to="605:523" label="Pending applications" />
-      <Link node="727:475" box={[41, 629, 305, 44]} to="605:523" label="Application history" />
-      <Link node="727:460" box={[41, 699, 305, 44]} to="605:523" label="Approved volunteers" />
-      <Link node="727:465" box={[41, 769, 305, 44]} to="666:2965" label="Users" />
+      <Link node="727:460" box={[41, 629, 305, 44]} to="605:523" label="Approved volunteers" />
+      <Link node="727:465" box={[41, 699, 305, 44]} to="666:2965" label="Users" />
     </Frame>
   );
 }
