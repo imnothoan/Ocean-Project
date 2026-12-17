@@ -9,6 +9,7 @@ import { EventCover } from '../EventCover';
 import { eventPhase } from '../eventPhase';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 import Svg, { Path } from 'react-native-svg';
+import { f, ProgressCard, useFundraiser } from '../FundraiserKit';
 
 // Figma 258:735 · Event Detail
 export function EventDetailScreen() {
@@ -17,6 +18,8 @@ export function EventDetailScreen() {
   const owner = event?.owner_id;
   const registered = data.registrations.some((r) => r.event_id === event?.id && r.owner_id === c.user?.id);
   const campaign = data.campaigns.find((row) => row.id === event?.pledge_campaign_id);
+  const { data: fund } = useFundraiser(event?.id);
+  const mineToRun = !!event && !!c.user && event.owner_id === c.user.id;
   const [organizer, setOrganizer] = useState<{ id: string; name: string }>();
   useEffect(() => {
     if (!owner || owner === c.user?.id) return;
@@ -131,6 +134,20 @@ export function EventDetailScreen() {
                 <Text style={s.body}>{event.description}</Text>
               </>
             )}
+            {fund?.fundraiser && (
+              <ProgressCard progress={fund.progress} goal={fund.fundraiser.goal_vnd}>
+                <View style={s.fundActions}>
+                  <Pressable accessibilityRole="button" onPress={() => c.go('event-donate')} style={s.donate}>
+                    <Text style={s.donateText}>{tr('Donate')}</Text>
+                  </Pressable>
+                  {mineToRun && (
+                    <Pressable accessibilityRole="button" onPress={() => c.go('event-donations')} hitSlop={8}>
+                      <Text style={f.link}>{tr('Manage donations')} ›</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </ProgressCard>
+            )}
             {campaign && (
               <Pressable
                 accessibilityRole="button"
@@ -195,4 +212,7 @@ const s = StyleSheet.create({
   },
   primaryText: { ...styles.title, color: '#fff', textAlign: 'center' },
   footer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: '#fff' },
+  fundActions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
+  donate: { minHeight: 42, paddingHorizontal: 22, justifyContent: 'center', borderRadius: 21, backgroundColor: '#43c4d6' },
+  donateText: { ...styles.title, color: '#fff' },
 });

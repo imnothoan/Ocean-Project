@@ -3,7 +3,7 @@ import { tr } from '../../i18n/messages';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { PhoneDatePicker } from './PhoneDatePicker';
-import { EventCampaignOptions } from './EventPledgeCampaign';
+import { EditFundraiser } from './EditFundraiser';
 import { Frame } from './components';
 import { StepHeader } from './EventFormKit';
 import { FlowSection, useLiveData } from './live';
@@ -173,11 +173,7 @@ export function EventScheduleForm({ edit = false }: { edit?: boolean }) {
             {edit && (
               <>
                 <EventPreparation stored={event?.preparation ?? []} />
-                <Text style={s.label}>{tr('Pledge campaign')}</Text>
-                <EventCampaignOptions
-                  value={v.editCampaign ?? event?.pledge_campaign_id ?? ''}
-                  onChange={(id) => c.setValue('editCampaign', id)}
-                />
+                {event && <EditFundraiser eventId={event.id} />}
               </>
             )}
           </View>

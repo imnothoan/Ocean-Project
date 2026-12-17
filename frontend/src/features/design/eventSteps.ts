@@ -2,6 +2,7 @@ import { Alert, Platform } from 'react-native';
 import { tr } from '../../i18n/messages';
 import { eventStart } from './eventDates';
 import { required, type Values } from './workflow';
+import { fundraiserDraft } from './vietqr';
 
 // The four create-event steps, in order.
 export const stepFrames = ['258:1226', '258:1279', '708:684', '700:264'] as const;
@@ -17,6 +18,8 @@ export function checkStep(step: number, v: Values) {
     if (!Number.isSafeInteger(capacity) || capacity < 0)
       throw new Error('Số chỗ cần là số nguyên từ 0 trở lên.');
   }
+  // Donations are optional: a blank form means no fundraiser.
+  if (step === 3) fundraiserDraft(v, 'fund');
 }
 
 export function showAlert(title: string, message: string) {

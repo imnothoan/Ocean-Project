@@ -147,5 +147,16 @@
   "Yêu cầu email mới": "Request a new email",
   "Tối đa 10 ảnh.": "You can attach up to ten photos.",
   "Your comment may contain inappropriate language. Please edit it and try again.": "Your comment may contain inappropriate language. Please edit it and try again.",
-  "Comment moderation is temporarily unavailable. Please try again.": "Comment moderation is temporarily unavailable. Please try again."
+  "Comment moderation is temporarily unavailable. Please try again.": "Comment moderation is temporarily unavailable. Please try again.",
+  "Mã ngân hàng gồm 6 chữ số, ví dụ 970422.": "The bank code has 6 digits, for example 970422.",
+  "Kiểm tra lại số tài khoản.": "Check the account number.",
+  "Nhập tên chủ tài khoản.": "Enter the account holder name.",
+  "Nhập số tiền bằng chữ số.": "Enter the amount in digits.",
+  "Mục tiêu cần từ 1.000đ trở lên.": "The goal must be at least 1,000 VND.",
+  "Nhập số tiền từ 1.000đ trở lên.": "Enter at least 1,000 VND.",
+  "Số tiền quá lớn cho một lần chuyển.": "That amount is too large for one transfer.",
+  "Nhập tên của bạn.": "Enter your name.",
+  "Tạo lại mã QR.": "Create the QR code again.",
+  "Nhập tên người ủng hộ.": "Enter the donor name.",
+  "Sự kiện đã được tạo nhưng chưa lưu được tài khoản nhận ủng hộ. Mở Sửa sự kiện để thử lại.": "The event was created, but its donation account was not saved. Open Edit event to try again."
 }

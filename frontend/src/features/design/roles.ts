@@ -19,4 +19,5 @@ export const organizerScreens = new Set([
   '564:441',
   '1356:347',
   '1356:310',
+  'event-donations',
 ]);

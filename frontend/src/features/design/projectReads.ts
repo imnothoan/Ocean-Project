@@ -83,6 +83,7 @@ export const scopeFor = {
   '258:1226': 'createEvent', '258:1279': 'createEvent', '700:264': 'createEvent', '708:684': 'createEvent',
   '258:1389': 'eventManage', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'eventEdit',
   '1356:310': 'eventOnly', '1356:347': 'eventMembers',
+  'event-donate': 'events', 'event-donations': 'eventOnly',
   '311:488': 'impact', '311:1159': 'impact', '311:1280': 'impact', '311:1506': 'impact',
   '311:579': 'impact', '311:716': 'impact', '311:771': 'impact', '311:869': 'impact',
   '311:942': 'impact',

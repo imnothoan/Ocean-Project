@@ -247,7 +247,12 @@ const Q43Screen = () =>
 const Q44Screen = () =>
   (require("./screens/Q44Screen") as typeof import("./screens/Q44Screen")).Q44Screen;
 
-// The IDs are the original High-Fidelity frame IDs.
+const EventDonateScreen = () =>
+  (require("./screens/EventDonateScreen") as typeof import("./screens/EventDonateScreen")).EventDonateScreen;
+const EventDonationsScreen = () =>
+  (require("./screens/EventDonationsScreen") as typeof import("./screens/EventDonationsScreen")).EventDonationsScreen;
+
+// The IDs are the original High-Fidelity frame IDs, except the event donation screens added after the design.
 export const frames = {
   "101:2769": Frame01UiCommunityFeedScreen,
   "105:2895": Frame02UiPostDetailsScreen,
@@ -300,6 +305,8 @@ export const frames = {
   "708:684": CreateEventStep3Screen,
   "1356:310": PostingEventRecapScreen,
   "1356:347": ApproveParticipantsScreen,
+  "event-donate": EventDonateScreen,
+  "event-donations": EventDonationsScreen,
   "311:488": Frame2CommunityDashboardScreen,
   "311:1093": Frame8HeatmapDataOverviewScreen,
   "311:1159": Frame9CampaignImpactStatsScreen,

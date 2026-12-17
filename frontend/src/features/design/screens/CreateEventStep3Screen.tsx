@@ -1,1 +1,1 @@
-export { EventPledgeStep as CreateEventStep3Screen } from '../EventPledgeCampaign';
+export { EventDonationStep as CreateEventStep3Screen } from '../EventDonationStep';

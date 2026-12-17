@@ -5,6 +5,7 @@ import { authRoutes } from './auth.js';
 import { catalog, publicObservations } from './catalog.js';
 import { community } from './community.js';
 import { events } from './events.js';
+import { fundraisers } from './fundraisers.js';
 import { reports } from './reports.js';
 import { files } from './storage.js';
 import { species } from './species.js';
@@ -19,7 +20,7 @@ export function createHostedApp() {
     void publicObservations().catch(() => {});
   });
   app.use('/api/auth', authRoutes);
-  app.use('/api', catalog, community, events, reports, species);
+  app.use('/api', catalog, community, fundraisers, events, reports, species);
   app.use(files);
   app.use(notFound, errorHandler);
   return app;

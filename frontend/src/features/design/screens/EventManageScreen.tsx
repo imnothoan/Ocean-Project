@@ -34,6 +34,9 @@ export function EventManageScreen() {
       undefined,
     ],
     ['Check-in code', tr('Show QR or share code'), true, actions['258:1415']],
+    ...(owner
+      ? [['Donations', 'Confirm transfers and see the total', true, () => c.go('event-donations')] as [string, string, boolean, () => void]]
+      : []),
   ];
   function changePhoto() {
     if (!event || !owner || !c.user) return;

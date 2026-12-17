@@ -20,6 +20,8 @@ import { eventCoordinates, formatCoordinates, parseReportCoordinates } from './r
 import { eventStart, localDateKey, localTime } from './eventDates';
 import { pickPhoto, pickPhotos, type Photo } from './media';
 import { withEventPhoto, withEventPhotos } from './eventPhotos';
+import { editFundKeys, fundraiserDraft } from './vietqr';
+import { removeFundraiser, saveFundraiser } from './fundraiserApi';
 import type { Attendance } from './useProjectData';
 
 export type Registration = {
@@ -44,7 +46,10 @@ const draftKeys = [
   'capacity',
   'safety',
   'eventPhoto',
-  'eventCampaign',
+  'fundBank',
+  'fundAccount',
+  'fundName',
+  'fundGoal',
   'createPreparation',
 ];
 
@@ -172,7 +177,7 @@ export function events(
     field(c, '700:301', 'safety', tr('Safety notes'), { multiline: true });
     b.labels['700:285'] = tr('Publish event');
     action(c, ['700:284', '700:285'], () => {
-      if (!alertStep(1, v) || !alertStep(2, v)) return;
+      if (!alertStep(1, v) || !alertStep(2, v) || !alertStep(3, v)) return;
       publish();
     });
     const publish = () =>
@@ -184,6 +189,7 @@ export function events(
         if (start.getTime() <= Date.now()) throw new Error('Chọn thời điểm trong tương lai.');
         const point = parseReportCoordinates(v.eventPoint || v.eventPlace || '');
         const supplies = preparation(draftItems(v.createPreparation));
+        const donations = fundraiserDraft(v, 'fund');
         const created = await withEventPhoto(c.user!.id, getPhoto('eventPhoto'), async (path) =>
           result(
             await createEvent({
@@ -195,7 +201,6 @@ export function events(
               safety: v.safety || '',
               preparation: supplies,
               cover_path: path,
-              pledge_campaign_id: v.eventCampaign || null,
               event_date: start.toISOString(),
               capacity,
             }),
@@ -206,6 +211,13 @@ export function events(
         c.setValue('eventId', created.id);
         c.refresh('event');
         c.go('258:1389');
+        const saved = donations ? await saveFundraiser(created.id, donations) : undefined;
+        if (saved?.error)
+          throw new Error(
+            'Sự kiện đã được tạo nhưng chưa lưu được tài khoản nhận ủng hộ. Mở Sửa sự kiện để thử lại. (' +
+              saved.error.message +
+              ')',
+          );
       }, true);
   }
   if (id === '258:1389') {
@@ -257,7 +269,7 @@ export function events(
         editPlace: selected.location,
         editPoint: eventCoordinates(selected) ? formatCoordinates(eventCoordinates(selected)!) : '',
         editDifficulty: selected.difficulty || '',
-        editCampaign: selected.pledge_campaign_id || '',
+        editFundLoaded: '',
         editCapacity: String(selected.capacity),
         editPreparation: '',
       }))
@@ -277,7 +289,6 @@ export function events(
             ...(v.editPreparation ? { preparation: preparation(draftItems(v.editPreparation)) } : {}),
             latitude: coordinate?.latitude ?? null, longitude: coordinate?.longitude ?? null,
             difficulty: (v.editDifficulty ?? selected.difficulty) || null,
-            pledge_campaign_id: (v.editCampaign ?? selected.pledge_campaign_id) || null,
             title: required(v.editName ?? selected.title, 'Nhập tên sự kiện.'),
             event_date: eventStart(
               v.editDate ?? localDateKey(date),
@@ -287,6 +298,13 @@ export function events(
             capacity,
           }),
         );
+        // Only once the saved account has loaded into the form, so a slow read never erases it.
+        if (v.editFundLoaded === selected.id) {
+          const donations = fundraiserDraft(v, 'editFund');
+          if (donations) result(await saveFundraiser(selected.id, donations));
+          else if (v.editFundStored) result(await removeFundraiser(selected.id));
+          for (const key of [...editFundKeys, 'editFundStored', 'editFundLoaded']) c.setValue(key, '');
+        }
         c.refresh('event');
         c.go('258:1389');
       }, true);
@@ -298,6 +316,7 @@ export function events(
         eventStart(v.editDate ?? localDateKey(date), v.editTime ?? localTime(date));
         const capacity = Number(v.editCapacity ?? selected.capacity);
         if (!Number.isInteger(capacity) || capacity < 0) throw new Error('Số chỗ không hợp lệ.');
+        if (v.editFundLoaded === selected.id) fundraiserDraft(v, 'editFund');
       } catch (e) {
         showAlert(tr('Missing information'), tr(e instanceof Error ? e.message : 'Complete the required fields.'));
         return;

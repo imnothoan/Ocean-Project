@@ -8,6 +8,7 @@ import { reportRoutes } from './modules/reports/reports.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { mapRoutes } from './modules/map/map.routes.js';
 import { eventRoutes } from './modules/events/events.routes.js';
+import { fundraiserRoutes } from './modules/events/fundraisers.routes.js';
 import { profileRoutes } from './modules/profiles/profiles.routes.js';
 import { communityRoutes } from './modules/community/community.routes.js';
 import { learningRoutes } from './modules/learning/learning.routes.js';
@@ -26,7 +27,7 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/map', mapRoutes);
-  app.use('/api/events', eventRoutes);
+  app.use('/api/events', fundraiserRoutes, eventRoutes);
   app.use('/api/profiles', profileRoutes);
   app.use('/api/community', communityRoutes);
   app.use('/api/learning', learningRoutes);
