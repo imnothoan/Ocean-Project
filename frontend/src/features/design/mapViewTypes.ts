@@ -19,4 +19,6 @@ export type MapViewProps = {
   interactiveControls?: boolean;
   /** Optional area, [[south, west], [north, east]], to show when there are no places to fit. */
   bounds?: [[number, number], [number, number]];
+  /** Optional: pin the zoom buttons (44px targets) this far from the map's bottom-right corner. */
+  zoomPosition?: { right: number; bottom: number };
 };
