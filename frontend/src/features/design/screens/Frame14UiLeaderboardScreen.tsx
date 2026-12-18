@@ -1,3 +1,4 @@
+import { MemberName } from '../MemberName';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -65,7 +66,7 @@ function Podium({ leaders, open }: { leaders: Standing[]; open: (row: Standing) 
                 </Text>
               </View>
               <View style={s.leaderName}>
-                <Text style={s.label}>{row.display_name}</Text>
+                <MemberName profile={row} centered style={s.label}>{row.display_name}</MemberName>
               </View>
               <Text style={[s.score, { textAlign: 'center' }]}>
                 {row.points.toLocaleString(uiLocale())} XP
@@ -214,7 +215,11 @@ export function Frame14UiLeaderboardScreen() {
                   />
                   <Text style={s.initials}>{initials(row.display_name)}</Text>
                 </View>
-                <Text style={[s.label, s.grow]}>{row.display_name}</Text>
+                <View style={s.grow}>
+                  <MemberName profile={row} style={[s.label, { textAlign: 'left' }]}>
+                    {row.display_name}
+                  </MemberName>
+                </View>
                 <Text style={s.score}>{row.points.toLocaleString(uiLocale())} XP</Text>
               </Pressable>
             ))}
@@ -291,7 +296,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: '#d2dee2',
   },
-  grow: { flex: 1, textAlign: 'left' },
+  grow: { flex: 1, minWidth: 0 },
   input: {
     minHeight: 44,
     backgroundColor: '#fff',

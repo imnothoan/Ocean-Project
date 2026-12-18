@@ -6,6 +6,8 @@ export type Profile = {
   bio: string;
   location: string;
   public_ranking?: boolean;
+  readonly verified_volunteer?: boolean;
+  readonly demo_avatar_path?: string | null;
   interests: string[];
 };
 export const emptyProfile: Profile = {

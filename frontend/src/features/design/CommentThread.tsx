@@ -1,3 +1,4 @@
+import { MemberName } from './MemberName';
 import {
   createContext, memo, useCallback, useContext, useMemo, useRef, useState,
   type ComponentRef, type ReactNode,
@@ -62,13 +63,13 @@ export function useOpenThread() {
 
 function useCommentName(item: CommunityItem) {
   const { profiles, controller: c, profile } = useCommunity();
-  const names = useMemo(() => new Map(profiles.map((p) => [p.id, p.display_name])), [profiles]);
-  return (m: Comment) =>
-    (m.author_id
-      ? m.author_id === c.user?.id
-        ? profile.display_name
-        : names.get(m.author_id)
-      : item.publisher?.name) || tr('Community member');
+  const people = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
+  const author = (m: Comment) => m.author_id === c.user?.id
+    ? profile
+    : m.author_id ? people.get(m.author_id) : undefined;
+  const name = (m: Comment) =>
+    (m.author_id ? author(m)?.display_name : item.publisher?.name) || tr('Community member');
+  return { author, name };
 }
 
 const Messages = memo(function Messages({
@@ -83,7 +84,7 @@ const Messages = memo(function Messages({
   preview?: boolean;
 }) {
   const { controller: c } = useCommunity();
-  const name = useCommentName(item);
+  const { name, author } = useCommentName(item);
   const { byId, roots, replies } = useMemo(() => discussionThreads(item.comments), [item.comments]);
   const locale = uiLocale();
   const date = useMemo(
@@ -127,7 +128,8 @@ const Messages = memo(function Messages({
             dismiss ? dismiss(() => visitAuthor(c, item, m)) : visitAuthor(c, item, m)
           }
         >
-          <Avatar name={name(m)} userId={m.author_id} size={m === root ? 38 : 30} />
+          <Avatar name={name(m)} portrait={author(m)?.demo_avatar_path}
+            userId={m.author_id} size={m === root ? 38 : 30} />
         </Pressable>
         <View style={k.grow}>
           <Pressable
@@ -139,7 +141,7 @@ const Messages = memo(function Messages({
               paddingRight: mine ? 40 : 0,
             }}
           >
-            <Text style={[k.strong, { fontSize: 18 }]}>{name(m)}</Text>
+            <MemberName profile={author(m)} style={k.strong}>{name(m)}</MemberName>
             {parent && parent !== root && (
               <Text style={k.meta}>{tr('Replying to {name}', { name: name(parent) })}</Text>
             )}
@@ -339,7 +341,7 @@ function CommentThread({
   const busy = useRef(false);
   const input = useRef<Field>(null);
   const focus = initial?.type !== 'write' || !initial.browse;
-  const name = useCommentName(item);
+  const { name } = useCommentName(item);
   const base =
     '/api/community/' + (item.publisher ? 'notes' : 'posts') + '/' + item.post.id + '/comments';
   const count = trCount(item.comments.length, '{count} comment', '{count} comments');

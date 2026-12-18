@@ -1,10 +1,11 @@
+import { MemberName } from './MemberName';
 import { edition, tr, trCount, uiLocale } from '../../i18n/messages';
 import { Cover, reef, shore, v, Segments } from './CitizenKit';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors } from '../../theme/tokens';
 import { citedPost } from './postLinks';
-import { useCommunity } from './CommunityContext';
+import { useCommunity, type SharedProfile } from './CommunityContext';
 import { levelFor } from './activity';
 import { formatInterest } from './FormChoices';
 import { BadgeMedal } from './BadgeCollection';
@@ -12,10 +13,10 @@ import { publicBadges } from './badges';
 import { useLiveData } from './live';
 import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
-import { Avatar, k, Mark, Primary, postPreview as url } from './CommunityKit';
+import { Avatar, DemoPhotoCredits, k, Mark, Primary, postPreview as url } from './CommunityKit';
 import { ComposeRow, FeedControls } from './FeedControls';
 import { useCallback, useContext, useMemo, type ReactElement } from 'react';
-import type { CommunityItem } from './data';
+import type { CommunityItem, Profile } from './data';
 import { TabScrolls } from './TabScrolls';
 import { useTabLayout } from './OceanTabBar';
 import { PostCard } from './Discussion';
@@ -46,12 +47,16 @@ function Button({
 function Row({
   title,
   detail,
+  author,
   accessibilityLabel,
   source,
+  member,
   onPress,
 }: {
+  member?: SharedProfile;
   title: string;
   detail?: string;
+  author?: Profile | null;
   accessibilityLabel?: string;
   source?: number | string;
   onPress: () => void;
@@ -63,6 +68,7 @@ function Row({
       onPress={onPress}
       style={s.row}
     >
+      {member && <Avatar name={title} userId={member.id} portrait={member.demo_avatar_path} />}
       {source && (
         <Image
           source={source}
@@ -72,10 +78,10 @@ function Row({
         />
       )}
       <View style={s.flex}>
-        <Text style={s.title} numberOfLines={2}>
+        <MemberName profile={member} style={s.title} numberOfLines={2}>
           {title}
-        </Text>
-        {!!detail && <Text style={s.meta}>{detail}</Text>}
+        </MemberName>
+        {!!detail && <MemberName profile={author} style={s.meta}>{detail}</MemberName>}
       </View>
       <Mark name="arrow" size={17} />
     </Pressable>
@@ -322,6 +328,7 @@ export function SearchDirectory() {
               (i.post.photo_paths?.[0] ? url(i.post.photo_paths[0]) : undefined)
             }
             detail={i.publisher?.name || i.profile?.display_name}
+            author={i.profile}
             onPress={() => routes.post(i.post.id)}
           />
         )),
@@ -347,6 +354,7 @@ export function SearchDirectory() {
       rows: people.slice(0, limit).map((p) => (
         <Row
           key={p.id}
+          member={p}
           title={p.display_name || tr('Community member')}
           detail={p.handle ?? undefined}
           accessibilityLabel={tr('View profile of {name}', {
@@ -397,6 +405,7 @@ export function SearchDirectory() {
             <Row
               title={postTitle(popular) || postBody(popular)}
               detail={popular.publisher?.name || popular.profile?.display_name}
+              author={popular.profile}
               source={
                 communityPhoto(popular.article?.image_key)?.source ||
                 (popular.post.photo_paths?.[0] ? url(popular.post.photo_paths[0]) : undefined)
@@ -647,8 +656,8 @@ export function GroupMembers() {
             style={[s.author, s.flex]}
             onPress={() => routes.profile(m.user_id)}
           >
-            <Avatar userId={m.user_id} name={p?.display_name || tr('Community member')} />
-            <Text style={s.title}>{p?.display_name || tr('Community member')}</Text>
+            <Avatar userId={m.user_id} portrait={p?.demo_avatar_path} name={p?.display_name || tr('Community member')} />
+            <MemberName profile={p} style={s.title}>{p?.display_name || tr('Community member')}</MemberName>
           </Pressable>
           {m.user_id !== c.user?.id && (
             <Button
@@ -744,11 +753,14 @@ export function PublicProfile() {
       />
       <View style={s.profile}>
         <View style={{ backgroundColor: 'white', padding: 5, borderRadius: 52, marginTop: -60 }}>
-          <Avatar name={name} userId={id} size={86} />
+          <Avatar name={name} portrait={person?.demo_avatar_path} userId={id} size={86} />
         </View>
-        <Text accessibilityRole="header" testID="public-member-name" style={s.profileName}>
+        <MemberName profile={person} centered accessibilityRole="header" testID="public-member-name" style={s.profileName}>
           {name}
-        </Text>
+        </MemberName>
+        {person?.verified_volunteer && (
+          <Text style={s.meta}>{tr('Approved BlueCitizen volunteer')}</Text>
+        )}
         {level && activity?.standing && (
           <Pressable
             accessibilityRole="button"
@@ -769,6 +781,7 @@ export function PublicProfile() {
         {!!person?.handle && <Text style={s.meta}>@{person.handle}</Text>}
         {!!person?.location && <Text style={s.body}>{person.location}</Text>}
         {!!person?.bio && <Text style={s.body}>{person.bio}</Text>}
+        {person?.demo_avatar_path && <DemoPhotoCredits />}
         {id !== c.user?.id && (
           <Pressable
             accessibilityRole="button"

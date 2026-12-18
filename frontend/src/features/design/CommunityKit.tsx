@@ -1,7 +1,7 @@
 import { memo, useRef, useState, type ComponentRef } from 'react';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../../theme/tokens';
 import { tr } from '../../i18n/messages';
@@ -68,7 +68,9 @@ export function Avatar({
   name,
   size = 38,
   userId,
+  portrait,
 }: {
+  portrait?: string | null;
   name: string;
   size?: number;
   userId?: string | null;
@@ -76,15 +78,18 @@ export function Avatar({
   const { c, data } = useLiveData();
   const [failed, setFailed] = useState('');
   const frame = { width: size, height: size, borderRadius: size / 2 };
-  if (userId && c.user?.id === userId && data.avatarUrl && failed !== data.avatarUrl)
+  const uri = userId && c.user?.id === userId && data.avatarUrl
+    ? data.avatarUrl
+    : portrait ? postUrl(portrait) : '';
+  if (uri && failed !== uri)
     return (
       <Image
         accessible={false}
-        source={{ uri: data.avatarUrl }}
-        cachePolicy="memory"
+        source={{ uri }}
+        cachePolicy={portrait ? 'memory-disk' : 'memory'}
         contentFit="cover"
         style={frame}
-        onError={() => setFailed(data.avatarUrl)}
+        onError={() => setFailed(uri)}
       />
     );
   return (
@@ -96,6 +101,24 @@ export function Avatar({
         {initials(name)}
       </Text>
     </View>
+  );
+}
+
+// Demo images are hosted on Supabase. Keep the source, author and license
+// accessible without adding the full photo catalogue to the app bundle.
+const creditPage =
+  'https://github.com/imnothoan/Ocean-Project/blob/main/frontend/assets/community/PHOTO_CREDITS.md#classroom-photographs';
+
+export function DemoPhotoCredits() {
+  const { c } = useLiveData();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      style={{ minHeight: 44, justifyContent: 'center' }}
+      onPress={() => c.run(() => Linking.openURL(creditPage))}
+    >
+      <Text style={k.link}>{tr('Photo credits')} ↗</Text>
+    </Pressable>
   );
 }
 

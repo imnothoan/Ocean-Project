@@ -1,3 +1,4 @@
+import { MemberName } from './MemberName';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -116,16 +117,16 @@ function Following() {
           <Pressable
             key={p.id}
             accessibilityRole="button"
-            style={{ alignItems: 'center', gap: 6, width: 76 }}
+            style={{ alignItems: 'center', gap: 6, width: p.demo_avatar_path ? 128 : 88 }}
             onPress={() => {
               c.setValue('publicUserId', p.id);
               c.go('666:4125');
             }}
           >
-            <Avatar userId={p.id} name={p.display_name || tr('Community member')} size={54} />
-            <Text style={[k.meta, { textAlign: 'center' }]} numberOfLines={2}>
+            <Avatar userId={p.id} portrait={p.demo_avatar_path} name={p.display_name || tr('Community member')} size={54} />
+            <MemberName profile={p} centered style={[k.meta, { textAlign: 'center' }]} numberOfLines={2}>
               {p.display_name || tr('Community member')}
-            </Text>
+            </MemberName>
           </Pressable>
         ))}
         {teams.map((g) => (

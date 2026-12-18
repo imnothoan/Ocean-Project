@@ -147,7 +147,7 @@ const changes = {
   attendance,
   recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', 'adminOverview', ...score],
   inbox: ['notifications'],
-  volunteer: ['applications', 'notifications', ...score],
+  volunteer: ['applications', 'notifications', 'profile', 'items', ...score],
   community: ['items', 'notifications', 'supportedToday', ...score],
   ranking: ['profile', 'earnings'],
   reward: ['claims', 'points', 'badgeMetrics'],

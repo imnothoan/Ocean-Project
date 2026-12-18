@@ -1,3 +1,4 @@
+import { MemberName } from '../MemberName';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { tr } from '../../../i18n/messages';
@@ -77,7 +78,7 @@ function PostBody({ draft, setValid }: {
 
 // High Fidelity 2.0 · 7841:299, 7841:344
 export function Frame03UiCreatePostScreen() {
-  const { controller: c, loading } = useCommunity();
+  const { controller: c, loading, profile } = useCommunity();
   const groups = useMyGroups();
   const [choosing, setChoosing] = useState(false);
   const { actions, labels } = c.binding;
@@ -124,7 +125,7 @@ export function Frame03UiCreatePostScreen() {
         >
           <Avatar userId={c.user?.id} name={labels['115:447']} size={40} />
           <View style={k.grow}>
-            <Text style={k.strong}>{labels['115:447']}</Text>
+            <MemberName profile={profile} style={k.strong}>{labels['115:447']}</MemberName>
             <Text testID="post-destination" style={k.link}>
               {destination} · {tr('Public')}
             </Text>

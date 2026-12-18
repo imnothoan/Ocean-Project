@@ -1,3 +1,4 @@
+import { MemberName } from './MemberName';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -10,7 +11,7 @@ import { result } from './workflow';
 import type { CommunityItem, Post } from './data';
 import { postTitle, postBody, reasons } from './communityView';
 import { communityPhoto } from './communityPhotos';
-import { Album, Avatar, k, Mark, Option, postPreview, postUrl, Primary } from './CommunityKit';
+import { Album, Avatar, DemoPhotoCredits, k, Mark, Option, postPreview, postUrl, Primary } from './CommunityKit';
 import { InlineComments, useOpenThread, type CommentMode } from './CommentThread';
 import { SharePostSheet } from './SharePostSheet';
 import { citedPost, withCitation } from './postLinks';
@@ -257,9 +258,9 @@ function OriginalLink({ id, source }: { id: string; source: string }) {
         <Mark name="repost" color={colors.primary} size={21} />
       )}
       <View style={k.grow}>
-        <Text style={k.link} numberOfLines={2}>
+        <MemberName profile={item?.profile} style={k.link} numberOfLines={2}>
           {author ? tr('Post by {name}', { name: author }) : tr('Open original post')}
-        </Text>
+        </MemberName>
         {item && (
           <Text style={k.text} numberOfLines={2}>
             {item.article ? postTitle(item) : postBody(item)}
@@ -405,13 +406,13 @@ export function PostCard({
               contentFit="cover"
             />
           ) : (
-            <Avatar name={name} userId={post.author_id} size={40} />
+            <Avatar name={name} portrait={item.profile?.demo_avatar_path} userId={post.author_id} size={40} />
           )}
         </Pressable>
         <View style={k.grow}>
-          <Text onPress={profile} style={k.strong}>
+          <MemberName profile={item.profile} onPress={profile} style={k.strong}>
             {name}
-          </Text>
+          </MemberName>
           {group ? (
             <Pressable
               hitSlop={{ bottom: 8, top: 2 }}
@@ -490,6 +491,7 @@ export function PostCard({
           {tr('Could not update your like. Tap the heart to retry.')}
         </Text>
       )}
+      {detail && item.profile?.demo_avatar_path && <DemoPhotoCredits />}
       {detail && article && (
         <View style={{ gap: 3 }}>
           <Pressable

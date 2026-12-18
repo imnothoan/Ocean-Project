@@ -1,3 +1,4 @@
+import { MemberName } from './MemberName';
 import { LevelSurface } from './CitizenKit';
 import { k, Mark } from './CommunityKit';
 import { useLeaderboard } from './useLeaderboard';
@@ -82,13 +83,17 @@ const ProfileContent = memo(function ProfileContent({ rank }: { rank: string }) 
               )}
             </Pressable>
             <View style={stack ? s.full : k.grow}>
-              <Text
+              <MemberName
+                profile={data.profile}
                 testID="profile-name"
                 accessibilityRole="header"
                 style={[s.name, narrow && s.smallName]}
               >
                 {name}
-              </Text>
+              </MemberName>
+              {data.profile.verified_volunteer && (
+                <Text style={s.meta}>{tr('Approved BlueCitizen volunteer')}</Text>
+              )}
               {!!data.profile.handle && <Text style={s.meta}>@{data.profile.handle}</Text>}
               {!!data.profile.location && <Text style={s.meta}>{data.profile.location}</Text>}
             </View>

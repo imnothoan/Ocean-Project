@@ -3,7 +3,7 @@ import { api } from '../../lib/api';
 import { useLiveData } from './live';
 import { SceneActive } from './PhoneTabScenes';
 
-export type Standing = { member_id: string; display_name: string; points: number; place: number };
+export type Standing = { member_id: string; display_name: string; verified_volunteer?: boolean; points: number; place: number };
 
 // The profile and ranking page use the same opt-in list and server-assigned ties.
 export function useLeaderboard(period: string, enabled = true) {
