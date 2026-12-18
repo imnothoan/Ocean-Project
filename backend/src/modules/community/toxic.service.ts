@@ -3,14 +3,6 @@ import { HttpError } from '../../middleware/errors.js';
 const localService = 'http://127.0.0.1:8001';
 let warned = false;
 
-// The phone launcher starts Express and Expo. PhoBERT is optional on the laptop.
-// Match whole phrases only, so ordinary words containing a match stay valid.
-function localCheck(text: string) {
-  const normalized = text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
-    .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
-  return !/\b(?:dit me|du ma may|do ngu|thang ngu|con cho chet|cut me|vai lon|fuck you|kill yourself|go die|you idiot)\b/.test(normalized);
-}
-
 function unavailable() {
   return new HttpError(503, 'Hệ thống kiểm duyệt đang tạm thời gián đoạn. Vui lòng thử lại.', 'moderation_unavailable');
 }
@@ -18,15 +10,23 @@ function unavailable() {
 export async function moderateComment(text: string): Promise<void> {
   const baseUrl = (process.env.AI_SERVICE_URL || localService).replace(/\/+$/, '');
   const local = ['development', 'test'].includes(process.env.NODE_ENV || 'development')
-    && [localService, 'http://localhost:8001'].includes(baseUrl);
+    && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(baseUrl);
   let allowed: boolean;
 
   try {
+    const signal = AbortSignal.timeout(local ? 2500 : 10000);
+    if (local) {
+      // Another laptop service can own the configured port. Check before sending it any user text.
+      const health = await fetch(`${baseUrl}/health/toxic`, { signal, redirect: 'error' });
+      const info = health.ok ? await health.json().catch(() => null) : null;
+      if (info?.status !== 'ok' || info.model !== 'PhoBERT') throw new Error('Local PhoBERT unavailable');
+    }
     const response = await fetch(`${baseUrl}/moderate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
-      signal: AbortSignal.timeout(local ? 2500 : 10000),
+      signal,
+      redirect: 'error',
     });
     if (response.status >= 500) throw new Error('Moderation service unavailable');
     if (!response.ok) throw unavailable();
@@ -40,15 +40,16 @@ export async function moderateComment(text: string): Promise<void> {
       throw unavailable();
     }
     allowed = result.allowed;
+    warned = false;
   } catch (error) {
     if (!local || error instanceof HttpError || error instanceof SyntaxError) {
       throw unavailable();
     }
     if (!warned) {
-      console.warn('Local PhoBERT unavailable. Using basic comment filtering until it responds.');
+      console.warn('Local PhoBERT is offline. Comments will be unmoderated until it responds.');
       warned = true;
     }
-    allowed = localCheck(text);
+    return;
   }
 
   if (!allowed) {
