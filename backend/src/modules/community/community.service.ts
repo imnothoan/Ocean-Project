@@ -31,7 +31,7 @@ export async function feed(
 ) {
   const posts = await db.query(
     `select p.id, p.author_id, p.body, p.topic, p.created_at, p.location, p.mention, p.photo_paths, p.group_id,
-       (select row_to_json(x) from (select display_name, handle, bio, location, interests
+       (select row_to_json(x) from (select display_name, handle, bio, location, interests, verified_volunteer, demo_avatar_path
           from public.ocean_profiles pr where pr.id = p.author_id) x) as profile,
        (select count(*)::int from public.post_likes l where l.post_id = p.id) as likes,
        exists (select 1 from public.post_likes l where l.post_id = p.id and l.user_id = $1) as liked,

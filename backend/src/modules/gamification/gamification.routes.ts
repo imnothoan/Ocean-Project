@@ -25,7 +25,7 @@ gamificationRoutes.get('/badges', requireUser, async (req, res) => {
 // ?period=week|month|all
 gamificationRoutes.get('/leaderboard', requireUser, async (req, res) => {
   const { period } = z.object({ period: z.string().max(20).default('week') }).parse(req.query);
-  const rows = await forRequest(req, db => rpc(db, 'ocean_leaderboard', { period }));
+  const rows = await forRequest(req, db => rpc(db, 'community_standings', { period }));
   res.json(rows);
 });
 

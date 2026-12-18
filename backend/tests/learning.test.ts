@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
-import { pool } from '../src/db/pool.js';
+import { asUser, pool } from '../src/db/pool.js';
 import { ids, signIn } from './helpers.js';
 
 const app = createApp();
@@ -65,10 +65,39 @@ describe('learning and gamification', () => {
     const applied = await apply();
     expect(applied.status).toBe(201);
     await request(app).patch(`/api/volunteers/applications/${ids.minh}`).set(minh).send({ status: 'approved' }).expect(404);
+    const own = async () => (await request(app).get('/api/profiles/me').set(minh).expect(200)).body;
+    expect((await own()).verified_volunteer).toBe(false);
+    for (const update of ["verified_volunteer = true", "demo_avatar_path = id::text || '/demo/avatar.jpg'"]) {
+      await expect(asUser({ id: ids.minh }, db =>
+        db.query('update public.ocean_profiles set ' + update + ' where id = auth.uid()')
+      )).rejects.toMatchObject({ code: '42501' });
+    }
     const queue = await request(app).get('/api/volunteers/applications').set(admin);
     expect(queue.body.some((a: { user_id: string }) => a.user_id === ids.minh)).toBe(true);
     await request(app).patch(`/api/volunteers/applications/${ids.minh}`).set(admin).send({ status: 'approved' }).expect(200);
+    expect((await own()).verified_volunteer).toBe(true);
+    const directory = await request(app).get('/api/community/directory').expect(200);
+    const member = directory.body.profiles.find((p: { id: string }) => p.id === ids.minh);
+    expect(member).toMatchObject({ verified_volunteer: true, demo_avatar_path: null });
+    expect(member).not.toHaveProperty('email');
+    expect(member).not.toHaveProperty('birth_date');
+    const rank = await request(app).get('/api/gamification/leaderboard?period=all').set(minh).expect(200);
+    expect(rank.body).toContainEqual(expect.objectContaining({ member_id: ids.minh, verified_volunteer: true }));
+    const post = await pool.query(
+      "insert into public.community_posts(author_id, body) values ($1, 'Watch the tide') returning id", [ids.minh],
+    );
+    try {
+      const feed = await request(app).get('/api/community/feed').query({ post: post.rows[0].id }).expect(200);
+      expect(feed.body[0].profile.verified_volunteer).toBe(true);
+    } finally {
+      await pool.query('delete from public.community_posts where id = $1', [post.rows[0].id]);
+    }
     const lesson = await request(app).post('/api/volunteers/training').set(minh).send({ lesson: 1 });
     expect(lesson.status).toBe(200);
+    await pool.query("update public.volunteer_applications set status = 'rejected' where user_id = $1", [ids.minh]);
+    expect((await own()).verified_volunteer).toBe(false);
+    await pool.query("update public.volunteer_applications set status = 'approved' where user_id = $1", [ids.minh]);
+    await pool.query("delete from public.volunteer_applications where user_id = $1", [ids.minh]);
+    expect((await own()).verified_volunteer).toBe(false);
   });
 });

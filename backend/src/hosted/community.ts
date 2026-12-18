@@ -14,8 +14,8 @@ import {
 import { allPages, fields, route, value } from './client.js';
 
 export const community = Router();
-const profile = 'id,display_name,handle,bio,location,interests';
-const ownProfile = 'display_name,handle,bio,location,interests,public_ranking';
+const profile = 'id,display_name,handle,bio,location,interests,verified_volunteer,demo_avatar_path';
+const ownProfile = 'display_name,handle,bio,location,interests,verified_volunteer,demo_avatar_path,public_ranking';
 community.get(
   '/profiles',
   route(async (db, req) => {

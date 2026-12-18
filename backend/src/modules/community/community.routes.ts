@@ -166,7 +166,7 @@ communityRoutes.get('/directory', async (req, res) => {
         'select group_id, user_id, joined_at from public.community_group_members order by joined_at desc',
       ),
       await db.query(
-        'select id, display_name, handle, bio, location, interests from public.ocean_profiles order by display_name',
+        'select id, display_name, handle, bio, location, interests, verified_volunteer, demo_avatar_path from public.ocean_profiles order by display_name',
       ),
       req.user
         ? await db.query(

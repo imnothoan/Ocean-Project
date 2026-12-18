@@ -130,7 +130,7 @@ catalog.get(
   '/gamification/leaderboard',
   route(async (db, req) =>
     value(
-      await db.rpc('ocean_leaderboard', {
+      await db.rpc('community_standings', {
         period: z.enum(['week', 'month', 'all']).default('week').parse(req.query.period),
       }),
     ),
