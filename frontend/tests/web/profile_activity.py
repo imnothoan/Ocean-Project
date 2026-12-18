@@ -213,7 +213,8 @@ def check(browser, url, width):
         for node in ('networkTrends', '311:556'):
             assert page.get_by_test_id(node).bounding_box()['height'] >= 44
         tap('networkTrends', '311:716')
-        expect(page.get_by_text('Published pollution reports', exact=True)).to_be_visible()
+        # The Reports tab only appears once a reviewed pollution report is shared on the map.
+        expect(page.get_by_text(re.compile('^(Published pollution reports|Measured cleanup weight)$'))).to_be_visible()
         tap('311:747', '311:488')
         tap('311:556', '311:579')
         btn('Filter coastlines').click()

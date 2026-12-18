@@ -46,10 +46,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function Trends() {
   const { data, loading } = useLiveData();
   const [period, setPeriod] = useState<TrendPeriod>('1Y');
-  const [series, setSeries] = useState<'reports' | 'kg'>('reports');
+  const [choice, setSeries] = useState<'reports' | 'kg'>();
   const [picked, setPicked] = useState<number | null>(null);
   const [details, setDetails] = useState(false);
   const bins = monthlyTrends(data.metrics, data.sharedPins, period);
+  // Reports appear here once a reviewed pollution report is shared on the map. Until there is
+  // one, the Reports tab would only ever show an empty chart, so it is left out.
+  const hasReports = data.sharedPins.some((pin) => pin.category === 'pollution');
+  const series = hasReports ? (choice ?? 'reports') : 'kg';
   const report = series === 'reports';
   const values = bins.map((b) => (report ? b.reports : b.weights ? b.kg : null));
   const max = Math.max(1, ...values.map((v) => v ?? 0));
@@ -85,6 +89,7 @@ export function Trends() {
         <Text style={s.title}>
           {report ? tr('Published pollution reports') : tr('Measured cleanup weight')}
         </Text>
+        {hasReports && (
         <View style={s.switches}>
           {(['reports', 'kg'] as const).map((key) => (
             <Option
@@ -95,6 +100,7 @@ export function Trends() {
             />
           ))}
         </View>
+        )}
         <Svg
           width="100%"
           height={210}
