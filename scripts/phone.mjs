@@ -1,7 +1,7 @@
 // Start the phone app and its API together on the presenting laptop.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -93,6 +93,45 @@ async function waitForApi(port, mode, origin) {
   if (!interrupted) throw new Error('The API could not read the selected database. Check your internet connection and the API terminal.');
 }
 
+// Keep the optional Python model off the critical path for the Expo QR.
+// Never download weights here or bypass moderation when it is unavailable.
+async function prepareComments(env) {
+  if (env.AI_SERVICE_URL) return;
+  const port = Number(env.COMMENT_PORT || 8001);
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || port === Number(env.PORT || 4000)) {
+    console.warn('Check COMMENT_PORT in backend/.env. It must use a separate, valid port.');
+    return;
+  }
+  const local = `http://127.0.0.1:${port}`;
+  env.AI_SERVICE_URL = local;
+  const existing = await reachable(port, '127.0.0.1');
+  let stopped = false;
+  if (!existing) {
+    const ai = path.join(backend, 'ai');
+    const python = path.join(ai, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+    await Promise.all([access(python), access(path.join(ai, 'models/toxic/phobert.onnx'))]);
+    if (interrupted) return;
+    const warn = () => {
+      stopped = true;
+      if (!interrupted) console.warn('Comment service stopped. Check backend/ai/README.md.');
+    };
+    void run(python, ['-m', 'uvicorn', 'server:app', '--host', '127.0.0.1', '--port', String(port)], ai)
+      .then(warn, warn);
+  }
+  const deadline = Date.now() + 60000;
+  while (!interrupted && !stopped && Date.now() < deadline) {
+    const health = await fetch(local + '/health/toxic', { signal: AbortSignal.timeout(2500) })
+      .then(response => response.ok ? response.json() : null).catch(() => null);
+    if (health?.status === 'ok' && health.model === 'PhoBERT') {
+      console.log('Comment moderation ready · PhoBERT');
+      return;
+    }
+    if (existing) break;
+    await delay(750);
+  }
+  if (!interrupted && !stopped) console.warn(`Comment service not ready on port ${port}. Check backend/ai/README.md.`);
+}
+
 async function start() {
   const env = await configuration();
   const port = Number(env.PORT || 4000);
@@ -116,6 +155,9 @@ async function start() {
   const tsx = path.join(backend, 'node_modules', 'tsx', 'dist', 'cli.mjs');
   if (mode === 'postgres') await run(process.execPath, [tsx, 'src/db/migrate.ts'], backend, env);
   if (interrupted) return;
+  void prepareComments(env).catch(() => {
+    if (!interrupted) console.warn('Posting comments needs PhoBERT. Run bash setup_ai.sh once, then restart npm run phone.');
+  });
   let api;
   if (!(await reachable(port, '127.0.0.1'))) {
     api = run(process.execPath, [tsx, 'src/server.ts'], backend, env).then(() => {
