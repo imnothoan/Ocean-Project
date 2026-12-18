@@ -199,3 +199,4 @@ Implement a real testable report backend slice before expanding more screens: au
 - Event Participants now loads registered participant names from Supabase when available, retaining seeded presentation data only as a no-data fallback.
 - Event Recap now loads the latest organizer update from Supabase and renders it above the local memory gallery.
 - The remote Supabase migration was applied and verified: owner-scoped report/history/notification/evidence policies, authenticated event/donation writes, private evidence storage policies, and `community_posts` now exist. No production rows were reset or deleted.
+- Eco-Impact Metrics (`311:1280`) keeps the Figma layout and shows the member's own recorded data: level ring from lifetime points, waste, resolved reports, coastline area for attended events, confirmed event donations in VND (new `GET /api/events/donations/mine` in both backends), period/region filters and the two latest activities.

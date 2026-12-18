@@ -77,6 +77,28 @@ describe('event donations by VietQR transfer', () => {
     expect(progress.body.progress).toEqual({ raised_vnd: 250000, pending_vnd: 0, supporters: 2 });
   });
 
+  it("lists each member's own donations across events", async () => {
+    const mine = await request(app).get('/api/events/donations/mine').set(member);
+    expect(mine.status).toBe(200);
+    expect(mine.body).toEqual([
+      expect.objectContaining({
+        id: donationId,
+        event_id: eventId,
+        event_title: 'Donation cleanup',
+        event_location: 'Mỹ Khê',
+        amount_vnd: 200000,
+        status: 'confirmed',
+        transfer_code: 'OCPK7Q2XM',
+      }),
+    ]);
+    expect(Object.keys(mine.body[0]).sort()).toEqual(
+      ['amount_vnd', 'created_at', 'event_id', 'event_location', 'event_title', 'id', 'status', 'transfer_code'],
+    );
+    // The organizer's cash record names the organizer as donor; the outsider gave nothing.
+    expect((await request(app).get('/api/events/donations/mine').set(outsider)).body).toEqual([]);
+    await request(app).get('/api/events/donations/mine').expect(401);
+  });
+
   it('keeps the records when the organizer turns donations off', async () => {
     await request(app).delete(`/api/events/${eventId}/fundraiser`).set(organizer).expect(200);
     expect((await request(app).get(`/api/events/${eventId}/fundraiser`)).body.fundraiser).toBeNull();

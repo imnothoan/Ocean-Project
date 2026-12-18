@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { route, value } from './client.js';
+import { allPages, route, value } from './client.js';
 import {
   donationBody,
   donationColumns,
@@ -17,6 +17,43 @@ export const fundraisers = Router();
 const fundraiserFields = fundraiserColumns.replaceAll(' ', '');
 const donationFields = donationColumns.replaceAll(' ', '');
 
+/** Row shape of GET /events/donations/mine, the same in both backends. */
+export function myDonation(row: {
+  id: string;
+  event_id: string;
+  amount_vnd: number;
+  status: string;
+  transfer_code: string;
+  created_at: string;
+  events: { title: string; location: string } | null;
+}) {
+  const { events: event, ...rest } = row;
+  return {
+    id: rest.id,
+    event_id: rest.event_id,
+    event_title: event?.title ?? '',
+    event_location: event?.location ?? '',
+    amount_vnd: rest.amount_vnd,
+    status: rest.status,
+    transfer_code: rest.transfer_code,
+    created_at: rest.created_at,
+  };
+}
+fundraisers.get(
+  '/events/donations/mine',
+  route(async (db, _req, uid) => {
+    const rows = await allPages((a, b) =>
+      db
+        .from('event_donations')
+        .select('id,event_id,amount_vnd,status,transfer_code,created_at,events(title,location)')
+        .eq('donor_id', uid)
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(a, b),
+    );
+    return (rows as unknown as Parameters<typeof myDonation>[0][]).map(myDonation);
+  }),
+);
 fundraisers.get(
   '/events/:id/fundraiser',
   route(async (db, req) => {

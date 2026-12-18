@@ -317,6 +317,29 @@ export function Link({ node, box, to, label }: Layer & { to: string; label: stri
     />
   );
 }
+/** A tap target laid over a Figma box, for screens that wire their own handler. */
+export function Hotspot({
+  box,
+  testID,
+  label,
+  onPress,
+}: {
+  box: Box;
+  testID: string;
+  label: string;
+  onPress: () => void;
+}) {
+  const style = usePlacement(box);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={style}
+    />
+  );
+}
 export function Footer(_props: { top: number }) {
   return null;
 }

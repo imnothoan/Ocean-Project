@@ -2315,5 +2315,17 @@
   "No reports yet": "Chưa có báo cáo",
   "No waste types recorded.": "Chưa ghi nhận loại rác.",
   "{value} km": "{value} km",
-  "Apply (Show {count} results)": "Áp dụng (Hiện {count} kết quả)"
+  "Apply (Show {count} results)": "Áp dụng (Hiện {count} kết quả)",
+  "No activity in this period": "Chưa có hoạt động trong thời gian này",
+  "{value} · {value2}{points} pts": "{value} · {value2}{points} điểm",
+  "Reports resolved": "Báo cáo đã xử lý",
+  "Coastline cleaned": "Bờ biển đã dọn",
+  "Donated": "Đã quyên góp",
+  "Join a cleanup": "Tham gia dọn rác",
+  "Report an issue": "Báo cáo sự cố",
+  "Support an event": "Ủng hộ sự kiện",
+  "Top level reached": "Đã đạt cấp cao nhất",
+  "{n} pts to next level": "Còn {n} điểm lên cấp",
+  "Choose period": "Chọn thời gian",
+  "Choose region": "Chọn khu vực"
 }

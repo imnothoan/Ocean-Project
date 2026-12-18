@@ -44,5 +44,9 @@ export const fundraiserColumns = 'event_id, bank_bin, account_number, account_na
 export const donationColumns =
   'id, event_id, donor_id, donor_name, amount_vnd, note, transfer_code, status, manual, created_at, reviewed_at';
 
+/** The signed-in member's own donations across events, newest first. */
+export const myDonationColumns =
+  'd.id, d.event_id, e.title as event_title, e.location as event_location, d.amount_vnd, d.status, d.transfer_code, d.created_at';
+
 export type Progress = { raised_vnd: number; pending_vnd: number; supporters: number };
 export const noProgress: Progress = { raised_vnd: 0, pending_vnd: 0, supporters: 0 };

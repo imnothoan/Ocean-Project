@@ -57,7 +57,7 @@ const resources = {
   history: activity,
   missions: ['earnings', 'reports', 'supportedToday'],
   guides: ['saved', 'learning', 'earnings'],
-  impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins'],
+  impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins', 'myDonations'],
   admin: ['profile', 'reports', 'events', 'metrics', 'recaps', 'applications', 'notifications'],
   // The admin dashboard menu only shows the signed-in admin's name and photo.
   adminMenu: ['profile', 'avatarUrl'],

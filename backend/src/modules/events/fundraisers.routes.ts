@@ -7,6 +7,7 @@ import {
   fundraiserBody,
   fundraiserColumns,
   manualDonationBody,
+  myDonationColumns,
   noProgress,
   reviewBody,
   type Progress,
@@ -17,6 +18,18 @@ import {
  * "pending" until the organizer finds its transfer code in their bank app and confirms it.
  */
 export const fundraiserRoutes = Router();
+
+// Every donation the signed-in member made, with the event it went to.
+fundraiserRoutes.get('/donations/mine', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, (db) =>
+    db.query(
+      `select ${myDonationColumns} from public.event_donations d
+       join public.events e on e.id = d.event_id
+       where d.donor_id = auth.uid() order by d.created_at desc, d.id`,
+    ),
+  );
+  res.json(rows);
+});
 
 fundraiserRoutes.get('/:id/fundraiser', async (req, res) => {
   const result = await forRequest(req, async (db) => {
