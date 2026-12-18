@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { DetailPage } from '../DetailPage';
 import { k } from '../EventFormKit';
 import { recordCashDonation, reviewDonation } from '../fundraiserApi';
-import { donationStatus, f, ProgressCard, statusColor, useDonations, useFundraiser } from '../FundraiserKit';
+import { donationStatus, ProgressCard, statusColor, useDonations, useFundraiser } from '../FundraiserKit';
 import { styles, useLiveData } from '../live';
 import { bankName, groupedVnd, maskAccount, parseVnd, vnd, type EventDonation } from '../vietqr';
 import { required, result } from '../workflow';
@@ -63,7 +64,24 @@ export function EventDonationsScreen() {
   }
 
   return (
-    <DetailPage title={tr('Donations')} back={() => c.go('258:1389')}>
+    <DetailPage
+      title={tr('Donations')}
+      back={() => c.go('258:1389')}
+      bottomControls={
+        state?.fundraiser && !adding ? (
+          <View style={s.footer}>
+            <Pressable
+              testID="record-cash-donation"
+              accessibilityRole="button"
+              onPress={() => setAdding(true)}
+              style={({ pressed }) => [s.pinned, pressed && { opacity: 0.85 }]}
+            >
+              <Text style={s.pinnedLabel}>{tr('Record a cash donation')}</Text>
+            </Pressable>
+          </View>
+        ) : undefined
+      }
+    >
       {!event ? (
         <Text style={styles.body}>{tr('Choose an event you organize.')}</Text>
       ) : !state ? (
@@ -116,35 +134,46 @@ export function EventDonationsScreen() {
             <Text style={styles.body}>{tr('Nothing here yet.')}</Text>
           ) : (
             shown.map((row) => (
-              <View key={row.id} style={styles.row}>
-                <View style={s.head}>
-                  <Text style={[styles.title, { flex: 1 }]}>{vnd(row.amount_vnd)}</Text>
-                  <Text style={[s.status, { color: statusColor[row.status] }]}>{donationStatus(row.status)}</Text>
+              <View key={row.id} style={[styles.row, s.card]}>
+                <View style={s.text}>
+                  <View style={s.head}>
+                    <Text style={[styles.title, { flex: 1 }]}>{vnd(row.amount_vnd)}</Text>
+                    <Text style={[s.status, { color: statusColor[row.status] }]}>{donationStatus(row.status)}</Text>
+                  </View>
+                  <Text selectable style={s.code}>
+                    {row.manual ? tr('Recorded by you') : row.transfer_code}
+                  </Text>
+                  <Text style={styles.body}>
+                    {row.donor_name} · {new Date(row.created_at).toLocaleString(uiLocale())}
+                  </Text>
+                  {!!row.note && <Text style={styles.body}>“{row.note}”</Text>}
                 </View>
-                <Text selectable style={s.code}>
-                  {row.manual ? tr('Recorded by you') : row.transfer_code}
-                </Text>
-                <Text style={styles.body}>
-                  {row.donor_name} · {new Date(row.created_at).toLocaleString(uiLocale())}
-                </Text>
-                {!!row.note && <Text style={styles.body}>“{row.note}”</Text>}
-                <View style={styles.actions}>
+                {/* Text on the left, round actions stacked on the right (as on Approve Participants). */}
+                <View style={s.buttons}>
                   {row.status === 'pending' ? (
                     <>
-                      <Action label={tr('Received')} strong disabled={busy === row.id} onPress={() => review(row, 'confirmed')} />
-                      <Action label={tr('Not found')} disabled={busy === row.id} onPress={() => review(row, 'rejected')} />
+                      <Round kind="check" label={tr('Received')} disabled={busy === row.id} onPress={() => review(row, 'confirmed')} />
+                      <Round kind="x" label={tr('Not found')} disabled={busy === row.id} onPress={() => review(row, 'rejected')} />
                     </>
-                  ) : row.manual && row.status === 'confirmed' ? (
-                    <Action label={tr('Remove from total')} disabled={busy === row.id} onPress={() => review(row, 'rejected')} />
+                  ) : row.status === 'confirmed' ? (
+                    row.manual ? (
+                      <Round kind="x" label={tr('Remove from total')} disabled={busy === row.id} onPress={() => review(row, 'rejected')} />
+                    ) : (
+                      <Round kind="undo" label={tr('Undo')} disabled={busy === row.id} onPress={() => review(row, 'pending')} />
+                    )
                   ) : (
-                    <Action label={tr('Undo')} disabled={busy === row.id} onPress={() => review(row, 'pending')} />
+                    <>
+                      <Round kind="check" label={tr('Received')} disabled={busy === row.id} onPress={() => review(row, 'confirmed')} />
+                      {!row.manual && (
+                        <Round kind="undo" label={tr('Undo')} disabled={busy === row.id} onPress={() => review(row, 'pending')} />
+                      )}
+                    </>
                   )}
                 </View>
               </View>
             ))
           )}
-          {state.fundraiser &&
-            (adding ? (
+          {state.fundraiser && adding && (
               <View style={[styles.row, { gap: 10 }]}>
                 <Text style={styles.title}>{tr('Record a cash donation')}</Text>
                 <TextInput
@@ -179,11 +208,7 @@ export function EventDonationsScreen() {
                   <Action label={tr('Cancel')} onPress={() => setAdding(false)} />
                 </View>
               </View>
-            ) : (
-              <Pressable accessibilityRole="button" onPress={() => setAdding(true)} hitSlop={8}>
-                <Text style={f.link}>+ {tr('Record a cash donation')}</Text>
-              </Pressable>
-            ))}
+          )}
         </>
       )}
     </DetailPage>
@@ -213,6 +238,41 @@ function Action({
   );
 }
 
+const icons = {
+  check: { path: 'm5.5 12.5 4.2 4.2 8.8-9.2', stroke: '#fff', width: 2.6 },
+  x: { path: 'M7 7l10 10M17 7 7 17', stroke: '#d4381a', width: 2.4 },
+  undo: { path: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11', stroke: '#21475c', width: 2.2 },
+} as const;
+
+/** Round icon action, the same size and colours as the Approve Participants X and check. */
+function Round({
+  kind,
+  label,
+  onPress,
+  disabled = false,
+}: {
+  kind: keyof typeof icons;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const icon = icons[kind];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={4}
+      style={[s.circle, s[kind], disabled && { opacity: 0.5 }]}
+    >
+      <Svg width={20} height={20} viewBox="0 0 24 24" stroke={icon.stroke} strokeWidth={icon.width} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <Path d={icon.path} />
+      </Svg>
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
   title: { ...styles.heading, fontSize: 22, marginTop: 0 },
   tabs: { flexDirection: 'row', gap: 6 },
@@ -222,4 +282,15 @@ const s = StyleSheet.create({
   action: { minHeight: 40, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 20, backgroundColor: '#edfbff' },
   actionStrong: { backgroundColor: '#43c4d6' },
   actionText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, color: '#075e74' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  text: { flex: 1, minWidth: 0, gap: 4 },
+  buttons: { gap: 8, alignItems: 'center' },
+  circle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  check: { backgroundColor: '#43c4d6' },
+  x: { backgroundColor: '#f5cbc8' },
+  undo: { backgroundColor: '#eceff1' },
+  // Placed like Manage event's pinned buttons, styled like its "Edit event".
+  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 10, backgroundColor: '#fff' },
+  pinned: { minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 25, backgroundColor: '#43c4d6' },
+  pinnedLabel: { color: '#fff', fontFamily: 'AfacadFlux_700Bold', fontSize: 18 },
 });
