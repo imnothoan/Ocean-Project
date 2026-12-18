@@ -57,8 +57,6 @@ Trong thư mục gốc của repo, chạy
 npm run phone
 ```
 
-Để **gửi bình luận mới**, cài dịch vụ kiểm duyệt một lần bằng `bash setup_ai.sh` ở thư mục gốc trên macOS hoặc Linux. Cần Python và mạng để tải mô hình. Xem [hướng dẫn dịch vụ](backend/ai/README.md) nếu dùng môi trường khác. Sau khi cài, chạy lại `npm run phone` và chờ dòng `Comment moderation ready · PhoBERT` trước khi gửi thử. Nếu đã có dịch vụ riêng qua `AI_SERVICE_URL`, ứng dụng dùng dịch vụ đó. Khi kiểm duyệt chưa sẵn sàng, vẫn xem được bài và bình luận đã đăng.
-
 Laptop chạy Express và Expo. API đọc dữ liệu từ dự án Supabase `eennwumflulpfhcfzupe` qua HTTPS bằng quyền của người đang đăng nhập. Tài khoản, bài viết, XP và ảnh tiếp tục lưu trong dự án này. Lần đầu lệnh cài dependencies. Những lần sau lệnh dùng lại dependencies và bộ nhớ đệm Metro.
 
 Kết nối iPhone và laptop cùng Wi-Fi có internet, mở Expo Go SDK 58 rồi quét QR từ terminal. Dòng `API ready` cho biết API đã đọc được database. Dòng `iOS bundle ready` cho biết laptop đã chuẩn bị gói ứng dụng. Giữ terminal mở trong lúc trình bài.

@@ -19,11 +19,7 @@ bash setup_ai.sh
 The setup script downloads the AI2 model from GitHub Release
 and verifies its SHA256 checksum.
 
-## Running with Expo Go
-
-After setup, `npm run phone` from the repository root starts the local service for comments. Wait for `Comment moderation ready · PhoBERT` before sending a new comment. If port 8001 is occupied, set `COMMENT_PORT` in `backend/.env` to a free port for moderation. A configured `AI_SERVICE_URL` takes precedence and leaves that service under your control.
-
-## Start AI server manually
+## Start AI server
 
 ```bash
 cd backend/ai
