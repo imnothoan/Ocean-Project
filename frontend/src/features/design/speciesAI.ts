@@ -1,3 +1,4 @@
+import { File } from "expo-file-system";
 import { Platform } from "react-native";
 import { api } from "../../lib/api";
 import type { Photo } from "./media";
@@ -23,11 +24,8 @@ export async function recognizeSpecies(photo: Photo) {
     if (!response.ok) throw new Error("Could not read image");
     form.append("image", await response.blob(), name);
   } else {
-    form.append("image", {
-      uri: photo.uri,
-      name,
-      type: photo.mime,
-    } as unknown as Blob);
+    const file = new File(photo.uri);
+    form.append("image", file, name);
   }
 
   const { data, error } = await api.post<SpeciesPrediction>(

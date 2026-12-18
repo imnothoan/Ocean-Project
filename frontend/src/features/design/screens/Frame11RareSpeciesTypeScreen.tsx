@@ -103,14 +103,17 @@ export function Frame11RareSpeciesTypeScreen() {
     setAi({ uri: photo.uri, loading: true });
 
     try {
+      console.log("[AI1 PHOTO]", photo);
       const result = await recognizeSpecies(photo);
+      console.log("[AI1 RESULT]", result);
 
       setAi((previous) =>
         previous?.uri === photo.uri
           ? { uri: photo.uri, loading: false, result }
           : previous,
       );
-    } catch {
+    } catch (error) {
+      console.error("[AI1 ERROR]", error);
       setAi((previous) =>
         previous?.uri === photo.uri
           ? { uri: photo.uri, loading: false, error: true }
