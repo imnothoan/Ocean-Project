@@ -59,6 +59,10 @@ const resources = {
   guides: ['saved', 'learning', 'earnings'],
   impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins'],
   admin: ['profile', 'reports', 'events', 'metrics', 'recaps', 'applications', 'notifications'],
+  // The admin dashboard menu only shows the signed-in admin's name and photo.
+  adminMenu: ['profile', 'avatarUrl'],
+  // Q-36 dashboard: one admin-only endpoint computes every figure on the server.
+  adminOverview: ['adminOverview'],
 } as const satisfies Record<string, readonly Resource[]>;
 export type Scope = keyof typeof resources;
 
@@ -105,7 +109,7 @@ export const scopeFor = {
   '1335:4001': 'volunteerReview', '1335:4104': 'volunteerApplications', '1335:4347': 'volunteerForm',
   '1335:4216': 'volunteerJourney', '1335:4425': 'volunteerApplications',
   '1335:4572': 'volunteerApplications', '1335:4756': 'volunteerApplications',
-  '292:4283': 'admin', '292:4198': 'admin', '692:477': 'admin', '722:6967': 'admin',
+  '292:4283': 'admin', '292:4198': 'admin', '692:477': 'adminOverview', '722:6967': 'adminMenu',
 } as const satisfies Record<Frame, Scope>;
 
 // Another member or organizer can update these records while a detail screen is open.
@@ -135,13 +139,13 @@ function lifetime(key: Resource) {
 // and lists. Manual retry and a long background stay still reset everything.
 const score = ['earnings', 'points', 'badgeMetrics'] as const;
 const attendance = ['checkins', 'checkinCounts', 'myImpact', 'notifications', ...score] as const;
-const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics'] as const;
+const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics', 'adminOverview'] as const;
 const changes = {
-  reports: ['reports', 'sharedPins', 'notifications', 'metrics', ...score],
+  reports: ['reports', 'sharedPins', 'notifications', 'metrics', 'adminOverview', ...score],
   event: ['events', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
   roster,
   attendance,
-  recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', ...score],
+  recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', 'adminOverview', ...score],
   inbox: ['notifications'],
   volunteer: ['applications', 'notifications', ...score],
   community: ['items', 'notifications', 'supportedToday', ...score],
@@ -150,6 +154,8 @@ const changes = {
   bookmark: ['saved', 'badgeMetrics'],
   lesson: ['learning', ...score],
   pledge: ['pledges', 'campaigns', 'notifications', ...score],
+  // Q-36 place filter changed: only the overview is read again.
+  adminCity: ['adminOverview'],
 } as const satisfies Record<string, readonly Resource[]>;
 export type Change = keyof typeof changes;
 const warmKeys = ['profile', 'avatarUrl', 'earnings', 'points', 'items', 'events'] as const;

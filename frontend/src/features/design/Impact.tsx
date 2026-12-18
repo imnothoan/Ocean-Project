@@ -1,5 +1,4 @@
-import { StatusBadge } from './ReportStatus';
-import { tr, uiLocale } from '../../i18n/messages';
+import { tr } from '../../i18n/messages';
 import { coastlineAreas, type CoastlineArea } from './coastlineAreas';
 import { inImpactPeriod, regionalWeighIns, wasteBreakdown, weightText } from './impactMeasurements';
 import { useState } from 'react';
@@ -316,65 +315,6 @@ export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: ()
     </View>
   );
 }
-export function AdminOverview() {
-  const { c, data } = useLiveData();
-  const pending = data.reports.filter((r) => r.status === 'submitted' || r.status === 'reviewing');
-  const today = new Date().toLocaleDateString(uiLocale());
-  const t = totals(data);
-  return (
-    <FlowSection top={140}>
-      <ListRow
-        title={tr('New reports today')}
-        description={String(
-          data.reports.filter((r) => new Date(r.created_at).toLocaleDateString(uiLocale()) === today)
-            .length,
-        )}
-      />
-      <ListRow
-        title={tr('Awaiting review')}
-        description={tr('{length} reports', { length: pending.length })}
-        onPress={() => c.go('292:4022')}
-      />
-      <ListRow
-        title={tr('Volunteer applications')}
-        description={tr('{length} pending', {
-          length: data.applications.filter((a) => a.status === 'pending').length,
-        })}
-        onPress={() => c.go('605:523')}
-      />
-      <ListRow
-        title={tr('Active cleanup events')}
-        description={tr('{length} upcoming', {
-          length: data.events.filter((e) => !e.ended_at && Date.parse(e.event_date) >= Date.now())
-            .length,
-        })}
-      />
-      <ListRow
-        title={tr('Waste collected')}
-        description={
-          data.metrics.length
-            ? tr('{value} kg recorded', { value: weightText(t.total) })
-            : tr('No weight recorded')
-        }
-        onPress={() => c.go('292:4198')}
-      />
-      <Text style={styles.heading}>{tr('Recent activity')}</Text>
-      {data.reports.slice(0, 4).map((r) => (
-        <ListRow
-          key={r.id}
-          title={r.title}
-          description={r.location}
-          onPress={() => {
-            c.setValue('reportId', r.id);
-            c.go('692:816');
-          }}
-        >
-          <StatusBadge status={r.status} />
-        </ListRow>
-      ))}
-    </FlowSection>
-  );
-}
 export function AdminFinance() {
   const { c } = useLiveData();
   return (
@@ -431,7 +371,9 @@ export function impactBindings(c: Controller, data: ProjectData) {
   }
   if (id === '722:6967') {
     b.labels['722:7083'] = data.profile.display_name || tr('Moderator');
-    b.labels['722:7085'] = tr('Administrator');
+    b.labels['722:7085'] = tr('Super Admin · OceanRescue');
+    // Empty when the user has no photo: Artwork then keeps the Figma placeholder.
+    b.images['722:7094'] = data.avatarUrl;
     for (const [node, status] of [
       ['727:455', 'pending'],
       ['727:460', 'approved'],
@@ -443,7 +385,6 @@ export function impactBindings(c: Controller, data: ProjectData) {
         c.go('605:523');
       });
     }
-    b.labels['727:465'] = tr('Community profiles');
     b.labels['727:475'] = tr('Application history');
   }
 

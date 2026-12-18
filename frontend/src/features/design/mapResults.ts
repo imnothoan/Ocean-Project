@@ -120,6 +120,8 @@ export function mapItems(
   const here = parseReportCoordinates(v.mapOrigin || "");
   const categories = (v.mapCategories || "").split("|").filter(Boolean);
   const severity = (v.mapSeverity || "").split("|").filter(Boolean);
+  // Status may hold several values joined with "|"; a single value still works.
+  const statuses = (v.mapStatus || "").split("|").filter(Boolean);
   const reportRows: MapItem[] = reports.map((r) => ({
     id: r.id,
     kind: "report",
@@ -213,9 +215,9 @@ export function mapItems(
             Number(v.mapDays) * 86400000) &&
         (!v.mapRadius ||
           (row.distance != null && row.distance <= Number(v.mapRadius))) &&
-        (!v.mapStatus || row.status === v.mapStatus) &&
+        (!statuses.length || statuses.includes(row.status)) &&
         (row.kind !== "report" ||
-          !!v.mapStatus ||
+          statuses.length > 0 ||
           (view === 'list' && row.status === 'resolved') ||
           row.status === "submitted" ||
           row.status === "reviewing") &&

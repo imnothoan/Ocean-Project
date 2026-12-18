@@ -1,11 +1,12 @@
 import { statusLabel } from '../ReportStatus';
-import { BrandHeader, SearchRow, Bell } from '../ScreenHeader';
+import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { mapFilterKeys } from '../eventFilters';
 import { tr } from '../../../i18n/messages';
 import { memo, useContext, useMemo, useState } from 'react';
 import { SceneActive } from '../PhoneTabScenes';
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { PhoneTabPage } from '../components';
 import OceanMap from '../OceanMap';
 import { mapPin, visibleMapItems, type MapItem } from '../mapResults';
@@ -17,6 +18,10 @@ import { ReportEvidence } from '../ReportEvidence';
 import { eventPhotoUrl } from '../eventPhotos';
 import { albumCard } from '../../../lib/storage';
 import type { CameraFocus } from '../mapViewTypes';
+
+// Bottom-right stack, from the map's bottom edge: List view, then locate, then zoom, 12 apart.
+// List view sits at 24, not 16, so it clears the 18px Leaflet attribution line on web.
+const stack = { right: 16, list: 24, locate: 24 + 44 + 12, zoom: 24 + 44 + 12 + 42 + 12 };
 
 const icons = {
   layers: require('../../../../assets/figma/mobile/6d937.svg'),
@@ -40,7 +45,7 @@ export function Q20Screen() {
 
 // With the same data and filters, time can only remove or reorder results.
 // Avoid replacing native map annotations on every focus change.
-const MapContent = memo(function MapContent({ live: { c, data, loading }, results }: {
+const MapContent = memo(function MapContent({ live: { c, loading }, results }: {
   live: ReturnType<typeof useLiveData>; results: MapItem[];
 }) {
   const v = c.values;
@@ -56,7 +61,6 @@ const MapContent = memo(function MapContent({ live: { c, data, loading }, result
       ? [{ id: r.id, title: r.title, coordinate: r.coordinate, ...mapPin(r) }]
       : [],
   ), [results]);
-  const unread = data.notifications.filter((n) => !n.read_at).length;
   function choose(row: MapItem) {
     c.setValue('mapKind', row.kind);
     c.setValue(row.kind === 'event' ? 'eventId' : 'reportId', row.id);
@@ -72,16 +76,16 @@ const MapContent = memo(function MapContent({ live: { c, data, loading }, result
       }
     });
   }
-  function button(label: string, onPress: () => void, art?: number, id?: string, highlight = false) {
+  function button(label: string, onPress: () => void, art?: number, id?: string) {
     return (
       <Pressable
         testID={id}
         accessibilityRole="button"
         accessibilityLabel={tr(label)}
         onPress={onPress}
-        style={[s.tool, highlight && s.highlight]}
+        style={s.tool}
       >
-        {id === '403:2814' ? <Bell size={19} /> : art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
+        {art && <Image source={art} contentFit="contain" style={s.smallIcon} />}
         <Text style={s.toolText}>{tr(label)}</Text>
       </Pressable>
     );
@@ -103,6 +107,7 @@ const MapContent = memo(function MapContent({ live: { c, data, loading }, result
           places={pins}
           onCluster={setCluster}
           focus={focus}
+          zoomPosition={{ right: stack.right, bottom: stack.zoom }}
           onSelect={(id) => {
             const row = results.find((r) => r.id === id);
             if (row) choose(row);
@@ -128,17 +133,21 @@ const MapContent = memo(function MapContent({ live: { c, data, loading }, result
           </Pressable>
         </View>
         <View pointerEvents="box-none" style={s.mapBottom}>
-          {button(tr('{unread} alerts', { unread }), () => c.go('230:2075'), undefined, '403:2814')}
-          {button(
-            tr('List view'),
-            () => {
+          <Pressable
+            testID="403:2792"
+            accessibilityRole="button"
+            accessibilityLabel={tr('List view')}
+            onPress={() => {
               c.setValue('listStatus', '');
               c.go('403:2866');
-            },
-            undefined,
-            '403:2792',
-            true,
-          )}
+            }}
+            style={({ pressed }) => [s.listView, pressed && s.listPressed]}
+          >
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round">
+              <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+            </Svg>
+            <Text style={s.listText}>{tr('List view')}</Text>
+          </Pressable>
         </View>
       </View>
       <View style={s.preview}>
@@ -293,15 +302,24 @@ const s = StyleSheet.create({
     backgroundColor: '#e8f7fb',
   },
   tools: { position: 'absolute', top: 10, right: 9, gap: 5 },
-  locate: { position: 'absolute', right: 9, bottom: 54 },
-  mapBottom: {
-    position: 'absolute',
-    bottom: 8,
-    left: 8,
-    right: 8,
+  locate: { position: 'absolute', right: stack.right, bottom: stack.locate },
+  mapBottom: { position: 'absolute', right: stack.right, bottom: stack.list },
+  listView: {
+    height: 44,
+    borderRadius: 22,
+    paddingHorizontal: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#006e84',
+    ...Platform.select({
+      ios: { shadowColor: '#06282f', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 8 },
+      android: { elevation: 6 },
+      web: { boxShadow: '0 3px 10px rgba(6,40,50,0.35)' },
+    }),
   },
+  listPressed: { backgroundColor: '#005a6c' },
+  listText: { fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, color: '#fff' },
   preview: {
     flexDirection: 'row',
     alignItems: 'center',

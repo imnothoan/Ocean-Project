@@ -119,6 +119,18 @@ it('keeps unrelated data and photos on a write while refreshing counters on othe
   expect(enter('profile')).toContain('avatarUrl');
 });
 
+it('refreshes the admin overview immediately after a decision, event change or city switch', () => {
+  const reads = new ProjectReads();
+  const scope = scopeFor['692:477'];
+  for (const change of ['reports', 'roster', 'event', 'recap', 'adminCity'] as const) {
+    reads.remember('adminOverview', scope, 1000);
+    reads.afterWrite('bookmark');
+    expect(reads.needed(scope, false, 1001)).toEqual([]);
+    reads.afterWrite(change);
+    expect(reads.needed(scope, false, 1002)).toEqual(['adminOverview']);
+  }
+});
+
 it('keeps event membership checks without opening unrelated campaign, recap or profile reads', () => {
   const reads = new ProjectReads();
   const entry = (id: keyof typeof scopeFor) => reads.needed(scopeFor[id], !!focusKey(id));

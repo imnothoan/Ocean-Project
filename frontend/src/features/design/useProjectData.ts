@@ -20,7 +20,9 @@ import { result } from './workflow';
 import { missionDay, missionTimeZone, type XpEntry } from './activity';
 import { updatedFeed, type DiscussionUpdate, type ApplyDiscussion } from './discussionChanges';
 import { readAvatar } from '../../lib/storage';
+import type { AdminOverviewData } from './adminOverviewData';
 import { ProjectReads, upcomingOnly, type Change, type Resource, type Scope } from './projectReads';
+import { readOverview } from './adminCity';
 
 export type Campaign = {
   id: string;
@@ -70,6 +72,7 @@ export type ProjectData = {
   recaps: EventRecap[];
   learning: { activity: string; completed_at: string }[];
   claims: { id: string; cost: number; claimed_at: string }[];
+  adminOverview: AdminOverviewData | null;
 };
 const empty: ProjectData = {
   sharedPins: [],
@@ -100,6 +103,7 @@ const empty: ProjectData = {
   recaps: [],
   learning: [],
   claims: [],
+  adminOverview: null,
 };
 
 function projectReaders(session: Session | null, scope: Scope) {
@@ -148,6 +152,11 @@ function projectReaders(session: Session | null, scope: Scope) {
     pledges: () => uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
     applications: () => uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
     learning: () => uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],
+    // Waits for the remembered place, so the first read is already for the right city.
+    // readOverview records loading/failure per place for the Q-36 chip.
+    adminOverview: () => uid
+      ? readOverview((query, signal) => api.get<AdminOverviewData>('/api/impact/admin-overview' + query, signal).then(result))
+      : null,
   } satisfies Record<Resource, () => unknown>;
 }
 

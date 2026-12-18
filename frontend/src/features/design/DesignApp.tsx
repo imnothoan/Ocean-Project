@@ -353,6 +353,11 @@ function Navigation() {
       setNotice("Chức năng này dành cho cộng tác viên.");
       return;
     }
+    if (id === '692:477' && to === '292:4022') {
+      // Overview shortcuts start a fresh queue. Returning from a decision keeps the current filters.
+      setValue('modSearch', '');
+      setValue('modSeverity', source === '737:957' || source === '737:1121' ? 'Urgent' : 'All');
+    }
     if (id === '1335:4216' && to !== id && drafts.current.showTrainingQuiz) {
       setValue('showTrainingQuiz', '');
     }
@@ -509,7 +514,7 @@ function Navigation() {
   additionalBindings(c, data, setAuth);
   if (usesVolunteerActions(scope)) volunteer(c, data);
   if (scope === 'guides' || scope === 'profile') learning(c, data);
-  if (scope === 'impact' || scope === 'admin') impactBindings(c, data);
+  if (scope === 'impact' || scope === 'admin' || scope === 'adminMenu') impactBindings(c, data);
   if (scope === 'profile' || scope === 'editProfile') account(c, data, () => setAuth(true), (profile, avatar) => {
     directory.clear();
     applyProfile(profile, avatar);

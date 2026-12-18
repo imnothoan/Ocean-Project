@@ -20,6 +20,7 @@ def check(browser, url, width):
     titles = [f"Bờ biển · {letter} {tag}" for letter in "ABCD"]
     ids = {title: call("POST", "/api/reports", session["access_token"], {
         "category": "pollution", "location": "Sơn Trà", "title": title,
+        "details": {"severity": "High" if title == titles[0] else "Moderate"},
     })["id"] for title in titles}
 
     def login(ctx, who):
@@ -36,11 +37,25 @@ def check(browser, url, width):
         admin = login(
             reviewer, {"email": os.environ["QA_EMAIL"], "password": os.environ["QA_PASSWORD"]}
         )
-        admin.goto(url + "/?frame=292-4022", wait_until="domcontentloaded")
+        admin.goto(url + "/?frame=692-477", wait_until="domcontentloaded")
+        admin.get_by_test_id("737:957").click()
         search = admin.get_by_test_id("292:4025")
         search.fill(tag)
+        expect(admin.get_by_role("button", name=re.compile(re.escape(titles[0])))).to_be_visible()
+        expect(admin.get_by_test_id("report-status-submitted")).to_have_count(1)
+        # Opening all pending reports resets both the urgency shortcut and the old search.
+        admin.get_by_test_id("292:4035").click()
+        admin.get_by_test_id("737:1089").click()
+        expect(search).to_have_value("")
+        search.fill(tag)
         expect(admin.get_by_test_id("report-status-submitted")).to_have_count(4)
-        expect(admin.get_by_test_id("report-status-submitted").locator("svg")).to_have_count(4)
+        # The new moderation cards use a text status pill and a chevron.
+        pending = admin.get_by_test_id("report-status-submitted")
+        expect(pending).to_have_text(["Chờ xét duyệt"] * 4)
+        for title in titles:
+            row = admin.get_by_role("button", name=re.compile(re.escape(title) + ".*Chờ xét duyệt"))
+            expect(row.get_by_test_id("report-status-submitted")).to_be_visible()
+            expect(row.locator("svg").last).to_be_visible()
         for title, previous, next_status, heading in [
             (titles[0], "submitted", "reviewing", "Tiếp nhận báo cáo"),
             (titles[0], "reviewing", "resolved", "Đánh dấu đã xử lý"),
@@ -139,8 +154,7 @@ def check(browser, url, width):
                 page.get_by_role("button", name="Close", exact=True).click()
             page.goto(url + "/?frame=230-1379", wait_until="domcontentloaded")
             history = page.get_by_test_id("frame-230:1379")
-            # Member history displays a text pill and arrow. The separate
-            # reviewer list uses the icon badge component.
+            # Member history displays a text pill and arrow.
             cards = history.get_by_role("button", name=re.compile(re.escape(tag)))
             expect(cards).to_have_count(4)
             colors = set()

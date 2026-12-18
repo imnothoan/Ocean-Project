@@ -15,12 +15,20 @@ export default function OceanMap({
   onCluster,
   density = false,
   interactiveControls = true,
+  bounds,
+  zoomPosition,
 }: MapViewProps) {
   const ref = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
   const homeCamera = useContext(HomeMapCamera);
   const restoredCamera = useRef(homeCamera?.current);
-  const region = useRef(restoredCamera.current?.region ?? {
+  const area = bounds && {
+    latitude: (bounds[0][0] + bounds[1][0]) / 2,
+    longitude: (bounds[0][1] + bounds[1][1]) / 2,
+    latitudeDelta: Math.abs(bounds[1][0] - bounds[0][0]) * 1.1,
+    longitudeDelta: Math.abs(bounds[1][1] - bounds[0][1]) * 1.1,
+  };
+  const region = useRef(restoredCamera.current?.region ?? area ?? {
     latitude: 16.06,
     longitude: 108.24,
     latitudeDelta: 0.13,
@@ -141,7 +149,7 @@ export default function OceanMap({
         {focus && <Marker coordinate={focus.point} title={tr('Your position')} pinColor="#167cca" />}
       </MapView>
       {interactiveControls && (
-        <View style={s.zoom}>
+        <View style={[s.zoom, zoomPosition && { ...zoomPosition, top: undefined }]}>
           {[
             [0.5, 'Zoom in', '+'],
             [2, 'Zoom out', '−'],
@@ -151,7 +159,7 @@ export default function OceanMap({
               accessibilityRole="button"
               accessibilityLabel={tr(String(label))}
               onPress={() => zoom(Number(factor))}
-              style={s.button}
+              style={[s.button, zoomPosition && s.placedButton]}
             >
               <Text style={s.mark}>{mark}</Text>
             </Pressable>
@@ -185,5 +193,6 @@ const s = StyleSheet.create({
     borderColor: '#b3c7ce',
   },
   button: { width: 36, height: 37, alignItems: 'center', justifyContent: 'center' },
+  placedButton: { width: 44, height: 44 },
   mark: { fontSize: 23, color: '#2f4c59' },
 });

@@ -1,6 +1,7 @@
 import { baseApp } from '../baseApp.js';
 import { notFound, errorHandler } from '../middleware/errors.js';
 import { client, url, value } from './client.js';
+import { admin } from './admin.js';
 import { authRoutes } from './auth.js';
 import { catalog, publicObservations } from './catalog.js';
 import { community } from './community.js';
@@ -20,7 +21,7 @@ export function createHostedApp() {
     void publicObservations().catch(() => {});
   });
   app.use('/api/auth', authRoutes);
-  app.use('/api', catalog, community, fundraisers, events, reports, species);
+  app.use('/api', admin, catalog, community, fundraisers, events, reports, species);
   app.use(files);
   app.use(notFound, errorHandler);
   return app;
