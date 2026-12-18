@@ -13,7 +13,7 @@ import { publicBadges } from './badges';
 import { useLiveData } from './live';
 import { communityPhoto } from './communityPhotos';
 import { matchesQuery, postBody, postTags, postTitle } from './communityView';
-import { Avatar, DemoPhotoCredits, k, Mark, Primary, postPreview as url } from './CommunityKit';
+import { Avatar, k, Mark, Primary, postPreview as url } from './CommunityKit';
 import { ComposeRow, FeedControls } from './FeedControls';
 import { useCallback, useContext, useMemo, type ReactElement } from 'react';
 import type { CommunityItem, Profile } from './data';
@@ -781,7 +781,6 @@ export function PublicProfile() {
         {!!person?.handle && <Text style={s.meta}>@{person.handle}</Text>}
         {!!person?.location && <Text style={s.body}>{person.location}</Text>}
         {!!person?.bio && <Text style={s.body}>{person.bio}</Text>}
-        {person?.demo_avatar_path && <DemoPhotoCredits />}
         {id !== c.user?.id && (
           <Pressable
             accessibilityRole="button"
