@@ -37,7 +37,17 @@ appId: host.exp.Exponent
     direction: DOWN
 - takeScreenshot: large-type-forest-guide
 - openLink: "exp://127.0.0.1:8081/--/frame/682-5379"
+# The featured guide loads above the category buttons and moves them down.
+- extendedWaitUntil:
+    visible: "^Featured · .+"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "^Travel$"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
 - tapOn: "Travel"
+- waitForAnimationToEnd
 - tapOn:
     id: "guide-travel"
 - scrollUntilVisible:

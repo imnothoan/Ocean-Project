@@ -9,8 +9,21 @@ appId: host.exp.Exponent
     element:
       id: "670:5058"
     direction: DOWN
-- tapOn:
-    id: "670:5058"
+- waitForAnimationToEnd
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "670:5058"
+          commands:
+            - tapOn:
+                id: "670:5058"
+      - extendedWaitUntil:
+          visible:
+            id: "frame-682:5716"
+          timeout: 7000
 - tapOn: "Recycling bin"
 - scrollUntilVisible:
     element: "Finish quiz"

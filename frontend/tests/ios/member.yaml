@@ -31,13 +31,21 @@ appId: host.exp.Exponent
       - tapOn:
           id: "auth-to-signin"
 - assertVisible: "Welcome back"
-- tapOn:
-    id: "auth-email"
-- waitForAnimationToEnd
-- eraseText: 128
-- inputText: ${QA_EMAIL}
+# The auth form can still be moving after signing out of the previous account.
+# Verify the input before submitting. Never retry the login request itself.
+- retry:
+    maxRetries: 2
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          id: "auth-email"
+      - waitForAnimationToEnd
+      - eraseText: 128
+      - inputText: ${QA_EMAIL}
+      - assertVisible: ${QA_EMAIL}
 - tapOn:
     id: "auth-password-toggle"
+- waitForAnimationToEnd
 - tapOn:
     id: "auth-password"
 - waitForAnimationToEnd

@@ -33,9 +33,16 @@ appId: host.exp.Exponent
 - tapOn: "Đóng"
 - assertVisible: "Sửa hồ sơ"
 - tapOn: "Sự kiện"
+- waitForAnimationToEnd
 - tapOn:
     id: "258:484"
 - assertVisible: "Bộ lọc sự kiện"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Trung bình"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
 - tapOn: "Trung bình"
 - takeScreenshot: event-filters-vi
 - tapOn: "Áp dụng.*"
