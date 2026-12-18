@@ -205,3 +205,4 @@ Implement a real testable report backend slice before expanding more screens: au
 - My donations (`my-event-donations`) lists every event donation of the member, newest first, with the confirmed VND total and All/Confirmed/Pending filters; the Donated tile on Eco-Impact Metrics opens it.
 - Manage Event (`258:1389`) drops the Event information, Meeting point and Items checklist cards; the check-in code and donations tools follow the attendance figures.
 - Event donations: "Record a cash donation" is a pinned bottom button styled like Edit event, and each donor card stacks round check / X / undo actions on its right, as on Approve Participants.
+- Event Recap (`1356:3049`): volunteers open their certificate from an award icon on the right of the toolbar instead of a bottom button.

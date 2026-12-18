@@ -221,6 +221,31 @@ export type ToolbarProps = {
   trailing?: ReactNode;
   transparent?: boolean;
 };
+/** A round toolbar button styled like Back, for the right-hand slot (`trailing`). */
+export function ToolbarIconButton({
+  label,
+  onPress,
+  testID,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  testID?: string;
+  children: ReactNode;
+}) {
+  const { c } = useLiveData();
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [s.circle, citizenDetails.has(c.id) ? s.sky : s.surface, pressed && s.pressed]}
+    >
+      {children}
+    </Pressable>
+  );
+}
 export function ScreenHeader({ title, titleId, backId, back, trailing, shortcut, transparent }: ToolbarProps) {
   const { c } = useLiveData();
   const citizen = citizenDetails.has(c.id);
