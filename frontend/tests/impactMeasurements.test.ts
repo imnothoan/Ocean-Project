@@ -1,6 +1,7 @@
 import { coastlineAreas } from '../src/features/design/coastlineAreas';
 import { describe, expect, it } from 'vitest';
 import {
+  continuousSeries,
   ecoImpactSummary,
   ecoLevel,
   eventRecapReadings,
@@ -218,5 +219,13 @@ describe('member eco-impact metrics', () => {
   it('adds spent reward points back before choosing the level', () => {
     expect(ecoLevel(data)).toMatchObject({ points: 100, number: 2, name: 'Sprout', remaining: 400 });
     expect(ecoLevel({ points: 9000, claims: [] })).toMatchObject({ number: 6, fraction: 1, target: undefined });
+  });
+});
+
+describe('trend line', () => {
+  it('draws periods without a reading at 0 so the line has no gaps', () => {
+    expect(continuousSeries([null, 4, null, null, 2.5, null])).toEqual([0, 4, 0, 0, 2.5, 0]);
+    expect(continuousSeries([0, 1])).toEqual([0, 1]);
+    expect(continuousSeries([])).toEqual([]);
   });
 });

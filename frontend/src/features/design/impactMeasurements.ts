@@ -46,6 +46,11 @@ export function monthlyTrends(
   return bins;
 }
 
+/** A chart line through every period: a period with no reading is drawn at 0. */
+export function continuousSeries(values: (number | null)[]) {
+  return values.map((v) => v ?? 0);
+}
+
 export function latestMeasuredRecaps(recaps: EventRecap[], events: OceanEvent[], now = Date.now()) {
   const owners = new Map(
     events.filter((e) => Date.parse(e.event_date) <= now).map((e) => [e.id, e.owner_id]),

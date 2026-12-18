@@ -207,3 +207,4 @@ Implement a real testable report backend slice before expanding more screens: au
 - Event donations: "Record a cash donation" is a pinned bottom button styled like Edit event, and each donor card stacks round check / X / undo actions on its right, as on Approve Participants.
 - Event Recap (`1356:3049`): volunteers open their certificate from an award icon on the right of the toolbar instead of a bottom button.
 - Network Overview (`311:488`) drops the Open activity map button; the three metric tiles share one size, spacing and centred icon/value/label, and the Trends and Coastlines buttons are equal rounded pills.
+- Pollution Trends (`311:716`) draws periods without a weigh-in at 0 so the weight line is continuous (`continuousSeries`, unit-tested); measured periods keep their point markers.

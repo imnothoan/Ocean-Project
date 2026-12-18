@@ -7,6 +7,7 @@ import {
   regionalWeighIns,
   inImpactPeriod,
   monthlyTrends,
+  continuousSeries,
   periods,
   wasteBreakdown,
   weightText,
@@ -59,10 +60,11 @@ export function Trends() {
   const selected = bins[picked ?? bins.length - 1];
   const x = (i: number) => 32 + (280 * i) / (bins.length - 1);
   const y = (v: number) => 166 - (144 * v) / top;
-  let path = '';
-  values.forEach((v, i) => {
-    if (v !== null) path += (i === 0 || values[i - 1] === null ? 'M' : 'L') + x(i) + ' ' + y(v) + ' ';
-  });
+  // Periods without a weigh-in sit on 0 so the line stays continuous; only measured
+  // periods get a point marker.
+  const path = continuousSeries(values)
+    .map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v))
+    .join(' ');
   const empty = report ? total === 0 : count === 0;
   return (
     <FlowSection top={137}>
@@ -169,7 +171,7 @@ export function Trends() {
                 : tr('No cleanup weights have been recorded for this period.')
               : report
                 ? tr('Each report is counted on its published observation date.')
-                : tr('Gaps indicate periods without a weigh-in.')}
+                : tr('Periods without a weigh-in are drawn at 0.')}
         </Text>
       </View>
       <View style={s.stats}>
