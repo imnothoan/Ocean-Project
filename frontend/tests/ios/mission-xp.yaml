@@ -144,17 +144,35 @@ appId: host.exp.Exponent
 - takeScreenshot: floating-profile
 - runFlow: open-volunteering.yaml
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+# Events retains the previous scroll offset. Reveal the shortcuts below the fixed search bar.
+- extendedWaitUntil:
+    visible:
+      id: "frame-258:426"
+    timeout: 20000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%,32%
+    end: 50%,80%
+    duration: 450
+- scrollUntilVisible:
+    element:
+      id: "event-shortcut-258:614"
+    direction: UP
+    visibilityPercentage: 100
+- waitForAnimationToEnd
 - takeScreenshot: flow-258-426
 - tapOn:
     id: "event-shortcut-258:614"
 - assertVisible:
     id: "frame-258:614"
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- waitForAnimationToEnd
 - tapOn:
     id: "event-shortcut-258:906"
 - assertVisible:
     id: "frame-258:906"
 - openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+- waitForAnimationToEnd
 - tapOn:
     id: "event-shortcut-564:290"
 - assertVisible:
