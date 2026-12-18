@@ -85,7 +85,7 @@ export function Figure({ kind, part }: { kind: 'reports' | 'urgent' | 'events' |
     value = o.events.active.toLocaleString(uiLocale());
     lead = o.events.volunteers.toLocaleString(uiLocale());
     leadColor = '#c98a12';
-    caption = tr('active volunteers');
+    caption = trCount(o.events.volunteers, 'active volunteer', 'active volunteers');
   } else {
     const kg = o.waste.monthKg;
     value = kg >= 1000 ? weightText(Math.round(kg / 100) / 10) + ' t' : weightText(kg) + ' kg';
