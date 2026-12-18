@@ -108,6 +108,9 @@ const adminScreens = new Set([
   "692:477",
   "692:816",
   "722:6967",
+  "admin-announcement",
+  "admin-users",
+  "admin-user",
 ]);
 const receipts = new Set([
   "1581:1764",
@@ -119,7 +122,7 @@ const receipts = new Set([
   "670:5193",
 ]);
 // Full-screen event tools: manage, group chat and participants keep their own pinned actions instead of the tab bar.
-const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347', '1356:310', '258:1226', '258:1279', '708:684', '700:264', 'event-donate', 'event-donations']);
+const noTabs = new Set(['258:1389', '258:1078', '258:978', '258:735', '258:792', '258:906', '258:842', '258:1135', '258:1177', '258:1450', '258:1500', '1356:3049', '564:441', '1356:347', '1356:310', '258:1226', '258:1279', '708:684', '700:264', 'event-donate', 'event-donations', 'admin-announcement', 'admin-users', 'admin-user']);
 const intro: readonly FrameId[] = openingFrames;
 const fonts = {
   AfacadFlux_400Regular,

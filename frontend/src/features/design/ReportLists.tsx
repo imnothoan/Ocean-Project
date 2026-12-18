@@ -1,7 +1,7 @@
 import { SearchHeader } from "./ScreenHeader";
 import { states } from "./ReportStatus";
 import { tr, trCount, uiLocale } from "../../i18n/messages";
-import { noticeDestination, noticeImportant, noticeKind, notificationBody, reviewNote } from "./notificationCopy";
+import { noticeDestination, noticeImportant, reviewNote } from "./notificationCopy";
 import {
   Keyboard,
   Pressable,
@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { evidencePreview } from "../../lib/storage";
 import { FlowSection, ListRow, SmallButton, styles, useLiveData } from "./live";
 import { ReportEvidence } from "./ReportEvidence";
+import { NoticeCard, noticeTime } from "./NoticeCard";
 import { matchesQuery } from "./communityView";
 import { result } from "./workflow";
 import {
@@ -27,12 +28,12 @@ import {
 import { Image } from "expo-image";
 import Svg, {
   Circle,
-  Defs,
-  LinearGradient,
   Path,
   Rect,
-  Stop,
 } from "react-native-svg";
+
+// AdminOverview.tsx and VolunteerLists.tsx import noticeTime from here.
+export { noticeTime };
 
 const filters = [
   ["All", "253:465", "All"],
@@ -665,37 +666,6 @@ export function ReportTimeline() {
   );
 }
 
-function noticeIcon(n: OceanNotification) {
-  switch (noticeKind(n)) {
-    case "volunteer":
-      return n.body === "Application approved" ||
-        n.title === "You're eligible for the test!"
-        ? require("../../../assets/figma/mobile/notice-award.svg")
-        : require("../../../assets/figma/mobile/notice-recruit.svg");
-    case "recruit":
-      return require("../../../assets/figma/mobile/notice-recruit.svg");
-    case "thanks":
-      return require("../../../assets/figma/mobile/notice-heart.svg");
-    case "guideline":
-    case "system":
-      return require("../../../assets/figma/mobile/notice-guideline.svg");
-    default:
-      return null;
-  }
-}
-
-export function noticeTime(iso: string) {
-  const created = new Date(iso);
-  const minutes = Math.floor((Date.now() - created.getTime()) / 60000);
-  if (minutes < 1) return tr("Just now");
-  if (minutes < 60) return trCount(minutes, "{count} min ago", "{count} mins ago");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return trCount(hours, "{count} hour ago", "{count} hours ago");
-  const days = Math.floor(hours / 24);
-  if (days === 1) return tr("Yesterday");
-  if (days < 7) return trCount(days, "{count} day ago", "{count} days ago");
-  return created.toLocaleDateString(uiLocale());
-}
 
 // The stored filter value stays "Alerts" (route 255:968 in reports.ts); Figma labels it "Important".
 const inboxOptions = [
@@ -738,19 +708,6 @@ export function InboxFilters() {
   );
 }
 
-function NoticeHighlight() {
-  return (
-    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <LinearGradient id="notice-highlight" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0.24" stopColor="#FFFFFF" />
-          <Stop offset="0.86" stopColor="#EFFFFB" />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" rx={18} fill="url(#notice-highlight)" />
-    </Svg>
-  );
-}
 
 export function ReportTrackerActions() {
   const { c, data } = useLiveData();
@@ -834,34 +791,11 @@ export function ReportInbox() {
         {rows.map((n) => {
           const report = n.report_id ? reports.get(n.report_id) : undefined;
           const path = report?.report_evidence?.[0]?.storage_path;
-          const unread = !n.read_at;
-          const pinned = !!n.pinned;
-          const important = noticeImportant(n);
-          const highlight = pinned || unread;
-          const icon = noticeIcon(n);
-          const body = notificationBody(n);
-          const time = noticeTime(n.created_at);
-          const state = unread ? tr("Unread") : tr("Read");
-          const badge = pinned ? "PINNED" : important ? "IMPORTANT" : null;
-
           return (
-            <Pressable
+            <NoticeCard
               key={n.id}
-              accessibilityRole="button"
-              accessibilityLabel={[
-                tr(n.title),
-                body,
-                badge && tr(badge),
-                time,
-                state,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              style={({ pressed }) => [
-                inbox.card,
-                highlight && inbox.cardHighlight,
-                pressed && inbox.pressed,
-              ]}
+              notice={n}
+              evidencePath={path}
               onPress={() =>
                 c.run(async () => {
                   if (!n.read_at) {
@@ -873,76 +807,7 @@ export function ReportInbox() {
                   c.go(noticeDestination(n, own));
                 }, true)
               }
-            >
-              {highlight && <NoticeHighlight />}
-
-              <View style={inbox.icon}>
-                {path ? (
-                  <ReportEvidence path={path} thumbnail />
-                ) : icon ? (
-                  <Image
-                    accessible={false}
-                    source={icon}
-                    style={inbox.iconImage}
-                    contentFit="contain"
-                  />
-                ) : (
-                  <Image
-                    accessible={false}
-                    source={require("../../../assets/figma/mobile/93212.svg")}
-                    style={{ width: 26, height: 26 }}
-                    contentFit="contain"
-                  />
-                )}
-              </View>
-
-              <View style={inbox.info}>
-                <Text style={inbox.title} numberOfLines={2}>
-                  {tr(n.title)}
-                </Text>
-                <Text
-                  style={[inbox.body, pinned && inbox.bodyPinned]}
-                  numberOfLines={2}
-                >
-                  {body}
-                </Text>
-                <View style={inbox.meta}>
-                  {badge && (
-                    <View
-                      style={[
-                        inbox.badge,
-                        pinned ? inbox.badgePinned : inbox.badgeImportant,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          inbox.badgeText,
-                          pinned
-                            ? inbox.badgeTextPinned
-                            : inbox.badgeTextImportant,
-                        ]}
-                      >
-                        {tr(badge)}
-                      </Text>
-                    </View>
-                  )}
-                  <Text style={[inbox.metaText, unread && inbox.timeUnread]}>
-                    {time}
-                  </Text>
-                  <View style={[inbox.dot, unread && inbox.dotUnread]} />
-                  <Text style={[inbox.metaText, unread && inbox.stateUnread]}>
-                    {state}
-                  </Text>
-                </View>
-              </View>
-
-              <Image
-                accessible={false}
-                source={require("../../../assets/figma/mobile/notice-chevron.svg")}
-                style={inbox.chevron}
-                contentFit="contain"
-              />
-            </Pressable>
+            />
           );
         })}
       </View>
@@ -1464,89 +1329,6 @@ const inbox = StyleSheet.create({
   chipTextOn: { color: "#FFFFFF", fontFamily: "AfacadFlux_700Bold" },
   pressed: { opacity: 0.75 },
   list: { gap: 16 },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    minHeight: 120,
-    paddingVertical: 18,
-    paddingLeft: 18,
-    paddingRight: 16,
-    borderRadius: 18,
-    borderWidth: 0.5,
-    borderColor: "rgba(8,7,7,0.2)",
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#0C4A6E",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
-  },
-  cardHighlight: { borderWidth: 1, borderColor: "#92DDE4" },
-  icon: {
-    width: 50,
-    height: 50,
-    alignSelf: "flex-start",
-    borderRadius: 12,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EAF8FB",
-  },
-  iconImage: { width: 50, height: 50 },
-  info: { flex: 1, minWidth: 0, gap: 6 },
-  title: {
-    fontSize: 17,
-    lineHeight: 22,
-    color: "#0C4A6E",
-    fontFamily: "AfacadFlux_700Bold",
-  },
-  body: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: "#60585F",
-    fontFamily: "AfacadFlux_400Regular",
-  },
-  bodyPinned: { color: "#0370A4" },
-  meta: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 8,
-    rowGap: 6,
-    marginTop: 4,
-  },
-  badge: {
-    minHeight: 22,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    justifyContent: "center",
-  },
-  badgePinned: { backgroundColor: "#BAE6FD" },
-  badgeImportant: { backgroundColor: "#FFF5F5" },
-  badgeText: {
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.3,
-    fontFamily: "AfacadFlux_700Bold",
-  },
-  badgeTextPinned: { color: "#0C4A6E" },
-  badgeTextImportant: { color: "#C53030" },
-  metaText: {
-    fontSize: 13,
-    lineHeight: 18,
-    color: "#A0AEC0",
-    fontFamily: "AfacadFlux_700Bold",
-  },
-  timeUnread: { color: "#0284C7" },
-  stateUnread: { color: "#35ABC9" },
-  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: "#A0AEC0" },
-  dotUnread: { backgroundColor: "#0284C7" },
-  chevron: {
-    width: 10.54,
-    height: 6.25,
-    transform: [{ rotate: "-90deg" }],
-  },
   empty: { alignItems: "center", paddingVertical: 35, gap: 12 },
   emptyText: {
     fontSize: 15,

@@ -251,8 +251,14 @@ const EventDonateScreen = () =>
   (require("./screens/EventDonateScreen") as typeof import("./screens/EventDonateScreen")).EventDonateScreen;
 const EventDonationsScreen = () =>
   (require("./screens/EventDonationsScreen") as typeof import("./screens/EventDonationsScreen")).EventDonationsScreen;
+const AdminAnnouncementScreen = () =>
+  (require("./screens/AdminAnnouncementScreen") as typeof import("./screens/AdminAnnouncementScreen")).AdminAnnouncementScreen;
+const AdminUsersScreen = () =>
+  (require("./screens/AdminUsersScreen") as typeof import("./screens/AdminUsersScreen")).AdminUsersScreen;
+const AdminUserDetailScreen = () =>
+  (require("./screens/AdminUserDetailScreen") as typeof import("./screens/AdminUserDetailScreen")).AdminUserDetailScreen;
 
-// The IDs are the original High-Fidelity frame IDs, except the event donation screens added after the design.
+// The IDs are the original High-Fidelity frame IDs, except the event donation screens and the admin announcement and user screens added after the design.
 export const frames = {
   "101:2769": Frame01UiCommunityFeedScreen,
   "105:2895": Frame02UiPostDetailsScreen,
@@ -371,6 +377,9 @@ export const frames = {
   "692:477": Q36Screen,
   "692:816": Q26Screen,
   "722:6967": Q37Screen,
+  "admin-announcement": AdminAnnouncementScreen,
+  "admin-users": AdminUsersScreen,
+  "admin-user": AdminUserDetailScreen,
   "1335:4001": Q38Screen,
   "1335:4104": Q40Screen,
   "1335:4347": Q39Screen,

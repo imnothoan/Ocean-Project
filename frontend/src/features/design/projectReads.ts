@@ -110,6 +110,8 @@ export const scopeFor = {
   '1335:4216': 'volunteerJourney', '1335:4425': 'volunteerApplications',
   '1335:4572': 'volunteerApplications', '1335:4756': 'volunteerApplications',
   '292:4283': 'admin', '292:4198': 'admin', '692:477': 'adminOverview', '722:6967': 'adminMenu',
+  'admin-announcement': 'adminMenu',
+  'admin-users': 'adminMenu', 'admin-user': 'adminMenu',
 } as const satisfies Record<Frame, Scope>;
 
 // Another member or organizer can update these records while a detail screen is open.
