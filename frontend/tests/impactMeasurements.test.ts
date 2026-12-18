@@ -180,7 +180,6 @@ describe('member eco-impact metrics', () => {
       area: 250,
       reports: { resolved: 2, total: 3 },
       donated: 350000,
-      donatedEvents: ['skipped', 'beach', 'old'],
       regions: ['Hải Châu', 'Hàn River', 'Mỹ Khê'],
     });
   });
@@ -196,7 +195,6 @@ describe('member eco-impact metrics', () => {
       area: 250,
       reports: { resolved: 1, total: 1 },
       donated: 300000,
-      donatedEvents: ['beach', 'old'],
     });
   });
 

@@ -117,10 +117,9 @@ export function Frame10EcoImpactMetricsScreen() {
       size: 32,
       label: 'Donated',
       value: vnd(summary.donated),
-      empty: summary.donated === 0 && ['Support an event', '258:426'],
-      // The most recent event the member gave to, else the event list.
-      route: summary.donatedEvents[0] ? '258:735' : '258:426',
-      eventId: summary.donatedEvents[0],
+      // Every donation, pending ones included, is listed on My donations.
+      empty: !data.myDonations?.length && ['Support an event', '258:426'],
+      route: 'my-event-donations',
     },
   ];
   const recent = loading && !summary.recent.length ? null : summary.recent;
@@ -203,7 +202,6 @@ export function Frame10EcoImpactMetricsScreen() {
           label={tr(t.label) + ': ' + wait(t.empty ? tr(t.empty[0]) : t.value, t.id)}
           onPress={() => {
             if (t.empty) return c.go(t.empty[1]);
-            if ('eventId' in t && t.eventId) c.setValue('eventId', t.eventId);
             c.go(t.route);
           }}
         />

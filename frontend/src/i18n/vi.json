@@ -2334,5 +2334,8 @@
   "No donation campaigns yet.": "Chưa có chiến dịch quyên góp nào.",
   "Days left": "Ngày còn lại",
   "{raised} of {goal} ({percent}%)": "{raised} / {goal} ({percent}%)",
-  "Organized by {name}": "Tổ chức bởi {name}"
+  "Organized by {name}": "Tổ chức bởi {name}",
+  "My donations": "Khoản ủng hộ của tôi",
+  "Browse donation campaigns": "Xem các chiến dịch quyên góp",
+  "You have not donated to an event yet.": "Bạn chưa ủng hộ sự kiện nào."
 }

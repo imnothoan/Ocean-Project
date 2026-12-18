@@ -176,8 +176,6 @@ export function ecoImpactSummary(
       total: shownReports.length,
     },
     donated: donations.reduce((sum, d) => sum + Number(d.amount_vnd), 0),
-    // Newest first, so the first one is the event a tap on the tile opens.
-    donatedEvents: [...new Set(donations.map((d) => d.event_id))],
     regions: [...regions.values()].sort((a, b) => a.localeCompare(b)),
     recent: memberActivity(data, userId)
       .filter((a) => when(a.date))
