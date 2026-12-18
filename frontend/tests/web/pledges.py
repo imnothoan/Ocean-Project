@@ -1,4 +1,6 @@
-"""Exercise a password account and a pledge through the Expo UI on a disposable phone project."""
+"""Exercise a password account and a pledge through the Expo UI on a disposable phone project.
+
+Events no longer link to the old pledge campaigns, so the check opens the campaign list directly."""
 import argparse
 import re
 import secrets
@@ -20,8 +22,7 @@ def check(browser, url, width):
         page.get_by_test_id('auth-email').fill(email)
         page.get_by_test_id('auth-password').fill(password)
         page.get_by_test_id('auth-submit').click()
-    page.goto(url, wait_until='domcontentloaded')
-    page.get_by_role('tab', name='Events', exact=True).click()
+    page.goto(url + '/?frame=1581-1359', wait_until='domcontentloaded')
     page.get_by_text(campaign, exact=True).first.click()
     button('Make a pledge').click()
     page.get_by_test_id('pledge-amount').fill('2.50')

@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { SceneActive } from '../PhoneTabScenes';
@@ -173,29 +172,6 @@ const EventsContent = memo(function EventsContent({ live: { c, data, loading }, 
               })
             : null}
         </View>
-      )}
-      <View style={s.row}>
-        <Text style={s.title}>{tr("Pledge campaigns")}</Text>
-        {link(tr("View all"), () => c.go('1581:1359'))}
-      </View>
-      {data.campaigns.slice(0, 2).map((campaign) => (
-        <Pressable
-          key={campaign.id}
-          accessibilityLabel={campaignTitle(campaign)}
-          accessibilityRole="button"
-          style={s.campaign}
-          onPress={() => {
-            c.setValue('campaignId', campaign.id);
-            c.setValue('campaign', campaign.name);
-            c.go('1581:1458');
-          }}
-        >
-          <Text style={s.name}>{campaignTitle(campaign)}</Text>
-          <Text style={s.detail}>{campaign.organizer}</Text>
-        </Pressable>
-      ))}
-      {!data.campaigns.length && (
-        <Text style={s.detail}>{loading ? tr("Loading campaigns…") : tr("No campaigns published yet.")}</Text>
       )}
     </PhoneTabPage>
   );

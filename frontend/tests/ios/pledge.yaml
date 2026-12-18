@@ -1,16 +1,10 @@
 appId: host.exp.Exponent
 ---
-- openLink: "exp://127.0.0.1:8081/--/frame/258-426"
+# Events no longer link to the old pledge campaigns; open the campaign list directly.
+- openLink: "exp://127.0.0.1:8081/--/frame/1581-1359"
 - extendedWaitUntil:
-    visible: "Discover events"
+    visible: "Coastal cleanup pledge board"
     timeout: 20000
-# A row just inside the screen can still be behind the floating + button.
-# Bring the whole campaign up into the scrollable area before tapping.
-- scrollUntilVisible:
-    element: "Coastal cleanup pledge board"
-    direction: DOWN
-    centerElement: true
-    visibilityPercentage: 100
 - tapOn: "Coastal cleanup pledge board"
 - extendedWaitUntil:
     visible:

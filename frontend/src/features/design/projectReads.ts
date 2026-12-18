@@ -8,16 +8,16 @@ const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
 // Keep the common event actions but only load what each screen displays.
 // The team and chat endpoints perform their own authorization checks.
 const eventResources = {
-  events: ['events', 'registrations', 'checkins', 'recaps', 'profile', 'campaigns'],
+  events: ['events', 'registrations', 'checkins', 'recaps', 'profile'],
   eventOnly: ['events'],
   eventMembers: ['events', 'registrations'],
   eventTeam: ['events', 'checkins', 'avatarUrl'],
   eventCertificate: ['events', 'registrations', 'checkins'],
   eventRecap: ['events', 'recaps', 'checkins', 'avatarUrl'],
   eventManage: ['events', 'registrations', 'recaps'],
-  eventEdit: ['events', 'campaigns'],
+  eventEdit: ['events'],
   organizer: ['events', 'registrations', 'recaps', 'profile', 'notifications', 'checkinCounts'],
-  createEvent: ['campaigns'],
+  createEvent: [],
 } as const;
 
 export function usesEventActions(scope: Scope) {
@@ -40,7 +40,7 @@ export function usesVolunteerActions(scope: Scope) {
 const resources = {
   map: ['notifications', 'observations', 'sharedPins', 'events', 'reports'],
   community: ['notifications', 'items', 'profile', 'avatarUrl'],
-  eventsHome: ['notifications', 'events', 'participantCounts', 'campaigns'],
+  eventsHome: ['notifications', 'events', 'participantCounts'],
   calendar: ['events'],
   myEvents: ['events', 'registrations', 'packingCounts'],
   ...eventResources,
