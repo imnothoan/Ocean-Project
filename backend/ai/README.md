@@ -5,26 +5,21 @@
 - AI1: Sea turtle species classification.
 - AI2: Vietnamese toxic comment classification (PhoBERT).
 - Runtime: ONNX Runtime CPU.
-- Python: 3.14 (tested).
+- Python 3.11–3.14. Python 3.11 uses NumPy 2.4.6.
 - Shared FastAPI server, port 8001.
 
-## Setup
+## Install and start both models
 
-From the repository root:
-
-```bash
-bash setup_ai.sh
-```
-
-The setup script downloads the AI2 model from GitHub Release
-and verifies its SHA256 checksum.
-
-## Start AI server
+From the repository root in Git Bash on Windows x64, or Bash on macOS/Linux, run
 
 ```bash
-cd backend/ai
-.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8001
+bash setup_ai.sh --start
 ```
+
+Leave that terminal open and run `npm run phone` in a second terminal at the repository root.
+Omit `--start` to install and test the comment model without starting a server.
+
+The script verifies the PhoBERT download against its SHA256 checksum. On Windows it uses native CPython for ONNX. It can create a separate `.venv-win` without replacing an MSYS environment. If no compatible Windows Python is available, it uses uv to obtain managed Python 3.11. A first install needs internet access.
 
 ## Health checks
 
@@ -44,8 +39,7 @@ Labels:
 Rejected comments retain the user's draft.
 No automatic account penalty is applied.
 
-If AI2 is unavailable, comment moderation returns HTTP 503.
-AI1 can continue running.
+The laptop API allows comments when local PhoBERT is offline. It checks again on the next submission. Production still requires moderation. The species model can run independently.
 
 ## Model storage
 

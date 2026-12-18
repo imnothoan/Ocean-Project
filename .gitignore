@@ -10,3 +10,7 @@ __pycache__/
 # Toxic AI model weights
 /backend/ai/models/toxic/*.onnx
 /backend/ai/models/toxic/*.onnx.data
+
+/backend/ai/.venv/
+/backend/ai/.venv-win/
+/backend/ai/.bootstrap/
