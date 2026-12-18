@@ -7,6 +7,8 @@ import {
   fundraiserColumns,
   manualDonationBody,
   noProgress,
+  orderFundraisers,
+  type OpenFundraiser,
   reviewBody,
   type Progress,
 } from '../modules/events/fundraiserFields.js';
@@ -17,6 +19,51 @@ export const fundraisers = Router();
 const fundraiserFields = fundraiserColumns.replaceAll(' ', '');
 const donationFields = donationColumns.replaceAll(' ', '');
 
+type ListedFundraiser = {
+  event_id: string;
+  goal_vnd: number | null;
+  events: Pick<OpenFundraiser, 'title' | 'category' | 'cover_path' | 'location' | 'event_date' | 'ended_at'> & {
+    owner_id: string | null;
+  };
+};
+fundraisers.get(
+  '/events/fundraisers',
+  route(async (db) => {
+    const listed = (await allPages((a, b) =>
+      db
+        .from('event_fundraisers')
+        .select('event_id,goal_vnd,events!inner(title,category,cover_path,location,event_date,ended_at,owner_id)')
+        .order('event_id')
+        .range(a, b),
+    )) as unknown as ListedFundraiser[];
+    const owners = [...new Set(listed.map((r) => r.events.owner_id).filter((id): id is string => !!id))];
+    const names = new Map<string, string>();
+    for (let i = 0; i < owners.length; i += 200) {
+      const rows = value(
+        await db.from('ocean_profiles').select('id,display_name').in('id', owners.slice(i, i + 200)),
+      ) as { id: string; display_name: string | null }[];
+      for (const p of rows) names.set(p.id, p.display_name ?? '');
+    }
+    const rows = await Promise.all(
+      listed.map(async ({ event_id, goal_vnd, events: e }): Promise<OpenFundraiser> => {
+        const totals = value(await db.rpc('event_fundraiser_progress', { target: event_id })) as Progress[] | null;
+        return {
+          event_id,
+          title: e.title,
+          category: e.category,
+          cover_path: e.cover_path,
+          location: e.location,
+          event_date: e.event_date,
+          ended_at: e.ended_at,
+          organizer_name: (e.owner_id && names.get(e.owner_id)) || '',
+          goal_vnd,
+          ...(totals?.[0] ?? noProgress),
+        };
+      }),
+    );
+    return orderFundraisers(rows);
+  }, 'public'),
+);
 /** Row shape of GET /events/donations/mine, the same in both backends. */
 export function myDonation(row: {
   id: string;

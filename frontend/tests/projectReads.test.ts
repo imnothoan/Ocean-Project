@@ -67,7 +67,7 @@ it('never uses a prefetched upcoming list as the full attendance history', async
 
 it('does not fetch community, XP and private history just to open Events or select a report type', () => {
   const reads = new ProjectReads();
-  expect(reads.needed(scopeFor['258:426'], false)).toEqual(['notifications', 'events', 'participantCounts']);
+  expect(reads.needed(scopeFor['258:426'], false)).toEqual(['notifications', 'events', 'participantCounts', 'openFundraisers']);
   expect(reads.needed(scopeFor['230:1093'], false)).toEqual(['notifications']);
   expect(reads.needed(scopeFor['666:3592'], false)).not.toContain('items');
   expect(reads.needed(scopeFor['101:2769'], false)).not.toContain('reports');
@@ -81,7 +81,7 @@ it('reuses successful reads briefly without confusing upcoming events with histo
     return keys;
   }
   enter('map');
-  expect(enter('eventsHome')).toEqual(['participantCounts']);
+  expect(enter('eventsHome')).toEqual(['participantCounts', 'openFundraisers']);
   expect(enter('profile')).toContain('myImpact');
   expect(enter('history')).toContain('events');
   expect(enter('map')).toEqual([]);

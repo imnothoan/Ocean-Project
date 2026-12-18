@@ -249,6 +249,8 @@ const Q44Screen = () =>
 
 const EventDonateScreen = () =>
   (require("./screens/EventDonateScreen") as typeof import("./screens/EventDonateScreen")).EventDonateScreen;
+const DonationCampaignsScreen = () =>
+  (require("./DonationCampaigns") as typeof import("./DonationCampaigns")).DonationCampaignsScreen;
 const EventDonationsScreen = () =>
   (require("./screens/EventDonationsScreen") as typeof import("./screens/EventDonationsScreen")).EventDonationsScreen;
 
@@ -307,6 +309,7 @@ export const frames = {
   "1356:347": ApproveParticipantsScreen,
   "event-donate": EventDonateScreen,
   "event-donations": EventDonationsScreen,
+  "donation-campaigns": DonationCampaignsScreen,
   "311:488": Frame2CommunityDashboardScreen,
   "311:1093": Frame8HeatmapDataOverviewScreen,
   "311:1159": Frame9CampaignImpactStatsScreen,

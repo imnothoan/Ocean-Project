@@ -9,6 +9,7 @@ import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
 import { isOrganizer } from '../roles';
 import { useLiveData } from '../live';
+import { CampaignRow, openCampaign } from '../DonationCampaigns';
 import type { OceanEvent } from '../../../lib/services';
 
 export function EventsHomeScreen() {
@@ -173,6 +174,16 @@ const EventsContent = memo(function EventsContent({ live: { c, data, loading }, 
             : null}
         </View>
       )}
+      <View style={s.row}>
+        <Text style={s.title}>{tr("Donation Campaigns")}</Text>
+        {link(tr("View all"), () => c.go('donation-campaigns'))}
+      </View>
+      {data.openFundraisers.slice(0, 2).map((row) => (
+        <CampaignRow key={row.event_id} row={row} onPress={() => openCampaign(c, row)} />
+      ))}
+      {!data.openFundraisers.length && (
+        <Text style={s.detail}>{loading ? tr("Loading campaigns…") : tr("No donation campaigns yet.")}</Text>
+      )}
     </PhoneTabPage>
   );
 }, (a, b) => a.live === b.live && a.active === b.active &&
@@ -293,5 +304,4 @@ const s = StyleSheet.create({
   },
   selected: { backgroundColor: '#a0e3e8' },
   empty: { backgroundColor: '#edfaff', borderRadius: 12, padding: 12, gap: 6 },
-  campaign: { borderWidth: 1, borderColor: '#c4d6dd', borderRadius: 12, padding: 12, gap: 3 },
 });

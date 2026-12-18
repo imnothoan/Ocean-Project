@@ -23,6 +23,7 @@ import { readAvatar } from '../../lib/storage';
 import type { AdminOverviewData } from './adminOverviewData';
 import { ProjectReads, upcomingOnly, type Change, type Resource, type Scope } from './projectReads';
 import { readOverview } from './adminCity';
+import { loadOpenFundraisers, type OpenFundraiser } from './fundraiserApi';
 
 export type Campaign = {
   id: string;
@@ -79,6 +80,7 @@ export type ProjectData = {
   notifications: OceanNotification[];
   pledges: Pledge[];
   myDonations: MyDonation[] | null;
+  openFundraisers: OpenFundraiser[];
   metrics: ImpactMetric[];
   applications: VolunteerApplication[];
   recaps: EventRecap[];
@@ -110,6 +112,7 @@ const empty: ProjectData = {
   notifications: [],
   pledges: [],
   myDonations: null,
+  openFundraisers: [],
   metrics: [],
   checkins: [],
   applications: [],
@@ -163,6 +166,7 @@ function projectReaders(session: Session | null, scope: Scope) {
     packingCounts: () => uid ? api.get<Record<string, number>>('/api/events/packing-counts').then(result) : {},
     registrations: () => uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
     pledges: () => uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
+    openFundraisers: () => loadOpenFundraisers().then(result),
     myDonations: () => uid ? api.get<MyDonation[]>('/api/events/donations/mine').then(result) : [],
     applications: () => uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
     learning: () => uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],

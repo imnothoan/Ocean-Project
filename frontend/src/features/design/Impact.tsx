@@ -316,11 +316,13 @@ export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: ()
 }
 // Event donations go straight to each organizer's bank account; the organizer confirms them.
 export function AdminFinance() {
+  const { c } = useLiveData();
   return (
     <FlowSection top={146}>
       <ListRow
         title={tr('Event donations')}
         description={tr("Donors transfer to each organizer's own bank account. Organizers confirm transfers under Manage donations on their event.")}
+        onPress={() => c.go('donation-campaigns')}
       />
     </FlowSection>
   );

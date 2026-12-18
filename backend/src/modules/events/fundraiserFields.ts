@@ -50,3 +50,31 @@ export const myDonationColumns =
 
 export type Progress = { raised_vnd: number; pending_vnd: number; supporters: number };
 export const noProgress: Progress = { raised_vnd: 0, pending_vnd: 0, supporters: 0 };
+
+/** An event that takes donations, as GET /api/events/fundraisers lists it. */
+export type OpenFundraiser = {
+  event_id: string;
+  title: string;
+  category: string | null;
+  cover_path: string | null;
+  location: string;
+  event_date: string;
+  ended_at: string | null;
+  organizer_name: string;
+  goal_vnd: number | null;
+} & Progress;
+
+/** Upcoming events first, soonest first; then past or ended events, most recent first. */
+export function orderFundraisers<T extends Pick<OpenFundraiser, 'event_id' | 'event_date' | 'ended_at'>>(
+  rows: T[],
+  now = Date.now(),
+) {
+  const upcoming = (r: T) => !r.ended_at && Date.parse(r.event_date) >= now;
+  return [...rows].sort((a, b) => {
+    const ua = upcoming(a);
+    const ub = upcoming(b);
+    if (ua !== ub) return ua ? -1 : 1;
+    const order = Date.parse(a.event_date) - Date.parse(b.event_date);
+    return (ua ? order : -order) || a.event_id.localeCompare(b.event_id);
+  });
+}

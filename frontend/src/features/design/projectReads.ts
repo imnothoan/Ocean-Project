@@ -40,7 +40,8 @@ export function usesVolunteerActions(scope: Scope) {
 const resources = {
   map: ['notifications', 'observations', 'sharedPins', 'events', 'reports'],
   community: ['notifications', 'items', 'profile', 'avatarUrl'],
-  eventsHome: ['notifications', 'events', 'participantCounts'],
+  eventsHome: ['notifications', 'events', 'participantCounts', 'openFundraisers'],
+  fundraisers: ['openFundraisers'],
   calendar: ['events'],
   myEvents: ['events', 'registrations', 'packingCounts'],
   ...eventResources,
@@ -87,7 +88,7 @@ export const scopeFor = {
   '258:1226': 'createEvent', '258:1279': 'createEvent', '700:264': 'createEvent', '708:684': 'createEvent',
   '258:1389': 'eventManage', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'eventEdit',
   '1356:310': 'eventOnly', '1356:347': 'eventMembers',
-  'event-donate': 'events', 'event-donations': 'eventOnly',
+  'event-donate': 'events', 'event-donations': 'eventOnly', 'donation-campaigns': 'fundraisers',
   '311:488': 'impact', '311:1159': 'impact', '311:1280': 'impact', '311:1506': 'impact',
   '311:579': 'impact', '311:716': 'impact', '311:771': 'impact', '311:869': 'impact',
   '311:942': 'impact',
@@ -142,7 +143,7 @@ const attendance = ['checkins', 'checkinCounts', 'myImpact', 'notifications', ..
 const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics', 'adminOverview'] as const;
 const changes = {
   reports: ['reports', 'sharedPins', 'notifications', 'metrics', 'adminOverview', ...score],
-  event: ['events', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
+  event: ['events', 'openFundraisers', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
   roster,
   attendance,
   recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', 'adminOverview', ...score],

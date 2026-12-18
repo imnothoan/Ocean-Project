@@ -1,6 +1,21 @@
 import { api } from '../../lib/api';
 import type { BankAccount, EventDonation, Fundraiser, FundraiserProgress } from './vietqr';
 
+/** An event that takes donations (GET /api/events/fundraisers), upcoming first. */
+export type OpenFundraiser = FundraiserProgress & {
+  event_id: string;
+  title: string;
+  category: string | null;
+  cover_path: string | null;
+  location: string;
+  event_date: string;
+  ended_at: string | null;
+  organizer_name: string;
+  goal_vnd: number | null;
+};
+
+export const loadOpenFundraisers = () => api.get<OpenFundraiser[]>('/api/events/fundraisers');
+
 export type FundraiserState = { fundraiser: Fundraiser | null; progress: FundraiserProgress };
 
 export const loadFundraiser = (eventId: string) =>

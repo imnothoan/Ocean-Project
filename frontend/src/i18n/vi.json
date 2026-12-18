@@ -2329,5 +2329,10 @@
   "Choose period": "Chọn thời gian",
   "Choose region": "Chọn khu vực",
   "Event donations": "Quyên góp cho sự kiện",
-  "Donors transfer to each organizer's own bank account. Organizers confirm transfers under Manage donations on their event.": "Người ủng hộ chuyển khoản thẳng vào tài khoản ngân hàng của từng người tổ chức. Người tổ chức xác nhận các khoản chuyển trong mục Quản lý khoản ủng hộ của sự kiện."
+  "Donors transfer to each organizer's own bank account. Organizers confirm transfers under Manage donations on their event.": "Người ủng hộ chuyển khoản thẳng vào tài khoản ngân hàng của từng người tổ chức. Người tổ chức xác nhận các khoản chuyển trong mục Quản lý khoản ủng hộ của sự kiện.",
+  "Donation Campaigns": "Chiến dịch quyên góp",
+  "No donation campaigns yet.": "Chưa có chiến dịch quyên góp nào.",
+  "Days left": "Ngày còn lại",
+  "{raised} of {goal} ({percent}%)": "{raised} / {goal} ({percent}%)",
+  "Organized by {name}": "Tổ chức bởi {name}"
 }
