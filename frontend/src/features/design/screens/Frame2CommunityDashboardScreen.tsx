@@ -6,30 +6,32 @@ import { RecentEventRecaps } from '../RecentEventRecaps';
 import { Artwork, Copy, Frame, Surface } from '../components';
 
 const mapLinks = [
-  ['networkMapLink', 'Open activity map', '311:1093'],
   ['networkTrends', 'Trends', '311:716'],
   ['311:556', 'Coastlines', '311:579'],
 ] as const;
+const value = { fontFamily: 'AfacadFlux_700Bold', fontSize: 18, lineHeight: 22, color: '#102435', textAlign: 'center' } as const;
+const label = { fontFamily: 'AfacadFlux_400Regular', fontSize: 13, lineHeight: 16, color: '#3f596b', textAlign: 'center' } as const;
 
 // Figma 311:488 · Frame 2 - Community Dashboard
 export function Frame2CommunityDashboardScreen() {
   const { c } = useLiveData();
   return (
     <Frame toolbar={{ title: 'Network Overview', backId: '1593:2084' }} id="311:488" width={393.0} height={865.62} background={"#ffffff"}>
-      <Surface node="311:4345" box={[264, 168, 109, 101]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Copy node="311:4347" box={[294, 238, 50, 16]} text={"Volunteers"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="311:4348" box={[298, 213, 42, 20]} text={"12,500"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"center"}} />
-      <Artwork node="311:4369" box={[306, 184, 24, 24]} source={require('../../../../assets/figma/mobile/2149b.svg')} />
-      <Surface node="311:4350" box={[23, 168.42, 109.63, 100.58]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Artwork node="311:4351" box={[61.22, 179.49, 32.18, 32.18]} source={require('../../../../assets/figma/mobile/ceb61.svg')} />
-      <Copy node="311:4352" box={[52.17, 241.84, 55.32, 16.09]} text={"Total Waste"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="311:4353" box={[47.14, 216.7, 64.37, 20.12]} text={"1,450 Tons"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"center"}} />
-      <Surface node="311:4355" box={[143.67, 168, 109, 101]} fill={"#edfbff"} radius={10} stroke={[1,"#c9d5de"]} />
-      <Artwork node="311:4363" box={[182.67, 180, 32, 32]} source={require('../../../../assets/figma/mobile/ed756.svg')} />
-      <Copy node="311:4357" box={[183.67, 242, 30, 16]} text={"Events"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":12,"lineHeight":14.4,"color":"#3f596b","textAlign":"center"}} />
-      <Copy node="311:4358" box={[186.67, 217, 24, 20]} text={"320"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":15,"lineHeight":18.0,"color":"#091727","textAlign":"center"}} />
-      <Copy node="311:4488" box={[23, 141, 336, 17]} text={"Connecting & taking action for our oceans"} typeStyle={{"fontFamily":"AfacadFlux_400Regular","fontSize":20,"lineHeight":17,"color":"#062840","textAlign":"left"}} />
-      <FlowSection top={269} padding={23}>
+      {/* Three equal metric tiles: icon, value, label, all centred on the tile. */}
+      <Surface node="311:4350" box={[23, 168, 109, 96]} fill={"#edfbff"} radius={12} stroke={[1,"#c9d5de"]} />
+      <Artwork node="311:4351" box={[63.5, 180, 28, 28]} source={require('../../../../assets/figma/mobile/ceb61.svg')} />
+      <Copy node="311:4353" box={[27, 214, 101, 22]} text={"1,450 Tons"} typeStyle={value} />
+      <Copy node="311:4352" box={[27, 239, 101, 16]} text={"Total Waste"} typeStyle={label} />
+      <Surface node="311:4355" box={[142, 168, 109, 96]} fill={"#edfbff"} radius={12} stroke={[1,"#c9d5de"]} />
+      <Artwork node="311:4363" box={[182.5, 180, 28, 28]} source={require('../../../../assets/figma/mobile/ed756.svg')} />
+      <Copy node="311:4358" box={[146, 214, 101, 22]} text={"320"} typeStyle={value} />
+      <Copy node="311:4357" box={[146, 239, 101, 16]} text={"Events"} typeStyle={label} />
+      <Surface node="311:4345" box={[261, 168, 109, 96]} fill={"#edfbff"} radius={12} stroke={[1,"#c9d5de"]} />
+      <Artwork node="311:4369" box={[301.5, 182, 28, 23.6]} source={require('../../../../assets/figma/mobile/12dc5.svg')} />
+      <Copy node="311:4348" box={[265, 214, 101, 22]} text={"12,500"} typeStyle={value} />
+      <Copy node="311:4347" box={[265, 239, 101, 16]} text={"Volunteers"} typeStyle={label} />
+      <Copy node="311:4488" box={[23, 134, 347, 24]} text={"Connecting & taking action for our oceans"} typeStyle={{"fontFamily":"AfacadFlux_500Medium","fontSize":19,"lineHeight":24,"color":"#062840","textAlign":"left"}} />
+      <FlowSection top={276} padding={23}>
         <View style={s.mapLinks}>
           {mapLinks.map(([node, label, target]) => (
             <Pressable
@@ -37,7 +39,7 @@ export function Frame2CommunityDashboardScreen() {
               testID={node}
               accessibilityRole="button"
               onPress={() => c.go(target)}
-              style={s.link}
+              style={({ pressed }) => [s.link, pressed && s.linkPressed]}
             >
               <Text style={s.linkText}>{tr(label)}</Text>
             </Pressable>
@@ -54,13 +56,14 @@ export function Frame2CommunityDashboardScreen() {
 }
 
 const s = StyleSheet.create({
-  mapLinks: { flexDirection: 'row', gap: 6 },
+  mapLinks: { flexDirection: 'row', gap: 10 },
   link: {
-    flex: 1, minHeight: 44, paddingHorizontal: 4, paddingVertical: 7,
-    alignItems: 'center', justifyContent: 'center', borderRadius: 13,
-    backgroundColor: '#edf8fb', borderWidth: 1, borderColor: '#7296a0',
+    flex: 1, minHeight: 44, paddingHorizontal: 12, paddingVertical: 8,
+    alignItems: 'center', justifyContent: 'center', borderRadius: 22,
+    backgroundColor: '#a5e0f2',
   },
-  linkText: { color: '#124e60', textAlign: 'center', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15, lineHeight: 20 },
+  linkPressed: { backgroundColor: '#43c4d6' },
+  linkText: { color: '#3f596b', textAlign: 'center', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 16, lineHeight: 20 },
   map: { width: '100%', aspectRatio: 350 / 345, borderRadius: 10, overflow: 'hidden' },
   heading: { marginTop: 8, color: '#091727', fontFamily: 'AfacadFlux_700Bold', fontSize: 20, lineHeight: 24 },
 });
