@@ -209,3 +209,4 @@ Implement a real testable report backend slice before expanding more screens: au
 - Network Overview (`311:488`) drops the Open activity map button; the three metric tiles share one size, spacing and centred icon/value/label, and the Trends and Coastlines buttons are equal rounded pills.
 - Pollution Trends (`311:716`) draws periods without a weigh-in at 0 so the weight line is continuous (`continuousSeries`, unit-tested); measured periods keep their point markers.
 - Pollution Trends shows the Reports tab only when at least one reviewed pollution report is shared on the map (the hosted project has none yet); otherwise it opens on measured cleanup weight.
+- Pollution Trends axes: round tick values with compact labels (357, 1,2k), month labels thinned so none crowd the last one, the last label kept inside the chart; the "reports" unit is translated, and the Network Overview coastline icon uses the same ocean blue as its neighbours.

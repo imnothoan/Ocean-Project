@@ -27,7 +27,7 @@ export function Frame2CommunityDashboardScreen() {
       <Copy node="311:4358" box={[146, 214, 101, 22]} text={"320"} typeStyle={value} />
       <Copy node="311:4357" box={[146, 239, 101, 16]} text={"Events"} typeStyle={label} />
       <Surface node="311:4345" box={[261, 168, 109, 96]} fill={"#edfbff"} radius={12} stroke={[1,"#c9d5de"]} />
-      <Artwork node="311:4369" box={[301.5, 182, 28, 23.6]} source={require('../../../../assets/figma/mobile/12dc5.svg')} />
+      <Artwork node="311:4369" box={[301.5, 182, 28, 23.6]} source={require('../../../../assets/figma/mobile/12dc5-ocean.svg')} />
       <Copy node="311:4348" box={[265, 214, 101, 22]} text={"12,500"} typeStyle={value} />
       <Copy node="311:4347" box={[265, 239, 101, 16]} text={"Volunteers"} typeStyle={label} />
       <Copy node="311:4488" box={[23, 134, 347, 24]} text={"Connecting & taking action for our oceans"} typeStyle={{"fontFamily":"AfacadFlux_500Medium","fontSize":19,"lineHeight":24,"color":"#062840","textAlign":"left"}} />

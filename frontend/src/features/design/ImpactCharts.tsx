@@ -8,6 +8,9 @@ import {
   inImpactPeriod,
   monthlyTrends,
   continuousSeries,
+  axisTop,
+  axisLabel,
+  monthTick,
   periods,
   wasteBreakdown,
   weightText,
@@ -57,10 +60,11 @@ export function Trends() {
   const report = series === 'reports';
   const values = bins.map((b) => (report ? b.reports : b.weights ? b.kg : null));
   const max = Math.max(1, ...values.map((v) => v ?? 0));
-  const top = report ? Math.max(4, Math.ceil(max / 4) * 4) : max;
+  // Round ticks keep the axis labels short.
+  const top = report ? Math.max(4, Math.ceil(max / 4) * 4) : axisTop(max);
   const count = values.filter((v) => v !== null).length;
   const total = values.reduce<number>((a, b) => a + (b ?? 0), 0);
-  const unit = report ? 'reports' : 'kg';
+  const unit = report ? tr('reports') : 'kg';
   const selected = bins[picked ?? bins.length - 1];
   const x = (i: number) => 32 + (280 * i) / (bins.length - 1);
   const y = (v: number) => 166 - (144 * v) / top;
@@ -129,7 +133,7 @@ export function Trends() {
               fontSize={13}
               fill="#3f596b"
             >
-              {weightText((i * top) / 4)}
+              {axisLabel((i * top) / 4)}
             </SvgText>
           ))}
           {!!path && <Path d={path} fill="none" stroke="#0186a8" strokeWidth={2} />}
@@ -159,10 +163,8 @@ export function Trends() {
           )}
           {bins.map(
             (b, i) =>
-              (i === 0 ||
-                i === bins.length - 1 ||
-                (i % (bins.length <= 6 ? 2 : 3) === 0 && i < bins.length - 2)) && (
-                <SvgText key={b.title} x={x(i)} y={186} textAnchor="middle" fontSize={13} fill="#3f596b">
+              monthTick(i, bins.length) && (
+                <SvgText key={b.title} x={x(i)} y={186} textAnchor={i === bins.length - 1 ? "end" : "middle"} fontSize={13} fill="#3f596b">
                   {b.label}
                 </SvgText>
               ),

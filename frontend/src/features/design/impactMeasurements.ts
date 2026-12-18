@@ -46,6 +46,29 @@ export function monthlyTrends(
   return bins;
 }
 
+/** The chart's top value: four equal round steps (1, 1.5, 2 … 8 × 10ⁿ) that reach `max`. */
+export function axisTop(max: number) {
+  if (!(max > 0)) return 4;
+  const raw = max / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * power).find((s) => s >= raw - 1e-9)!;
+  return step * 4;
+}
+
+/** A short axis label that fits left of the chart: 0.5, 12, 357, 1,2k. */
+export function axisLabel(value: number) {
+  if (Math.abs(value) >= 1000) {
+    return (value / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 1 }) + 'k';
+  }
+  return value.toLocaleString(uiLocale(), { maximumFractionDigits: Math.abs(value) >= 10 ? 0 : 1 });
+}
+
+/** Month labels under the chart: every 2nd (6 bins) or 3rd label, the last one, and none crowding it. */
+export function monthTick(i: number, count: number) {
+  const step = count <= 6 ? 2 : 3;
+  return i === count - 1 || (i % step === 0 && i <= count - 1 - step);
+}
+
 /** A chart line through every period: a period with no reading is drawn at 0. */
 export function continuousSeries(values: (number | null)[]) {
   return values.map((v) => v ?? 0);

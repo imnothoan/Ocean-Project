@@ -1,7 +1,10 @@
 import { coastlineAreas } from '../src/features/design/coastlineAreas';
 import { describe, expect, it } from 'vitest';
 import {
+  axisLabel,
+  axisTop,
   continuousSeries,
+  monthTick,
   ecoImpactSummary,
   ecoLevel,
   eventRecapReadings,
@@ -227,5 +230,25 @@ describe('trend line', () => {
     expect(continuousSeries([null, 4, null, null, 2.5, null])).toEqual([0, 4, 0, 0, 2.5, 0]);
     expect(continuousSeries([0, 1])).toEqual([0, 1]);
     expect(continuousSeries([])).toEqual([]);
+  });
+});
+
+describe('trend chart axes', () => {
+  it('rounds the top so every tick is a short round number', () => {
+    expect(axisTop(714.9)).toBe(800);
+    expect(axisTop(1191.6)).toBe(1200);
+    expect(axisTop(3)).toBeCloseTo(3.2);
+    expect(axisTop(0)).toBe(4);
+    expect(axisTop(9)).toBe(10);
+  });
+  it('writes thousands compactly', () => {
+    expect(axisLabel(1200)).toMatch(/^1[.,]2k$/);
+    expect(axisLabel(357.45)).toBe('357');
+    expect(axisLabel(2.5)).toMatch(/^2[.,]5$/);
+  });
+  it('never puts a month label right next to the last one', () => {
+    const shown = (n: number) => Array.from({ length: n }, (_, i) => i).filter((i) => monthTick(i, n));
+    expect(shown(12)).toEqual([0, 3, 6, 11]);
+    expect(shown(6)).toEqual([0, 2, 5]);
   });
 });
