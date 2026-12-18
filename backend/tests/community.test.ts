@@ -15,6 +15,25 @@ afterAll(() => pool.end());
 describe('community', () => {
   let postId = '';
 
+  it('allows old and versioned classroom portraits only in the member’s own folder', async () => {
+    const setPortrait = (path: string | null) => pool.query(
+      'update public.ocean_profiles set demo_avatar_path = $1 where id = $2',
+      [path, ids.linh],
+    );
+    const versioned = `${ids.linh}/demo/avatar-4c33fe5d12a8.jpg`;
+    try {
+      await setPortrait(`${ids.linh}/demo/avatar.jpg`);
+      await setPortrait(versioned);
+      for (const invalid of [versioned.replace(ids.linh, ids.demo), versioned + '/extra', versioned.replace('4c33', '../')]) {
+        await expect(setPortrait(invalid)).rejects.toMatchObject({ constraint: 'demo_portrait_in_own_folder' });
+      }
+      const directory = await request(app).get('/api/community/directory').expect(200);
+      expect(directory.body.profiles).toContainEqual(expect.objectContaining({ id: ids.linh, demo_avatar_path: versioned }));
+    } finally {
+      await setPortrait(null);
+    }
+  });
+
   it('opens a public author and their post beyond the global feed window', async () => {
     const old = await pool.query(
       "insert into public.community_posts(author_id, body, created_at) values ($1, 'Coastal survey archive', '2001-01-01') returning id",

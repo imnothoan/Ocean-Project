@@ -118,7 +118,7 @@ export function SharePostSheet({ item, close }: { item: CommunityItem; close: ()
         const content =
           action === 'link'
             ? url
-            : [note.trim(), text, author && name && (item.profile?.demo_avatar_path ? name + ' (Demo)' : name), location && post.location, article?.source_url]
+            : [note.trim(), text, author && name, location && post.location, article?.source_url]
                 .filter(Boolean)
                 .join('\n');
         if (!(await Clipboard.setStringAsync(content))) throw new Error();

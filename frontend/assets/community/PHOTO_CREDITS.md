@@ -15,11 +15,13 @@ The app uses resized JPEG versions of these photographs.
 
 ## Classroom photographs
 
-BlueCitizen uses these photographs in its student demo on Supabase. The profiles, posts and conversations are fictional. The photos illustrate the topics and do not document events organized by the app. The three superhero portraits show cosplayers. No affiliation or endorsement is implied.
+These profiles and conversations were written for a student project. The photographs illustrate topics that members discuss. No affiliation or endorsement is implied.
 
-We cropped and resized the portraits and resized the post images for phones. Each version retains the license listed next to its source. Follow the title to see the original and attribution on Wikimedia Commons.
+The three character portraits come from *Avengers: Doomsday* (Marvel Studios). The project owner supplied the Doctor Doom image. The stills of [Thor Odinson](https://geekvibesnation.com/avengers-doomsday-confirms-a-major-thor-power-upgrade/) and [Steve Roger](https://www.gamesradar.com/entertainment/marvel-movies/marvel-fans-think-they-know-why-steve-rogers-seems-so-different-in-the-avengers-doomsday-trailer-and-its-setting-up-secret-wars/) are from Geek Vibes Nation and GamesRadar+. Rights remain with their respective owners.
 
-| Demo account | Use | Original photograph | Photographer | License |
+We cropped the portraits and resized the photos for phones. The table lists the sources and licenses of the Wikimedia Commons photographs.
+
+| Account | Use | Original photograph | Photographer | License |
 |---|---|---|---|---|
 | Hoàn | Avatar | [Sea Otter (Enhydra lutris) (25169790524) crop.jpg](https://commons.wikimedia.org/wiki/File:Sea_Otter_%28Enhydra_lutris%29_%2825169790524%29_crop.jpg) | Marshal Hedin | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | Hoàn | Post | [My Khe Beach Danang Highrises.jpg](https://commons.wikimedia.org/wiki/File:My_Khe_Beach_Danang_Highrises.jpg) | Jpatokal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
@@ -37,9 +39,6 @@ We cropped and resized the portraits and resized the post images for phones. Eac
 | Messi | Post | [Humpback whale breaching off Cabo San Lucas.jpg](https://commons.wikimedia.org/wiki/File:Humpback_whale_breaching_off_Cabo_San_Lucas.jpg) | Juan Cruzado Cortés | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Neymar | Avatar | [Neymar Junior Brazil V Morocco 13 June 2026-40.jpg](https://commons.wikimedia.org/wiki/File:Neymar_Junior_Brazil_V_Morocco_13_June_2026-40.jpg) | Bryan Berlin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Neymar | Post | [Blue Linckia Starfish.JPG](https://commons.wikimedia.org/wiki/File:Blue_Linckia_Starfish.JPG) | Richard Ling | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| Doctor Doom | Avatar | [Cosplay of Doctor Doom at GalaxyCon Richmond 2020 (49667269166).jpg](https://commons.wikimedia.org/wiki/File:Cosplay_of_Doctor_Doom_at_GalaxyCon_Richmond_2020_%2849667269166%29.jpg) | Super Festivals | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Doctor Doom | Post | [Chelonia mydas is going for the air edit.jpg](https://commons.wikimedia.org/wiki/File:Chelonia_mydas_is_going_for_the_air_edit.jpg) | Brocken Inaglory | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| Thor Odinson | Avatar | [NYCC 2011 - Thor (6245073647).jpg](https://commons.wikimedia.org/wiki/File:NYCC_2011_-_Thor_%286245073647%29.jpg) | Marnie Joyce | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Thor Odinson | Post | [Beach in Sharm el-Naga03.jpg](https://commons.wikimedia.org/wiki/File:Beach_in_Sharm_el-Naga03.jpg) | Vberger | Public domain |
-| Steve Roger | Avatar | [Dragon Con 2013 - Captain America (9697940576).jpg](https://commons.wikimedia.org/wiki/File:Dragon_Con_2013_-_Captain_America_%289697940576%29.jpg) | Pat Loika | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Steve Roger | Post | [Dragon Bridge, Da Nang during day - 20230819 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Dragon_Bridge%2C_Da_Nang_during_day_-_20230819_%28cropped%29.jpg) | Somerset999 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

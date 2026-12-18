@@ -117,7 +117,7 @@ function Following() {
           <Pressable
             key={p.id}
             accessibilityRole="button"
-            style={{ alignItems: 'center', gap: 6, width: p.demo_avatar_path ? 128 : 88 }}
+            style={{ alignItems: 'center', gap: 6, width: p.verified_volunteer ? 112 : 88 }}
             onPress={() => {
               c.setValue('publicUserId', p.id);
               c.go('666:4125');
