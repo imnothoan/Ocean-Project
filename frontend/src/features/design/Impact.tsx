@@ -371,7 +371,7 @@ export function impactBindings(c: Controller, data: ProjectData) {
   }
   if (id === '722:6967') {
     b.labels['722:7083'] = data.profile.display_name || tr('Moderator');
-    b.labels['722:7085'] = tr('Administrator');
+    b.labels['722:7085'] = tr('Super Admin · OceanRescue');
     // Empty when the user has no photo: Artwork then keeps the Figma placeholder.
     b.images['722:7094'] = data.avatarUrl;
     for (const [node, status] of [

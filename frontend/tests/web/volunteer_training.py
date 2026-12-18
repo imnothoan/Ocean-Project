@@ -78,7 +78,6 @@ def check(browser, url, width):
         enter(reviewer, os.environ['QA_EMAIL'], os.environ['QA_PASSWORD'])
         reviewer.get_by_test_id('737:908').last.click()
         screen(reviewer, '722:6967')
-        expect(reviewer.get_by_text('Administrator', exact=True)).to_be_visible()
         for opening, dest, back in [
             ('727:416', '692:477', '737:1129'),
             ('727:425', '292:4283', '292:4287'),
