@@ -8,6 +8,8 @@ import { isAdmin, isOrganizer } from '../roles';
 import { RecapFeedback, type FeedbackNote } from '../RecapFeedback';
 import { EventRecapMemories } from '../EventLists';
 import { Frame } from '../components';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { ToolbarIconButton } from '../ScreenHeader';
 import { eventRecapReadings, weightText } from '../impactMeasurements';
 import { FlowSection, SmallButton, styles, useLiveData } from '../live';
 
@@ -60,20 +62,26 @@ export function EventRecapScreen() {
     ],
   ] as const;
   return (
-    <Frame toolbar={{ title: 'Event Recap', backId: '1356:3053' }} id="1356:3049" width={393} height={852} background="#fff"
+    <Frame
+      toolbar={{
+        title: 'Event Recap',
+        backId: '1356:3053',
+        // The volunteer's certificate sits opposite Back: a modern award ribbon.
+        trailing: canCertificate ? (
+          <ToolbarIconButton testID="recap-certificate" label={tr('View certificate')} onPress={() => c.go('258:1450')}>
+            <Svg width={24} height={24} viewBox="0 0 24 24" stroke="#244c61" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <Circle cx={12} cy={8.5} r={5.5} />
+              <Path d="m8.8 13 -1.6 8.5 4.8-2.8 4.8 2.8 -1.6-8.5" />
+            </Svg>
+          </ToolbarIconButton>
+        ) : undefined,
+      }}
+      id="1356:3049"
+      width={393}
+      height={852}
+      background="#fff"
       immersive
       onScrollY={(y) => scrollY.setValue(y)}
-      bottomControls={
-        canCertificate ? (
-          <View style={s.footer}>
-            {canCertificate && (
-              <Pressable accessibilityRole="button" onPress={() => c.go('258:1450')} style={[s.action, s.filled]}>
-                <Text style={s.filledLabel}>{tr('View certificate')}</Text>
-              </Pressable>
-            )}
-          </View>
-        ) : undefined
-      }
     >
       <View>
       <RecapBackdrop />
@@ -177,10 +185,7 @@ const s = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#edfbff',
   },
-  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12, gap: 10 },
   action: { minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
-  filled: { backgroundColor: '#43c4d6', borderColor: '#43c4d6' },
-  filledLabel: { color: '#ffffff', fontSize: 18, fontFamily: 'AfacadFlux_700Bold' },
   outlined: { backgroundColor: '#ffffff', borderColor: '#43c4d6' },
   outlinedLabel: { color: '#0a7f94', fontSize: 18, fontFamily: 'AfacadFlux_700Bold' },
   note: { fontSize: 16, lineHeight: 22, fontFamily: 'AfacadFlux_400Regular', color: '#213e51' },

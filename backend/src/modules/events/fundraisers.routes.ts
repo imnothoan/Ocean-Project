@@ -7,6 +7,9 @@ import {
   fundraiserBody,
   fundraiserColumns,
   manualDonationBody,
+  myDonationColumns,
+  orderFundraisers,
+  type OpenFundraiser,
   noProgress,
   reviewBody,
   type Progress,
@@ -17,6 +20,34 @@ import {
  * "pending" until the organizer finds its transfer code in their bank app and confirms it.
  */
 export const fundraiserRoutes = Router();
+
+// Every event that takes donations, with its organizer and confirmed totals. Public.
+fundraiserRoutes.get('/fundraisers', async (req, res) => {
+  const { rows } = await forRequest(req, (db) =>
+    db.query<OpenFundraiser>(
+      `select e.id as event_id, e.title, e.category, e.cover_path, e.location, e.event_date, e.ended_at,
+         coalesce(p.display_name, '') as organizer_name, f.goal_vnd,
+         progress.raised_vnd, progress.pending_vnd, progress.supporters
+       from public.event_fundraisers f
+       join public.events e on e.id = f.event_id
+       left join public.ocean_profiles p on p.id = e.owner_id
+       cross join lateral public.event_fundraiser_progress(e.id) progress`,
+    ),
+  );
+  res.json(orderFundraisers(rows));
+});
+
+// Every donation the signed-in member made, with the event it went to.
+fundraiserRoutes.get('/donations/mine', requireUser, async (req, res) => {
+  const { rows } = await forRequest(req, (db) =>
+    db.query(
+      `select ${myDonationColumns} from public.event_donations d
+       join public.events e on e.id = d.event_id
+       where d.donor_id = auth.uid() order by d.created_at desc, d.id`,
+    ),
+  );
+  res.json(rows);
+});
 
 fundraiserRoutes.get('/:id/fundraiser', async (req, res) => {
   const result = await forRequest(req, async (db) => {

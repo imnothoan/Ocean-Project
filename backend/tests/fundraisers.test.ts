@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { pool } from '../src/db/pool.js';
 import { signIn } from './helpers.js';
+import { orderFundraisers } from '../src/modules/events/fundraiserFields.js';
 
 const app = createApp();
 let organizer: Record<string, string>, member: Record<string, string>, outsider: Record<string, string>;
@@ -77,8 +78,50 @@ describe('event donations by VietQR transfer', () => {
     expect(progress.body.progress).toEqual({ raised_vnd: 250000, pending_vnd: 0, supporters: 2 });
   });
 
+  it('lists events that take donations to everyone, with organizer and confirmed totals', async () => {
+    const list = await request(app).get('/api/events/fundraisers');
+    expect(list.status).toBe(200);
+    const row = list.body.find((r: { event_id: string }) => r.event_id === eventId);
+    expect(row).toMatchObject({
+      title: 'Donation cleanup',
+      location: 'Mỹ Khê',
+      organizer_name: expect.any(String),
+      goal_vnd: 1000000,
+      raised_vnd: 250000,
+      pending_vnd: 0,
+      supporters: 2,
+      ended_at: null,
+    });
+    expect(row.organizer_name).not.toBe('');
+    expect(row).not.toHaveProperty('account_number');
+  });
+
+  it("lists each member's own donations across events", async () => {
+    const mine = await request(app).get('/api/events/donations/mine').set(member);
+    expect(mine.status).toBe(200);
+    expect(mine.body).toEqual([
+      expect.objectContaining({
+        id: donationId,
+        event_id: eventId,
+        event_title: 'Donation cleanup',
+        event_location: 'Mỹ Khê',
+        amount_vnd: 200000,
+        status: 'confirmed',
+        transfer_code: 'OCPK7Q2XM',
+      }),
+    ]);
+    expect(Object.keys(mine.body[0]).sort()).toEqual(
+      ['amount_vnd', 'created_at', 'event_id', 'event_location', 'event_title', 'id', 'status', 'transfer_code'],
+    );
+    // The organizer's cash record names the organizer as donor; the outsider gave nothing.
+    expect((await request(app).get('/api/events/donations/mine').set(outsider)).body).toEqual([]);
+    await request(app).get('/api/events/donations/mine').expect(401);
+  });
+
   it('keeps the records when the organizer turns donations off', async () => {
     await request(app).delete(`/api/events/${eventId}/fundraiser`).set(organizer).expect(200);
+    const list = await request(app).get('/api/events/fundraisers');
+    expect(list.body.some((r: { event_id: string }) => r.event_id === eventId)).toBe(false);
     expect((await request(app).get(`/api/events/${eventId}/fundraiser`)).body.fundraiser).toBeNull();
     expect((await request(app).get(`/api/events/${eventId}/donations`).set(organizer)).body).toHaveLength(2);
     await request(app)
@@ -86,5 +129,23 @@ describe('event donations by VietQR transfer', () => {
       .set(member)
       .send({ donor_name: 'Linh', amount_vnd: 10000, transfer_code: 'OCPAAAAAA' })
       .expect(403);
+  });
+});
+
+describe('open fundraiser order', () => {
+  it('puts upcoming events first, soonest first, then the rest newest first', () => {
+    const now = Date.parse('2026-12-18T00:00:00Z');
+    const row = (event_id: string, event_date: string, ended_at: string | null = null) => ({ event_id, event_date, ended_at });
+    const ordered = orderFundraisers(
+      [
+        row('past-old', '2026-01-01T00:00:00Z'),
+        row('later', '2027-02-01T00:00:00Z'),
+        row('ended-early', '2026-12-20T00:00:00Z', '2026-12-17T00:00:00Z'),
+        row('soon', '2026-12-19T00:00:00Z'),
+        row('past-new', '2026-12-01T00:00:00Z'),
+      ],
+      now,
+    );
+    expect(ordered.map((r) => r.event_id)).toEqual(['soon', 'later', 'ended-early', 'past-new', 'past-old']);
   });
 });

@@ -8,16 +8,16 @@ const activity = ['events', 'reports', 'earnings', 'points', 'claims'] as const;
 // Keep the common event actions but only load what each screen displays.
 // The team and chat endpoints perform their own authorization checks.
 const eventResources = {
-  events: ['events', 'registrations', 'checkins', 'recaps', 'profile', 'campaigns'],
+  events: ['events', 'registrations', 'checkins', 'recaps', 'profile'],
   eventOnly: ['events'],
   eventMembers: ['events', 'registrations'],
   eventTeam: ['events', 'checkins', 'avatarUrl'],
   eventCertificate: ['events', 'registrations', 'checkins'],
   eventRecap: ['events', 'recaps', 'checkins', 'avatarUrl'],
   eventManage: ['events', 'registrations', 'recaps'],
-  eventEdit: ['events', 'campaigns'],
+  eventEdit: ['events'],
   organizer: ['events', 'registrations', 'recaps', 'profile', 'notifications', 'checkinCounts'],
-  createEvent: ['campaigns'],
+  createEvent: [],
 } as const;
 
 export function usesEventActions(scope: Scope) {
@@ -40,7 +40,9 @@ export function usesVolunteerActions(scope: Scope) {
 const resources = {
   map: ['notifications', 'observations', 'sharedPins', 'events', 'reports'],
   community: ['notifications', 'items', 'profile', 'avatarUrl'],
-  eventsHome: ['notifications', 'events', 'participantCounts', 'campaigns'],
+  eventsHome: ['notifications', 'events', 'participantCounts', 'openFundraisers'],
+  fundraisers: ['openFundraisers'],
+  myDonations: ['myDonations'],
   calendar: ['events'],
   myEvents: ['events', 'registrations', 'packingCounts'],
   ...eventResources,
@@ -57,7 +59,7 @@ const resources = {
   history: activity,
   missions: ['earnings', 'reports', 'supportedToday'],
   guides: ['saved', 'learning', 'earnings'],
-  impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins'],
+  impact: [...activity, 'metrics', 'recaps', 'checkins', 'observations', 'sharedPins', 'myDonations'],
   admin: ['profile', 'reports', 'events', 'metrics', 'recaps', 'applications', 'notifications'],
   // The admin dashboard menu only shows the signed-in admin's name and photo.
   adminMenu: ['profile', 'avatarUrl'],
@@ -87,7 +89,7 @@ export const scopeFor = {
   '258:1226': 'createEvent', '258:1279': 'createEvent', '700:264': 'createEvent', '708:684': 'createEvent',
   '258:1389': 'eventManage', '564:290': 'organizer', '564:500': 'organizer', '564:441': 'eventEdit',
   '1356:310': 'eventOnly', '1356:347': 'eventMembers',
-  'event-donate': 'events', 'event-donations': 'eventOnly',
+  'event-donate': 'events', 'event-donations': 'eventOnly', 'donation-campaigns': 'fundraisers', 'my-event-donations': 'myDonations',
   '311:488': 'impact', '311:1159': 'impact', '311:1280': 'impact', '311:1506': 'impact',
   '311:579': 'impact', '311:716': 'impact', '311:771': 'impact', '311:869': 'impact',
   '311:942': 'impact',
@@ -142,7 +144,7 @@ const attendance = ['checkins', 'checkinCounts', 'myImpact', 'notifications', ..
 const roster = ['registrations', 'participantCounts', 'notifications', 'badgeMetrics', 'adminOverview'] as const;
 const changes = {
   reports: ['reports', 'sharedPins', 'notifications', 'metrics', 'adminOverview', ...score],
-  event: ['events', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
+  event: ['events', 'openFundraisers', 'recaps', 'packingCounts', 'metrics', ...roster, ...attendance],
   roster,
   attendance,
   recap: ['events', 'recaps', 'metrics', 'myImpact', 'notifications', 'adminOverview', ...score],

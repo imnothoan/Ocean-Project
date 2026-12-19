@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { BrandHeader, SearchRow } from '../ScreenHeader';
 import { SceneActive } from '../PhoneTabScenes';
@@ -10,6 +9,7 @@ import { EventCover } from '../EventCover';
 import { eventFilterKeys, upcomingEvents } from '../eventFilters';
 import { isOrganizer } from '../roles';
 import { useLiveData } from '../live';
+import { CampaignRow, openCampaign } from '../DonationCampaigns';
 import type { OceanEvent } from '../../../lib/services';
 
 export function EventsHomeScreen() {
@@ -175,27 +175,14 @@ const EventsContent = memo(function EventsContent({ live: { c, data, loading }, 
         </View>
       )}
       <View style={s.row}>
-        <Text style={s.title}>{tr("Pledge campaigns")}</Text>
-        {link(tr("View all"), () => c.go('1581:1359'))}
+        <Text style={s.title}>{tr("Donation Campaigns")}</Text>
+        {link(tr("View all"), () => c.go('donation-campaigns'))}
       </View>
-      {data.campaigns.slice(0, 2).map((campaign) => (
-        <Pressable
-          key={campaign.id}
-          accessibilityLabel={campaignTitle(campaign)}
-          accessibilityRole="button"
-          style={s.campaign}
-          onPress={() => {
-            c.setValue('campaignId', campaign.id);
-            c.setValue('campaign', campaign.name);
-            c.go('1581:1458');
-          }}
-        >
-          <Text style={s.name}>{campaignTitle(campaign)}</Text>
-          <Text style={s.detail}>{campaign.organizer}</Text>
-        </Pressable>
+      {data.openFundraisers.slice(0, 2).map((row) => (
+        <CampaignRow key={row.event_id} row={row} onPress={() => openCampaign(c, row)} />
       ))}
-      {!data.campaigns.length && (
-        <Text style={s.detail}>{loading ? tr("Loading campaigns…") : tr("No campaigns published yet.")}</Text>
+      {!data.openFundraisers.length && (
+        <Text style={s.detail}>{loading ? tr("Loading campaigns…") : tr("No donation campaigns yet.")}</Text>
       )}
     </PhoneTabPage>
   );
@@ -317,5 +304,4 @@ const s = StyleSheet.create({
   },
   selected: { backgroundColor: '#a0e3e8' },
   empty: { backgroundColor: '#edfaff', borderRadius: 12, padding: 12, gap: 6 },
-  campaign: { borderWidth: 1, borderColor: '#c4d6dd', borderRadius: 12, padding: 12, gap: 3 },
 });

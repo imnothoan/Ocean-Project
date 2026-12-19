@@ -36,7 +36,10 @@ export type Activity = {
   claimId?: string;
   kind: (typeof activityKinds)[number];
 };
-export function memberActivity(data: ProjectData, userId?: string): Activity[] {
+export function memberActivity(
+  data: Pick<ProjectData, 'earnings' | 'reports' | 'events' | 'claims'>,
+  userId?: string,
+): Activity[] {
   if (!userId) return [];
   const reports = new Map(data.reports.map(r => [r.id, r.title]));
   const events = new Map(data.events.map(e => [e.id, e.title]));

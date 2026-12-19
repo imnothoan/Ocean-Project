@@ -1,6 +1,8 @@
 import { uiLocale } from '../../i18n/messages';
 import type { EventRecap, ImpactMetric, OceanEvent } from '../../lib/services';
 import type { SharedPin } from './mapResults';
+import { levelFor, memberActivity } from './activity';
+import type { ProjectData } from './useProjectData';
 
 export const periods = ['6M', '1Y', '3Y'] as const;
 export type TrendPeriod = (typeof periods)[number];
@@ -42,6 +44,34 @@ export function monthlyTrends(
     if (bin) bin.reports++;
   }
   return bins;
+}
+
+/** The chart's top value: four equal round steps (1, 1.5, 2 … 8 × 10ⁿ) that reach `max`. */
+export function axisTop(max: number) {
+  if (!(max > 0)) return 4;
+  const raw = max / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * power).find((s) => s >= raw - 1e-9)!;
+  return step * 4;
+}
+
+/** A short axis label that fits left of the chart: 0.5, 12, 357, 1,2k. */
+export function axisLabel(value: number) {
+  if (Math.abs(value) >= 1000) {
+    return (value / 1000).toLocaleString(uiLocale(), { maximumFractionDigits: 1 }) + 'k';
+  }
+  return value.toLocaleString(uiLocale(), { maximumFractionDigits: Math.abs(value) >= 10 ? 0 : 1 });
+}
+
+/** Month labels under the chart: every 2nd (6 bins) or 3rd label, the last one, and none crowding it. */
+export function monthTick(i: number, count: number) {
+  const step = count <= 6 ? 2 : 3;
+  return i === count - 1 || (i % step === 0 && i <= count - 1 - step);
+}
+
+/** A chart line through every period: a period with no reading is drawn at 0. */
+export function continuousSeries(values: (number | null)[]) {
+  return values.map((v) => v ?? 0);
 }
 
 export function latestMeasuredRecaps(recaps: EventRecap[], events: OceanEvent[], now = Date.now()) {
@@ -107,6 +137,78 @@ export function inImpactPeriod(date: string, period: string, currentYear = new D
   return (
     period === 'All time' || Number(date.slice(0, 4)) === currentYear - (period === 'Last year' ? 1 : 0)
   );
+}
+
+/** Groups place names that differ only by case, Unicode form or surrounding spaces. */
+export function locationKey(label: string) {
+  return label.trim().normalize('NFC').toLocaleLowerCase();
+}
+
+export const ecoPeriods = ['All time', 'This year', 'Last year'] as const;
+export type EcoPeriod = (typeof ecoPeriods)[number];
+
+type EcoData = Pick<
+  ProjectData,
+  'events' | 'recaps' | 'reports' | 'checkins' | 'myDonations' | 'earnings' | 'claims' | 'points'
+>;
+
+/** Lifetime points: the current balance plus what was already spent on rewards. */
+export function ecoLevel(data: Pick<ProjectData, 'points' | 'claims'>) {
+  const points = data.points + data.claims.reduce((sum, r) => sum + r.cost, 0);
+  return { points, ...levelFor(points) };
+}
+
+/**
+ * Member totals for the Eco-Impact Metrics screen: events the member checked in to, their own
+ * reports and their own confirmed event donations. Only recorded values count; nothing is
+ * estimated. `region` is a location label, or '' for every region.
+ */
+export function ecoImpactSummary(
+  data: EcoData,
+  userId: string | undefined,
+  period: string,
+  region: string,
+  { now = new Date() }: { now?: Date } = {},
+) {
+  const year = now.getUTCFullYear();
+  const when = (date: string) => inImpactPeriod(date, period, year);
+  const where = (location: string) => !region || locationKey(location) === locationKey(region);
+  const attended = new Set(data.checkins.map((r) => r.event_id));
+  const mine = data.events.filter((e) => attended.has(e.id));
+  const reports = userId ? data.reports.filter((r) => r.owner_id === userId) : [];
+
+  const events = mine.filter((e) => when(e.event_date) && where(e.location));
+  const eventIds = new Set(events.map((e) => e.id));
+  const weighed = latestMeasuredRecaps(data.recaps, data.events, +now).filter((r) =>
+    eventIds.has(r.event_id),
+  );
+  const areas = events
+    .map((e) => eventRecapReadings(data.recaps, e).area)
+    .filter((a): a is number => a != null);
+  const shownReports = reports.filter((r) => when(r.created_at) && where(r.location));
+  const donations = (userId ? data.myDonations ?? [] : []).filter(
+    (d) => d.status === 'confirmed' && when(d.created_at) && where(d.event_location),
+  );
+
+  const regions = new Map<string, string>();
+  for (const label of [...mine.map((e) => e.location), ...reports.map((r) => r.location)]) {
+    const key = locationKey(label);
+    if (key && !regions.has(key)) regions.set(key, label.trim());
+  }
+
+  return {
+    kg: weighed.reduce((sum, r) => sum + Number(r.total_kg), 0),
+    area: areas.reduce((sum, a) => sum + Number(a), 0),
+    reports: {
+      resolved: shownReports.filter((r) => r.status === 'resolved').length,
+      total: shownReports.length,
+    },
+    donated: donations.reduce((sum, d) => sum + Number(d.amount_vnd), 0),
+    regions: [...regions.values()].sort((a, b) => a.localeCompare(b)),
+    recent: memberActivity(data, userId)
+      .filter((a) => when(a.date))
+      .slice(0, 2),
+  };
 }
 
 export const weightText = (n: number) => n.toLocaleString(uiLocale(), { maximumFractionDigits: 2 });

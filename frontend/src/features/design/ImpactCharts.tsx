@@ -7,6 +7,10 @@ import {
   regionalWeighIns,
   inImpactPeriod,
   monthlyTrends,
+  continuousSeries,
+  axisTop,
+  axisLabel,
+  monthTick,
   periods,
   wasteBreakdown,
   weightText,
@@ -45,24 +49,30 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function Trends() {
   const { data, loading } = useLiveData();
   const [period, setPeriod] = useState<TrendPeriod>('1Y');
-  const [series, setSeries] = useState<'reports' | 'kg'>('reports');
+  const [choice, setSeries] = useState<'reports' | 'kg'>();
   const [picked, setPicked] = useState<number | null>(null);
   const [details, setDetails] = useState(false);
   const bins = monthlyTrends(data.metrics, data.sharedPins, period);
+  // Reports appear here once a reviewed pollution report is shared on the map. Until there is
+  // one, the Reports tab would only ever show an empty chart, so it is left out.
+  const hasReports = data.sharedPins.some((pin) => pin.category === 'pollution');
+  const series = hasReports ? (choice ?? 'reports') : 'kg';
   const report = series === 'reports';
   const values = bins.map((b) => (report ? b.reports : b.weights ? b.kg : null));
   const max = Math.max(1, ...values.map((v) => v ?? 0));
-  const top = report ? Math.max(4, Math.ceil(max / 4) * 4) : max;
+  // Round ticks keep the axis labels short.
+  const top = report ? Math.max(4, Math.ceil(max / 4) * 4) : axisTop(max);
   const count = values.filter((v) => v !== null).length;
   const total = values.reduce<number>((a, b) => a + (b ?? 0), 0);
-  const unit = report ? 'reports' : 'kg';
+  const unit = report ? tr('reports') : 'kg';
   const selected = bins[picked ?? bins.length - 1];
   const x = (i: number) => 32 + (280 * i) / (bins.length - 1);
   const y = (v: number) => 166 - (144 * v) / top;
-  let path = '';
-  values.forEach((v, i) => {
-    if (v !== null) path += (i === 0 || values[i - 1] === null ? 'M' : 'L') + x(i) + ' ' + y(v) + ' ';
-  });
+  // Periods without a weigh-in sit on 0 so the line stays continuous; only measured
+  // periods get a point marker.
+  const path = continuousSeries(values)
+    .map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v))
+    .join(' ');
   const empty = report ? total === 0 : count === 0;
   return (
     <FlowSection top={137}>
@@ -83,6 +93,7 @@ export function Trends() {
         <Text style={s.title}>
           {report ? tr('Published pollution reports') : tr('Measured cleanup weight')}
         </Text>
+        {hasReports && (
         <View style={s.switches}>
           {(['reports', 'kg'] as const).map((key) => (
             <Option
@@ -93,6 +104,7 @@ export function Trends() {
             />
           ))}
         </View>
+        )}
         <Svg
           width="100%"
           height={210}
@@ -121,7 +133,7 @@ export function Trends() {
               fontSize={13}
               fill="#3f596b"
             >
-              {weightText((i * top) / 4)}
+              {axisLabel((i * top) / 4)}
             </SvgText>
           ))}
           {!!path && <Path d={path} fill="none" stroke="#0186a8" strokeWidth={2} />}
@@ -151,10 +163,8 @@ export function Trends() {
           )}
           {bins.map(
             (b, i) =>
-              (i === 0 ||
-                i === bins.length - 1 ||
-                (i % (bins.length <= 6 ? 2 : 3) === 0 && i < bins.length - 2)) && (
-                <SvgText key={b.title} x={x(i)} y={186} textAnchor="middle" fontSize={13} fill="#3f596b">
+              monthTick(i, bins.length) && (
+                <SvgText key={b.title} x={x(i)} y={186} textAnchor={i === bins.length - 1 ? "end" : "middle"} fontSize={13} fill="#3f596b">
                   {b.label}
                 </SvgText>
               ),
@@ -169,7 +179,7 @@ export function Trends() {
                 : tr('No cleanup weights have been recorded for this period.')
               : report
                 ? tr('Each report is counted on its published observation date.')
-                : tr('Gaps indicate periods without a weigh-in.')}
+                : tr('Periods without a weigh-in are drawn at 0.')}
         </Text>
       </View>
       <View style={s.stats}>

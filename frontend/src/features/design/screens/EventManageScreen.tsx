@@ -24,18 +24,11 @@ export function EventManageScreen() {
   const ended = !!event && eventPhase(event) === 'ended';
   const recapped = data.recaps.some((r) => r.event_id === event?.id);
   const owner = !!event && !!c.user && event.owner_id === c.user.id;
-  const progress: Array<[string, string, boolean, (() => void) | undefined]> = [
-    ['Event information', 'Complete', true, undefined],
-    ['Meeting point', 'Complete', !!event?.location, undefined],
-    [
-      'Items checklist',
-      event?.preparation?.length ? 'Complete' : 'In progress',
-      !!event?.preparation?.length,
-      undefined,
-    ],
-    ['Check-in code', tr('Show QR or share code'), true, actions['258:1415']],
+  // Organizer tools under the attendance figures.
+  const tools: Array<[string, string, (() => void) | undefined]> = [
+    ['Check-in code', 'Show QR or share code', actions['258:1415']],
     ...(owner
-      ? [['Donations', 'Confirm transfers and see the total', true, () => c.go('event-donations')] as [string, string, boolean, () => void]]
+      ? [['Donations', 'Confirm transfers and see the total', () => c.go('event-donations')] as [string, string, () => void]]
       : []),
   ];
   function changePhoto() {
@@ -127,8 +120,7 @@ export function EventManageScreen() {
             </Pressable>
           ))}
         </View>
-        <Text style={s.section}>{tr('Preparation progress')}</Text>
-        {progress.map(([title, detail, done, press]) => (
+        {tools.map(([title, detail, press]) => (
           <Pressable
             key={title}
             accessibilityRole={press ? 'button' : undefined}
@@ -137,7 +129,7 @@ export function EventManageScreen() {
             style={s.item}
           >
             <View style={{ flex: 1 }}>
-              <Text style={[s.itemTitle, !done && s.todo]}>{tr(title)}</Text>
+              <Text style={s.itemTitle}>{tr(title)}</Text>
               <Text style={s.itemDetail}>{tr(detail)}</Text>
             </View>
           </Pressable>
@@ -164,7 +156,7 @@ const s = StyleSheet.create({
   changeLabel: { color: '#fff', fontFamily: 'AfacadFlux_600SemiBold', fontSize: 15 },
   name: { fontFamily: bold, fontSize: 28, lineHeight: 34, color: '#202326', marginTop: 4 },
   date: { fontFamily: 'AfacadFlux_400Regular', fontSize: 16, lineHeight: 20, color: '#73787d' },
-  stats: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  stats: { flexDirection: 'row', gap: 10, marginTop: 8, marginBottom: 4 },
   stat: {
     flex: 1,
     minHeight: 80,
@@ -178,7 +170,6 @@ const s = StyleSheet.create({
   },
   statValue: { fontFamily: bold, fontSize: 26, lineHeight: 32, textAlign: 'center' },
   statLabel: { fontFamily: bold, fontSize: 16, lineHeight: 20, color: '#73787d', textAlign: 'center' },
-  section: { fontFamily: bold, fontSize: 17, lineHeight: 22, color: '#73787d', marginTop: 12 },
   item: {
     minHeight: 50,
     flexDirection: 'row',
@@ -189,7 +180,6 @@ const s = StyleSheet.create({
     backgroundColor: '#edfbff',
   },
   itemTitle: { fontFamily: bold, fontSize: 16, lineHeight: 21, color: '#0186a8' },
-  todo: { color: '#73787d' },
   itemDetail: { fontFamily: 'AfacadFlux_400Regular', fontSize: 14, lineHeight: 18, color: '#73787d' },
   footer: { paddingHorizontal: 20, paddingTop: 8, gap: 10, backgroundColor: '#fff' },
   edit: {

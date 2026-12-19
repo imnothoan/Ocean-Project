@@ -23,6 +23,7 @@ import { readAvatar } from '../../lib/storage';
 import type { AdminOverviewData } from './adminOverviewData';
 import { ProjectReads, upcomingOnly, type Change, type Resource, type Scope } from './projectReads';
 import { readOverview } from './adminCity';
+import { loadOpenFundraisers, type OpenFundraiser } from './fundraiserApi';
 
 export type Campaign = {
   id: string;
@@ -35,6 +36,17 @@ export type Campaign = {
   description: string;
   organizer: string;
   cover_url: string | null;
+};
+/** One of the signed-in member's own event donations (GET /api/events/donations/mine). */
+export type MyDonation = {
+  id: string;
+  event_id: string;
+  event_title: string;
+  event_location: string;
+  amount_vnd: number;
+  status: 'pending' | 'confirmed' | 'rejected';
+  transfer_code: string;
+  created_at: string;
 };
 export type Attendance = { id: string; event_id: string; created_at: string };
 export type FeedStatus = 'loading' | 'error' | 'ready';
@@ -67,6 +79,8 @@ export type ProjectData = {
   checkins: Attendance[];
   notifications: OceanNotification[];
   pledges: Pledge[];
+  myDonations: MyDonation[] | null;
+  openFundraisers: OpenFundraiser[];
   metrics: ImpactMetric[];
   applications: VolunteerApplication[];
   recaps: EventRecap[];
@@ -97,6 +111,8 @@ const empty: ProjectData = {
   registrations: [],
   notifications: [],
   pledges: [],
+  myDonations: null,
+  openFundraisers: [],
   metrics: [],
   checkins: [],
   applications: [],
@@ -150,6 +166,8 @@ function projectReaders(session: Session | null, scope: Scope) {
     packingCounts: () => uid ? api.get<Record<string, number>>('/api/events/packing-counts').then(result) : {},
     registrations: () => uid ? api.get<Registration[]>('/api/events/registrations').then(result) : [],
     pledges: () => uid ? api.get<Pledge[]>('/api/donations/pledges').then(result) : [],
+    openFundraisers: () => loadOpenFundraisers().then(result),
+    myDonations: () => uid ? api.get<MyDonation[]>('/api/events/donations/mine').then(result) : [],
     applications: () => uid ? api.get<VolunteerApplication[]>('/api/volunteers/applications').then(result) : [],
     learning: () => uid ? api.get<ProjectData['learning']>('/api/learning/progress').then(result) : [],
     // Waits for the remembered place, so the first read is already for the right city.

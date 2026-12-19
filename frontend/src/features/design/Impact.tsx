@@ -10,7 +10,6 @@ import Svg, { Circle } from 'react-native-svg';
 import { eventPhotoUrl } from './eventPhotos';
 import { action, type Controller } from './workflow';
 import type { ProjectData } from './useProjectData';
-import { levelFor } from './activity';
 import { matchesQuery } from './communityView';
 import OceanMap from './OceanMap';
 import type { Place } from './mapViewTypes';
@@ -315,19 +314,15 @@ export function AreaList({ filterOpen, close }: { filterOpen: boolean; close: ()
     </View>
   );
 }
+// Event donations go straight to each organizer's bank account; the organizer confirms them.
 export function AdminFinance() {
   const { c } = useLiveData();
   return (
     <FlowSection top={146}>
       <ListRow
-        title={tr('Campaigns')}
-        description={tr('Public financial totals have not been published.')}
-        onPress={() => c.go('1581:1359')}
-      />
-      <ListRow
-        title={tr('My contribution history')}
-        description={tr('Pledges and confirmed contributions for your account.')}
-        onPress={() => c.go('1581:1920')}
+        title={tr('Event donations')}
+        description={tr("Donors transfer to each organizer's own bank account. Organizers confirm transfers under Manage donations on their event.")}
+        onPress={() => c.go('donation-campaigns')}
       />
     </FlowSection>
   );
@@ -346,28 +341,6 @@ export function impactBindings(c: Controller, data: ProjectData) {
     action(c, ['311:4350','311:4351','311:4352','311:4353'], () => { c.setValue('impactArea',''); c.go('311:771'); });
     action(c, ['311:4355','311:4363','311:4357','311:4358'], () => c.go('258:614'));
     action(c, ['311:4345','311:4369','311:4347','311:4348'], () => c.go('311:579'));
-  }
-  if (id === '311:1280') {
-    const own = data.reports.filter((r) => r.owner_id === c.user?.id);
-    const wildlife = own.filter((r) => r.category === 'animal');
-    const verified = wildlife.filter((r) => r.status === 'resolved').length;
-    const level = levelFor(data.points + data.claims.reduce((s, r) => s + r.cost, 0));
-    Object.assign(b.labels, {
-      '311:1300': tr('Wildlife reports'),
-      '311:1301': String(wildlife.length),
-      '335:5886': tr('Verified wildlife reports'),
-      '335:5887': String(verified),
-      '311:1308': tr('Wildlife reporting'),
-      '335:5794': '—',
-      '335:5800': String(verified),
-      '335:5799': tr('Verified sightings'),
-      '335:5804': '—',
-      '335:5809': '—',
-      '311:1319': tr(level.name),
-      '311:1320': tr('Earned from recorded activities'),
-      '323:5784': tr('Level {number}', { number: level.number }),
-      '323:5786': tr('{points} pts', { points: data.points }),
-    });
   }
   if (id === '722:6967') {
     b.labels['722:7083'] = data.profile.display_name || tr('Moderator');

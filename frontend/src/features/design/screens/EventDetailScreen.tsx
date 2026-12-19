@@ -1,4 +1,3 @@
-import { campaignTitle } from '../donations';
 import { tr, uiLocale } from '../../../i18n/messages';
 import { useEffect, useState } from 'react';
 import { Image } from 'expo-image';
@@ -17,7 +16,6 @@ export function EventDetailScreen() {
   const event = data.events.find((e) => e.id === c.values.eventId);
   const owner = event?.owner_id;
   const registered = data.registrations.some((r) => r.event_id === event?.id && r.owner_id === c.user?.id);
-  const campaign = data.campaigns.find((row) => row.id === event?.pledge_campaign_id);
   const { data: fund } = useFundraiser(event?.id);
   const mineToRun = !!event && !!c.user && event.owner_id === c.user.id;
   const [organizer, setOrganizer] = useState<{ id: string; name: string }>();
@@ -147,21 +145,6 @@ export function EventDetailScreen() {
                   )}
                 </View>
               </ProgressCard>
-            )}
-            {campaign && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={tr('View pledge campaign {name}', { name: campaignTitle(campaign) })}
-                style={styles.row}
-                onPress={() => {
-                  c.setValue('campaignId', campaign.id);
-                  c.setValue('campaign', campaign.name);
-                  c.go('1581:1458');
-                }}
-              >
-                <Text style={s.body}>{tr('Pledge campaign')}</Text>
-                <Text style={s.link}>{campaignTitle(campaign)} ›</Text>
-              </Pressable>
             )}
             {!!name && (
               <>

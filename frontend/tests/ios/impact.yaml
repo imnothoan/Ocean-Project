@@ -18,9 +18,14 @@ appId: host.exp.Exponent
           visible:
             id: "frame-311:716"
           timeout: 7000
-- assertVisible: "Published pollution reports"
+# The Reports tab only appears once a reviewed pollution report is shared on the map.
+- assertVisible: "Published pollution reports|Measured cleanup weight"
 - tapOn: "6M"
-- tapOn: "Weight .*"
+- runFlow:
+    when:
+      visible: "Weight .*"
+    commands:
+      - tapOn: "Weight .*"
 - assertVisible: "Measured cleanup weight"
 - takeScreenshot: flow-311-716
 - tapOn: "View values by period"
