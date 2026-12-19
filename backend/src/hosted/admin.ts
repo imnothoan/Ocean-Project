@@ -12,9 +12,26 @@ import {
   type WasteRecapRow,
 } from '../modules/impact/adminOverview.js';
 import { cityParam, type Region } from '../modules/impact/regions.js';
-import { allPages, route, tokenOf, value } from './client.js';
+import { announcementInput, type AnnouncementSend } from '../modules/announcements/announcementInput.js';
+import {
+  adminUserId,
+  adminUserList,
+  adminUserLock,
+  listArgs,
+  toPage,
+  type AdminUserDetail,
+  type AdminUserRow,
+} from '../modules/adminUsers/adminUserInput.js';
+import { allPages, route, tokenOf, value, type Client } from './client.js';
 
 export const admin = Router();
+
+/** A clear 403 for members; the SQL functions check the role again under this same token. */
+async function requireAdminClaim(db: Client, token: string | undefined) {
+  const { data } = await db.auth.getClaims(token!);
+  const role = (data?.claims.app_metadata as { role?: string } | undefined)?.role;
+  if (role !== 'admin') throw new HttpError(403, 'Administrator role required.', 'forbidden');
+}
 
 /**
  * PostgREST filter for events of one place: a map point inside the unit's box, or no map
@@ -87,5 +104,58 @@ admin.get(
       region,
       wasteRecaps: wasteRecaps as unknown as WasteRecapRow[],
     });
+  }),
+);
+
+// Admin announcements: the security definer functions in 20261219000000_admin_announcements.sql
+// pick the regular members and insert their notifications.
+admin.post(
+  '/admin/announcements',
+  route(async (db, req) => {
+    await requireAdminClaim(db, tokenOf(req));
+    const input = announcementInput.parse(req.body ?? {});
+    const rows = value(await db.rpc('admin_send_announcement', input)) as
+      { recipients: number; sent_at: string | null }[] | null;
+    const result: AnnouncementSend = {
+      recipients: rows?.[0]?.recipients ?? 0,
+      sent_at: rows?.[0]?.sent_at ?? null,
+    };
+    return result;
+  }),
+);
+
+// Admin user management: public.admin_list_users / admin_user_detail / admin_set_user_lock
+// (20261219010000_admin_user_management.sql) read auth.users and write banned_until.
+// This API holds no service-role key, so Supabase's Auth admin API is not used.
+admin.get(
+  '/admin/users',
+  route(async (db, req) => {
+    await requireAdminClaim(db, tokenOf(req));
+    const input = adminUserList.parse(req.query);
+    const rows = value(await db.rpc('admin_list_users', listArgs(input))) as AdminUserRow[] | null;
+    return toPage(rows ?? [], input.offset);
+  }),
+);
+
+admin.get(
+  '/admin/users/:id',
+  route(async (db, req) => {
+    await requireAdminClaim(db, tokenOf(req));
+    const target = adminUserId.parse(req.params.id);
+    const rows = value(await db.rpc('admin_user_detail', { target })) as AdminUserDetail[] | null;
+    if (!rows?.[0]) throw new HttpError(404, 'User not found.', 'PGRST116');
+    return rows[0];
+  }),
+);
+
+admin.post(
+  '/admin/users/:id/lock',
+  route(async (db, req) => {
+    await requireAdminClaim(db, tokenOf(req));
+    const target = adminUserId.parse(req.params.id);
+    const { locked } = adminUserLock.parse(req.body ?? {});
+    const result = value(await db.rpc('admin_set_user_lock', { target, locked })) as boolean | null;
+    if (result === null || result === undefined) throw new HttpError(404, 'User not found.', 'PGRST116');
+    return { id: target, locked: result };
   }),
 );

@@ -6,6 +6,8 @@ import { readUser } from './middleware/auth.js';
 import { fileRoutes, storageRoutes } from './modules/storage/storage.routes.js';
 import { reportRoutes } from './modules/reports/reports.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
+import { announcementRoutes } from './modules/announcements/announcements.routes.js';
+import { adminUserRoutes } from './modules/adminUsers/adminUsers.routes.js';
 import { mapRoutes } from './modules/map/map.routes.js';
 import { eventRoutes } from './modules/events/events.routes.js';
 import { fundraiserRoutes } from './modules/events/fundraisers.routes.js';
@@ -26,6 +28,8 @@ export function createApp() {
   app.use('/files', fileRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/notifications', notificationRoutes);
+  app.use('/api/admin/announcements', announcementRoutes);
+  app.use('/api/admin/users', adminUserRoutes);
   app.use('/api/map', mapRoutes);
   app.use('/api/events', fundraiserRoutes, eventRoutes);
   app.use('/api/profiles', profileRoutes);

@@ -45,6 +45,15 @@ async function issueSession(row: UserRow) {
 
 const userColumns = 'id, email, encrypted_password, raw_app_meta_data, created_at';
 
+/** An administrator locked the account (admin_set_user_lock sets banned_until). Same code as Supabase Auth. */
+async function refuseLocked(id: string, status: number) {
+  const { rows } = await query<{ locked: boolean }>(
+    'select coalesce(banned_until > now(), false) as locked from auth.users where id = $1',
+    [id],
+  );
+  if (rows[0]?.locked) throw new HttpError(status, 'User is banned', 'user_banned');
+}
+
 export async function signUp(email: string, password: string) {
   const hash = await bcrypt.hash(password, 10);
   const { rows } = await query<UserRow>(
@@ -61,6 +70,7 @@ export async function signIn(email: string, password: string) {
   const row = rows[0];
   const valid = row?.encrypted_password ? await bcrypt.compare(password, row.encrypted_password) : false;
   if (!row || !valid) throw new HttpError(400, 'Invalid login credentials', 'invalid_credentials');
+  await refuseLocked(row.id, 400);
   await query('update auth.users set last_sign_in_at = now() where id = $1', [row.id]);
   return issueSession(row);
 }
@@ -77,6 +87,7 @@ export async function refresh(token: string) {
     );
     await client.query('commit');
     if (!rows[0]) throw new HttpError(401, 'Invalid Refresh Token', 'refresh_token_not_found');
+    await refuseLocked(rows[0].user_id, 401);
     const user = await query<UserRow>(`select ${userColumns} from auth.users where id = $1`, [rows[0].user_id]);
     if (!user.rows[0]) throw new HttpError(401, 'User not found', 'user_not_found');
     return issueSession(user.rows[0]);
